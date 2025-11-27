@@ -23,16 +23,18 @@
         "name": "next"
       }
     ],
+
+    "baseUrl": ".",
+
     "paths": {
       "@/*": [
-        "*"
+        "./src/*"
       ],
-
       "@/app/*": [
         "./src/app/*"
       ],
       "@/components/*": [
-        "components/*"
+        "./src/components/*"
       ],
       "@/lib/*": [
         "./src/lib/*"

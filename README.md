@@ -1,6 +1,13 @@
 # zTrading Hub
 
-zTrading Hub is an all-in-one trading research and analytics platform.
+![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
+![Python](https://img.shields.io/badge/python-3.13.7%2B-yellow)
+![Next](https://img.shields.io/badge/next.js-16.0.5%2B-cyan)
+![License](https://img.shields.io/badge/Proprietary-License)
+
+## Description
+`zTrading Hub` is an all-in-one trading research and analytics platform.
 
 It combines:
 
