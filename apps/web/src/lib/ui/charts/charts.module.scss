@@ -1,0 +1,30 @@
+@use '@/lib/styles/variables' as var;
+
+.chartWrapper {
+    min-width: 0;
+    
+    /* ensure the inner Recharts container fills this box */
+    & > :global(.recharts-responsive-container) {
+      width: 100% !important;
+      height: 100% !important;
+    }
+  }
+
+.chartCanvas { min-height: 250px; width: 100%; }
+
+.clickableBar {
+  cursor: pointer;
+  transition: opacity 0.16s ease;
+}
+
+.clickableBar:hover {
+  opacity: 0.82;
+}
+  
+.hasBg{
+  box-shadow: var.$defaultShadow;
+  background: radial-gradient(200% 100% at 50% 0%, #0f1016 20%, #171a29 40%, #262751 60%, #252364 80%, #110f2c 100%);
+  }
+.chartFilterBar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .65rem; width: 100%; margin-bottom: 1rem; padding: .65rem; border: 1px solid var(--panel-border); border-radius: .65rem; background: var(--surface-1); }
+.chartFilter { display: inline-flex; align-items: center; gap: .5rem; color: var(--text-muted); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.chartFilter select { min-width: 8.5rem; border: 1px solid var(--panel-border); border-radius: .4rem; background: var(--surface-2); color: var(--text-primary); padding: .42rem .55rem; font: inherit; letter-spacing: normal; text-transform: none; }

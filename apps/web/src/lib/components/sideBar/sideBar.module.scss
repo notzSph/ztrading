@@ -1,0 +1,216 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.sidebar {
+  border-radius: var.$largeRadius;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+    var(--sidebar-surface);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(18px);
+  color: var(--text-primary);
+}
+
+.topSection {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+}
+
+.brandLink {
+  display: block;
+}
+
+.logoContainer {
+  display: flex;
+  align-items: center;
+  gap: var.$mediumMargin;
+  padding: var.$smallMargin;
+}
+
+.brandMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 500000px;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.18), transparent 40%),
+    linear-gradient(135deg, var(--accent) 0%, rgba(78, 196, 255, 0.95) 100%);
+  color: #020611;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.14rem;
+  box-shadow: 0 18px 36px rgba(19, 34, 74, 0.28);
+}
+
+.brandCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.brandName {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.brandTag {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16rem;
+}
+
+.profileRow {
+  display: flex;
+  align-items: center;
+  gap: var.$mediumMargin;
+  padding: var.$mediumMargin;
+  border-radius: calc(var.$largeRadius - 0.2rem);
+  background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--shadow-soft);
+}
+
+.avatarImage,
+.avatarFallback {
+  width: 3.25rem;
+  height: 3.25rem;
+  min-width: 3.25rem;
+  border-radius: var.$infiniteRadius;
+}
+
+.avatarImage {
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.avatarFallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.14), transparent 36%),
+    linear-gradient(135deg, var(--surface-3) 0%, rgba(78, 196, 255, 0.22) 100%);
+  color: var(--text-primary);
+  font-weight: 700;
+  letter-spacing: 0.08rem;
+  border: 1px solid var(--panel-border);
+}
+
+.profileMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.15rem;
+}
+
+.username {
+  font-size: 0.98rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profileDetail {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contextSwitcher {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+  padding: var.$mediumMargin;
+  border-radius: calc(var.$largeRadius - 0.2rem);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--panel-border);
+}
+
+.contextHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var.$smallMargin;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14rem;
+}
+
+.contextValue {
+  color: var(--accent-strong);
+}
+
+.contextSelect {
+  width: 100%;
+  margin-bottom: 0;
+  color: var(--text-primary);
+  background: var(--input-background);
+  border: 1px solid var(--input-border);
+  box-shadow: none;
+}
+
+.contextHint {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.navDock {
+  margin-top: var.$largeMargin;
+  min-height: 0;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.footerDock {
+  display: flex;
+  gap: 0.55rem;
+  margin-top: var.$mediumMargin;
+  padding-top: var.$mediumMargin;
+  border-top: 1px solid var(--panel-border);
+}
+
+.utilityButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.55rem;
+  height: 2.55rem;
+  padding: 0;
+  border-radius: 0.85rem;
+  border: 1px solid var(--panel-border);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.utilityButton:hover {
+  color: var(--text-primary);
+  border-color: var(--panel-border-strong);
+  background: var(--interactive-hover);
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+.logoutButton {
+  margin-left: auto;
+}
+
+.logoutButton:hover {
+  color: #ff8e98;
+}

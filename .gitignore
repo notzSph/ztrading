@@ -1,0 +1,35 @@
+# Python
+.venv/
+__pycache__/
+
+# Node
+node_modules/
+build/
+coverage/
+npm-debug.log*
+
+# Next.js
+apps/web/.next/
+apps/web/out/
+apps/web/.vercel
+
+#TypeScript
+*.tsbuildinfo
+
+# Database
+*.db
+.smoke/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Security
+*.pem
+*.key
+
+#Misc
+.DS_Store
+research/data/**/*.csv
+research/data/**/*.xlsx

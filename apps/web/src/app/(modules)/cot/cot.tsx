@@ -1,0 +1,203 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+
+import GenericLineChart from "@/lib/ui/charts/lineChart";
+import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
+import { DataPoints } from "@/lib/utils/types.utils";
+
+import styles from "./cot.module.scss";
+
+type COTMarket = {
+  symbol: string;
+  market_name: string;
+  report_date: string;
+  open_interest: number;
+  commercial_long: number;
+  commercial_short: number;
+  commercial_net: number;
+  commercial_net_change: number | null;
+  commercial_net_pct_open_interest: number | null;
+  five_year_percentile: number;
+  three_year_cot_index: number;
+  history: Array<{ report_date: string; commercial_net: number; groups: Record<string, { long: number; short: number; net: number }> }>;
+};
+
+type COTOverview = { markets: COTMarket[]; updated_at: string | null };
+
+const HISTORY_WINDOWS = [
+  { value: "3M", label: "3M", months: 3 },
+  { value: "6M", label: "6M", months: 6 },
+  { value: "1Y", label: "1Y", months: 12 },
+  { value: "2Y", label: "2Y", months: 24 },
+  { value: "5Y", label: "5Y", months: 60 },
+  { value: "10Y", label: "10Y", months: 120 },
+  { value: "ALL", label: "All", months: null },
+] as const;
+
+type HistoryWindow = (typeof HISTORY_WINDOWS)[number]["value"];
+
+const POSITION_GROUPS = [
+  { value: "commercial", label: "Commercial" },
+  { value: "noncommercial", label: "Non-commercial" },
+  { value: "leveraged_funds", label: "Leveraged funds" },
+  { value: "asset_manager", label: "Asset manager" },
+  { value: "dealer", label: "Dealer" },
+  { value: "other_reportables", label: "Other reportables" },
+  { value: "total_reportable", label: "Total" },
+  { value: "nonreportable", label: "Non-reportable" },
+];
+
+function number(value: number | null | undefined) {
+  if (value == null) return "—";
+  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(value);
+}
+
+function signed(value: number | null) {
+  if (value == null) return "—";
+  return `${value > 0 ? "+" : ""}${number(value)}`;
+}
+
+function historyForWindow(history: COTMarket["history"], window: HistoryWindow) {
+  const months = HISTORY_WINDOWS.find((item) => item.value === window)?.months;
+  if (!months || !history.length) return history;
+
+  const latest = new Date(`${history[history.length - 1].report_date}T00:00:00Z`);
+  latest.setUTCMonth(latest.getUTCMonth() - months);
+  return history.filter((point) => new Date(`${point.report_date}T00:00:00Z`) >= latest);
+}
+
+function displayDate(index: number, data: DataPoints, compact = false) {
+  const date = data[Math.round(index) - 1]?.time;
+  if (!date || !compact) return date ?? "";
+  const [year, month] = date.split("-");
+  return `${month}-${year.slice(-2)}`;
+}
+
+export default function COTClient() {
+  const apiBase = useMemo(
+    () => (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, ""),
+    [],
+  );
+  const [overview, setOverview] = useState<COTOverview | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [historyWindow, setHistoryWindow] = useState<HistoryWindow>("1Y");
+  const [globalGroup, setGlobalGroup] = useState("commercial");
+  const [chartGroups, setChartGroups] = useState<Record<string, string>>({});
+  const [chartWindows, setChartWindows] = useState<Record<string, HistoryWindow>>({});
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        if (!apiBase) throw new Error("NEXT_PUBLIC_API_URL is not set");
+        const res = await fetch(`${apiBase}/api/v1/cot`, {
+          credentials: "include",
+          cache: "no-store",
+        });
+        if (res.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+        if (!res.ok) throw new Error((await res.text()) || "Could not load COT data");
+        setOverview((await res.json()) as COTOverview);
+      } catch (err) {
+        setError((err as Error).message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, [apiBase]);
+
+  if (loading) return <div>Loading COT data...</div>;
+  if (error) return <div className={styles.page}><h1>COT</h1><p>{error}</p></div>;
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.hero}>
+        <span className={styles.eyebrow}>Commitments of Traders</span>
+        <h1>Commercial positioning</h1>
+        <p>
+          CFTC Legacy Futures-Only data. Net position is commercial longs less commercial shorts;
+          the report date is Tuesday and the CFTC releases it Friday at 3:30pm ET.
+        </p>
+        <span className={styles.updated}>
+          Last database refresh: {overview?.updated_at ? new Date(overview.updated_at).toLocaleString() : "awaiting first sync"}
+        </span>
+        <div className={styles.globalFilters}>
+          <label className={styles.historyFilter}>
+            <span>All periods</span>
+            <select value={historyWindow} onChange={(event) => { setHistoryWindow(event.target.value as HistoryWindow); setChartWindows({}); }}>
+              {HISTORY_WINDOWS.map((window) => <option key={window.value} value={window.value}>{window.label}</option>)}
+            </select>
+          </label>
+          <label className={styles.historyFilter}>
+            <span>All charts</span>
+            <select value={globalGroup} onChange={(event) => { setGlobalGroup(event.target.value); setChartGroups({}); }}>
+              {POSITION_GROUPS.map((group) => <option key={group.value} value={group.value}>{group.label}</option>)}
+            </select>
+          </label>
+        </div>
+      </header>
+
+      {!overview?.markets.length ? (
+        <p>No COT data yet. The initial ten-year import is running.</p>
+      ) : (
+        <section className={styles.grid} aria-label="Commercial positioning by market">
+          {overview.markets.map((market) => {
+            const selectedGroup = chartGroups[market.symbol] ?? globalGroup;
+            const selectedWindow = chartWindows[market.symbol] ?? historyWindow;
+            const filteredHistory = historyForWindow(market.history, selectedWindow).filter((point) => Boolean(point.groups[selectedGroup]));
+            const chartData: DataPoints = filteredHistory.map((point, index) => ({
+              idx: index + 1,
+              time: point.report_date,
+              value: point.groups[selectedGroup]?.net ?? 0,
+            }));
+            return (
+              <article key={market.symbol} className={styles.card}>
+                <div className={styles.cardHeader}>
+                  <div>
+                    <h2><TickerLabel ticker={market.symbol} label={market.symbol} iconSize={22} /></h2>
+                    <p>{market.market_name}</p>
+                  </div>
+                  <span className={styles.date}>{market.report_date}</span>
+                </div>
+                <div className={styles.metrics}>
+                  <div><span>Commercial net</span><strong>{signed(market.commercial_net)}</strong></div>
+                  <div><span>Weekly change</span><strong>{signed(market.commercial_net_change)}</strong></div>
+                  <div><span>Commercial long</span><strong>{number(market.commercial_long)}</strong></div>
+                  <div><span>Commercial short</span><strong>{number(market.commercial_short)}</strong></div>
+                  <div><span>Net / open interest</span><strong>{market.commercial_net_pct_open_interest ?? "—"}%</strong></div>
+                  <div><span>5Y percentile</span><strong>{market.five_year_percentile}%</strong></div>
+                  <div><span>3Y COT index</span><strong>{market.three_year_cot_index}</strong></div>
+                </div>
+                <div className={styles.chart}>
+                  <GenericLineChart
+                    data={chartData}
+                    xTickFormatter={(index) => displayDate(index, chartData, true)}
+                    tooltipLabelFormatter={(index) => displayDate(index, chartData)}
+                    filters={[
+                      {
+                        label: "Positioning",
+                        value: selectedGroup,
+                        options: POSITION_GROUPS.filter((group) => market.history.some((point) => point.groups[group.value])),
+                        onChange: (group) => setChartGroups((current) => ({ ...current, [market.symbol]: group })),
+                      },
+                      {
+                        label: "Period",
+                        value: selectedWindow,
+                        options: HISTORY_WINDOWS.map((window) => ({ value: window.value, label: window.label })),
+                        onChange: (window) => setChartWindows((current) => ({ ...current, [market.symbol]: window as HistoryWindow })),
+                      },
+                    ]}
+                  />
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      )}
+    </main>
+  );
+}

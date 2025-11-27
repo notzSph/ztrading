@@ -1,0 +1,116 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-width: 46rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--panel-border);
+
+  h1 {
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+}
+
+.eyebrow,
+.label {
+  color: var(--accent-strong);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var.$largeMargin;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 16.5rem;
+  padding: 1.35rem;
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var.$largeRadius + 0.15rem);
+  background:
+    linear-gradient(150deg, var(--accent-soft) 0%, transparent 44%),
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  box-shadow: var(--shadow-soft);
+  color: var(--text-primary);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--panel-border-strong);
+  box-shadow: var(--shadow-panel);
+}
+
+.cardHeader,
+.cardAction {
+  display: flex;
+  align-items: center;
+}
+
+.cardHeader {
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.iconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 0.9rem;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border: 1px solid var(--panel-border);
+}
+
+.cardContent {
+  margin-top: 1.5rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  p {
+    margin: 0.7rem 0 0;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+}
+
+.cardAction {
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+  color: var(--accent-strong);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

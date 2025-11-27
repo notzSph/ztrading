@@ -1,0 +1,134 @@
+import React from "react";
+import { DataPoints, StatTilesProps } from "@/lib/utils/types.utils";
+import styles from "./genericStats.module.scss";
+import StatTile from "../../ui/statTile/statsTile";
+import GenericLineChart from "@/lib/ui/charts/lineChart";
+import GenericBarChart from "@/lib/ui/charts/barChart";
+import Gauge from "@/lib/ui/charts/gaugeChart";
+import RadialChart from "@/lib/ui/charts/radialChart";
+import { BAR_EXCLUDE_BY_CARD } from "@/lib/utils/const.utils";
+
+export interface GenericStatsProps {
+  title: string;
+  stats?: StatTilesProps;
+  chartType: "line" | "bar" | "gauge" | "radial";
+  lineData?: DataPoints;
+  balanceStats?: boolean;
+}
+
+export default function GenericStatsComponent({
+  title,
+  stats = [],
+  chartType,
+  lineData,
+  balanceStats = false,
+}: GenericStatsProps) {
+  const excludes = new Set(BAR_EXCLUDE_BY_CARD[title] ?? []);
+  const statsList = Array.isArray(stats) ? stats : [];
+  const maxDD = statsList.find((s) => s.title === "Max Drawdown")
+    ?.value as number;
+  const avgDD = statsList.find((s) => s.title === "Average Drawdown")
+    ?.value as number;
+  const max =
+    typeof maxDD === "number" && isFinite(maxDD) ? Math.max(0, maxDD) : 0;
+  const avg =
+    typeof avgDD === "number" && isFinite(avgDD) ? Math.max(0, avgDD) : 0;
+
+  let gaugeValue = 0;
+  let gaugeMin = 0;
+  let gaugeMax = 100;
+  let chartTitle = "";
+
+  if (chartType === "gauge") {
+    if (title === "Trade Stats") {
+      const avgWin = statsList.find((s) => s.title === "Avg Win")
+        ?.value as number;
+      const avgLoss = statsList.find((s) => s.title === "Avg Loss")
+        ?.value as number;
+      chartTitle = "Avg. RR";
+      gaugeValue = avgWin / Math.abs(avgLoss);
+      gaugeMin = 0;
+      gaugeMax = 2.5;
+    } else if (title === "Strategy Stats") {
+      chartTitle = "Profit Factor";
+      gaugeValue = statsList.find((s) => s.title === "Profit Factor")
+        ?.value as number;
+      gaugeMin = 0;
+      gaugeMax = 2;
+    } else if (title === "Returns Metrics") {
+      chartTitle = "Sterling Ratio";
+      gaugeValue = statsList.find((s) => s.title === "Sterling Ratio")
+        ?.value as number;
+      gaugeMin = 0;
+      gaugeMax = 80;
+    } else if (title === "Drawdown Stats") {
+      chartTitle = "Avg. Drawdown";
+
+      gaugeMin = 0;
+      gaugeMax = max > 0 ? max : 1;
+      gaugeValue = Math.min(avg, gaugeMax);
+    }
+
+    if (chartType === "gauge" && title !== "Drawdown Stats") {
+      if (gaugeValue > gaugeMax) {
+        gaugeMax = gaugeValue;
+      }
+
+      if (gaugeValue < gaugeMin) {
+        gaugeMin = gaugeValue;
+      }
+    }
+  }
+
+  const barData =
+    chartType === "bar"
+      ? statsList
+          .filter((s) => !excludes.has(s.title))
+          .map((s) => ({
+            name: s.title,
+            value: typeof s.value === "number" ? s.value : 0,
+            color:
+              s.title === "Won Trades"
+                ? "#00d5b8"
+                : s.title === "Lost Trades"
+                ? "#ff00a3"
+                : "#c3c3c3",
+          }))
+      : [];
+
+  return (
+    <div className={`${styles.card} w-100 f-column j-start relative`}>
+      <div className={styles.header}>
+        <h2 className={styles.title}>{title}</h2>
+      </div>
+      <div className={styles.body}>
+        <div
+          className={`${styles.statsColumn} ${
+            balanceStats ? styles.statsColumnBalanced : ""
+          }`}
+        >
+          {statsList.map((x) => (
+            <StatTile key={x.title} title={x.title} value={x.value} />
+          ))}
+        </div>
+        <div className={styles.chartArea}>
+          {chartType === "line" && lineData ? (
+            <GenericLineChart data={lineData} />
+          ) : chartType === "bar" ? (
+            <GenericBarChart data={barData} />
+          ) : chartType === "gauge" ? (
+            <Gauge
+              value={gaugeValue}
+              title={chartTitle}
+              min={gaugeMin}
+              max={gaugeMax}
+              size={250}
+            />
+          ) : chartType === "radial" ? (
+            <RadialChart maxValue={maxDD} currentValue={avgDD} />
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}

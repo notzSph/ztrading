@@ -1,0 +1,109 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.appShell {
+  display: grid;
+  grid-template-columns: clamp(14rem, 17vw, 17.5rem) minmax(0, 1fr);
+  gap: var.$mediumMargin;
+  width: 100%;
+  height: 100vh;
+  padding: var.$mediumMargin;
+  overflow: hidden;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.contentWrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  margin-top: 1rem;
+  padding: var.$largeMargin;
+  border-radius: calc(var.$largeRadius + 0.2rem);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 15%),
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--shadow-panel);
+}
+
+.sidebar {
+  min-width: 0;
+  min-height: 0;
+}
+
+.topbar {
+  min-height: 5.5rem;
+  margin-bottom: var.$mediumMargin;
+  padding: 0.35rem 0.15rem 0;
+  overflow: hidden;
+}
+
+.mobileNav { display: none; }
+
+@media only screen and (max-width: 980px) {
+  .appShell {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 100dvh;
+    padding: 0.75rem;
+    gap: 0.75rem;
+    overflow: visible;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .content,
+  .contentWrapper {
+    overflow: visible;
+  }
+
+  .contentWrapper {
+    padding: 1rem;
+    padding-bottom: 5.5rem;
+    border-radius: 1rem;
+  }
+
+  .topbar {
+    min-height: 0;
+    margin-bottom: 0;
+    display: none;
+    overflow: visible;
+  }
+
+  .mobileNav {
+    position: fixed;
+    z-index: 20;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.45rem;
+    border: 1px solid var(--panel-border);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--surface-1) 90%, transparent);
+    backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .mobileNavLink {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.45rem 0.15rem;
+    color: var(--text-secondary);
+    font-size: 0.62rem;
+    text-decoration: none;
+  }
+}

@@ -1,0 +1,4 @@
+.chartInnerWrapper {
+  flex: 1 1 auto;      /* take all remaining vertical space */
+  min-height: 0;       /* important with flex layouts so children can shrink */
+}

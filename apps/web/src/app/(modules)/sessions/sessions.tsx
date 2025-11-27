@@ -1,0 +1,808 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+
+import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
+import styles from "./sessions.module.scss";
+
+type OhlcFeedOption = {
+  symbol: string;
+  timeframe: string;
+  bars: number;
+  first_bar: string;
+  last_bar: string;
+};
+
+type SessionWindowConfig = {
+  label: string;
+  start: string;
+  end: string;
+};
+
+type SessionWindowStats = {
+  label: string;
+  samples: number;
+  bullish_count: number;
+  bullish_rate: number;
+  bearish_count: number;
+  bearish_rate: number;
+  average_delta: number;
+  average_abs_delta: number;
+  median_abs_delta: number;
+};
+
+type SessionMagnitudeComparison = {
+  samples: number;
+  second_bigger_count: number;
+  second_bigger_rate: number;
+  first_bigger_count: number;
+  first_bigger_rate: number;
+  equal_abs_delta_count: number;
+  equal_abs_delta_rate: number;
+};
+
+type SessionDirectionalMatrixRow = {
+  first_direction: "bullish" | "bearish";
+  second_direction: "bullish" | "bearish";
+  count: number;
+  rate: number;
+};
+
+type SessionConditionalBreakdown = {
+  samples: number;
+  second_bullish_count: number;
+  second_bullish_rate: number;
+  second_bearish_count: number;
+  second_bearish_rate: number;
+  second_bigger_count: number;
+  second_bigger_rate: number;
+  first_bigger_count: number;
+  first_bigger_rate: number;
+  equal_abs_delta_count: number;
+  equal_abs_delta_rate: number;
+  average_second_delta: number;
+  average_second_abs_delta: number;
+};
+
+type SessionPerTradingDayRow = {
+  trading_week: string;
+  trading_date: string;
+  first_delta: number;
+  first_abs_delta: number;
+  first_direction: "bullish" | "bearish";
+  second_delta: number;
+  second_abs_delta: number;
+  second_direction: "bullish" | "bearish";
+  direction_relation: "same" | "opposite";
+  second_bigger: boolean;
+  first_bigger: boolean;
+  equal_abs_delta: boolean;
+};
+
+type SessionResponse = {
+  symbol: string;
+  timeframe: string;
+  timezone: string;
+  trading_day_start: string;
+  trading_day_end: string;
+  requested_start_date: string;
+  requested_end_date: string;
+  analyzed_start_date: string;
+  analyzed_end_date: string;
+  total_bars: number;
+  total_samples: number;
+  first_window: SessionWindowConfig;
+  second_window: SessionWindowConfig;
+  first_window_stats: SessionWindowStats;
+  second_window_stats: SessionWindowStats;
+  same_direction_count: number;
+  same_direction_rate: number;
+  opposite_direction_count: number;
+  opposite_direction_rate: number;
+  same_direction_comparison: SessionMagnitudeComparison;
+  opposite_direction_comparison: SessionMagnitudeComparison;
+  directional_matrix: SessionDirectionalMatrixRow[];
+  conditionals: {
+    first_bullish: SessionConditionalBreakdown;
+    first_bearish: SessionConditionalBreakdown;
+  };
+  per_trading_day_rows: SessionPerTradingDayRow[];
+};
+
+const NEW_YORK_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: "America/New_York",
+});
+
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "Unknown error";
+}
+
+function formatCount(value: number) {
+  return new Intl.NumberFormat("en-US").format(value);
+}
+
+function formatRate(value: number) {
+  return `${value.toFixed(2)}%`;
+}
+
+function formatDelta(value: number) {
+  const sign = value > 0 ? "+" : "";
+  return `${sign}${value.toFixed(2)}`;
+}
+
+function formatTradingDate(value: string) {
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+function formatDateTime(value: string | null) {
+  if (!value) {
+    return "—";
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "America/New_York",
+  }).format(date);
+}
+
+function addUtcDay(value: string) {
+  const date = new Date(`${value}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
+function deriveTradingDate(value: string | null) {
+  if (!value) {
+    return "";
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  const parts = NEW_YORK_FORMATTER.formatToParts(date);
+  const partMap = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const baseDate = `${partMap.year}-${partMap.month}-${partMap.day}`;
+  const hour = Number(partMap.hour ?? "0");
+
+  return hour >= 18 ? addUtcDay(baseDate) : baseDate;
+}
+
+function DirectionPill({ direction }: { direction: "bullish" | "bearish" }) {
+  return (
+    <span
+      className={`${styles.directionPill} ${
+        direction === "bullish" ? styles.bullishPill : styles.bearishPill
+      }`}
+    >
+      {direction === "bullish" ? "Bullish" : "Bearish"}
+    </span>
+  );
+}
+
+function WindowStatCard({
+  title,
+  window,
+}: {
+  title: string;
+  window: SessionWindowStats;
+}) {
+  return (
+    <article className={styles.windowCard}>
+      <div className={styles.cardHeader}>
+        <span className={styles.sectionLabel}>{title}</span>
+        <strong>{window.label}</strong>
+      </div>
+      <div className={styles.statList}>
+        <div className={styles.statRow}>
+          <span>Samples</span>
+          <strong>{formatCount(window.samples)}</strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Avg Delta</span>
+          <strong>{formatDelta(window.average_delta)}</strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Avg |Delta|</span>
+          <strong>{window.average_abs_delta.toFixed(2)}</strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Median |Delta|</span>
+          <strong>{window.median_abs_delta.toFixed(2)}</strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Bullish</span>
+          <strong>
+            {formatCount(window.bullish_count)} ({formatRate(window.bullish_rate)})
+          </strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Bearish</span>
+          <strong>
+            {formatCount(window.bearish_count)} ({formatRate(window.bearish_rate)})
+          </strong>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function MagnitudeCard({
+  title,
+  comparison,
+}: {
+  title: string;
+  comparison: SessionMagnitudeComparison;
+}) {
+  return (
+    <article className={styles.windowCard}>
+      <div className={styles.cardHeader}>
+        <span className={styles.sectionLabel}>Magnitude</span>
+        <strong>{title}</strong>
+      </div>
+      <div className={styles.statList}>
+        <div className={styles.statRow}>
+          <span>Samples</span>
+          <strong>{formatCount(comparison.samples)}</strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Window 2 Bigger</span>
+          <strong>
+            {formatCount(comparison.second_bigger_count)} ({formatRate(comparison.second_bigger_rate)})
+          </strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Window 1 Bigger</span>
+          <strong>
+            {formatCount(comparison.first_bigger_count)} ({formatRate(comparison.first_bigger_rate)})
+          </strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Equal |Delta|</span>
+          <strong>
+            {formatCount(comparison.equal_abs_delta_count)} ({formatRate(comparison.equal_abs_delta_rate)})
+          </strong>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function ConditionalCard({
+  title,
+  breakdown,
+}: {
+  title: string;
+  breakdown: SessionConditionalBreakdown;
+}) {
+  return (
+    <article className={styles.windowCard}>
+      <div className={styles.cardHeader}>
+        <span className={styles.sectionLabel}>Conditional</span>
+        <strong>{title}</strong>
+      </div>
+      <div className={styles.statList}>
+        <div className={styles.statRow}>
+          <span>Samples</span>
+          <strong>{formatCount(breakdown.samples)}</strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Window 2 Bullish</span>
+          <strong>
+            {formatCount(breakdown.second_bullish_count)} ({formatRate(breakdown.second_bullish_rate)})
+          </strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Window 2 Bearish</span>
+          <strong>
+            {formatCount(breakdown.second_bearish_count)} ({formatRate(breakdown.second_bearish_rate)})
+          </strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Window 2 Bigger</span>
+          <strong>
+            {formatCount(breakdown.second_bigger_count)} ({formatRate(breakdown.second_bigger_rate)})
+          </strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Window 1 Bigger</span>
+          <strong>
+            {formatCount(breakdown.first_bigger_count)} ({formatRate(breakdown.first_bigger_rate)})
+          </strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Equal |Delta|</span>
+          <strong>
+            {formatCount(breakdown.equal_abs_delta_count)} ({formatRate(breakdown.equal_abs_delta_rate)})
+          </strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Window 2 Expectancy</span>
+          <strong>{formatDelta(breakdown.average_second_delta)}</strong>
+        </div>
+        <div className={styles.statRow}>
+          <span>Window 2 Avg |Delta|</span>
+          <strong>{breakdown.average_second_abs_delta.toFixed(2)}</strong>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export default function SessionsClient() {
+  const apiBase = useMemo(
+    () => (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, ""),
+    [],
+  );
+
+  const [symbol, setSymbol] = useState("");
+  const [timeframe, setTimeframe] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [firstWindowStart, setFirstWindowStart] = useState("");
+  const [firstWindowEnd, setFirstWindowEnd] = useState("");
+  const [secondWindowStart, setSecondWindowStart] = useState("");
+  const [secondWindowEnd, setSecondWindowEnd] = useState("");
+
+  const [availableFeeds, setAvailableFeeds] = useState<OhlcFeedOption[]>([]);
+  const [availableFeedsLoading, setAvailableFeedsLoading] = useState(true);
+  const [availableFeedsError, setAvailableFeedsError] = useState("");
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [data, setData] = useState<SessionResponse | null>(null);
+
+  useEffect(() => {
+    const loadFeeds = async () => {
+      if (!apiBase) {
+        setAvailableFeeds([]);
+        setAvailableFeedsLoading(false);
+        setAvailableFeedsError("NEXT_PUBLIC_API_URL is not set");
+        return;
+      }
+
+      try {
+        setAvailableFeedsLoading(true);
+        setAvailableFeedsError("");
+
+        const res = await fetch(`${apiBase}/api/v1/ohlc/available`, {
+          credentials: "include",
+          cache: "no-store",
+        });
+
+        if (res.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+
+        if (!res.ok) {
+          const payload = await res.json().catch(() => ({}));
+          throw new Error(payload?.detail ?? `Feed request failed (${res.status})`);
+        }
+
+        setAvailableFeeds((await res.json()) as OhlcFeedOption[]);
+      } catch (nextError) {
+        setAvailableFeeds([]);
+        setAvailableFeedsError(getErrorMessage(nextError));
+      } finally {
+        setAvailableFeedsLoading(false);
+      }
+    };
+
+    loadFeeds();
+  }, [apiBase]);
+
+  const availableSymbols = useMemo(
+    () => Array.from(new Set(availableFeeds.map((feed) => feed.symbol))),
+    [availableFeeds],
+  );
+
+  const availableTimeframes = useMemo(
+    () => availableFeeds.filter((feed) => feed.symbol === symbol).map((feed) => feed.timeframe),
+    [availableFeeds, symbol],
+  );
+
+  const selectedFeed = useMemo(
+    () => availableFeeds.find((feed) => feed.symbol === symbol && feed.timeframe === timeframe) ?? null,
+    [availableFeeds, symbol, timeframe],
+  );
+
+  useEffect(() => {
+    if (!availableFeeds.length) {
+      return;
+    }
+
+    const currentExists = availableFeeds.some(
+      (feed) => feed.symbol === symbol && feed.timeframe === timeframe,
+    );
+    if (currentExists) {
+      return;
+    }
+
+    const nextFeed = availableFeeds.find((feed) => feed.symbol === symbol) ?? availableFeeds[0];
+    setSymbol(nextFeed.symbol);
+    setTimeframe(nextFeed.timeframe);
+  }, [availableFeeds, symbol, timeframe]);
+
+  useEffect(() => {
+    if (!selectedFeed) {
+      return;
+    }
+
+    setStartDate(deriveTradingDate(selectedFeed.first_bar));
+    setEndDate(deriveTradingDate(selectedFeed.last_bar));
+  }, [selectedFeed]);
+
+  const invalidDateRange = Boolean(startDate && endDate && startDate > endDate);
+  const canRun = Boolean(
+    apiBase &&
+      selectedFeed &&
+      startDate &&
+      endDate &&
+      firstWindowStart &&
+      firstWindowEnd &&
+      secondWindowStart &&
+      secondWindowEnd &&
+      !invalidDateRange,
+  );
+
+  const summaryCards = useMemo(() => {
+    if (!data) {
+      return [];
+    }
+
+    return [
+      { label: "Total Samples", value: formatCount(data.total_samples) },
+      { label: "Same Direction", value: `${formatCount(data.same_direction_count)} (${formatRate(data.same_direction_rate)})` },
+      { label: "Opposite Direction", value: `${formatCount(data.opposite_direction_count)} (${formatRate(data.opposite_direction_rate)})` },
+      {
+        label: "Analyzed Range",
+        value: `${formatTradingDate(data.analyzed_start_date)} to ${formatTradingDate(data.analyzed_end_date)}`,
+      },
+    ];
+  }, [data]);
+
+  const feedTradingRange = useMemo(
+    () =>
+      selectedFeed
+        ? {
+            start: deriveTradingDate(selectedFeed.first_bar),
+            end: deriveTradingDate(selectedFeed.last_bar),
+          }
+        : null,
+    [selectedFeed],
+  );
+
+  async function run() {
+    if (!canRun || !apiBase) {
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const url = new URL(`${apiBase}/api/v1/ta/sessions`);
+      url.searchParams.set("symbol", symbol);
+      url.searchParams.set("timeframe", timeframe);
+      url.searchParams.set("start_date", startDate);
+      url.searchParams.set("end_date", endDate);
+      url.searchParams.set("first_window_start", firstWindowStart);
+      url.searchParams.set("first_window_end", firstWindowEnd);
+      url.searchParams.set("second_window_start", secondWindowStart);
+      url.searchParams.set("second_window_end", secondWindowEnd);
+
+      const res = await fetch(url.toString(), {
+        credentials: "include",
+        cache: "no-store",
+      });
+
+      if (res.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        throw new Error(payload?.detail ?? `Session request failed (${res.status})`);
+      }
+
+      setData((await res.json()) as SessionResponse);
+    } catch (nextError) {
+      setData(null);
+      setError(getErrorMessage(nextError));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.hero}>
+        <span className={styles.eyebrow}>Sessions</span>
+        <div>
+          <h1>Window-vs-window session comparison</h1>
+          <p className={styles.heroCopy}>
+            Compare two intraday windows on the stored OHLC feed using the canonical
+            America/New_York 18:00-to-17:00 trading-day model. All window inputs and all
+            resulting stats are interpreted on that trading-session clock.
+          </p>
+        </div>
+        <div className={styles.metaRow}>
+          <span className={styles.metaPill}>Timezone America/New_York</span>
+          <span className={styles.metaPill}>Trading day 18:00 to 17:00</span>
+          {selectedFeed ? <span className={styles.metaPill}>Feed <TickerLabel ticker={selectedFeed.symbol} /> / {selectedFeed.timeframe}</span> : null}
+        </div>
+      </header>
+
+      {availableFeedsError ? (
+        <div className={`${styles.callout} ${styles.error}`}>{availableFeedsError}</div>
+      ) : null}
+
+      {error ? <div className={`${styles.callout} ${styles.error}`}>{error}</div> : null}
+
+      <section className={styles.configSection}>
+        <div className={styles.sectionHeader}>
+          <span className={styles.sectionLabel}>Configuration</span>
+          <h2>Inputs</h2>
+          <p className={styles.sectionCopy}>
+            Pick a stored feed, choose the trading-date range, and define two New York session windows.
+            Windows must stay inside one 18:00-to-17:00 trading day on the session clock.
+          </p>
+        </div>
+
+        <div className={styles.configPanel}>
+          <div className={styles.controlsGrid}>
+            <label className={styles.field} htmlFor="sessions-symbol">
+              <span className={styles.fieldLabel}>Symbol</span>
+              <select
+                id="sessions-symbol"
+                className={styles.fieldInput}
+                value={symbol}
+                onChange={(event) => setSymbol(event.target.value)}
+                disabled={availableFeedsLoading || !availableSymbols.length}
+              >
+                {availableSymbols.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className={styles.field} htmlFor="sessions-timeframe">
+              <span className={styles.fieldLabel}>Feed Timeframe</span>
+              <select
+                id="sessions-timeframe"
+                className={styles.fieldInput}
+                value={timeframe}
+                onChange={(event) => setTimeframe(event.target.value)}
+                disabled={availableFeedsLoading || !availableTimeframes.length}
+              >
+                {availableTimeframes.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className={styles.field} htmlFor="sessions-start-date">
+              <span className={styles.fieldLabel}>Start Trading Date</span>
+              <input
+                id="sessions-start-date"
+                className={styles.fieldInput}
+                type="date"
+                value={startDate}
+                onChange={(event) => setStartDate(event.target.value)}
+              />
+            </label>
+
+            <label className={styles.field} htmlFor="sessions-end-date">
+              <span className={styles.fieldLabel}>End Trading Date</span>
+              <input
+                id="sessions-end-date"
+                className={styles.fieldInput}
+                type="date"
+                value={endDate}
+                onChange={(event) => setEndDate(event.target.value)}
+              />
+            </label>
+
+            <label className={styles.field} htmlFor="sessions-first-start">
+              <span className={styles.fieldLabel}>Window 1 Start</span>
+              <input
+                id="sessions-first-start"
+                className={styles.fieldInput}
+                type="time"
+                value={firstWindowStart}
+                onChange={(event) => setFirstWindowStart(event.target.value)}
+              />
+            </label>
+
+            <label className={styles.field} htmlFor="sessions-first-end">
+              <span className={styles.fieldLabel}>Window 1 End</span>
+              <input
+                id="sessions-first-end"
+                className={styles.fieldInput}
+                type="time"
+                value={firstWindowEnd}
+                onChange={(event) => setFirstWindowEnd(event.target.value)}
+              />
+            </label>
+
+            <label className={styles.field} htmlFor="sessions-second-start">
+              <span className={styles.fieldLabel}>Window 2 Start</span>
+              <input
+                id="sessions-second-start"
+                className={styles.fieldInput}
+                type="time"
+                value={secondWindowStart}
+                onChange={(event) => setSecondWindowStart(event.target.value)}
+              />
+            </label>
+
+            <label className={styles.field} htmlFor="sessions-second-end">
+              <span className={styles.fieldLabel}>Window 2 End</span>
+              <input
+                id="sessions-second-end"
+                className={styles.fieldInput}
+                type="time"
+                value={secondWindowEnd}
+                onChange={(event) => setSecondWindowEnd(event.target.value)}
+              />
+            </label>
+          </div>
+
+          <div className={styles.actionRow}>
+            <div className={styles.actionText}>
+              <span className={styles.sectionLabel}>Run</span>
+              <p className={styles.actionMeta}>
+                The page analyzes trading days, not raw calendar dates. Sunday 18:00 New York rolls into Monday,
+                and DST follows `America/New_York` automatically.
+              </p>
+            </div>
+
+            <div className={styles.buttonRow}>
+              <button
+                type="button"
+                onClick={run}
+                disabled={loading || availableFeedsLoading || !canRun}
+              >
+                {loading ? "Computing..." : "Run Sessions Study"}
+              </button>
+            </div>
+          </div>
+
+          {selectedFeed ? (
+            <div className={styles.callout}>
+              Loaded feed <strong><TickerLabel ticker={selectedFeed.symbol} /></strong> / <strong>{selectedFeed.timeframe}</strong> with{" "}
+              <strong>{formatCount(selectedFeed.bars)}</strong> bars from{" "}
+              <strong>{formatDateTime(selectedFeed.first_bar)}</strong> to{" "}
+              <strong>{formatDateTime(selectedFeed.last_bar)}</strong>.
+              {feedTradingRange ? (
+                <>
+                  {" "}
+                  Trading-date coverage is <strong>{formatTradingDate(feedTradingRange.start)}</strong> through{" "}
+                  <strong>{formatTradingDate(feedTradingRange.end)}</strong>.
+                </>
+              ) : null}
+            </div>
+          ) : null}
+
+          {invalidDateRange ? (
+            <div className={`${styles.callout} ${styles.warning}`}>
+              End trading date must be on or after the start trading date.
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      <section className={styles.resultsSection}>
+        <div className={styles.sectionHeader}>
+          <span className={styles.sectionLabel}>Results</span>
+          <h2>Session relationship stats</h2>
+          <p className={styles.sectionCopy}>
+            Summary hit rates come directly from the ported `zQuant` session-delta comparison math, with the
+            richer conditional breakdowns computed on the same aligned trading-day samples.
+          </p>
+        </div>
+
+        {data ? (
+          <>
+            <div className={styles.summaryGrid}>
+              {summaryCards.map((card) => (
+                <article key={card.label} className={styles.summaryCard}>
+                  <span className={styles.summaryLabel}>{card.label}</span>
+                  <strong className={styles.summaryValue}>{card.value}</strong>
+                </article>
+              ))}
+            </div>
+
+            <div className={styles.metaRow}>
+              <span className={styles.metaPill}>
+                Requested {formatTradingDate(data.requested_start_date)} to {formatTradingDate(data.requested_end_date)}
+              </span>
+              <span className={styles.metaPill}>Analyzed Bars {formatCount(data.total_bars)}</span>
+              <span className={styles.metaPill}>Window 1 {data.first_window.label}</span>
+              <span className={styles.metaPill}>Window 2 {data.second_window.label}</span>
+            </div>
+
+            <div className={styles.analysisGrid}>
+              <WindowStatCard title="Window 1" window={data.first_window_stats} />
+              <WindowStatCard title="Window 2" window={data.second_window_stats} />
+            </div>
+
+            <div className={styles.analysisGrid}>
+              <MagnitudeCard title="Same Direction" comparison={data.same_direction_comparison} />
+              <MagnitudeCard title="Opposite Direction" comparison={data.opposite_direction_comparison} />
+            </div>
+
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Window 1</th>
+                    <th>Window 2</th>
+                    <th>Count</th>
+                    <th>Rate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.directional_matrix.map((row) => (
+                    <tr key={`${row.first_direction}-${row.second_direction}`}>
+                      <td>
+                        <DirectionPill direction={row.first_direction} />
+                      </td>
+                      <td>
+                        <DirectionPill direction={row.second_direction} />
+                      </td>
+                      <td>{formatCount(row.count)}</td>
+                      <td>{formatRate(row.rate)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className={styles.analysisGrid}>
+              <ConditionalCard title="When Window 1 Is Bullish" breakdown={data.conditionals.first_bullish} />
+              <ConditionalCard title="When Window 1 Is Bearish" breakdown={data.conditionals.first_bearish} />
+            </div>
+          </>
+        ) : (
+          <div className={styles.emptyState}>
+            Pick two New York session windows and run the study to populate the comparison cards, matrix, and
+            conditional breakdowns.
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}

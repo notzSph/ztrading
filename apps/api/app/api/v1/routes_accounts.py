@@ -1,0 +1,101 @@
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session, selectinload
+
+from app.deps import get_current_user, get_db
+from app.libs.helpers.accounts import get_visible_accounts, normalize_account_name
+from app.libs.helpers.trade_overview import (
+    compute_trade_overview,
+    sanitize_overview_payload,
+)
+from app.libs.helpers.users import apply_trade_scope
+from app.models.account import Account
+from app.models.trade import Trade
+from app.models.user import User
+from app.schemas.account import AccountOverviewRead, AccountRead
+
+router = APIRouter(prefix="/accounts", tags=["accounts"])
+logger = logging.getLogger("api.accounts")
+
+
+@router.get("", response_model=list[AccountRead])
+def list_accounts(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[AccountRead]:
+    return get_visible_accounts(db, current_user=current_user)
+
+
+def _resolve_trade_account_name(trade: Trade) -> str | None:
+    if trade.account_ref is not None and trade.account_ref.name:
+        return normalize_account_name(trade.account_ref.name)
+    return normalize_account_name(getattr(trade, "account", None))
+
+
+@router.get("/{identifier}", response_model=AccountOverviewRead)
+def read_account_overview(
+    identifier: str,
+    user_id: int | None = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> AccountOverviewRead:
+    resolved_identifier = normalize_account_name(identifier)
+    if resolved_identifier is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+
+    scoped_trades_query = (
+        db.query(Trade)
+        .options(
+            selectinload(Trade.instrument),
+            selectinload(Trade.account_ref),
+        )
+    )
+    scoped_trades_query, scope = apply_trade_scope(
+        db,
+        scoped_trades_query,
+        current_user=current_user,
+        selected_user_id=user_id,
+    )
+    scoped_trades = scoped_trades_query.order_by(Trade.entry_time.asc()).all()
+
+    normalized_identifier = resolved_identifier.casefold()
+    matched_trades = []
+    for trade in scoped_trades:
+        trade_account = _resolve_trade_account_name(trade)
+        if trade_account is None or trade_account.casefold() != normalized_identifier:
+            continue
+        matched_trades.append(trade)
+
+    performance_summary: dict[str, object] = {}
+    equity_curve: list[dict[str, object]] = []
+
+    if matched_trades:
+        try:
+            performance_summary, equity_curve, _ = compute_trade_overview(
+                matched_trades,
+                include_timing=False,
+            )
+            resolved_identifier = _resolve_trade_account_name(matched_trades[0]) or resolved_identifier
+        except Exception:
+            logger.exception(
+                "Account overview compute failed current_user_id=%s identifier=%s scope_mode=%s active_organization_id=%s selected_user_id=%s",
+                current_user.id,
+                identifier,
+                scope.mode,
+                scope.active_organization_id,
+                scope.selected_user_id,
+            )
+            raise HTTPException(
+                status_code=500,
+                detail="Could not compute account overview",
+            )
+
+    return AccountOverviewRead(
+        requested_identifier=identifier,
+        resolved_identifier=resolved_identifier,
+        account=resolved_identifier,
+        total_trades=len(matched_trades),
+        performance_summary=sanitize_overview_payload(performance_summary),
+        equity_curve=sanitize_overview_payload(equity_curve),
+    )

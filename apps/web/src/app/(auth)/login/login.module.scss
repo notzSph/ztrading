@@ -1,0 +1,223 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.authPage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: clamp(1.5rem, 4vw, 4rem);
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: minmax(20rem, 0.9fr) minmax(22rem, 1fr);
+  width: min(72rem, 100%);
+  min-height: 38rem;
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var.$largeRadius + 0.6rem);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 18%),
+    var(--surface-1);
+  box-shadow: var(--shadow-panel);
+}
+
+.brandPanel,
+.formPanel {
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.brandPanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  background:
+    radial-gradient(circle at 12% 14%, var(--background-glow-primary), transparent 35%),
+    radial-gradient(circle at 90% 10%, var(--background-glow-secondary), transparent 30%),
+    linear-gradient(160deg, var(--surface-3) 0%, var(--surface-2) 55%, var(--surface-1) 100%);
+  border-right: 1px solid var(--panel-border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: fit-content;
+}
+
+.brand span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.brand small {
+  color: var(--text-muted);
+  font-size: var.$fsXS;
+  letter-spacing: 0.14rem;
+  text-transform: uppercase;
+}
+
+.brandMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 1rem;
+  background: var(--button-background);
+  color: var(--button-foreground);
+  font-weight: 800;
+  letter-spacing: 0.12rem;
+  box-shadow: var(--button-shadow);
+}
+
+.brandCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 28rem;
+}
+
+.brandCopy h1 {
+  font-size: clamp(2.5rem, 4vw, 4.75rem);
+  line-height: 0.96;
+}
+
+.brandCopy p:last-child,
+.formHeader p {
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.eyebrow {
+  color: var(--accent-strong);
+  font-size: var.$fsSmall;
+  font-weight: 700;
+  letter-spacing: 0.16rem;
+  text-transform: uppercase;
+}
+
+.metricsStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.metricsStrip span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.9rem;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$mediumRadius;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: var.$fsXS;
+}
+
+.metricsStrip strong {
+  color: var(--text-primary);
+  font-size: var.$fsMid;
+}
+
+.formPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  background: var(--surface-2);
+}
+
+.formHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.formHeader h2 {
+  margin: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.form input,
+.form select {
+  width: 100%;
+  height: 2.9rem;
+  margin-bottom: 0;
+}
+
+.form button {
+  margin-top: 0.6rem;
+}
+
+.buttonRow {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.secondaryButton {
+  background: var(--input-background);
+  color: var(--text-primary);
+  border-color: var(--input-border);
+  box-shadow: none;
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+}
+
+.linkRow span {
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--text-muted);
+}
+
+.linkRow a {
+  color: var(--accent-strong);
+}
+
+.notice,
+.error {
+  padding: 0.85rem 1rem;
+  border-radius: var.$smallRadius;
+  line-height: 1.45;
+}
+
+.notice {
+  color: var(--color-profit);
+  border: 1px solid color-mix(in srgb, var(--color-profit), transparent 72%);
+  background: color-mix(in srgb, var(--color-profit), transparent 90%);
+}
+
+.error {
+  color: var(--color-loss);
+  border: 1px solid color-mix(in srgb, var(--color-loss), transparent 72%);
+  background: color-mix(in srgb, var(--color-loss), transparent 90%);
+}
+
+@media only screen and (max-width: 900px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .brandPanel {
+    min-height: 24rem;
+    border-right: none;
+    border-bottom: 1px solid var(--panel-border);
+  }
+}

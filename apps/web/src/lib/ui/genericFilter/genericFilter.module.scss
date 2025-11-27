@@ -1,0 +1,46 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 10rem;
+}
+
+.fieldLabel {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+}
+
+.input,
+.select {
+  width: 100%;
+  height: auto;
+  min-height: 2.85rem;
+  margin-bottom: 0;
+  padding: 0.8rem 1rem;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, var(--input-background) 100%);
+}
+
+.checkboxField {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.85rem;
+  padding: 0.25rem 0;
+  color: var(--text-secondary);
+}
+
+.checkbox {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.checkboxLabel {
+  font-size: 0.9rem;
+}
