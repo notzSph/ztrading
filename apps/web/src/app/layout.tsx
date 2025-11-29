@@ -1,6 +1,17 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+
+/* Core Style */
+import "@/lib/styles/globals.scss";
+/* Width */
+import "@/lib/styles/width.scss";
+/* Colors */
+import "@/lib/styles/colors.scss";
+/* Flex */
+import "@/lib/styles/flex.scss";
+/* Margins & Paddings */
+import "@/lib/styles/margin-padding.scss";
+import LayoutListener from "./layoutListener";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

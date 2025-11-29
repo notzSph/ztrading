@@ -1,0 +1,48 @@
+// Border Radius
+$tinyRadius: 4px;
+$smallRadius: 8px;
+$mediumRadius: 15px;
+$largeRadius: 25px;
+$veryLargeRadius: 50px;
+$infiniteRadius: 10000px;
+
+// Colors
+$transparent: rgba(255, 255, 255, 0);
+
+$foreground: #cbd5e1;            // A light gray-blue for text
+$background: #1e293b;            // A dark blue-gray background
+$accent: #6366f1;               // A medium purple-blue accent
+$cardBackground: #08091fd6;     
+
+$black: black;
+$notBlack: rgb(38, 38, 38);
+
+$white: white;
+$notWhite: rgb(240, 240, 240);
+
+// Box Shadows
+$containerShadow: 0 0 16px 1px #3a2b62a1;
+
+// Font Weights
+$fw300: 320;
+$fw400: 471;
+$fw500: 524;
+$fw700: 720;
+
+// Font Sizes
+$fsMIN: 0.579rem;
+$fsXS: 0.694rem;
+$fsSmall: 0.833rem;
+$fsMid: 1rem;
+$fsLarge: 1.2rem;
+$fsXL: 1.44rem;
+$fsMAX: 1.728rem;
+
+// Margins & Paddings
+$microMargin: 2px;
+$tinyMargin: 4px;
+$smallMargin: 8px;
+$mediumMargin: 15px;
+$largeMargin: 25px;
+$veryLargeMargin: 50px;
+$maxMargin: 100px;

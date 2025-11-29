@@ -1,0 +1,9 @@
+@use '@/lib/styles/variables.scss' as var;
+
+.wrapper {
+    border-radius: var.$largeRadius;
+    min-height: 40%;
+    padding: var.$largeMargin;
+    background: radial-gradient(75% 150% at 50% -70%,  #33317d 20%, #0c1221db 100%);
+    box-shadow: 0 0 16px 1px #3a2b62a1;
+  }
