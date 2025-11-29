@@ -17,6 +17,10 @@ class User(Base):
     email = Column(String, unique=True, nullable=False, index=True)
     hashed_password = Column(String, nullable=False)
 
+    # Password reset
+    reset_token = Column(String, nullable=True, index=True)
+    reset_token_expires_at = Column(DateTime(timezone=True), nullable=True)
+
     # Metadata
     created_at = Column(
         DateTime(timezone=True),
