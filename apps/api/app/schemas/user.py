@@ -6,10 +6,11 @@ from pydantic import BaseModel, EmailStr
 class UserBase(BaseModel):
     username: str
     email: EmailStr
+    profile_pic: str | None = None   # 👈 added
 
 
 class UserCreate(UserBase):
-    password: str
+    password: str  # plain from client
 
 
 class UserRead(UserBase):

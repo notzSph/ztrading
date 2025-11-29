@@ -15,6 +15,7 @@ class User(Base):
     username = Column(String, unique=True, nullable=False, index=True)
     email = Column(String, unique=True, nullable=False, index=True)
     hashed_password = Column(String, nullable=False)
+    profile_pic = Column(String, nullable=True) 
 
     # Password reset
     reset_token = Column(String, nullable=True, index=True)

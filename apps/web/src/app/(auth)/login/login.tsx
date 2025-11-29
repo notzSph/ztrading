@@ -45,7 +45,7 @@ export default function LoginClient() {
     <main className="w-100 h-100 flex-center-all">
       <div className={`${styles.wrapper} w-60 f-row a-center j-between`}>
         <div className="w-50 f-column a-center j-between">
-          <Image src={"/public/vercel.svg"} alt="logo" width={300} height={50} />
+          <Image src={"/next.svg"} alt="logo" width={300} height={50} />
         </div>
         <div className="w-50 f-column a-start j-between">
           <h1 className="mb-5">Login</h1>

@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.deps import get_db
 from app.models import User
 from app.api.v1.routes_auth import router as auth_router
+from app.api.v1.routes_upload import router as upload_router 
 
 
 app = FastAPI(title="zTrading API")
@@ -54,4 +55,4 @@ def create_test_user(db: Session = Depends(get_db)):
 
 # Mount auth routes under /api/v1/auth/...
 app.include_router(auth_router, prefix="/api/v1/auth")
-
+app.include_router(upload_router, prefix="/api/v1")

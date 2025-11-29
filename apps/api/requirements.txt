@@ -8,6 +8,7 @@ psycopg2-binary
 pydantic
 pydantic[email]
 python-dotenv
+python-multipart
 
 pandas
 numpy

@@ -1,3 +1,4 @@
+from datetime import datetime
 from pydantic import BaseModel, EmailStr
 
 from app.schemas.user import UserRead
@@ -8,5 +9,16 @@ class LoginRequest(BaseModel):
     email: EmailStr | None = None
     password: str
 
+
 class LoginResponse(BaseModel):
     user: UserRead
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    user_id: int
+    token: str
+    new_password: str
