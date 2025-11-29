@@ -1,0 +1,119 @@
+from fastapi import APIRouter, Depends, HTTPException, Response, Request, status
+from sqlalchemy.orm import Session
+
+from app.core.security import (
+    hash_password,
+    verify_password,
+    create_session,
+    invalidate_session,
+)
+from app.deps import get_db, get_current_user, SESSION_COOKIE_NAME
+from app.models.user import User
+from app.schemas.user import UserCreate, UserRead
+from app.schemas.auth import LoginRequest, LoginResponse
+
+
+router = APIRouter(tags=["auth"])
+
+# 30 days
+COOKIE_MAX_AGE = 60 * 60 * 24 * 30
+
+
+@router.post("/register", response_model=UserRead)
+def register(
+    payload: UserCreate,
+    db: Session = Depends(get_db),
+) -> UserRead:
+    existing = (
+        db.query(User)
+        .filter(
+            (User.username == payload.username) | (User.email == payload.email)
+        )
+        .first()
+    )
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Username or email already in use",
+        )
+
+    user = User(
+        username=payload.username,
+        email=payload.email,
+        hashed_password=hash_password(payload.password),
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+
+    return user
+
+
+@router.post("/login", response_model=LoginResponse)
+def login(
+    payload: LoginRequest,
+    response: Response,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> LoginResponse:
+
+    if not payload.username and not payload.email:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="username or email is required",
+        )
+
+    query = db.query(User)
+    if payload.username:
+        query = query.filter(User.username == payload.username)
+    else:  # we already know email is not None here
+        query = query.filter(User.email == payload.email)
+
+    user = query.first()
+    if not user or not verify_password(payload.password, user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials",
+        )
+
+    user_agent = request.headers.get("user-agent")
+    ip_address = request.client.host if request.client else None
+
+    raw_token = create_session(db, user, user_agent, ip_address)
+
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=raw_token,
+        httponly=True,
+        secure=False,  # TODO: True in prod with HTTPS
+        samesite="lax",
+        max_age=COOKIE_MAX_AGE,
+        path="/",
+    )
+
+    return LoginResponse(user=user)
+
+
+@router.post("/logout")
+def logout(
+    response: Response,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> dict:
+    raw_token = request.cookies.get(SESSION_COOKIE_NAME)
+    if raw_token:
+        invalidate_session(db, raw_token)
+
+    response.delete_cookie(
+        key=SESSION_COOKIE_NAME,
+        path="/",
+    )
+
+    return {"message": "Logged out"}
+
+
+@router.get("/me", response_model=UserRead)
+def read_me(
+    current_user: User = Depends(get_current_user),
+) -> UserRead:
+    return current_user

@@ -1,31 +1,70 @@
-import secrets
+# apps/api/app/core/security.py
 import hashlib
-from datetime import datetime, timedelta
+import hmac
+import os
+import secrets
+from datetime import datetime, timedelta, timezone
 
-from passlib.context import CryptContext
+from sqlalchemy.orm import Session
 
 from app.models.user import User
 from app.models.session import UserSession
 
-from sqlalchemy.orm import Session
 
+# ---- Password hashing using scrypt (similar to your TS code) ----
 
-# --- Password hashing (bcrypt) ---
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+SCRYPT_N = 2**14  # CPU/memory cost
+SCRYPT_R = 8
+SCRYPT_P = 1
+SCRYPT_DKLEN = 64
+SALT_BYTES = 16
 
 
 def hash_password(password: str) -> str:
-    """Hash a plain password using bcrypt."""
-    return pwd_context.hash(password)
+    """
+    Hash a password using scrypt with a random salt.
+    Stored format: "<salt_hex>:<key_hex>"
+    """
+    salt = os.urandom(SALT_BYTES)
+    key = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt,
+        n=SCRYPT_N,
+        r=SCRYPT_R,
+        p=SCRYPT_P,
+        dklen=SCRYPT_DKLEN,
+    )
+    return f"{salt.hex()}:{key.hex()}"
 
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Verify a plain password against a bcrypt hash."""
-    return pwd_context.verify(plain_password, hashed_password)
+def verify_password(plain_password: str, stored: str) -> bool:
+    """
+    Verify a plain password against a stored scrypt hash.
+    stored is "<salt_hex>:<key_hex>".
+    """
+    try:
+        salt_hex, key_hex = stored.split(":")
+    except ValueError:
+        # malformed stored hash
+        return False
+
+    salt = bytes.fromhex(salt_hex)
+    expected_key = bytes.fromhex(key_hex)
+
+    new_key = hashlib.scrypt(
+        plain_password.encode("utf-8"),
+        salt=salt,
+        n=SCRYPT_N,
+        r=SCRYPT_R,
+        p=SCRYPT_P,
+        dklen=SCRYPT_DKLEN,
+    )
+
+    # constant-time compare to avoid timing attacks
+    return hmac.compare_digest(new_key, expected_key)
 
 
-# --- Session token helpers ---
+# ---- Session tokens (unchanged) ----
 
 SESSION_TOKEN_BYTES = 32
 SESSION_LIFETIME_HOURS = 720
@@ -37,7 +76,7 @@ def generate_session_token() -> str:
 
 
 def hash_token(raw_token: str) -> str:
-    """Hash a raw token with SHA-256, just like your TS hashToken()."""
+    """Hash a raw token with SHA-256 (for DB storage)."""
     return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
 
 
@@ -53,12 +92,10 @@ def create_session(
     - stores its hash in the DB
     - returns the raw token (to be set in a cookie)
     """
-    from app.models.session import UserSession
-
     raw_token = generate_session_token()
     token_hash = hash_token(raw_token)
 
-    expires_at = datetime.utcnow() + timedelta(hours=SESSION_LIFETIME_HOURS)
+    expires_at = datetime.now(timezone.utc) + timedelta(hours=SESSION_LIFETIME_HOURS)
 
     session = UserSession(
         session_token=token_hash,
@@ -78,8 +115,6 @@ def invalidate_session(db: Session, raw_token: str) -> None:
     """
     Delete a session from DB given the raw token.
     """
-    from app.models.session import UserSession
-
     token_hash = hash_token(raw_token)
     session = db.query(UserSession).filter_by(session_token=token_hash).first()
     if session:

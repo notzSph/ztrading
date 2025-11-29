@@ -6,9 +6,8 @@ alembic
 psycopg2-binary
 
 pydantic
+pydantic[email]
 python-dotenv
-
-passlib[bcrypt]
 
 pandas
 numpy
