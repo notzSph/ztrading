@@ -1,0 +1,24 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.content {
+  width: 85%;
+  max-width: calc(100vw - 200px) !important;
+  min-width: calc(100vw - 250px) !important;
+}
+.contentWrapper {  
+  border-radius: var.$largeRadius 0 0 var.$largeRadius;
+  background-color: var.$cardBackground;
+  box-shadow: var.$containerShadow;
+}
+.sidebar {
+  width: 15%;
+  max-width: 250px !important;
+  min-width: 200px !important;
+}
+
+
+.topbar {
+height: 100px;
+max-height: 150px;
+height: 100px;
+}

@@ -1,0 +1,73 @@
+// _stats-card.scss
+
+.card {
+    position: relative;
+    width: 90%;
+    padding: 2rem;
+    background: #0b0c10;        // Darker, high-contrast base
+    border: 1px solid #00fff0;  // Bright cyan accent border
+    border-radius: 1rem;
+    box-shadow: 0 0 15px rgba(0, 255, 240, 0.5);
+    overflow: hidden;
+  
+    &Header {
+      h2 {
+        font-size: 1.5rem;
+        text-align: center;
+        letter-spacing: 1px;
+        margin-bottom: 1.5rem;
+        color: #00fff0;           // Neon cyan text
+        text-shadow: 0 0 6px rgba(0, 255, 240, 0.7);
+      }
+    }
+  
+    .statsGrid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+  
+      .stat {
+        padding: 1rem;
+        border-radius: 0.75rem;
+  
+        &:hover {
+          transform: translateY(-3px);
+        }
+  
+        .statValue {
+          font-size: 1.75rem;
+          font-weight: 600;
+          color: #00fff0;
+          margin-bottom: 0.5rem;
+          text-shadow: 0 0 4px rgba(0, 255, 240, 0.6);
+        }
+        
+        .statTitle {
+          font-size: 0.875rem;
+          color: #a0a0b0;
+          letter-spacing: 0.5px;
+          text-transform: uppercase;
+        }
+      }
+    }
+  }
+  
+  .longChip {
+    padding: 8px 25px;
+    border-radius: 10000px;
+    background-color: #101034d9;
+    box-shadow: 0 0 4px rgba(0, 255, 240, 0.6);
+  }
+  .shortChip {
+    padding: 8px 25px;
+    border-radius: 10000px;
+    background-color: #101034d9;
+    box-shadow: 0 0 4px rgba(238, 0, 255, 0.6);
+  }
+
+  .profit {
+    color : #00ffb3;
+  }
+  .loss {
+    color : #ff00ea;
+  }

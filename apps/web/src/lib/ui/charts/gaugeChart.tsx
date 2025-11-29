@@ -1,0 +1,124 @@
+// components/Gauge.tsx
+"use client";
+
+import React from "react";
+import { ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
+
+interface GaugeProps {
+  value: number;
+  title?: string;
+  min?: number;
+  max?: number;
+  size?: number;
+}
+
+export default function Gauge({
+  value,
+  title = "",
+  min = 0,
+  max = 100,
+  size = 250,
+}: GaugeProps) {
+  // Clamp value between min and max
+  const normalized = Math.min(Math.max(value, min), max);
+  const percent = (normalized - min) / (max - min);
+  const angle = 180 * (1 - percent);
+
+  const data = [{ value: normalized }, { value: max - normalized }];
+
+  // Center coordinates and radii
+  const cx = size / 2;
+  const cy = size / 2;
+  const innerR = size * 0.35;
+  const outerR = size * 0.45;
+
+  // Offsets to position chart within container
+  const offsetX = 50;
+  const offsetY = 25;
+
+  
+  
+  // Calculate where arrow should pivot: bottom of the gauge arc
+  const pivotX = cx + offsetX;
+  const pivotY = cy + offsetY + 30; // shift down 20px to the base
+  
+  // Pre-calculate arrow geometry
+  const rad = (angle * Math.PI) / 180;
+  const arrowHeadSize = 8; // size of arrow head in px
+  const arrowTailLength = innerR * 0.1; // how far back the tail starts
+  
+  // Unit direction vector for the arrow
+  const ux = Math.cos(rad);
+  const uy = -Math.sin(rad);
+  // Perpendicular vector for head width
+  const perpX = -uy;
+  const perpY = ux;
+  
+  // Tip of the arrow
+  const tipX = pivotX + ux * innerR;
+  const tipY = pivotY + uy * innerR;
+  // Base of arrow head, where tail meets head
+  const baseX = pivotX + ux * arrowTailLength;
+  const baseY = pivotY + uy * arrowTailLength;
+  
+  // Triangle points for arrow head
+  const p1 = `${tipX},${tipY}`;
+  const p2 = `${baseX + perpX * arrowHeadSize},${baseY + perpY * arrowHeadSize}`;
+  const p3 = `${baseX - perpX * arrowHeadSize},${baseY - perpY * arrowHeadSize}`;
+  
+  const arrowPath = `M${p2} L${p1} L${p3} A${arrowHeadSize} ${arrowHeadSize} 0 0 0 ${p2}`;
+  
+  const fill = percent > 0.5 ? "#00d5b8" : "#ff00a3";
+
+
+
+  return (
+    <div
+      style={{
+        minWidth: 300,
+        minHeight: 250,
+        width: size + 100,
+        height: size + 50,
+      }}
+    >
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <text
+            x={cx + offsetX}
+            y={cy - offsetY - 70}
+            textAnchor="middle"
+            fontSize={24}
+            fill="#ffffff"
+          >
+            {title}
+          </text>
+          <Pie
+            startAngle={180}
+            endAngle={0}
+            data={data}
+            innerRadius={innerR}
+            outerRadius={outerR}
+            dataKey="value"
+            cx={cx + offsetX}
+            cy={cy + offsetY + 20}
+          >
+            <Cell fill={fill} stroke="none" />
+            <Cell fill="#ddd" stroke="none" />
+          </Pie>
+          {/* Center value text using native SVG text element */}
+          <text
+            x={cx + offsetX}
+            y={cy + offsetY + 70}
+            textAnchor="middle"
+            fontSize={24}
+            fill="#ffffff"
+          >
+            {normalized.toFixed(2)}
+          </text>
+          {/* Needle line */}
+          <path d={arrowPath} fill={fill} stroke="none" />;
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

@@ -1,0 +1,15 @@
+@use '@/lib/styles/variables' as var;
+
+.chartWrapper {
+    
+    /* ensure the inner Recharts container fills this box */
+    & > :global(.recharts-responsive-container) {
+      width: 100% !important;
+      height: 100% !important;
+    }
+  }
+  
+.hasBg{
+  box-shadow: var.$defaultShadow;
+  background: radial-gradient(200% 100% at 50% 0%, #0f1016 20%, #171a29 40%, #262751 60%, #252364 80%, #110f2c 100%);
+  }

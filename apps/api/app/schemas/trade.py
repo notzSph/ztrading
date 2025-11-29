@@ -1,7 +1,8 @@
+# apps/api/app/schemas/trade.py
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from app.models.trade import TradeType  # reuse your enum
 
@@ -11,7 +12,7 @@ class TradeBase(BaseModel):
     id: str
 
     account: str
-    market: str
+    market: str  
     ticker: str
 
     instrument_id: int | None = None
@@ -21,7 +22,7 @@ class TradeBase(BaseModel):
     exit_time: datetime
     exit_price: Decimal
 
-    type: TradeType  # "Long" / "Short"
+    type: TradeType 
 
     quantity: Decimal
     fees: Decimal | None = None
@@ -31,11 +32,13 @@ class TradeBase(BaseModel):
     net_pnl: Decimal | None = None
     cumulative_pnl: Decimal | None = None
 
+    model_config = ConfigDict(from_attributes=True)
+
 
 class TradeCreate(TradeBase):
     """
-    We don’t expose user_id here – we’ll set trade.user_id from the
-    authenticated user in the route (current_user).
+    For future manual creation endpoints if you want them.
+    We don't expose user_id here; the route sets it from current_user.
     """
     pass
 
@@ -44,5 +47,13 @@ class TradeRead(TradeBase):
     pk: int          # internal DB primary key
     user_id: int
 
-    class Config:
-        from_attributes = True
+    # model_config inherited from TradeBase is enough,
+    # but you could override here if you want different behaviour.
+
+
+class TradeCsvImport(BaseModel):
+    """
+    Payload for the CSV import endpoint.
+    """
+    csv_data: str
+    std_ticker: bool = True
