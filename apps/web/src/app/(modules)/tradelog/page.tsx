@@ -4,5 +4,5 @@ import TradelogClient from "./tradelog";
 
 export default function TradelogComponent() {
 
-  return  <TradelogClient/> ;
+  return <GenericLayout ContentComponent={() =>  <TradelogClient/>} />;
 }

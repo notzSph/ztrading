@@ -7,6 +7,7 @@ from app.models import User
 from app.api.v1.routes_auth import router as auth_router
 from app.api.v1.routes_upload import router as upload_router 
 from app.api.v1.routes_trades import router as trades_router 
+from app.api.v1.routes_ohlc import router as ohlc_router
 
 
 app = FastAPI(title="zTrading API")
@@ -58,3 +59,4 @@ def create_test_user(db: Session = Depends(get_db)):
 app.include_router(auth_router, prefix="/api/v1/auth")
 app.include_router(upload_router, prefix="/api/v1")
 app.include_router(trades_router, prefix="/api/v1")
+app.include_router(ohlc_router, prefix="/api/v1")

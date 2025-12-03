@@ -5,11 +5,17 @@
   max-width: calc(100vw - 200px) !important;
   min-width: calc(100vw - 250px) !important;
 }
-.contentWrapper {  
+
+.contentWrapper {
+  flex: 1 1 auto;         // take the rest of the vertical space
+  min-height: 0;          // allow children to use 100% height inside
+  overflow: auto;         // if you want scroll here instead of .wrapper
+
   border-radius: var.$largeRadius 0 0 var.$largeRadius;
   background-color: var.$cardBackground;
   box-shadow: var.$containerShadow;
 }
+
 .sidebar {
   width: 15%;
   max-width: 250px !important;

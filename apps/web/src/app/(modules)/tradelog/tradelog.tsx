@@ -10,6 +10,36 @@ import TradeTile from "@/lib/ui/tradeTile/tradeTile";
 
 type Mode = "loading" | "upload" | "list" | "chart";
 
+const mapApiTradeToTradeProps = (r: any): TradeProps => {
+  const entryDate = new Date(r.entry_time);
+  const exitDate = new Date(r.exit_time);
+
+  const entryUnix = Math.floor(entryDate.getTime() / 1000);
+  const exitUnix = Math.floor(exitDate.getTime() / 1000);
+
+  return {
+    id: r.id,
+    account: r.account,
+    market: r.market,
+    ticker: r.ticker,
+    type: r.type,
+
+    entryTime: entryDate,
+    exitTime: exitDate,
+    entryUnix,
+    exitUnix,
+
+    entryPrice: Number(r.entry_price),
+    exitPrice: Number(r.exit_price),
+    qty: Number(r.quantity),
+    fees: Number(r.fees ?? 0),
+    swap: Number(r.swap ?? 0),
+    grossPnl: Number(r.gross_pnl ?? 0),
+    netPnl: Number(r.net_pnl ?? 0),
+    cumulativePnl: Number(r.cumulative_pnl ?? 0),
+  };
+};
+
 export default function TradelogClient() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -22,8 +52,13 @@ export default function TradelogClient() {
 
   const uploadWrapperClass = `w-100 h-100 f-column`;
   const tradesWrapperClass = `w-100 px-4`;
-  const chartWrapperClass = `w-100 h-100 relative`;
+  const chartWrapperClass = `w-100 h-100 f-column`;
 
+  const wrapperClass = `w-100 h-100 f-row a-center py-5`;
+  const infoWrapper = `w-30`;
+  const statsWrapper = `w-60 f-row j-start a-center j-between pr-5`;
+  const statsClass = `w-15 px-3 j-start`;
+  const typeClass = `w-25 flex-center-all $`;
   // -----------------------
   // 1) On mount → check if user already has trades
   // -----------------------
@@ -56,23 +91,7 @@ export default function TradelogClient() {
           return;
         }
 
-        const mapped: TradeProps[] = raw.map((r) => ({
-          id: r.id,
-          account: r.account,
-          market: r.market,
-          ticker: r.ticker,
-          type: r.type,
-          entryTime: r.entry_time,
-          exitTime: r.exit_time,
-          entryPrice: r.entry_price,
-          exitPrice: r.exit_price,
-          qty: r.quantity,
-          fees: r.fees,
-          swap: r.swap,
-          grossPnl: r.gross_pnl,
-          netPnl: r.net_pnl,
-          cumulativePnl: r.cumulative_pnl,
-        }));
+        const mapped: TradeProps[] = raw.map(mapApiTradeToTradeProps);
 
         setTrades(mapped);
         setMode("list");
@@ -135,23 +154,7 @@ export default function TradelogClient() {
 
       const raw: any[] = await res.json();
 
-      const mapped: TradeProps[] = raw.map((r) => ({
-        id: r.id,
-        account: r.account,
-        market: r.market,
-        ticker: r.ticker,
-        type: r.type,
-        entryTime: r.entry_time,
-        exitTime: r.exit_time,
-        entryPrice: r.entry_price,
-        exitPrice: r.exit_price,
-        qty: r.quantity,
-        fees: r.fees,
-        swap: r.swap,
-        grossPnl: r.gross_pnl,
-        netPnl: r.net_pnl,
-        cumulativePnl: r.cumulative_pnl,
-      }));
+      const mapped: TradeProps[] = raw.map(mapApiTradeToTradeProps);
 
       setTrades(mapped);
       setMode("list");
@@ -219,12 +222,47 @@ export default function TradelogClient() {
     if (!selected) {
       return (
         <div className={tradesWrapperClass}>
-          <div className="mt-5 mb-4 flex j-between a-center">
-            <button onClick={() => setMode("upload")}>
-              ⟵ Import from CSV
+          <div className="mt-5 mb-4 f-row a-center">
+            <h2 className="mt-2 mb-3">Tradelog</h2>
+            <button className="ml-5" onClick={() => setMode("upload")}>
+              Import from CSV
             </button>
           </div>
-          <h2 className="mt-2 mb-3">Your trades</h2>
+          <div className={wrapperClass}>
+            <div className={infoWrapper}>
+              <b>Ticker @ Entry Time</b>
+            </div>
+
+            <div className={statsWrapper}>
+              <p className={statsClass}>
+                <b>Market</b>
+              </p>
+              <p className={statsClass}>
+                <b>Account</b>
+              </p>
+              <p className={statsClass}>
+                <b>Type</b>
+              </p>
+
+              {/* 2 decimals */}
+              <p className={statsClass}>
+                <b>Qty</b>
+              </p>
+              <p className={statsClass}>
+                <b>Gross Pnl</b>
+              </p>
+              <p className={statsClass}>
+                <b>Fees</b>
+              </p>
+              <p className={`${statsClass}`}>
+                <b>Net Pnl</b>
+              </p>
+
+              <p className={statsClass}>
+                <b>Aggregate Pnl</b>
+              </p>
+            </div>
+          </div>
           {error && <p style={{ color: "red", marginTop: 12 }}>{error}</p>}
           {trades.map((t) => (
             <TradeTile
@@ -254,12 +292,9 @@ export default function TradelogClient() {
         >
           ⟵ Back to list
         </button>
-        <GenericOhlcChart
-          trades={[selected]}
-          ticker={selected.ticker}
-          start={selected.entryTime.toString()}
-          end={selected.exitTime.toString()}
-        />
+        <div style={{ flex: 1, minHeight: 0 }}>
+          <GenericOhlcChart trades={[selected]} ticker={selected.ticker} />
+        </div>
       </div>
     );
   }

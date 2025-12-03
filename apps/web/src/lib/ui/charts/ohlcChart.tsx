@@ -1,4 +1,5 @@
 "use client";
+
 import React, { useRef, useEffect } from "react";
 import {
   CandlestickData,
@@ -13,18 +14,20 @@ import {
   Time,
 } from "lightweight-charts";
 
+// ---- Types ----
 
-
-
-// Convert entryTime && exitTime to Unix
 export interface TradeProps {
   id: string | number;
   account: string;
   market: string;
   ticker: string;
   type: string;
-  entryTime: Time;
-  exitTime: Time;
+
+  entryTime: Date;
+  exitTime: Date;
+  entryUnix: number; // unix seconds
+  exitUnix: number; // unix seconds
+
   entryPrice: number;
   exitPrice: number;
   qty: number;
@@ -35,61 +38,99 @@ export interface TradeProps {
   cumulativePnl: number;
 }
 
-interface OhlcProps {
-  time: number
-  ;
+export type TradesData = TradeProps[];
+
+interface OhlcTvBar {
+  time: number; // unix seconds from backend (/api/v1/ohlc)
   open: number;
   high: number;
   low: number;
   close: number;
 }
 
-export type TradesData = TradeProps[]
-type OhlcData = any;
-
 interface OhlcChartProps {
-  trades: TradesData;
-  ticker?: string;
-  start?: string;
-  end?: string;
+  trades: TradesData; // usually [selectedTrade]
+  ticker: string;
+  timeframe?: string; // default "5m"
 }
 
-export default function GenericOhlcChart({trades, ticker, start, end}: OhlcChartProps) {
+/**
+ * Floor a unix timestamp (seconds) to the bar open for a given timeframe.
+ * Examples with timeframe "5m":
+ *   10:02:45 -> 10:00:00
+ *   10:04:59 -> 10:00:00
+ *   10:07:01 -> 10:05:00
+ */
+function snapUnixToTimeframe(unixSec: number, timeframe: string): number {
+  const match = timeframe.match(/^(\d+)([mhd])$/i);
+  if (!match) return unixSec; // if malformed timeframe, don't change anything
+
+  const value = parseInt(match[1], 10);
+  const unit = match[2].toLowerCase();
+
+  let secondsPerBar: number;
+  if (unit === "m") {
+    secondsPerBar = value * 60;
+  } else if (unit === "h") {
+    secondsPerBar = value * 60 * 60;
+  } else if (unit === "d") {
+    secondsPerBar = value * 24 * 60 * 60;
+  } else {
+    return unixSec;
+  }
+
+  return Math.floor(unixSec / secondsPerBar) * secondsPerBar;
+}
+
+export default function GenericOhlcChart({
+  trades,
+  ticker,
+  timeframe = "5m",
+}: OhlcChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+    if (!trades || trades.length === 0) return;
 
-    // Initialize chart
-    const chartOptions = {
+    // Use the first trade as window anchor
+    const trade = trades[0];
+    const entryUnixRaw = trade.entryUnix;
+    const exitUnixRaw = trade.exitUnix;
+
+    // Snap window edges to bar-opens
+    const snappedEntryUnix = snapUnixToTimeframe(entryUnixRaw, timeframe);
+    const snappedExitUnix = snapUnixToTimeframe(exitUnixRaw, timeframe);
+
+    const rect = container.getBoundingClientRect();
+    const width =
+      rect.width || container.clientWidth || container.offsetWidth || 800;
+    const height = rect.height || container.clientHeight || 400;
+
+    // ---- Chart init ----
+    const chart = createChart(container, {
       layout: {
         textColor: "#555",
         background: { type: ColorType.Solid, color: "#eee0d5" },
-        attributionLogo: false,
-        
-    },
-    width: container.clientWidth,
-    height: container.clientHeight,
-    grid: {
-        vertLines: {
-            visible: false
-        },
-        horzLines: {
-            visible: false
-        },
-    },
-    crosshair: {
-        mode: CrosshairMode.Normal
-    },
-    timeScale: {
+      },
+      width,
+      height,
+      grid: {
+        vertLines: { visible: false },
+        horzLines: { visible: false },
+      },
+      crosshair: {
+        mode: CrosshairMode.Normal,
+      },
+      timeScale: {
         timeVisible: true,
-    } 
-};
-const chart = createChart(container, chartOptions);
+      },
+    });
 
-const candlestickSeries = chart.addSeries(CandlestickSeries, {
-    borderVisible: true,
+    // ---- Candlestick series from DB OHLC ----
+    const candlestickSeries = chart.addSeries(CandlestickSeries, {
+      borderVisible: true,
       priceLineVisible: false,
       upColor: "#67b969",
       downColor: "#434651",
@@ -100,72 +141,96 @@ const candlestickSeries = chart.addSeries(CandlestickSeries, {
     });
 
     (async () => {
-      const res = await fetch(`http://localhost:8050/api/ohlc?ticker=${ticker}&entry_time=${start}&exit_time=${end}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data: OhlcData = await res.json();
-      candlestickSeries.setData(data);
-    })();
-
-
-
-
-        // Plot entry (circle) and exit (square) markers
-        const markers = trades.flatMap(trade => [
-          {
-              time: trade.entryTime,
-              position: 'belowBar' as const,
-              color: '#f68410',
-              shape: 'circle' as const,
-              text: 'Entry',
-              price: trade.exitPrice,
-          },
-          {
-              time: trade.exitTime,
-              position: 'aboveBar' as const,
-              color: '#f68410',
-              shape: 'square' as const,
-              text: 'Exit',
-              price: trade.entryPrice,
-          },
-      ]);
-      createSeriesMarkers(candlestickSeries, markers as SeriesMarker<Time>[]);
-
-      trades.forEach(trade => {
-        const lineSeries = chart.addSeries(LineSeries, {
-          color: '#3c3c3c',
-          lineStyle: LineStyle.Dotted,   // ← dotted
-          lineWidth: 1,
-          crosshairMarkerVisible: false, // no extra dot on hover
-          priceLineVisible: false, // no extra dot on hover
-          lastValueVisible: false, // no extra dot on hover
-        });
-        lineSeries.setData([
-          { time: trade.entryTime, value: trade.entryPrice },
-          { time: trade.exitTime,  value: trade.exitPrice },
-        ]);
+      const params = new URLSearchParams({
+        ticker,
+        // use snapped window for the OHLC query as well
+        entry_time: String(snappedEntryUnix),
+        exit_time: String(snappedExitUnix),
+        timeframe,
       });
 
-    // Fit content
+      const res = await fetch(
+        `http://localhost:8000/api/v1/ohlc?${params.toString()}`,
+        { credentials: "include" }
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data: OhlcTvBar[] = await res.json();
+
+      const tvData: CandlestickData[] = data.map((bar) => ({
+        time: bar.time as Time,
+        open: bar.open,
+        high: bar.high,
+        low: bar.low,
+        close: bar.close,
+      }));
+
+      candlestickSeries.setData(tvData);
+    })().catch((err) => console.error("OHLC fetch error:", err));
+
+    // ---- Markers from trades (snapped to bar open) ----
+    const markers: SeriesMarker<Time>[] = trades.flatMap((t) => {
+      const snappedEntry = snapUnixToTimeframe(t.entryUnix, timeframe);
+      const snappedExit = snapUnixToTimeframe(t.exitUnix, timeframe);
+
+      return [
+        {
+          time: snappedEntry as Time,
+          position: "belowBar",
+          color: "#f68410",
+          shape: "circle",
+          text: "Entry",
+          price: t.entryPrice,
+        },
+        {
+          time: snappedExit as Time,
+          position: "aboveBar",
+          color: "#f68410",
+          shape: "square",
+          text: "Exit",
+          price: t.exitPrice,
+        },
+      ];
+    });
+
+    createSeriesMarkers(candlestickSeries, markers);
+
+    // ---- Position line(s) from trades (also snapped) ----
+    trades.forEach((t) => {
+      const snappedEntry = snapUnixToTimeframe(t.entryUnix, timeframe);
+      const snappedExit = snapUnixToTimeframe(t.exitUnix, timeframe);
+
+      if (snappedEntry !== snappedExit) {
+        const lineSeries = chart.addSeries(LineSeries, {
+          color: "#3c3c3c",
+          lineStyle: LineStyle.Dotted,
+          lineWidth: 1,
+          crosshairMarkerVisible: false,
+          priceLineVisible: false,
+          lastValueVisible: false,
+        });
+
+        lineSeries.setData([
+          { time: snappedEntry as Time, value: t.entryPrice },
+          { time: snappedExit as Time, value: t.exitPrice },
+        ]);
+      }
+    });
+
     chart.timeScale().fitContent();
 
-    // Handle resize
     const handleResize = () => {
-      if (chart && containerRef.current) {
-        chart.applyOptions({
-          width: containerRef.current.clientWidth,
-        });
-      }
+      if (!containerRef.current) return;
+      const { width, height } = containerRef.current.getBoundingClientRect();
+      chart.applyOptions({ width, height });
     };
+
     window.addEventListener("resize", handleResize);
 
-    // Cleanup
     return () => {
       window.removeEventListener("resize", handleResize);
-      chart?.remove();
+      chart.remove();
     };
-  }, []);
-
-  
+  }, [trades, ticker, timeframe]);
 
   return <div ref={containerRef} style={{ width: "100%", height: "100%" }} />;
 }

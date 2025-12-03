@@ -1,0 +1,122 @@
+import { FaBuilding, FaChartLine, FaClipboardList, FaExchangeAlt, FaFileAlt, FaUser } from "react-icons/fa";
+import { FilterDefinition, FilterOption, Keys, SidebarItemDefinition } from "./types.utils";
+
+export type MetricCategory = {
+  /** card title */
+  title: string;
+  /** which stat‐keys to show as cards */
+  keys: string[];
+  /** how to render the chart area for each card */
+  chartType: "line" | "bar" | "gauge" | "radial";
+};
+
+export const METRIC_CATEGORIES: MetricCategory[] = [
+  {
+    title: "Trades Overview",
+    keys: ["Won Trades", "Lost Trades", "Total Trades", "Win Rate (%)"],
+    chartType: "bar",
+  },
+  {
+    title: "P&L Stats",
+    keys: ["Gross PnL","Fees", "Swap", "Net PnL"],
+    chartType: "line",
+  },
+  {
+    title: "Trade Stats",
+    keys: ["Avg Win", "Max Win", "Avg Loss", "Max Loss"],
+    chartType: "gauge",
+  },
+  {
+    title: "Strategy Stats",
+    keys: [
+      "Profit Factor",
+      "Expectancy",
+      "Ulcer Index",
+      "Recovery Factor",
+    ],
+    chartType: "gauge",
+  },
+  {
+    title: "Drawdown Stats",
+    keys: [
+      "Max Drawdown",
+      "Average Drawdown",
+      "Drawdown Duration",
+    ],
+    chartType: "radial",
+  },
+  {
+    title: "Distributions Stats",
+    keys: ["Mean", "Std", "25%", "Median", "75%"],
+    chartType: "bar",
+  },
+  {
+    title: "Returns Metrics",
+    keys: [
+      "Sharpe Ratio",
+      "Sortino Ratio",
+      "Calmar Ratio",
+      "Sterling Ratio",
+      "Omega Ratio",
+    ],
+    chartType: "gauge",
+  },
+];
+
+
+export const sidebarItems: SidebarItemDefinition[] = [
+  {
+    label: "Dev",
+    href: "/dev",
+    Icon: FaBuilding,
+  },
+  {
+    label: "Tradelog",
+    href: "/tradelog",
+    Icon: FaExchangeAlt,
+  },
+  {
+    label: "Analytics",
+    href: "/analytics",
+    Icon: FaChartLine,
+  },
+  {
+    label: "Risk Metrics",
+    href: "/risk",
+    Icon: FaClipboardList,
+  },
+  {
+    label: "Daily Metrics",
+    href: "/daily",
+    Icon: FaFileAlt,
+  },
+  {
+    label: "Audit Logs",
+    href: "/audit-logs",
+    Icon: FaUser,
+  },
+];
+
+export const columnOptions: FilterOption[] = [
+  { id: "account", label: "Account" },
+  { id: "market", label: "Market" },
+  { id: "ticker", label: "Ticker" },
+  { id: "hour", label: "Hour" },
+  { id: "session", label: "Session" },
+  { id: "quantity", label: "Quantity" },
+];
+
+export const filterDefinitions: FilterDefinition<Keys>[] = [
+  {
+    type: "select",
+    key: "by",
+    placeholder: "Group by…",
+    options: columnOptions,
+  },
+  {
+    type: "checkbox",
+    key: "compact",
+    label: "Compact mode",
+  },
+];
+

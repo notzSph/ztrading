@@ -22,3 +22,15 @@ class OHLCRead(OHLCBase):
 
     class Config:
         from_attributes = True
+
+class OHLCTV(BaseModel):
+    time: int   # Unix seconds
+    open: float
+    high: float
+    low: float
+    close: float
+
+class OhlcCsvImport(BaseModel):
+    symbol: str                 # e.g. "EURUSD"
+    timeframe: str = "5m"       # "5m", "1h", etc.
+    csv_data: str     

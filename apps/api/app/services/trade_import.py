@@ -54,7 +54,7 @@ def get_asset_class(ticker: str) -> str:
     return "Unknown"
 
 
-def standardize_trades_from_csv_text(
+def standardize_trades_from_csv(
     csv_text: str,
     std_ticker: bool = True,
 ) -> pd.DataFrame:
