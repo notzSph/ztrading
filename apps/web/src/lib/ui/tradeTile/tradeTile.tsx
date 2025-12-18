@@ -19,7 +19,7 @@ export default function TradeTile({
   label,
   onClick,
 }: TradeTileProps) {
-  const wrapperClass = `w-100 h-100 f-row j-between a-center py-5`;
+  const wrapperClass = `w-100 f-row j-between a-center py-5`;
   const infoWrapper = `w-30`;
   const statsWrapper = `w-60 f-row a-center j-between pr-5`;
   const buttonWrapperClass = `w-10 j-end`;
@@ -39,6 +39,7 @@ export default function TradeTile({
 
 
   return (
+    <>
     <div className={wrapperClass}>
       <div className={infoWrapper}>
         {trade.ticker} @ {entryDate.toLocaleString()}
@@ -62,5 +63,7 @@ export default function TradeTile({
         <button onClick={onClick}>{label}</button>
       </div>
     </div>
+    <div className={styles.divider} />
+    </>
   );
 }
