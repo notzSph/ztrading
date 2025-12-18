@@ -18,7 +18,7 @@ body {
     max-width: 100vw;
     max-height: 100vh;
     overflow-x: hidden;
-    background: #070715d9;
+    background: #060215d9;
 }
 html,
 body,
@@ -126,7 +126,7 @@ button {
 }
 
 .absolute {
-    position: absolute;
+    position: absolute !important;
 }
 
 .fixed {

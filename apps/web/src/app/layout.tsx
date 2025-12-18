@@ -11,6 +11,10 @@ import "@/lib/styles/colors.scss";
 import "@/lib/styles/flex.scss";
 /* Margins & Paddings */
 import "@/lib/styles/margin-padding.scss";
+/* Display */
+import "@/lib/styles/display.scss";
+/* Min Width */
+import "@/lib/styles/min-width.scss";
 import LayoutListener from "./layoutListener";
 
 const geistSans = Geist({
