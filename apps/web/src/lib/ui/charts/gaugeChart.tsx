@@ -45,7 +45,7 @@ export default function Gauge({
   // Pre-calculate arrow geometry
   const rad = (angle * Math.PI) / 180;
   const arrowHeadSize = 8; // size of arrow head in px
-  const arrowTailLength = innerR * 0.1; // how far back the tail starts
+  const arrowTailLength = innerR * 0.2; // how far back the tail starts
   
   // Unit direction vector for the arrow
   const ux = Math.cos(rad);
@@ -62,7 +62,7 @@ export default function Gauge({
   const baseY = pivotY + uy * arrowTailLength;
   
   // Triangle points for arrow head
-  const p1 = `${tipX},${tipY}`;
+  const p1 = `${tipX+6},${tipY}`;
   const p2 = `${baseX + perpX * arrowHeadSize},${baseY + perpY * arrowHeadSize}`;
   const p3 = `${baseX - perpX * arrowHeadSize},${baseY - perpY * arrowHeadSize}`;
   
