@@ -1,0 +1,87 @@
+@use '@/lib/styles/variables.scss' as var;
+
+.container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* Summary inside each tile */
+.summary {
+
+  font-size: 12px;
+  line-height: 1.2;
+  margin-top: 0.5rem;
+}
+.count {
+  font-weight: 500;
+}
+.pnl {
+  font-weight: 600;
+}
+
+/* Dim out days from other months */
+.otherMonth {
+  opacity: 0.3;
+}
+
+.error {
+  color: red;
+  margin-bottom: 1rem;
+}
+
+:global(.react-calendar) {
+  width:100% !important;
+  max-width:100% !important;
+  min-width:100% !important;
+  height:100% !important;
+  max-height:100% !important;
+  min-height:100% !important;
+}
+
+
+.uploadWrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+:global(.react-calendar__tile) {
+  min-height: 100px !important;
+  max-height: 100% !important;
+  height: 100% !important;
+  border-radius: 8px !important;
+  padding: 20px !important;
+}
+
+:global(.react-calendar__tile--now) {
+  background: #1b1a2b !important;
+}
+
+:global(.react-calendar) {
+  border: none !important;
+  background: rgb(9, 9, 23) !important;
+  border-radius: var.$mediumMargin !important;
+  
+  button {
+    color: white !important;  
+  }
+  
+  button:hover {
+    color: var.$black !important;
+    background: var.$notWhite !important;
+  }
+}
+
+
+:global(.react-calendar__tile--active){
+  background: rgb(33, 36, 75) !important;
+}
+:global(.react-calendar__tile--active:hover){
+  background: var.$notWhite !important;
+}
