@@ -90,11 +90,13 @@ def login(
 
     raw_token = create_session(db, user, user_agent, ip_address)
 
+    is_prod = False  # TODO: set to True in prod with HTTPS
+
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=raw_token,
         httponly=True,
-        secure=False,  # TODO: True in prod with HTTPS
+        secure=is_prod,
         samesite="lax",
         max_age=COOKIE_MAX_AGE,
         path="/",
