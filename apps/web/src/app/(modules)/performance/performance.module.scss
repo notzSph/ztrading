@@ -1,0 +1,12 @@
+@use '@/lib/styles/variables.scss' as var;
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1.5fr);
+  gap: var.$ultraLargeMargin;
+
+  @media only screen and (max-width: 1500px) {
+    grid-template-columns: repeat(1, 1fr);
+  }
+
+}
