@@ -1,0 +1,7 @@
+@use '@/lib/styles/variables.scss' as var; 
+
+.card {
+    padding: var.$largeMargin;
+    background: var.$statsBackground;
+    border-radius: var.$mediumRadius;
+}

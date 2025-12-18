@@ -1,0 +1,7 @@
+@use '@/lib/styles/variables.scss' as var; 
+
+.stat {
+    font-size: var.$fsLarge;
+    font-weight: var.$fw400;
+    letter-spacing: 0.5px;
+  }
