@@ -1,5 +1,3 @@
-// components/FilterBar.tsx
-import React from "react";
 import { GenericFilter as GenericFilter } from "@/lib/ui/genericFilter/genericFilter";
 import styles from "./filterBar.module.scss";
 
