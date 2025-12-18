@@ -7,10 +7,9 @@
 }
 
 .contentWrapper {
-  flex: 1 1 auto;         // take the rest of the vertical space
-  min-height: 0;          // allow children to use 100% height inside
-  overflow: auto;         // if you want scroll here instead of .wrapper
-
+  flex: 1 1 auto;
+  min-height: 0; 
+  overflow: auto;
   border-radius: var.$largeRadius 0 0 var.$largeRadius;
   background-color: var.$cardBackground;
   box-shadow: var.$containerShadow;
@@ -21,7 +20,6 @@
   max-width: 250px !important;
   min-width: 200px !important;
 }
-
 
 .topbar {
 height: 100px;
