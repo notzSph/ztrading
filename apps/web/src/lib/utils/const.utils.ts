@@ -1,5 +1,17 @@
-import { FaBuilding, FaChartLine, FaClipboardList, FaExchangeAlt, FaFileAlt, FaUser } from "react-icons/fa";
-import { FilterDefinition, FilterOption, Keys, SidebarItemDefinition } from "./types.utils";
+import {
+  FaBuilding,
+  FaChartLine,
+  FaClipboardList,
+  FaExchangeAlt,
+  FaFileAlt,
+  FaUser,
+} from "react-icons/fa";
+import {
+  FilterDefinition,
+  FilterOption,
+  Keys,
+  SidebarTileProps,
+} from "./types.utils";
 
 export type MetricCategory = {
   /** card title */
@@ -18,7 +30,7 @@ export const METRIC_CATEGORIES: MetricCategory[] = [
   },
   {
     title: "P&L Stats",
-    keys: ["Gross PnL","Fees", "Swap", "Net PnL"],
+    keys: ["Gross PnL", "Fees", "Swap", "Net PnL"],
     chartType: "line",
   },
   {
@@ -28,22 +40,13 @@ export const METRIC_CATEGORIES: MetricCategory[] = [
   },
   {
     title: "Strategy Stats",
-    keys: [
-      "Profit Factor",
-      "Expectancy",
-      "Ulcer Index",
-      "Recovery Factor",
-    ],
+    keys: ["Profit Factor", "Expectancy", "Ulcer Index", "Recovery Factor"],
     chartType: "gauge",
   },
   {
     title: "Drawdown Stats",
-    keys: [
-      "Max Drawdown",
-      "Average Drawdown",
-      "Drawdown Duration",
-    ],
-    chartType: "radial",
+    keys: ["Max Drawdown", "Average Drawdown", "Drawdown Duration"],
+    chartType: "gauge",
   },
   {
     title: "Distributions Stats",
@@ -63,8 +66,7 @@ export const METRIC_CATEGORIES: MetricCategory[] = [
   },
 ];
 
-
-export const sidebarItems: SidebarItemDefinition[] = [
+export const SIDEBAR_ITEMS: SidebarTileProps[] = [
   {
     label: "Dev",
     href: "/dev",
@@ -76,8 +78,8 @@ export const sidebarItems: SidebarItemDefinition[] = [
     Icon: FaExchangeAlt,
   },
   {
-    label: "Analytics",
-    href: "/analytics",
+    label: "Performance",
+    href: "/performance",
     Icon: FaChartLine,
   },
   {
@@ -97,21 +99,22 @@ export const sidebarItems: SidebarItemDefinition[] = [
   },
 ];
 
-export const columnOptions: FilterOption[] = [
+export const COLUMN_OPTIONS: FilterOption[] = [
+  { id: "All", label: "All" },
   { id: "account", label: "Account" },
   { id: "market", label: "Market" },
   { id: "ticker", label: "Ticker" },
   { id: "hour", label: "Hour" },
-  { id: "session", label: "Session" },
-  { id: "quantity", label: "Quantity" },
+  { id: "dayofweek", label: "Day Of Week" },
+  { id: "month", label: "Month" },
 ];
 
-export const filterDefinitions: FilterDefinition<Keys>[] = [
+export const FILTERS_DEFINITION: FilterDefinition<Keys>[] = [
   {
     type: "select",
     key: "by",
     placeholder: "Group by…",
-    options: columnOptions,
+    options: COLUMN_OPTIONS,
   },
   {
     type: "checkbox",
@@ -119,4 +122,10 @@ export const filterDefinitions: FilterDefinition<Keys>[] = [
     label: "Compact mode",
   },
 ];
+
+
+export const BAR_EXCLUDE_BY_CARD: Record<string, string[]> = {
+  "Trades Overview": ["Win Rate (%)"],
+  "Drawdown Stats": ["Drawdown Duration"],
+};
 

@@ -35,7 +35,7 @@ export interface GenericLayoutProps {
 
 /**  Filter Options
 *  
-*  Generic Layout With Left Sidebar & Right Content 
+*  Generic Filter Options 
 *  @param id ---> Content Component
 *  @param label ---> Content Component
 *  
@@ -45,6 +45,17 @@ export type FilterOption = {
   label?: string;
 };
 
+/**  Filter Definition
+*  
+*  Generic Filter Options 
+*  @param key ---> Key
+*  @param type ---> Filter Type
+*  @param accept ---> Accept File Types
+*  @param label ---> Label
+*  @param options ---> Filter Options
+*  @param parseValue ---> Parse Value Function
+*  
+*/
 export type FilterDefinition<T extends string> =
   | {
       key: T;
@@ -71,23 +82,25 @@ export type FilterDefinition<T extends string> =
       parseValue?: (value: string) => any;
     };
 
-
-
+/**  Sidebar Tile Props
+*  
+*  Sidebar Tile Props Definition 
+*  @param label ---> Sidebar Tile Label
+*  @param href ---> Sidebar Tile Link
+*  @param Icon ---> Sidebar Tile Icon woth size and className props
+*  @param active ---> Sidebar Tile State
+*  @param onClick ---> Sidebar Tile onClick Handler
+*  
+*/
 export interface SidebarTileProps {
+  Icon: React.ComponentType<{ size?: number, className?: string }>;
   label: string;
   href: string;
-  Icon: React.ComponentType<{ size?: number, className?: string }>;
-  active: boolean;
+  active?: boolean;
   onClick?: () => void;
 }
 
-export interface SidebarItemDefinition {
-  label: string;
-  href: string;
-  Icon: React.ComponentType<{ size?: number }>;
-}
-
-export type Keys = "file" | "by" | "compact"; // whatever you still need
+export type Keys = "file" | "by" | "compact";
 
 export interface Layout {
   isDesktop: boolean;
