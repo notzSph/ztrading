@@ -60,7 +60,7 @@ def get_ohlc(
     exit_dt = datetime.fromtimestamp(exit_time, tz=timezone.utc)
 
     start = entry_dt - timedelta(weeks=8)
-    end = exit_dt + timedelta(weeks=8)
+    end = exit_dt + timedelta(days=1)
 
     rows = (
         db.execute(
