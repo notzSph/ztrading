@@ -1,20 +1,22 @@
 "use client";
-import React, { useState } from "react";
-import { usePathname } from "next/navigation";
-import SidebarTile from "@/lib/ui/sideBarTile/sideBarTile";
-import styles from "./sideBar.module.scss";
 import Image from "next/image";
 import Link from "next/link";
+
+import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { FaEllipsisV, FaTimes } from "react-icons/fa";
-import { sidebarItems } from "@/lib/utils/const.utils";
+import { SIDEBAR_ITEMS } from "@/lib/utils/const.utils";
 import { useLayout } from "@/lib/hooks/useLayout";
 
+import SidebarTile from "@/lib/ui/sideBarTile/sideBarTile";
+import styles from "./sideBar.module.scss";
 
 export default function Sidebar() {
-  const {isMobile} = useLayout()
+  const { isMobile } = useLayout();
   const pathname = usePathname();
   const [showPopup, setShowPopup] = useState(false);
-  const containerClass = `${styles.sidebar} w-100 f-column j-between px-3 pt-5 pb-3 ${isMobile ? 'd-none' : ''}`;
+  const containerClass = `${styles.sidebar} w-100 f-column j-between px-3 pt-5 pb-3 ${isMobile ? "d-none" : ""}`;
+  const popupWrapperClass = `${styles.popupWrapper} mnw-100 f-column j-between absolute p-3`;
   const profilePicClass = `${styles.profilePic}`;
 
   return (
@@ -22,11 +24,11 @@ export default function Sidebar() {
       <Link href="/">
         <div className={styles.logoContainer}>
           <Image
-            src={"/uploads/aiccountabilityWhite.svg"}
+            src={"/next.svg"}
             alt="logo"
             width={200}
             height={70}
-            style={{ width: "100%", height: "auto" }}
+            className="w-100 h-100"
             onClick={() => {}}
           />
         </div>
@@ -34,74 +36,44 @@ export default function Sidebar() {
       <div className="f-column">
         {!showPopup && (
           <nav>
-          <ul>
-            {sidebarItems.map((item, i) => {
-              const isActive =
-              pathname === item.href || pathname.startsWith(item.href);
-              return (
-                <SidebarTile
-                key={i}
-                label={item.label}
-                href={item.href}
-                Icon={item.Icon}
-                active={isActive}
-                onClick={() => {}}
-                />
-              );
-            })}
-          </ul>
-        </nav>
-        )
-          }
-        <div
-          className="w-100 f-row a-center j-between"
-          style={{ position: "relative" }}
-        >
+            <ul>
+              {SIDEBAR_ITEMS.map((item, i) => {
+                const isActive =
+                  pathname === item.href || pathname.startsWith(item.href);
+                return (
+                  <SidebarTile
+                    key={i}
+                    {...item}
+                    active={isActive}
+                    onClick={() => {}}
+                  />
+                );
+              })}
+            </ul>
+          </nav>
+        )}
+        <div className="w-100 f-row a-center j-between relative">
           <button
-            className={styles.popupToggle}
+            className="c-pointer bg-none"
+            style={{ marginLeft: 'auto' }}
             onClick={() => setShowPopup(true)}
-            style={{
-              marginLeft: "auto",
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-            }}
           >
             <FaEllipsisV size={20} />
           </button>
           {showPopup && (
             <>
               <div
-                className="f-column j-between"
-                style={{
-                  position: "absolute",
-                  right: 0,
-                  bottom: 0,
-                  background: "#08091f",
-                  borderRadius: "8px",
-                  zIndex: 1000,
-                  padding: "1.25rem",
-                  minWidth: "100%",
-                  minHeight: "300px",
-                  justifyItems: "space-between",
-                }}
+                className={popupWrapperClass}
               >
                 <div className="w-100 f-row a-center j-between">
                   <button
                     onClick={() => setShowPopup(false)}
-                    style={{
-                      background: "none",
-                      border: "none",
-                      cursor: "pointer",
-                      padding: 0,
-                    }}
+                    className="bg-none br-none c-pointer"
                   >
                     <FaTimes size={16} />
                   </button>
                 </div>
-                <Link href="/businesses">Edit Businesses</Link>
-                <Link href="/bank-accounts">Edit Bank Accounts</Link>
-                <Link href="/transactions">Edit Transactions</Link>
+                <Link href="/businesses">Profile</Link>
               </div>
             </>
           )}

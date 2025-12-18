@@ -1,42 +1,40 @@
 @use "@/lib/styles/variables.scss" as var;
-/* sidebar.module.scss */
+/*1 sidebar.module.scss */
 .sidebar {
   /* This is a local class, recognized by Next.js as .sidebar___[hash] */
   width: 100%;
   height: 100%;
   border-radius: var.$largeRadius;
   nav {
-    ul {
-      list-style: none;
-      padding: 0;
-      margin: 0;
+    li {
+      margin-bottom: var.$mediumMargin;
 
-      li {
-        margin-bottom: var.$mediumMargin;
+      a {
+        transition: color 0.2s, transform 0.2s;
 
-        a {
-          font-size: var.$fsMid;
-          text-decoration: none;
-          display: flex;
-          align-items: center;
-          transition: color 0.2s, transform 0.2s;
-
-          &:hover {
-            color: var.$accent;
-            transform: translateX(3px);
-          }
+        &:hover {
+          color: var.$accent;
+          transform: translateX(3px);
         }
       }
     }
   }
 }
 
-
 .profilePic {
-    border-radius: var.$infiniteRadius;
+  border-radius: var.$infiniteRadius;
 }
-/* New class for the logo container */
+
 .logoContainer {
   width: 100%;
   max-width: 200px;
+}
+
+.popupWrapper {
+  min-height: 300px;
+  right: 0;
+  bottom: 0;
+  background: #08091f;
+  border-radius: var.$smallRadius;
+  z-index: 1000;
 }
