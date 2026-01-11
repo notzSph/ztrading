@@ -5,7 +5,8 @@ import pandas as pd
 import numpy as np
 
 from typing import Optional, Any, Dict, Union, IO
-from app.services.data import standardize_trades, describe 
+from app.libs.helpers.data import describe 
+from app.libs.helpers.tradelog import parse_trades_from_csv
 
 logger = logging.getLogger("performance.compute")
 
