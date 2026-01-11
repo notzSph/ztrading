@@ -1,7 +1,60 @@
 "use client";
 
-import DailyCalendar from "@/lib/ui/genericCalendar/genericCalendar";
+import React, { useEffect, useState } from "react";
+
+type Resp = {
+  now_ny: string;
+  last_open_ny: string;
+  next_open_ny: string;
+};
 
 export default function DevClient() {
-  return (<DailyCalendar />)
+  const [data, setData] = useState<Resp | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    const run = async () => {
+      try {
+        const base = "http://localhost:8000"; // e.g. http://localhost:8000
+        if (!base) throw new Error("NEXT_PUBLIC_API_BASE_URL is not set");
+
+        const res = await fetch(`${base}/api/v1/ta/ny`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`API error ${res.status}`);
+
+        setData((await res.json()) as Resp);
+      } catch (e: any) {
+        setErr(e?.message ?? "Unknown error");
+      }
+    };
+
+    run();
+  }, []);
+
+  return (
+    <div style={{ border: "1px solid #e5e7eb", borderRadius: 12, padding: 16, maxWidth: 520 }}>
+      <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>Session Opens (NY)</div>
+
+      {err && <div style={{ fontSize: 13, color: "#b91c1c" }}>{err}</div>}
+      {!err && !data && <div style={{ fontSize: 13 }}>Loading…</div>}
+
+      {data && (
+        <div style={{ display: "grid", gap: 10, fontSize: 13 }}>
+          <div>
+            <div style={{ opacity: 0.7 }}>Now (NY)</div>
+            <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{data.now_ny}</div>
+          </div>
+
+          <div>
+            <div style={{ opacity: 0.7 }}>Current (last open)</div>
+            <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{data.last_open_ny}</div>
+          </div>
+
+          <div>
+            <div style={{ opacity: 0.7 }}>Next open</div>
+            <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{data.next_open_ny}</div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
