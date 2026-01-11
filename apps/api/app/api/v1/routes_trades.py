@@ -8,7 +8,7 @@ from app.deps import get_db, get_current_user
 from app.models.trade import Trade, TradeType
 from app.models.user import User
 from app.schemas.trade import TradeCsvImport, TradeRead
-from app.services.trade_import import standardize_trades_from_csv
+from app.libs.helpers.tradelog import parse_trades_from_csv
 
 router = APIRouter(tags=["trades"])
 
@@ -23,7 +23,7 @@ def import_trades(
     Accepts raw CSV text, standardizes it, and stores trades for the current user.
     """
     try:
-        df = standardize_trades_from_csv(
+        df = parse_trades_from_csv(
             payload.csv_data,
             std_ticker=payload.std_ticker,
         )

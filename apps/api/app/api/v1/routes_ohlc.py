@@ -10,7 +10,7 @@ from sqlalchemy import select, and_
 
 from app.models.instrument import Instrument
 from app.models.ohlc import OHLC
-from app.services.ohlc_import import import_ohlc_from_csv
+from app.libs.helpers.ohlc import parse_ohlc_from_csv
 from app.deps import get_db
 
 router = APIRouter(prefix="/ohlc", tags=["ohlc"])
@@ -32,7 +32,7 @@ class OhlcTvBar(BaseModel):
 
 @router.post("/import-csv")
 def import_ohlc_csv(payload: OhlcCsvImport, db: Session = Depends(get_db)):
-    inserted = import_ohlc_from_csv(
+    inserted = parse_ohlc_from_csv(
         db=db,
         csv_text=payload.csv_data,
         symbol=payload.symbol,

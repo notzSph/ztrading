@@ -12,14 +12,14 @@ from datetime import datetime, date
 from app.deps import get_current_user, get_db
 from app.models.user import User
 from app.models.trade import Trade
-from app.services.data import standardize_trades, describe, slice_group, group_keys
-from app.services.performance import compute_performance
-from app.services.trade import get_avg_trade_duration, get_median_trade_duration
-from app.services.returns import get_pnl_summary, get_equity_curve
-from app.services.drawdown import get_drawdown_summary
-from app.services.risk import get_risk_summary
-from app.services.distributions import get_distributions_summary
-from app.services.benchmarks import get_benchmarks_summary
+from app.libs.helpers.data import describe, slice_group, group_keys
+from app.libs.performance.performance import compute_performance
+from app.libs.performance.trade import get_avg_trade_duration, get_median_trade_duration
+from app.libs.performance.returns import get_pnl_summary, get_equity_curve
+from app.libs.performance.drawdown import get_drawdown_summary
+from app.libs.performance.risk import get_risk_summary
+from app.libs.performance.distributions import get_distributions_summary
+from app.libs.performance.benchmarks import get_benchmarks_summary
 from app.schemas.performance import PerfRequest, MAX_TRADES
 
 
