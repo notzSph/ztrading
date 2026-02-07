@@ -9,6 +9,7 @@ from sqlalchemy import (
     Integer,
     Numeric,
     String,
+    UniqueConstraint
 )
 from sqlalchemy.orm import relationship
 
@@ -22,12 +23,15 @@ class TradeType(enum.Enum):
 
 class Trade(Base):
     __tablename__ = "trades"
+    __table_args__ = (
+        UniqueConstraint("user_id", "account", "id", name="ux_trades_user_account_id"),
+    )
 
     # Internal pk
     pk = Column(Integer, primary_key=True, autoincrement=True)
 
     # External ID (string, trade ticket)
-    id = Column(String, unique=True, index=True, nullable=False)
+    id = Column(String, index=True, nullable=False)
 
     # Ownership
     user_id = Column(

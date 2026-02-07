@@ -53,7 +53,7 @@ const fetchFromDb = async () => {
   try {
     if (!apiBase) throw new Error("NEXT_PUBLIC_API_URL is not set");
 
-    const res = await fetch(`${apiBase}/api/v1/performance`, {
+    const res = await fetch(`${apiBase}api/v1/performance`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -99,7 +99,7 @@ const fetchFromDb = async () => {
     try {
       if (!apiBase) throw new Error("NEXT_PUBLIC_API_URL is not set");
 
-      const res = await fetch(`${apiBase}/api/v1/performance`, {
+      const res = await fetch(`${apiBase}api/v1/performance`, {
         method: "POST",
         credentials: "include", // ✅ send session cookie
         headers: { "Content-Type": "application/json" },

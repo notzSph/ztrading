@@ -2,15 +2,16 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 const SESSION_COOKIE_NAME = "session_token";
-const ME_PATH = "/auth/me";
+const ME_PATH = "api/v1/auth/me";
 
 export async function getAuthUser() {
   const cookieStore = await cookies();
   const raw = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
+  const apiBase = process.env.NEXT_PUBLIC_API_URL;
   if (!raw) redirect("/login");
 
-  const res = await fetch(`${process.env.API_URL}${ME_PATH}`, {
+  const res = await fetch(`${apiBase}${ME_PATH}`, {
     headers: {
       Cookie: `${SESSION_COOKIE_NAME}=${raw}`,
     },

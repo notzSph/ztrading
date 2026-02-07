@@ -2,10 +2,36 @@ from __future__ import annotations
 
 from io import StringIO
 
+import re
 import pandas as pd
 
 from app.models.trade import TradeType
-from app.libs.helpers.utils import STD_TICKER_MAP, ASSET_CLASS_MAP, TOPSTEP_MAP, T4TRADE_MAP, PRIMEXBT_MAP, BYBIT_MAP
+from app.libs.helpers.utils import STD_TICKER_MAP, ASSET_CLASS_MAP, TOPSTEP_MAP, T4TRADE_MAP, PRIMEXBT_MAP, BYBIT_MAP, TRADOVATE_MAP
+
+def get_asset_class(ticker: str) -> str:
+    """
+    Map a ticker/symbol to an asset class using ASSET_CLASS_MAP.
+
+    Handles common futures prefixes (e.g. ES, NQ) with contract suffixes like
+    'ESH6', 'ESU2026', 'NQH26', 'CLM6', etc. Also handles separators (e.g. 'ESZ6.CME').
+    """
+    if not ticker:
+        return "Unknown"
+
+    t = str(ticker).strip().upper()
+
+    # Remove common suffixes like ".CME", "-PERP", etc (keep left side)
+    t = re.split(r"[.\-/_ ]", t, maxsplit=1)[0]
+
+    # Extract leading alpha+digits root (e.g. ES from ESH6, CL from CLM2026, 6E from 6EH6)
+    m = re.match(r"^([A-Z]+|\d[A-Z])", t)
+    root = m.group(1) if m else t
+
+    for asset_class, roots in ASSET_CLASS_MAP.items():
+        if root in roots:
+            return asset_class
+
+    return "Unknown"
 
 # PARSE TRADES FROM CSV
 def parse_trades_from_csv(
@@ -23,6 +49,7 @@ def parse_trades_from_csv(
     """
     df = pd.read_csv(StringIO(src))
 
+    tradovate_map = TRADOVATE_MAP
     t4trade_map = T4TRADE_MAP
     topstep_map = TOPSTEP_MAP
     primexbt_map = PRIMEXBT_MAP
@@ -89,6 +116,9 @@ def parse_trades_from_csv(
         # Bybit
         df_std = df.rename(columns=bybit_map)
         df_std["account"] = "Bybit"
+    elif "orderId" in df.columns:
+        df_std = df.rename(columns=tradovate_map)
+        df_std["account"] = "Tradovate"
 
     else:
         raise ValueError("Unrecognized broker CSV format.")
@@ -140,6 +170,9 @@ def parse_trades_from_csv(
 
     # guarantee market is never null/NaN → DB requires NOT NULL
     df_std["market"] = df_std["market"].fillna("Unknown")
+
+    df_std = df_std.drop_duplicates(subset=["id"], keep="last")
+
 
     return df_std[cols]
 

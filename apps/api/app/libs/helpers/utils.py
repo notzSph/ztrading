@@ -3,6 +3,7 @@ STD_TICKER_MAP = {
     "US500_M5": "ES",
     "/ES": "ES",
     "/MES": "ES",
+    "MESH6": "ES",
 
 
     "/NQ": "NQ",
@@ -10,6 +11,7 @@ STD_TICKER_MAP = {
     "US100_H5": "NQ",
     "US100_M5": "NQ",
     "NASDAQ": "NQ",
+    "MNQH6": "NQ",
 
     "/YM": "YM",
     "/MYM": "YM",
@@ -47,6 +49,20 @@ ASSET_CLASS_MAP = {
     "Commodities": ["GC", "SI", "HG", "CL", "RB", "HO", "PA", "PL", 
                     "NG", "ULS", "BRN",  "ZC",  "ZL", "ZM","ZO","ZR",
                     "ZS","ZW","CC","KC","OJ","SB",'DC', 'GF', 'HE', 'LE'],
+}
+
+TRADOVATE_MAP = {
+    "orderId": "id",
+    "symbol": "ticker",
+    "entryTime": "entry_time",
+    "entryPrice": "entry_price",
+    "exitTime": "exit_time",
+    "exitPrice": "exit_price",
+    "type": "type",
+    "qty": "quantity",
+    "fees": "fees",
+    "grossPnl": "gross_pnl",
+    "netPnl": "net_pnl",
 }
 
 T4TRADE_MAP = {
