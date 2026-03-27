@@ -120,7 +120,7 @@ export default function TradelogClient() {
     const reader = new FileReader();
     reader.onload = () => setCsvData(reader.result as string);
     reader.onerror = () => setError("Failed to read file.");
-    reader.readAsText(file);
+    reader.readAsText(file, "utf-8");
   };
 
   // -----------------------
@@ -266,7 +266,7 @@ export default function TradelogClient() {
           {error && <p style={{ color: "red", marginTop: 12 }}>{error}</p>}
           {trades.map((t) => (
             <TradeTile
-              key={t.id}
+              key={`${t.id}-${t.exitUnix}-${t.qty}`}
               trade={t}
               label={"Analyze"}
               onClick={() => {

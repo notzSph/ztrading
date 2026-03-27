@@ -5,7 +5,6 @@ STD_TICKER_MAP = {
     "/MES": "ES",
     "MESH6": "ES",
 
-
     "/NQ": "NQ",
     "/MNQ": "NQ",
     "US100_H5": "NQ",
@@ -17,16 +16,15 @@ STD_TICKER_MAP = {
     "/MYM": "YM",
     "US30_H5": "YM",
     "US30_M5": "YM",
-    
+
     "GER30": "FDAX",
 
     "WTICash": "CL",
-    
+
     "EURUSD": "6E",
 
-
     "NAT.GAS_Z4": "NG",
-    
+
     "Italy40Cash": "IT",
 }
 
@@ -46,9 +44,11 @@ ASSET_CLASS_MAP = {
     "Indices": ["ES", "NQ", "YM", "RTY", "FDAX", "IT", "FESX"],
     "Forex": ["DX", "6A", "6B", "6C", "6E", "6J", "6N"],
     "Bonds": ["ZB", "ZN", "ZF", "FGBL", "FGBM", "FBTP", "FGBX"],
-    "Commodities": ["GC", "SI", "HG", "CL", "RB", "HO", "PA", "PL", 
-                    "NG", "ULS", "BRN",  "ZC",  "ZL", "ZM","ZO","ZR",
-                    "ZS","ZW","CC","KC","OJ","SB",'DC', 'GF', 'HE', 'LE'],
+    "Commodities": [
+        "GC", "SI", "HG", "CL", "RB", "HO", "PA", "PL",
+        "NG", "ULS", "BRN", "ZC", "ZL", "ZM", "ZO", "ZR",
+        "ZS", "ZW", "CC", "KC", "OJ", "SB", "DC", "GF", "HE", "LE"
+    ],
 }
 
 TRADOVATE_MAP = {
@@ -114,4 +114,33 @@ BYBIT_MAP = {
     "Filled/Settlement Time(UTC+0)": "exit_time",
     "Filled Price": "exit_price",
     "Realized P&L": "net_pnl",
+}
+
+CMC_PRODUCT_MAP = {
+    "Gold - Cash": "GOLD",
+    "Silver - Cash": "SILVER",
+    "Crude Oil West Texas - Cash": "USCRUDEOIL",
+    "US SPX 500 - Mar 2026": "ES",
+    "Euro 50 - Mar 2026": "FESX",
+    "Euro Bund - Mar 2026": "FGBL",
+    "EUR/USD": "EURUSD",
+    "GBP/USD": "GBPUSD",
+    "AUD/USD": "AUDUSD",
+    "USD/CAD": "USDCAD",
+    "USD/CHF": "USDCHF",
+    "EUR/GBP": "EURGBP",
+    "EUR/JPY": "EURJPY",
+}
+
+CMC_ENTRY_TYPES = {
+    "Acquisto",
+    "Vendita",
+    "Operazione Stop Entry in Acquisto",
+    "Operazione Stop Entry in Vendiita",
+}
+
+CMC_EXIT_TYPES = {
+    "Chiudi Operazione",
+    "Stop Loss",
+    "Ordine Take Profit",
 }
