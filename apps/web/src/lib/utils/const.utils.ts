@@ -1,4 +1,5 @@
 import {
+  FaBalanceScale,
   FaBuilding,
   FaChartLine,
   FaClipboardList,
@@ -71,6 +72,11 @@ export const SIDEBAR_ITEMS: SidebarTileProps[] = [
     label: "Dev",
     href: "/dev",
     Icon: FaBuilding,
+  },
+  {
+    label: "Correlations",
+    href: "/correlations",
+    Icon: FaBalanceScale,
   },
   {
     label: "Tradelog",
