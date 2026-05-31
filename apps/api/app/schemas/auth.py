@@ -14,6 +14,10 @@ class LoginResponse(BaseModel):
     user: UserRead
 
 
+class ActiveOrganizationUpdateRequest(BaseModel):
+    organization_id: int | None = None
+
+
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr
 

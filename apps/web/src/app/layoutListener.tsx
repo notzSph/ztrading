@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useLayoutListener } from '../lib/hooks/useLayout';
+import { useThemeListener } from '../lib/hooks/useTheme';
 
 export default function LayoutListener({
   children
@@ -9,6 +10,7 @@ export default function LayoutListener({
   children: React.ReactNode;
 }) {
   useLayoutListener();
+  useThemeListener();
 
   return <>{children}</>;
 }

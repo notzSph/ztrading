@@ -1,6 +1,7 @@
 // GenericSelect.tsx
 import React from "react";
 import { FilterOption } from "@/lib/utils/types.utils";
+import styles from "./genericFilter.module.scss";
 
 export type GenericSelectProps = {
   id: string;
@@ -10,8 +11,8 @@ export type GenericSelectProps = {
   accept?: string;                      // for file inputs
   options?: FilterOption[];             // for selects
   value: string | number | boolean | File | null;
-  onChange: (value: any) => void;
-  parseValue?: (raw: string) => any;    // only used for <select>
+  onChange: (value: unknown) => void;
+  parseValue?: (raw: string) => unknown;    // only used for <select>
 };
 
 export function GenericFilter({
@@ -25,45 +26,45 @@ export function GenericFilter({
   onChange,
   parseValue,
 }: GenericSelectProps) {
-  // 1) FILE
   if (type === "file") {
     return (
-      <label htmlFor={id}>
-        {label}
+      <label htmlFor={id} className={styles.field}>
+        <span className={styles.fieldLabel}>{label}</span>
         <input
           id={id}
           type="file"
           accept={accept}
+          className={styles.input}
           onChange={(e) => onChange(e.target.files?.[0] ?? null)}
         />
       </label>
     );
   }
 
-  // 2) CHECKBOX
   if (type === "checkbox") {
     return (
-      <label htmlFor={id}  className="h-100 f-row a-center">
-        <input className="h-100 mt-4 mr-3"
+      <label htmlFor={id} className={styles.checkboxField}>
+        <input
           id={id}
           type="checkbox"
+          className={styles.checkbox}
           checked={!!value}
           onChange={(e) => onChange(e.target.checked)}
-        />{" "}
-        {label}
+        />
+        <span className={styles.checkboxLabel}>{label}</span>
       </label>
     );
   }
 
-  // 3) TEXT INPUT
   if (type === "text") {
     return (
-      <label htmlFor={id}>
-        {label ?? placeholder}
+      <label htmlFor={id} className={styles.field}>
+        <span className={styles.fieldLabel}>{label ?? placeholder}</span>
         <input
           id={id}
           type="text"
           placeholder={placeholder}
+          className={styles.input}
           value={String(value || "")}
           onChange={(e) => onChange(e.target.value)}
         />
@@ -71,23 +72,26 @@ export function GenericFilter({
     );
   }
 
-  // 4) SELECT (default)
   return (
-    <select
-      id={id}
-      value={String(value || "")}
-      onChange={(e) => {
-        const raw = e.target.value;
-        const parsed = parseValue ? parseValue(raw) : raw || null;
-        onChange(parsed);
-      }}
-    >
-      <option value="">{placeholder}</option>
-      {options.map((opt) => (
-        <option key={opt.id} value={opt.id}>
-          {opt.label ?? opt.id}
-        </option>
-      ))}
-    </select>
+    <label htmlFor={id} className={styles.field}>
+      <span className={styles.fieldLabel}>{placeholder}</span>
+      <select
+        id={id}
+        className={styles.select}
+        value={String(value || "")}
+        onChange={(e) => {
+          const raw = e.target.value;
+          const parsed = parseValue ? parseValue(raw) : raw || null;
+          onChange(parsed);
+        }}
+      >
+        <option value="">{placeholder}</option>
+        {options.map((opt) => (
+          <option key={opt.id} value={opt.id}>
+            {opt.label ?? opt.id}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

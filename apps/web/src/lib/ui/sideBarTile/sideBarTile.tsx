@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SidebarTileProps } from "@/lib/utils/types.utils";
+import styles from "./sideBarTile.module.scss";
 
 export default function SidebarTile({
   label,
@@ -8,15 +9,17 @@ export default function SidebarTile({
   active = false,
   onClick,
 }: SidebarTileProps) {
-  const containerClass = `w-100 a-center j-start p-3 c-pointer`;
-  const activeClass = `${active ? "cc-accent" : ""}`;
-  const linkClass = `${activeClass} a-center`;
-  const labelClass = `${activeClass} ml-3`;
   return (
-    <li className={containerClass}>
-      <Link href={href} className={linkClass} onClick={onClick}>
-        <Icon size={16} className={activeClass} />
-        <span className={labelClass}>{label}</span>
+    <li className={styles.item}>
+      <Link
+        href={href}
+        className={`${styles.link} ${active ? styles.active : ""}`}
+        onClick={onClick}
+      >
+        <span className={styles.iconWrap}>
+          <Icon size={16} className={styles.icon} />
+        </span>
+        <span className={styles.label}>{label}</span>
       </Link>
     </li>
   );

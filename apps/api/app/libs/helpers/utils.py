@@ -2,30 +2,33 @@ STD_TICKER_MAP = {
     "US500_H5": "ES",
     "US500_M5": "ES",
     "/ES": "ES",
-    "/MES": "ES",
-    "MESH6": "ES",
+    "/MES": "MES",
+    "US SPX 500 - GUI 2026": "ES",
 
     "/NQ": "NQ",
-    "/MNQ": "NQ",
+    "/MNQ": "MNQ",
     "US100_H5": "NQ",
     "US100_M5": "NQ",
     "NASDAQ": "NQ",
-    "MNQH6": "NQ",
+    "US NDAQ 100 - GUI 2026": "NQ",
 
     "/YM": "YM",
-    "/MYM": "YM",
+    "/MYM": "MYM",
     "US30_H5": "YM",
     "US30_M5": "YM",
 
     "GER30": "FDAX",
+    "GERMANY 40 - GUI 2026": "FDAX",
 
-    "WTICash": "CL",
-
-    "EURUSD": "6E",
+    "WTICASH": "WTI",
+    "USCRUDEOIL": "WTI",
+    "UKCRUDEOIL": "WTI",
 
     "NAT.GAS_Z4": "NG",
 
-    "Italy40Cash": "IT",
+    "ITALY40CASH": "IT",
+
+    "BITCOIN (USD)": "BTCUSD",
 }
 
 EXCHANGE_MAP = {
@@ -41,14 +44,18 @@ EXCHANGE_MAP = {
 }
 
 ASSET_CLASS_MAP = {
-    "Indices": ["ES", "NQ", "YM", "RTY", "FDAX", "IT", "FESX"],
-    "Forex": ["DX", "6A", "6B", "6C", "6E", "6J", "6N"],
+    "Indices": ["ES", "MES", "NQ", "MNQ", "YM", "MYM", "RTY", "FDAX", "IT", "FESX"],
+    "Forex": [
+        "DX", "6A", "6B", "6C", "6E", "6J", "6N", "EURUSD", "GBPUSD",
+        "AUDUSD", "USDCHF", "USDCAD", "USDJPY", "EURGBP", "NZDUSD", "EURJPY", "GBPJPY"],
     "Bonds": ["ZB", "ZN", "ZF", "FGBL", "FGBM", "FBTP", "FGBX"],
     "Commodities": [
         "GC", "SI", "HG", "CL", "RB", "HO", "PA", "PL",
         "NG", "ULS", "BRN", "ZC", "ZL", "ZM", "ZO", "ZR",
-        "ZS", "ZW", "CC", "KC", "OJ", "SB", "DC", "GF", "HE", "LE"
+        "ZS", "ZW", "CC", "KC", "OJ", "SB", "DC", "GF", "HE", "LE",
+        "GOLD", "SILVER", "USCRUDEOIL", "WTI"
     ],
+    "Crypto": ["BTCUSD", "ETHUSD", "BNBUSD", "SOLUSD"],
 }
 
 TRADOVATE_MAP = {
@@ -119,7 +126,7 @@ BYBIT_MAP = {
 CMC_PRODUCT_MAP = {
     "Gold - Cash": "GOLD",
     "Silver - Cash": "SILVER",
-    "Crude Oil West Texas - Cash": "USCRUDEOIL",
+    "Crude Oil West Texas - Cash": "WTI",
     "US SPX 500 - Mar 2026": "ES",
     "Euro 50 - Mar 2026": "FESX",
     "Euro Bund - Mar 2026": "FGBL",

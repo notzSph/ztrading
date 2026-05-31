@@ -6,12 +6,18 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-from sqlalchemy import select, and_
+from sqlalchemy import and_, select
 
-from app.models.instrument import Instrument
 from app.models.ohlc import OHLC
-from app.libs.helpers.ohlc import parse_ohlc_from_csv
-from app.deps import get_db
+from app.libs.helpers.instruments import get_chart_instrument
+from app.libs.helpers.ohlc import (
+    clear_ohlc_datafeed,
+    list_available_ohlc_feeds,
+    parse_ohlc_from_csv,
+)
+from app.deps import get_current_user, get_db
+from app.models.user import User
+from app.schemas.ohlc import OhlcFeedOption
 
 router = APIRouter(prefix="/ohlc", tags=["ohlc"])
 
@@ -30,6 +36,10 @@ class OhlcTvBar(BaseModel):
     close: float
 
 
+class OhlcClearResponse(BaseModel):
+    deleted: int
+
+
 @router.post("/import-csv")
 def import_ohlc_csv(payload: OhlcCsvImport, db: Session = Depends(get_db)):
     inserted = parse_ohlc_from_csv(
@@ -41,18 +51,39 @@ def import_ohlc_csv(payload: OhlcCsvImport, db: Session = Depends(get_db)):
     return {"inserted": inserted}
 
 
+@router.delete("/datafeed", response_model=OhlcClearResponse)
+def clear_current_ohlc_datafeed(
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(get_current_user),
+) -> OhlcClearResponse:
+    deleted = clear_ohlc_datafeed(db)
+    return OhlcClearResponse(deleted=deleted)
+
+
+@router.get("/available", response_model=List[OhlcFeedOption])
+def get_available_ohlc_feeds(
+    db: Session = Depends(get_db),
+) -> List[OhlcFeedOption]:
+    return [
+        OhlcFeedOption.model_validate(feed)
+        for feed in list_available_ohlc_feeds(db)
+    ]
+
+
 @router.get("", response_model=List[OhlcTvBar])
 def get_ohlc(
-    ticker: str,
     entry_time: int,
     exit_time: int,
+    symbol: str | None = None,
+    ticker: str | None = None,
     timeframe: str = "5m",
     db: Session = Depends(get_db),
 ):
-    inst = (
-        db.execute(select(Instrument).where(Instrument.symbol == ticker))
-        .scalar_one_or_none()
-    )
+    chart_symbol = symbol or ticker
+    if not chart_symbol:
+        raise HTTPException(status_code=400, detail="A chart symbol is required")
+
+    inst = get_chart_instrument(db, chart_symbol)
     if inst is None:
         raise HTTPException(status_code=404, detail="Instrument not found")
 

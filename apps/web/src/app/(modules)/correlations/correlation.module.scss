@@ -1,0 +1,259 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  width: 100%;
+  min-width: 0;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+  padding: 0 0 var.$largeMargin;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.eyebrow {
+  color: var(--accent-strong);
+  font-size: 0.74rem;
+  letter-spacing: 0.16rem;
+  text-transform: uppercase;
+}
+
+.heroCopy {
+  max-width: 58rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.metaPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border-radius: var.$infiniteRadius;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-secondary);
+}
+
+.callout {
+  padding: 0.95rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  min-width: 0;
+}
+
+.warning {
+  border-color: rgba(255, 197, 122, 0.25);
+  background: rgba(255, 197, 122, 0.08);
+  color: var(--color-warning);
+}
+
+.error {
+  border-color: rgba(255, 122, 162, 0.22);
+  background: rgba(255, 122, 162, 0.08);
+  color: var(--color-loss);
+}
+
+.configSection,
+.resultsSection {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  min-width: 0;
+}
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sectionLabel {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.16rem;
+  text-transform: uppercase;
+}
+
+.sectionCopy {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.configPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  min-width: 0;
+  padding: var.$largeMargin;
+  border-radius: calc(var.$largeRadius + 0.1rem);
+  border: 1px solid var(--panel-border);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  box-shadow: var(--shadow-soft);
+}
+
+.controlsGrid {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1.3fr) repeat(4, minmax(0, 1fr));
+  gap: var.$largeMargin;
+  align-items: start;
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.fieldLabel {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+}
+
+.fieldInput,
+.multiSelect {
+  width: 100%;
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.multiSelect {
+  min-height: 14rem;
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+  border-radius: 1rem;
+}
+
+.fieldHint {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.actionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var.$largeMargin;
+  flex-wrap: wrap;
+  min-width: 0;
+  padding-top: var.$largeMargin;
+  border-top: 1px solid var(--panel-border);
+}
+
+.actionText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.actionMeta {
+  color: var(--text-secondary);
+}
+
+.buttonRow {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.secondaryButton {
+  background: var(--input-background);
+  color: var(--text-primary);
+  border-color: var(--panel-border);
+  box-shadow: none;
+}
+
+.resultsMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.resultsMetaItem {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border-radius: var.$infiniteRadius;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-secondary);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  min-width: 0;
+  padding: var.$mediumMargin;
+  border-radius: var.$largeRadius;
+  border: 1px solid var(--panel-border);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  box-shadow: var(--shadow-soft);
+}
+
+.table {
+  width: 100%;
+  min-width: 38rem;
+  border-collapse: collapse;
+}
+
+.tableHeadCell,
+.tableIndexCell {
+  padding: 0.9rem 0.85rem;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+  text-align: right;
+}
+
+.tableIndexCell {
+  text-align: left;
+}
+
+.matrixCell {
+  padding: 0.85rem 1rem;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.loadingState,
+.emptyState {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+@media only screen and (max-width: 1400px) {
+  .controlsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media only screen and (max-width: 900px) {
+  .controlsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

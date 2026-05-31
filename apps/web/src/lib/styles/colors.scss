@@ -1,5 +1,3 @@
-@use './variables.scss' as var;
-
 .cc-accent {
-    color: var.$accent
+    color: var(--accent);
 }

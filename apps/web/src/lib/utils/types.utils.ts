@@ -79,7 +79,7 @@ export type FilterDefinition<T extends string> =
       type: "select";
       placeholder: string;
       options: FilterOption[];
-      parseValue?: (value: string) => any;
+      parseValue?: (value: string) => unknown;
     };
 
 /**  Sidebar Tile Props
@@ -100,7 +100,7 @@ export interface SidebarTileProps {
   onClick?: () => void;
 }
 
-export type Keys = "file" | "by" | "compact";
+export type Keys = "file" | "by" | "compact" | "userId";
 
 export interface Layout {
   isDesktop: boolean;

@@ -1,0 +1,255 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  width: 100%;
+  min-width: 0;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+  padding: 0 0 var.$largeMargin;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.eyebrow {
+  color: var(--accent-strong);
+  font-size: 0.74rem;
+  letter-spacing: 0.16rem;
+  text-transform: uppercase;
+}
+
+.heroCopy {
+  max-width: 58rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.metaPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border-radius: var.$infiniteRadius;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-secondary);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+  min-width: 0;
+}
+
+.sectionLabel {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.16rem;
+  text-transform: uppercase;
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var.$mediumMargin;
+}
+
+.kpiCard,
+.module,
+.linkCard,
+.statePanel {
+  border-radius: calc(var.$largeRadius + 0.1rem);
+  border: 1px solid var(--panel-border);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  box-shadow: var(--shadow-soft);
+}
+
+.kpiCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: var.$largeMargin;
+}
+
+.kpiLabel {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+}
+
+.kpiValue {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.analyticsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(20rem, 1fr);
+  gap: var.$largeMargin;
+}
+
+.primaryModule {
+  min-width: 0;
+}
+
+.module {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  min-width: 0;
+  padding: var.$largeMargin;
+}
+
+.moduleHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.moduleCopy {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.chartShell {
+  min-height: 19rem;
+  min-width: 0;
+}
+
+.entityGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var.$largeMargin;
+}
+
+.entityList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.entityRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.85rem 1rem;
+  border-radius: 1rem;
+  background: var(--table-row);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.entityLink {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.entityLink:hover {
+  color: var(--accent-strong);
+}
+
+.entityMeta {
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+.linksGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var.$mediumMargin;
+}
+
+.linkCard {
+  display: flex;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+  min-width: 0;
+  padding: var.$largeMargin;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.linkCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--panel-border-strong);
+}
+
+.linkHeader {
+  display: flex;
+  align-items: center;
+  gap: var.$mediumMargin;
+}
+
+.linkIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.03) 100%);
+  color: var(--accent-strong);
+}
+
+.linkCopy,
+.stateMessage,
+.emptyState {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.linkCta {
+  margin-top: auto;
+  color: var(--accent-strong);
+  font-size: 0.8rem;
+  letter-spacing: 0.05rem;
+  text-transform: uppercase;
+}
+
+.statePanel {
+  display: flex;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+  padding: var.$largeMargin;
+}
+
+.error {
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 122, 162, 0.22);
+  background: rgba(255, 122, 162, 0.08);
+  color: var(--color-loss);
+}
+
+@media only screen and (max-width: 1500px) {
+  .kpiGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .entityGrid,
+  .linksGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media only screen and (max-width: 1200px) {
+  .analyticsGrid,
+  .entityGrid,
+  .linksGrid,
+  .kpiGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

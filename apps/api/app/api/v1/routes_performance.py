@@ -5,16 +5,21 @@ import pandas as pd
 import numpy as np
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.concurrency import run_in_threadpool
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from datetime import datetime, date
 
 
 from app.deps import get_current_user, get_db
+from app.libs.helpers.users import apply_trade_scope
 from app.models.user import User
 from app.models.trade import Trade
 from app.libs.helpers.data import describe, slice_group, group_keys
 from app.libs.performance.performance import compute_performance
-from app.libs.performance.trade import get_avg_trade_duration, get_median_trade_duration
+from app.libs.performance.trade import (
+    add_duration_bucket_column,
+    get_avg_trade_duration,
+    get_median_trade_duration,
+)
 from app.libs.performance.returns import get_pnl_summary, get_equity_curve
 from app.libs.performance.drawdown import get_drawdown_summary
 from app.libs.performance.risk import get_risk_summary
@@ -58,13 +63,20 @@ async def performance_endpoint(
 
     by = req.by
     compact = req.compact
-
-    # 1) Load trades for this user only
-    trades = (
+    trades_query = (
         db.query(Trade)
-        .filter(Trade.user_id == current_user.id)
-        .all()
+        .options(
+            selectinload(Trade.instrument),
+            selectinload(Trade.account_ref),
+        )
     )
+    trades_query, scope = apply_trade_scope(
+        db,
+        trades_query,
+        current_user=current_user,
+        selected_user_id=req.user_id,
+    )
+    trades = trades_query.all()
 
     # 2) If no trades => return empty performance
     if not trades:
@@ -83,14 +95,19 @@ async def performance_endpoint(
             "exit_time": t.exit_time,
             "type": getattr(t, "type", None),
             "account": getattr(t, "account", None),
+            # `ticker` keeps the stored trade/import identifier,
+            # while `symbol` is the canonical instrument/chart root.
             "market": getattr(t, "market", None),
             "ticker": getattr(t, "ticker", None),
+            "symbol": getattr(t, "symbol", None),
         })
 
     df_src = pd.DataFrame(rows)
     df_src["dayofweek"] = df_src["entry_time"].dt.day_name()
     df_src["month"] = df_src["entry_time"].dt.strftime("%B")
     df_src["hour"] = df_src["entry_time"].dt.hour
+    if by == "duration_bucket":
+        df_src = add_duration_bucket_column(df_src)
 
     if df_src.empty:
         return {"performance": {}}
@@ -102,7 +119,13 @@ async def performance_endpoint(
     try:
         raw = await run_in_threadpool(compute_performance, df_src, by, compact)
     except Exception:
-        logger.exception("Compute failed user_id=%s", current_user.id)
+        logger.exception(
+            "Compute failed current_user_id=%s scope_mode=%s active_organization_id=%s selected_user_id=%s",
+            current_user.id,
+            scope.mode,
+            scope.active_organization_id,
+            scope.selected_user_id,
+        )
         raise HTTPException(status_code=500, detail="Could not compute performance")
 
     for grp, stats in raw.items():

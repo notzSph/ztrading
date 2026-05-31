@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime
+from sqlalchemy import Column, DateTime, Integer, String
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -34,6 +34,14 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
+        foreign_keys="Trade.user_id",
+    )
+
+    operated_trades = relationship(
+        "Trade",
+        back_populates="operator_user",
+        passive_deletes=True,
+        foreign_keys="Trade.operator_user_id",
     )
 
     sessions = relationship(
@@ -42,3 +50,36 @@ class User(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+
+    memberships = relationship(
+        "OrganizationMembership",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
+    )
+
+    owned_accounts = relationship(
+        "Account",
+        back_populates="owner_user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        foreign_keys="Account.owner_user_id",
+        lazy="selectin",
+    )
+
+    assigned_accounts = relationship(
+        "Account",
+        back_populates="assigned_user",
+        passive_deletes=True,
+        foreign_keys="Account.assigned_user_id",
+        lazy="selectin",
+    )
+
+    @property
+    def profile_type(self) -> str:
+        return "business" if any(membership.is_admin for membership in self.memberships) else "individual"
+
+    @property
+    def organizations(self):
+        return [membership.organization for membership in self.memberships if membership.organization is not None]

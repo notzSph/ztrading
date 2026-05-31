@@ -1,8 +1,26 @@
-from datetime import datetime
-from fastapi import APIRouter
+from datetime import date, datetime
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
 
-# adjust import to wherever your file actually lives
+from app.deps import get_db
+from app.libs.helpers.ohlc import get_ohlc_frame
+from app.libs.ta.directional_bars import (
+    build_directional_bar_analysis,
+    get_directional_query_bounds,
+)
 from app.libs.ta.fake_theory import get_last_open, get_next_open
+from app.libs.ta.session_compare import (
+    build_session_comparison,
+    get_trading_date_query_bounds,
+)
+from app.libs.ta.xotx import (
+    XotxDistribution,
+    XotxTimeframe,
+    build_xotx_distribution,
+)
+from app.schemas.ta_directional_bars import DirectionalBarAnalysisResponse
+from app.schemas.ta_sessions import SessionComparisonResponse
+from app.schemas.ta_xotx import XotxAnalysisResponse
 
 router = APIRouter(prefix="/ta", tags=["ta"])
 
@@ -22,3 +40,206 @@ def fake_sequence_opens():
         "last_open_ny": last_open.isoformat(sep=" "),
         "next_open_ny": next_open.isoformat(sep=" "),
     }
+
+
+@router.get("/xotx", response_model=XotxAnalysisResponse)
+def ta_xotx(
+    symbol: str,
+    timeframe: str = "5m",
+    xotx_timeframe: XotxTimeframe = "D",
+    distribution: XotxDistribution = "hour",
+    db: Session = Depends(get_db),
+) -> XotxAnalysisResponse:
+    """
+    Return XOTX distributions over the stored OHLC feed as structured JSON.
+    """
+
+    if not symbol.strip():
+        raise HTTPException(status_code=400, detail="A symbol is required")
+
+    df = get_ohlc_frame(
+        db,
+        symbol=symbol,
+        timeframe=timeframe,
+    )
+    if df.empty:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "No OHLC data found for the requested symbol/timeframe. "
+                "Check /api/v1/ohlc/available for stored feed combinations."
+            ),
+        )
+
+    analysis = build_xotx_distribution(
+        df,
+        xotx_timeframe=xotx_timeframe,
+        distribution=distribution,
+    )
+
+    return XotxAnalysisResponse(
+        symbol=symbol,
+        timeframe=timeframe,
+        xotx_timeframe=xotx_timeframe,
+        distribution=distribution,
+        total_bars=int(len(df)),
+        total_periods=int(analysis["total_periods"]),
+        data_start=df.index.min().to_pydatetime() if len(df.index) else None,
+        data_end=df.index.max().to_pydatetime() if len(df.index) else None,
+        totals=analysis["totals"],
+        direction_summaries=analysis["direction_summaries"],
+        rows=analysis["rows"],
+    )
+
+
+@router.get("/sessions", response_model=SessionComparisonResponse)
+def ta_sessions(
+    symbol: str,
+    start_date: date,
+    end_date: date,
+    first_window_start: str,
+    first_window_end: str,
+    second_window_start: str,
+    second_window_end: str,
+    timeframe: str = "5m",
+    db: Session = Depends(get_db),
+) -> SessionComparisonResponse:
+    """
+    Compare two intraday windows using the canonical America/New_York
+    18:00-to-17:00 trading-day semantics for the stored OHLC feed.
+    """
+
+    if not symbol.strip():
+        raise HTTPException(status_code=400, detail="A symbol is required")
+
+    try:
+        query_start, query_end = get_trading_date_query_bounds(start_date, end_date)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    df = get_ohlc_frame(
+        db,
+        symbol=symbol,
+        timeframe=timeframe,
+        start=query_start,
+        end=query_end,
+    )
+    if df.empty:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "No OHLC data found for the requested symbol/timeframe/date range. "
+                "Check /api/v1/ohlc/available for stored feed combinations."
+            ),
+        )
+
+    try:
+        analysis = build_session_comparison(
+            df,
+            start_date=start_date,
+            end_date=end_date,
+            first_window_start=first_window_start,
+            first_window_end=first_window_end,
+            second_window_start=second_window_start,
+            second_window_end=second_window_end,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return SessionComparisonResponse(
+        symbol=symbol,
+        timeframe=timeframe,
+        timezone=analysis["timezone"],
+        trading_day_start=analysis["trading_day_start"],
+        trading_day_end=analysis["trading_day_end"],
+        requested_start_date=analysis["requested_start_date"],
+        requested_end_date=analysis["requested_end_date"],
+        analyzed_start_date=analysis["analyzed_start_date"],
+        analyzed_end_date=analysis["analyzed_end_date"],
+        total_bars=analysis["total_bars"],
+        total_samples=analysis["total_samples"],
+        first_window=analysis["first_window"],
+        second_window=analysis["second_window"],
+        first_window_stats=analysis["first_window_stats"],
+        second_window_stats=analysis["second_window_stats"],
+        same_direction_count=analysis["same_direction_count"],
+        same_direction_rate=analysis["same_direction_rate"],
+        opposite_direction_count=analysis["opposite_direction_count"],
+        opposite_direction_rate=analysis["opposite_direction_rate"],
+        same_direction_comparison=analysis["same_direction_comparison"],
+        opposite_direction_comparison=analysis["opposite_direction_comparison"],
+        directional_matrix=analysis["directional_matrix"],
+        conditionals=analysis["conditionals"],
+        per_trading_day_rows=analysis["per_trading_day_rows"],
+    )
+
+
+@router.get("/directional-bars", response_model=DirectionalBarAnalysisResponse)
+def ta_directional_bars(
+    symbol: str,
+    start_date: date,
+    end_date: date,
+    source_timeframe: str = "5m",
+    analysis_timeframe: str = "1h",
+    bar_start_time: str | None = None,
+    db: Session = Depends(get_db),
+) -> DirectionalBarAnalysisResponse:
+    """
+    Summarize directional-bar opportunity stats over resampled OHLC bars using
+    close direction first, then aligned/misaligned intrabar extreme order.
+    """
+
+    if not symbol.strip():
+        raise HTTPException(status_code=400, detail="A symbol is required")
+
+    try:
+        query_start, query_end = get_directional_query_bounds(start_date, end_date)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    df = get_ohlc_frame(
+        db,
+        symbol=symbol,
+        timeframe=source_timeframe,
+        start=query_start,
+        end=query_end,
+    )
+    if df.empty:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "No OHLC data found for the requested symbol/source timeframe/date range. "
+                "Check /api/v1/ohlc/available for stored feed combinations."
+            ),
+        )
+
+    try:
+        analysis = build_directional_bar_analysis(
+            df,
+            start_date=start_date,
+            end_date=end_date,
+            source_timeframe=source_timeframe,
+            analysis_timeframe=analysis_timeframe,
+            bar_start_time=bar_start_time,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return DirectionalBarAnalysisResponse(
+        symbol=symbol,
+        timezone=analysis["timezone"],
+        source_timeframe=source_timeframe,
+        analysis_timeframe=analysis["analysis_timeframe"],
+        bar_start_time_filter=analysis["bar_start_time_filter"],
+        available_bar_start_times=analysis["available_bar_start_times"],
+        requested_start_date=analysis["requested_start_date"],
+        requested_end_date=analysis["requested_end_date"],
+        data_start=analysis["data_start"],
+        data_end=analysis["data_end"],
+        total_source_bars=analysis["total_source_bars"],
+        total_analysis_bars=analysis["total_analysis_bars"],
+        classified_bars=analysis["classified_bars"],
+        excluded_doji_bars=analysis["excluded_doji_bars"],
+        excluded_flat_extreme_order_bars=analysis["excluded_flat_extreme_order_bars"],
+        summaries=analysis["summaries"],
+    )

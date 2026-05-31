@@ -14,11 +14,13 @@ export default function RegisterPage() {
   const [mandatory, setMandatory] = useState({
     email: "",
     password: "",
+    profileType: "individual",
   });
 
   // local state for profile pic & username
   const [profilePicFile, setProfilePicFile] = useState<File | null>(null);
   const [username, setUsername] = useState("");
+  const [organizationName, setOrganizationName] = useState("");
 
   async function handleMandatorySubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,6 +30,7 @@ export default function RegisterPage() {
     const email = formData.get("email")?.toString().trim() || "";
     const password = formData.get("password")?.toString() || "";
     const confirmPassword = formData.get("confirmPassword")?.toString() || "";
+    const profileType = formData.get("profileType")?.toString().trim() || "individual";
 
     if (!email || !password || !confirmPassword) {
       setError("Please fill out all fields.");
@@ -39,7 +42,12 @@ export default function RegisterPage() {
       return;
     }
 
-    setMandatory({ email, password });
+    if (!["individual", "business"].includes(profileType)) {
+      setError("Choose a valid profile type.");
+      return;
+    }
+
+    setMandatory({ email, password, profileType });
     setStep(2);
   }
 
@@ -49,6 +57,13 @@ export default function RegisterPage() {
 
     if (!username.trim()) {
       setError("Please choose a username.");
+      return;
+    }
+    if (
+      mandatory.profileType === "business"
+      && !organizationName.trim()
+    ) {
+      setError("Please enter the business name.");
       return;
     }
 
@@ -86,6 +101,9 @@ export default function RegisterPage() {
       username: username.trim(),
       password: mandatory.password,
       profile_pic: profilePic || null,
+      profile_type: mandatory.profileType,
+      organization_name:
+        mandatory.profileType === "business" ? organizationName.trim() : null,
     };
 
     try {
@@ -150,6 +168,20 @@ export default function RegisterPage() {
                 </div>
 
                 <div style={{ marginBottom: "1rem" }}>
+                  <label htmlFor="profileType">Profile Type:</label>
+                  <br />
+                  <select
+                    id="profileType"
+                    name="profileType"
+                    defaultValue="individual"
+                    style={{ width: "300px" }}
+                  >
+                    <option value="individual">Individual</option>
+                    <option value="business">Business</option>
+                  </select>
+                </div>
+
+                <div style={{ marginBottom: "1rem" }}>
                   <label htmlFor="confirmPassword">Confirm Password:</label>
                   <br />
                   <input
@@ -173,6 +205,22 @@ export default function RegisterPage() {
             <>
               <h1>Account Info</h1>
               <form onSubmit={handleOptionalSubmit}>
+                {mandatory.profileType === "business" && (
+                  <div style={{ marginBottom: "1rem" }}>
+                    <label htmlFor="organizationName">Business Name:</label>
+                    <br />
+                    <input
+                      id="organizationName"
+                      name="organizationName"
+                      type="text"
+                      value={organizationName}
+                      onChange={(e) => setOrganizationName(e.target.value)}
+                      required
+                      style={{ width: "300px" }}
+                    />
+                  </div>
+                )}
+
                 <div style={{ marginBottom: "1rem" }}>
                   <label htmlFor="username">Username:</label>
                   <br />

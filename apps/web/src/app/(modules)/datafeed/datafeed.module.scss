@@ -1,0 +1,164 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var.$veryLargeMargin;
+  width: 100%;
+  min-width: 0;
+}
+
+.module {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  padding: calc(var.$largeMargin + 0.25rem);
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  box-shadow: var(--shadow-soft);
+}
+
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+  padding-bottom: var.$largeMargin;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.moduleHeader,
+.fieldGroup,
+.statusStack,
+.confirmPanel {
+  display: flex;
+  flex-direction: column;
+}
+
+.moduleHeader {
+  gap: 0.45rem;
+}
+
+.fieldGroup {
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(8rem, 0.45fr);
+  gap: var.$mediumMargin;
+  align-items: start;
+}
+
+.eyebrow {
+  color: var(--accent-strong);
+  font-size: 0.74rem;
+  letter-spacing: 0.16rem;
+  text-transform: uppercase;
+}
+
+.title,
+.moduleTitle {
+  margin: 0;
+}
+
+.pageCopy,
+.moduleCopy,
+.fieldHint,
+.fileName {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.pageCopy {
+  max-width: 58rem;
+}
+
+.input {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.fileRow,
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.secondaryButton,
+.dangerButton,
+.ghostButton {
+  border-radius: var.$smallRadius;
+}
+
+.secondaryButton {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  border-color: var(--panel-border);
+  box-shadow: none;
+}
+
+.dangerModule {
+  border-color: rgba(255, 122, 162, 0.22);
+}
+
+.dangerButton {
+  background: rgba(255, 122, 162, 0.12);
+  color: var(--color-loss);
+  border-color: rgba(255, 122, 162, 0.28);
+  box-shadow: none;
+}
+
+.ghostButton {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--panel-border);
+  box-shadow: none;
+}
+
+.confirmPanel {
+  gap: var.$mediumMargin;
+  padding: var.$mediumMargin;
+  border-radius: var.$smallRadius;
+  border: 1px solid rgba(255, 191, 116, 0.22);
+  background: rgba(255, 191, 116, 0.06);
+}
+
+.confirmCopy {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.statusStack {
+  gap: 0.5rem;
+}
+
+.success,
+.error {
+  padding: 0.9rem 1rem;
+  border-radius: var.$smallRadius;
+  line-height: 1.5;
+}
+
+.success {
+  border: 1px solid rgba(71, 208, 180, 0.22);
+  background: rgba(71, 208, 180, 0.08);
+  color: var(--color-profit);
+}
+
+.error {
+  border: 1px solid rgba(255, 122, 162, 0.22);
+  background: rgba(255, 122, 162, 0.08);
+  color: var(--color-loss);
+}
+
+@media only screen and (max-width: 900px) {
+  .fieldGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

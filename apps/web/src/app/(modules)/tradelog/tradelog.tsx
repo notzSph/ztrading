@@ -1,16 +1,68 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import UploadFileComponent from "@/lib/components/uploadFile/uploadFile";
 import GenericOhlcChart, {
   TradeProps,
   TradesData,
 } from "@/lib/ui/charts/ohlcChart";
 import TradeTile from "@/lib/ui/tradeTile/tradeTile";
+import {
+  buildAccountHref,
+  buildInstrumentHref,
+  buildMarketHref,
+} from "@/lib/utils/instrument.utils";
 
 type Mode = "loading" | "upload" | "list" | "chart";
+type OrganizationSummary = {
+  name: string;
+};
+type CurrentUser = {
+  id: number;
+  organization_id?: number | null;
+  organization?: OrganizationSummary | null;
+  is_organization_admin?: boolean;
+};
+type OrganizationUserRead = {
+  id: number;
+  username: string;
+  email: string;
+  is_organization_admin: boolean;
+};
+type AccountRead = {
+  id: number;
+  name: string;
+  owner_user_id?: number | null;
+  assigned_user_id?: number | null;
+  organization_id?: number | null;
+};
 
-const mapApiTradeToTradeProps = (r: any): TradeProps => {
+type TradeRead = {
+  id: string;
+  account: string;
+  market?: string | null;
+  ticker: string;
+  symbol?: string | null;
+  name?: string | null;
+  logo_url?: string | null;
+  type: string;
+  entry_time: string;
+  exit_time: string;
+  entry_price: number;
+  exit_price: number;
+  quantity: number;
+  fees?: number;
+  swap?: number;
+  gross_pnl?: number;
+  net_pnl?: number;
+  cumulative_pnl?: number;
+};
+
+function normalizeSelectorLabel(value: string) {
+  return value.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+const mapApiTradeToTradeProps = (r: TradeRead): TradeProps => {
   const entryDate = new Date(r.entry_time);
   const exitDate = new Date(r.exit_time);
 
@@ -20,8 +72,11 @@ const mapApiTradeToTradeProps = (r: any): TradeProps => {
   return {
     id: r.id,
     account: r.account,
-    market: r.market,
+    market: r.market ?? null,
     ticker: r.ticker,
+    symbol: r.symbol ?? null,
+    name: r.name ?? null,
+    logoUrl: r.logo_url ?? null,
     type: r.type,
 
     entryTime: entryDate,
@@ -42,6 +97,10 @@ const mapApiTradeToTradeProps = (r: any): TradeProps => {
 
 export default function TradelogClient() {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const apiBase = useMemo(
+    () => (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, ""),
+    []
+  );
 
   const [mode, setMode] = useState<Mode>("loading");
   const [fileName, setFileName] = useState<string>("");
@@ -49,6 +108,12 @@ export default function TradelogClient() {
   const [trades, setTrades] = useState<TradesData | null>(null);
   const [selected, setSelected] = useState<TradeProps | null>(null);
   const [error, setError] = useState<string>("");
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
+  const [organizationUsers, setOrganizationUsers] = useState<OrganizationUserRead[]>([]);
+  const [organizationAccounts, setOrganizationAccounts] = useState<AccountRead[]>([]);
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const [importTargetAccountId, setImportTargetAccountId] = useState<number | null>(null);
+  const [contextReady, setContextReady] = useState(false);
 
   const uploadWrapperClass = `w-100 h-100 f-column`;
   const tradesWrapperClass = `w-100 px-4`;
@@ -57,54 +122,164 @@ export default function TradelogClient() {
   const wrapperClass = `w-100 h-100 f-row a-center py-5`;
   const infoWrapper = `w-30`;
   const statsWrapper = `w-60 f-row j-start a-center j-between pr-5`;
-  const statsClass = `w-15 px-3 j-start`;
-  const typeClass = `w-25 flex-center-all $`;
+  const statsClass = `w-20 px-3 j-start`;
+  const isBusinessProfile = Boolean(
+    currentUser?.organization_id && currentUser?.is_organization_admin
+  );
+  const hasActiveOrganization = Boolean(currentUser?.organization_id);
+  const organizationName = currentUser?.organization?.name ?? "Organization";
+  const scopeUsers = useMemo(() => {
+    const normalizedOrganizationName = normalizeSelectorLabel(organizationName);
+
+    return organizationUsers.filter(
+      (user) => normalizeSelectorLabel(user.username) !== normalizedOrganizationName,
+    );
+  }, [organizationName, organizationUsers]);
+
+  const fetchExistingTrades = async () => {
+    try {
+      if (!apiBase) {
+        throw new Error("NEXT_PUBLIC_API_URL is not set");
+      }
+
+      setError("");
+      const url = new URL(`${apiBase}/api/v1/trades`);
+      if (selectedUserId != null) {
+        url.searchParams.set("user_id", String(selectedUserId));
+      }
+
+      const res = await fetch(url.toString(), {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+      });
+
+      if (res.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || res.statusText);
+      }
+
+      const raw = (await res.json()) as TradeRead[];
+
+      if (!raw || raw.length === 0) {
+        setTrades([]);
+        if (!isBusinessProfile) {
+          setMode("upload");
+        } else {
+          setMode("list");
+        }
+        return;
+      }
+
+      const mapped: TradeProps[] = raw.map(mapApiTradeToTradeProps);
+
+      setTrades(mapped);
+      setMode("list");
+    } catch (e) {
+      console.error(e);
+      setError(`Failed to load existing trades: ${(e as Error).message}`);
+      setMode("upload");
+    }
+  };
+
   // -----------------------
   // 1) On mount → check if user already has trades
   // -----------------------
   useEffect(() => {
-    const fetchExistingTrades = async () => {
+    const loadContext = async () => {
       try {
-        setError("");
-        const res = await fetch("http://localhost:8000/api/v1/trades", {
-          method: "GET",
-          credentials: "include", // send session cookie
+        if (!apiBase) {
+          throw new Error("NEXT_PUBLIC_API_URL is not set");
+        }
+
+        const meRes = await fetch(`${apiBase}/api/v1/auth/me`, {
+          credentials: "include",
+          cache: "no-store",
         });
 
-        if (res.status === 401) {
-          // not logged in → send to login page
+        if (meRes.status === 401) {
           window.location.href = "/login";
           return;
         }
-
-        if (!res.ok) {
-          const txt = await res.text();
-          throw new Error(txt || res.statusText);
+        if (!meRes.ok) {
+          const txt = await meRes.text();
+          throw new Error(txt || "Could not load current user");
         }
 
-        const raw: any[] = await res.json();
+        const me = (await meRes.json()) as CurrentUser;
+        setCurrentUser(me);
 
-        if (!raw || raw.length === 0) {
-          // no trades yet → go to upload flow
-          setTrades(null);
-          setMode("upload");
-          return;
+        if (me.organization_id && me.is_organization_admin) {
+          const usersRes = await fetch(`${apiBase}/api/v1/organizations/me/users`, {
+            credentials: "include",
+            cache: "no-store",
+          });
+          if (usersRes.status === 401) {
+            window.location.href = "/login";
+            return;
+          }
+          if (!usersRes.ok) {
+            const txt = await usersRes.text();
+            throw new Error(txt || "Could not load organization users");
+          }
+          const users = (await usersRes.json()) as OrganizationUserRead[];
+          setOrganizationUsers(users);
+        } else {
+          setOrganizationUsers([]);
         }
 
-        const mapped: TradeProps[] = raw.map(mapApiTradeToTradeProps);
+        if (me.organization_id) {
+          const accountsRes = await fetch(`${apiBase}/api/v1/accounts`, {
+            credentials: "include",
+            cache: "no-store",
+          });
+          if (accountsRes.status === 401) {
+            window.location.href = "/login";
+            return;
+          }
+          if (!accountsRes.ok) {
+            const txt = await accountsRes.text();
+            throw new Error(txt || "Could not load organization accounts");
+          }
+          const accounts = (await accountsRes.json()) as AccountRead[];
+          setOrganizationAccounts(accounts);
+        } else {
+          setOrganizationAccounts([]);
+        }
 
-        setTrades(mapped);
-        setMode("list");
+        setContextReady(true);
       } catch (e) {
         console.error(e);
-        setError(`Failed to load existing trades: ${(e as Error).message}`);
-        // fallback: allow user to import via CSV
+        setError(`Failed to load tradelog context: ${(e as Error).message}`);
         setMode("upload");
       }
     };
 
+    loadContext();
+  }, [apiBase]);
+
+  useEffect(() => {
+    if (!contextReady) {
+      return;
+    }
     fetchExistingTrades();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contextReady, selectedUserId]);
+
+  useEffect(() => {
+    if (!isBusinessProfile || selectedUserId == null) {
+      return;
+    }
+
+    if (!scopeUsers.some((user) => user.id === selectedUserId)) {
+      setSelectedUserId(null);
+    }
+  }, [isBusinessProfile, scopeUsers, selectedUserId]);
 
   // -----------------------
   // 2) Handle file selection → csvData
@@ -123,6 +298,14 @@ export default function TradelogClient() {
     reader.readAsText(file, "utf-8");
   };
 
+  const openImportScreen = () => {
+    setCsvData(null);
+    setFileName("");
+    setError("");
+    setImportTargetAccountId(null);
+    setMode("upload");
+  };
+
   // -----------------------
   // 3) POST csvData → /api/v1/trades/import
   // -----------------------
@@ -131,15 +314,27 @@ export default function TradelogClient() {
       setError("Please select a CSV file first.");
       return;
     }
+    if (hasActiveOrganization && importTargetAccountId == null) {
+      setError("Please select the organization account for this import.");
+      return;
+    }
     setError("");
 
     try {
-      const res = await fetch("http://localhost:8000/api/v1/trades/import", {
+      if (!apiBase) {
+        throw new Error("NEXT_PUBLIC_API_URL is not set");
+      }
+
+      const res = await fetch(`${apiBase}/api/v1/trades/import`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         // matches TradeCsvImport schema
-        body: JSON.stringify({ csv_data: csvData, std_ticker: true }),
+        body: JSON.stringify({
+          csv_data: csvData,
+          std_ticker: true,
+          target_account_id: hasActiveOrganization ? importTargetAccountId : null,
+        }),
       });
 
       if (res.status === 401) {
@@ -152,11 +347,8 @@ export default function TradelogClient() {
         throw new Error(txt || res.statusText);
       }
 
-      const raw: any[] = await res.json();
-
-      const mapped: TradeProps[] = raw.map(mapApiTradeToTradeProps);
-
-      setTrades(mapped);
+      await res.json();
+      await fetchExistingTrades();
       setMode("list");
     } catch (e) {
       console.error(e);
@@ -184,19 +376,48 @@ export default function TradelogClient() {
           style={{ display: "none" }}
         />
         {error && <p style={{ color: "red", marginTop: 12 }}>{error}</p>}
-        {trades && trades.length > 0 && (
+        {(hasActiveOrganization || (trades && trades.length > 0)) && (
           <button
             className="mb-3"
             onClick={() => {
               setCsvData(null);
               setFileName("");
               setError("");
+              setImportTargetAccountId(null);
               setMode("list");
             }}
           >
             ⟵ Back to tradelog
           </button>
         )}
+        {hasActiveOrganization ? (
+          <div className="mb-3">
+            <label htmlFor="tradelog-import-account" className="mr-2">
+              Organization account
+            </label>
+            <select
+              id="tradelog-import-account"
+              value={importTargetAccountId ?? ""}
+              onChange={(event) => {
+                setError("");
+                setImportTargetAccountId(
+                  event.target.value ? Number(event.target.value) : null
+                );
+              }}
+              disabled={organizationAccounts.length === 0}
+            >
+              <option value="">Select organization account</option>
+              {organizationAccounts.map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.name}
+                </option>
+              ))}
+            </select>
+            {organizationAccounts.length === 0 ? (
+              <p>No organization accounts are assigned or available for import.</p>
+            ) : null}
+          </div>
+        ) : null}
         <UploadFileComponent
           src={fileName}
           onClick={() => fileInputRef.current?.click()}
@@ -208,73 +429,90 @@ export default function TradelogClient() {
 
   // List screen: user has trades in DB
   if (mode === "list") {
-    if (!trades || trades.length === 0) {
-      // Shouldn’t normally happen, but fallback
-      return (
-        <div className={uploadWrapperClass}>
-          <p>No trades found yet.</p>
-          <button onClick={() => setMode("upload")}>Import from CSV</button>
-          {error && <p style={{ color: "red", marginTop: 12 }}>{error}</p>}
-        </div>
-      );
-    }
-
     if (!selected) {
       return (
         <div className={tradesWrapperClass}>
           <div className="mt-5 mb-4 f-row a-center">
             <h2 className="mt-2 mb-3">Tradelog</h2>
-            <button className="ml-5" onClick={() => setMode("upload")}>
+            {isBusinessProfile ? (
+              <div className="ml-5">
+                <label htmlFor="tradelog-user-filter" className="mr-2">
+                  User
+                </label>
+                <select
+                  id="tradelog-user-filter"
+                  value={selectedUserId ?? ""}
+                  onChange={(event) => {
+                    setSelected(null);
+                    setError("");
+                    setSelectedUserId(
+                      event.target.value ? Number(event.target.value) : null
+                    );
+                    setMode("list");
+                  }}
+                >
+                  <option value="">{organizationName}</option>
+                  {scopeUsers.map((user) => (
+                    <option key={user.id} value={user.id}>
+                      {user.username}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+            <button className="ml-5" onClick={openImportScreen}>
               Import from CSV
             </button>
           </div>
-          <div className={wrapperClass}>
-            <div className={infoWrapper}>
-              <b>Ticker @ Entry Time</b>
-            </div>
-
-            <div className={statsWrapper}>
-              <p className={statsClass}>
-                <b>Market</b>
-              </p>
-              <p className={statsClass}>
-                <b>Account</b>
-              </p>
-              <p className={statsClass}>
-                <b>Type</b>
-              </p>
-
-              {/* 2 decimals */}
-              <p className={statsClass}>
-                <b>Qty</b>
-              </p>
-              <p className={statsClass}>
-                <b>Gross Pnl</b>
-              </p>
-              <p className={statsClass}>
-                <b>Fees</b>
-              </p>
-              <p className={`${statsClass}`}>
-                <b>Net Pnl</b>
-              </p>
-
-              <p className={statsClass}>
-                <b>Aggregate Pnl</b>
-              </p>
-            </div>
-          </div>
           {error && <p style={{ color: "red", marginTop: 12 }}>{error}</p>}
-          {trades.map((t) => (
-            <TradeTile
-              key={`${t.id}-${t.exitUnix}-${t.qty}`}
-              trade={t}
-              label={"Analyze"}
-              onClick={() => {
-                setSelected(t);
-                setMode("chart");
-              }}
-            />
-          ))}
+          {!trades || trades.length === 0 ? (
+            <p>No trades found for the selected scope.</p>
+          ) : (
+            <>
+              <div className={wrapperClass}>
+                <div className={infoWrapper}>
+                  <b>Instrument @ Entry Time</b>
+                </div>
+
+                <div className={statsWrapper}>
+                  <p className={statsClass}>
+                    <b>Account</b>
+                  </p>
+                  <p className={statsClass}>
+                    <b>Type</b>
+                  </p>
+
+                  <p className={statsClass}>
+                    <b>Qty</b>
+                  </p>
+                  <p className={`${statsClass}`}>
+                    <b>Net Pnl</b>
+                  </p>
+
+                  <p className={statsClass}>
+                    <b>Aggregate Pnl</b>
+                  </p>
+                </div>
+                <div className="w-10" aria-hidden="true" />
+              </div>
+              {trades.map((t) => (
+                <TradeTile
+                  key={`${t.id}-${t.exitUnix}-${t.qty}`}
+                  trade={t}
+                  label={"Analyze"}
+                  instrumentHref={buildInstrumentHref(t.ticker, selectedUserId)}
+                  marketHref={
+                    t.market ? buildMarketHref(t.market, selectedUserId) : undefined
+                  }
+                  accountHref={buildAccountHref(t.account, selectedUserId)}
+                  onClick={() => {
+                    setSelected(t);
+                    setMode("chart");
+                  }}
+                />
+              ))}
+            </>
+          )}
         </div>
       );
     }
@@ -293,7 +531,7 @@ export default function TradelogClient() {
           ⟵ Back to list
         </button>
         <div style={{ flex: 1, minHeight: 0 }}>
-          <GenericOhlcChart trades={[selected]} ticker={selected.ticker} />
+          <GenericOhlcChart trades={[selected]} symbol={selected.symbol} />
         </div>
       </div>
     );

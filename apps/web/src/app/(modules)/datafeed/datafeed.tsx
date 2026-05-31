@@ -2,7 +2,10 @@
 
 import React, { useRef, useState } from "react";
 
+import styles from "./datafeed.module.scss";
+
 export default function DatafeedClient() {
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [symbol, setSymbol] = useState("");
@@ -10,35 +13,48 @@ export default function DatafeedClient() {
   const [fileName, setFileName] = useState("");
   const [csvText, setCsvText] = useState<string | null>(null);
   const [status, setStatus] = useState<string>("");
+  const [error, setError] = useState<string>("");
+  const [clearStatus, setClearStatus] = useState<string>("");
+  const [clearError, setClearError] = useState<string>("");
+  const [confirmingClear, setConfirmingClear] = useState(false);
+  const [clearingFeed, setClearingFeed] = useState(false);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    setError("");
+    setStatus("");
     setFileName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
       setCsvText(reader.result as string);
       setStatus(`Loaded ${file.name}`);
     };
-    reader.onerror = () => setStatus("Error reading file");
+    reader.onerror = () => setError("Error reading file.");
     reader.readAsText(file);
   };
 
   const handleUpload = async () => {
+    setError("");
+
+    if (!apiBase) {
+      setError("NEXT_PUBLIC_API_URL is not set.");
+      return;
+    }
     if (!symbol) {
-      setStatus("Please enter a symbol.");
+      setError("Please enter a symbol.");
       return;
     }
     if (!csvText) {
-      setStatus("Please choose a CSV file first.");
+      setError("Please choose a CSV file first.");
       return;
     }
 
     setStatus("Uploading…");
 
     try {
-      const res = await fetch("http://localhost:8000/api/v1/ohlc/import-csv", {
+      const res = await fetch(`${apiBase}/api/v1/ohlc/import-csv`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -57,64 +73,187 @@ export default function DatafeedClient() {
       const json = await res.json();
       setStatus(`Imported ${json.inserted} bars for ${symbol} (${timeframe}).`);
     } catch (err) {
-      setStatus(`Upload error: ${(err as Error).message}`);
+      setError(`Upload error: ${(err as Error).message}`);
+      setStatus("");
+    }
+  };
+
+  const resetLoadedFile = () => {
+    setFileName("");
+    setCsvText(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const handleClearFeed = async () => {
+    setClearError("");
+    setClearStatus("");
+
+    if (!apiBase) {
+      setClearError("NEXT_PUBLIC_API_URL is not set.");
+      return;
+    }
+
+    setClearingFeed(true);
+
+    try {
+      const res = await fetch(`${apiBase}/api/v1/ohlc/datafeed`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || res.statusText);
+      }
+
+      const json = await res.json();
+      resetLoadedFile();
+      setConfirmingClear(false);
+      setStatus("");
+      setClearStatus(
+        `Cleared ${json.deleted} stored OHLC bars. The feed is ready for a fresh upload.`,
+      );
+    } catch (err) {
+      setClearError(`Clear feed error: ${(err as Error).message}`);
+    } finally {
+      setClearingFeed(false);
     }
   };
 
   return (
-    <div className="p-6">
-      <h2 className="text-xl mb-4">OHLC Datafeed Crash Test</h2>
+    <main className={styles.page}>
+      <header className={styles.pageHeader}>
+        <span className={styles.eyebrow}>Datafeed</span>
+        <h1 className={styles.title}>OHLC Feed Import</h1>
+        <p className={styles.pageCopy}>
+          Upload the chart feed data used by OHLC chart views. Clearing the feed removes the
+          stored bars only, so a clean CSV can be uploaded again.
+        </p>
+      </header>
 
-      <div className="mb-3">
-        <label className="block text-sm mb-1 font-medium">Ticker / Symbol</label>
+      <section className={styles.module}>
+        <div className={styles.moduleHeader}>
+          <span className={styles.eyebrow}>Import</span>
+          <h2 className={styles.moduleTitle}>Upload feed CSV</h2>
+          <p className={styles.moduleCopy}>
+            Choose the ticker symbol and timeframe that match the CSV before importing bars.
+          </p>
+        </div>
+
+        <div className={styles.fieldGrid}>
+          <div className={styles.fieldGroup}>
+            <label htmlFor="datafeed-symbol">Ticker / Symbol</label>
+            <input
+              id="datafeed-symbol"
+              className={styles.input}
+              value={symbol}
+              onChange={(e) => setSymbol(e.target.value)}
+              placeholder="e.g. EURUSD"
+            />
+            <p className={styles.fieldHint}>Used to resolve the chart instrument for these bars.</p>
+          </div>
+
+          <div className={styles.fieldGroup}>
+            <label htmlFor="datafeed-timeframe">Timeframe</label>
+            <input
+              id="datafeed-timeframe"
+              className={styles.input}
+              value={timeframe}
+              onChange={(e) => setTimeframe(e.target.value)}
+              placeholder="5m"
+            />
+            <p className={styles.fieldHint}>Examples: 1m, 5m, 1h, 1d.</p>
+          </div>
+        </div>
+
+        <div className={styles.fileRow}>
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            Choose CSV
+          </button>
+          <span className={styles.fileName}>{fileName || "No file selected"}</span>
+        </div>
+
         <input
-          className="border px-2 py-1 w-64"
-          value={symbol}
-          onChange={(e) => setSymbol(e.target.value)}
-          placeholder="e.g. EURUSD"
+          ref={fileInputRef}
+          type="file"
+          accept=".csv"
+          style={{ display: "none" }}
+          onChange={handleFileChange}
         />
-      </div>
 
-      <div className="mb-3">
-        <label className="block text-sm mb-1 font-medium">Timeframe</label>
-        <input
-          className="border px-2 py-1 w-24"
-          value={timeframe}
-          onChange={(e) => setTimeframe(e.target.value)}
-          placeholder="5m"
-        />
-      </div>
-
-      <div className="mb-3">
         <button
           type="button"
-          className="px-3 py-1 border rounded"
-          onClick={() => fileInputRef.current?.click()}
+          onClick={handleUpload}
         >
-          Choose CSV
+          Upload to DB
         </button>
-        <span className="ml-2 text-sm text-gray-600">
-          {fileName || "No file selected"}
-        </span>
-      </div>
 
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".csv"
-        style={{ display: "none" }}
-        onChange={handleFileChange}
-      />
+        <div className={styles.statusStack}>
+          {status && <p className={styles.success}>{status}</p>}
+          {error && <p className={styles.error}>{error}</p>}
+        </div>
+      </section>
 
-      <button
-        type="button"
-        className="px-4 py-1 border rounded bg-black text-white"
-        onClick={handleUpload}
-      >
-        Upload to DB
-      </button>
+      <section className={`${styles.module} ${styles.dangerModule}`}>
+        <div className={styles.moduleHeader}>
+          <span className={styles.eyebrow}>Reset</span>
+          <h2 className={styles.moduleTitle}>Clear current feed</h2>
+          <p className={styles.moduleCopy}>
+            This removes the OHLC bars currently stored for chart feed data. It does not touch
+            trades, accounts, users, organizations, or instrument records.
+          </p>
+        </div>
 
-      {status && <p className="mt-4 text-sm">{status}</p>}
-    </div>
+        {!confirmingClear ? (
+          <button
+            type="button"
+            className={styles.dangerButton}
+            onClick={() => {
+              setClearError("");
+              setClearStatus("");
+              setConfirmingClear(true);
+            }}
+          >
+            Clear current feed
+          </button>
+        ) : (
+          <div className={styles.confirmPanel}>
+            <p className={styles.confirmCopy}>
+              Confirm clearing the stored OHLC feed data. This is intended for reuploading a clean
+              feed and cannot be undone from this page.
+            </p>
+            <div className={styles.actionRow}>
+              <button
+                type="button"
+                className={styles.dangerButton}
+                onClick={handleClearFeed}
+                disabled={clearingFeed}
+              >
+                {clearingFeed ? "Clearing feed…" : "Confirm clear feed"}
+              </button>
+              <button
+                type="button"
+                className={styles.ghostButton}
+                onClick={() => setConfirmingClear(false)}
+                disabled={clearingFeed}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className={styles.statusStack}>
+          {clearStatus && <p className={styles.success}>{clearStatus}</p>}
+          {clearError && <p className={styles.error}>{clearError}</p>}
+        </div>
+      </section>
+    </main>
   );
 }

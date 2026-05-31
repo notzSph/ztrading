@@ -2,10 +2,11 @@ import {
   FaBalanceScale,
   FaBuilding,
   FaChartLine,
-  FaClipboardList,
+  FaClock,
   FaExchangeAlt,
   FaFileAlt,
-  FaUser,
+  FaHome,
+  FaSignal,
 } from "react-icons/fa";
 import {
   FilterDefinition,
@@ -69,14 +70,9 @@ export const METRIC_CATEGORIES: MetricCategory[] = [
 
 export const SIDEBAR_ITEMS: SidebarTileProps[] = [
   {
-    label: "Dev",
-    href: "/dev",
-    Icon: FaBuilding,
-  },
-  {
-    label: "Correlations",
-    href: "/correlations",
-    Icon: FaBalanceScale,
+    label: "Dashboard",
+    href: "/dashboard",
+    Icon: FaHome,
   },
   {
     label: "Tradelog",
@@ -89,19 +85,29 @@ export const SIDEBAR_ITEMS: SidebarTileProps[] = [
     Icon: FaChartLine,
   },
   {
-    label: "Risk Metrics",
-    href: "/risk",
-    Icon: FaClipboardList,
-  },
-  {
-    label: "Daily Metrics",
+    label: "Daily",
     href: "/daily",
     Icon: FaFileAlt,
   },
   {
-    label: "Audit Logs",
-    href: "/audit-logs",
-    Icon: FaUser,
+    label: "Sessions",
+    href: "/sessions",
+    Icon: FaClock,
+  },
+  {
+    label: "Directional Bars",
+    href: "/directional-bars",
+    Icon: FaSignal,
+  },
+  {
+    label: "Correlations",
+    href: "/correlations",
+    Icon: FaBalanceScale,
+  },
+  {
+    label: "Organization",
+    href: "/businesses",
+    Icon: FaBuilding,
   },
 ];
 
@@ -109,7 +115,8 @@ export const COLUMN_OPTIONS: FilterOption[] = [
   { id: "All", label: "All" },
   { id: "account", label: "Account" },
   { id: "market", label: "Market" },
-  { id: "ticker", label: "Ticker" },
+  { id: "ticker", label: "Ticker (Trade)" },
+  { id: "symbol", label: "Symbol (Instrument)" },
   { id: "hour", label: "Hour" },
   { id: "dayofweek", label: "Day Of Week" },
   { id: "month", label: "Month" },
@@ -134,4 +141,3 @@ export const BAR_EXCLUDE_BY_CARD: Record<string, string[]> = {
   "Trades Overview": ["Win Rate (%)"],
   "Drawdown Stats": ["Drawdown Duration"],
 };
-

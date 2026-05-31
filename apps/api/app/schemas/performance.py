@@ -8,7 +8,8 @@ ByValue = Optional[
     Literal[
         "All",
         "dayofweek", "month", "hour",
-        "account", "market", "ticker", "hour", "session", "quantity",
+        "duration_bucket",
+        "account", "market", "ticker", "symbol", "session", "quantity",
     ]
 ]
 class TradeIn(BaseModel):
@@ -23,5 +24,6 @@ class PerfRequest(BaseModel):
     trades: Optional[List[TradeIn]] = None
     by: ByValue = None
     compact: bool = True
+    user_id: int | None = None
 
     model_config = ConfigDict(extra="forbid")

@@ -2,9 +2,15 @@
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.deps import get_db, get_current_user
+from app.libs.helpers.accounts import (
+    get_authorized_org_import_account,
+    get_or_create_personal_account,
+)
+from app.libs.helpers.instruments import get_or_create_trade_instrument
+from app.libs.helpers.users import apply_trade_scope
 from app.models.trade import Trade, TradeType
 from app.models.user import User
 from app.schemas.trade import TradeCsvImport, TradeRead
@@ -20,8 +26,31 @@ def import_trades(
     current_user: User = Depends(get_current_user),
 ) -> List[TradeRead]:
     """
-    Accepts raw CSV text, standardizes it, and stores trades for the current user.
+    Accepts raw CSV text, standardizes it, and stores trades against an explicit account owner.
     """
+    active_organization_id = getattr(current_user, "active_organization_id", None)
+    org_account = None
+    operator_user_id: int | None = current_user.id
+
+    if payload.target_user_id is not None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="target_user_id is not valid for account-anchored imports",
+        )
+
+    if active_organization_id is None:
+        if payload.target_account_id is not None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="target_account_id is only valid in organization context",
+            )
+    else:
+        org_account, operator_user_id = get_authorized_org_import_account(
+            db,
+            current_user=current_user,
+            target_account_id=payload.target_account_id,
+        )
+
     try:
         df = parse_trades_from_csv(
             payload.csv_data,
@@ -36,25 +65,10 @@ def import_trades(
     # basic sanity: need id, ticker, and times
     df = df.dropna(subset=["id", "ticker", "entry_time", "exit_time"])
 
-    # avoid duplicates: external id per user
-    trade_ids = list(df["id"].dropna().astype(str).unique())
-    existing_ids = {
-        tid
-        for (tid,) in db.query(Trade.id)
-        .filter(
-            Trade.user_id == current_user.id,
-            Trade.id.in_(trade_ids),
-        )
-        .all()
-    }
-
     created_trades: list[Trade] = []
 
     for row in df.to_dict(orient="records"):
         external_id = str(row["id"])
-        if external_id in existing_ids:
-            # skip duplicates for now
-            continue
 
         type_str = row["type"]
         try:
@@ -63,12 +77,38 @@ def import_trades(
             # skip rows with unknown type
             continue
 
+        instrument = get_or_create_trade_instrument(
+            db,
+            trade_ticker=row["ticker"],
+            fallback_market=row.get("market"),
+        )
+        account = org_account or get_or_create_personal_account(
+            db,
+            owner_user_id=current_user.id,
+            raw_account=row.get("account"),
+        )
+        account_name = account.name
+
+        existing_trade = (
+            db.query(Trade.pk)
+            .filter(
+                Trade.account_id == account.id,
+                Trade.id == external_id,
+            )
+            .first()
+        )
+        if existing_trade is not None:
+            continue
+
         trade = Trade(
             id=external_id,
-            user_id=current_user.id,
-            account=row["account"],
-            market=row["market"] or "Unknown",
+            user_id=current_user.id if account.organization_id is None else None,
+            operator_user_id=operator_user_id,
+            account=account_name,
+            account_id=account.id,
+            stored_market=row["market"] or "Unknown",
             ticker=row["ticker"],
+            instrument=instrument,
             entry_time=row["entry_time"],
             entry_price=row["entry_price"],
             exit_time=row["exit_time"],
@@ -87,20 +127,39 @@ def import_trades(
 
     db.commit()
 
-    for t in created_trades:
-        db.refresh(t)
+    if not created_trades:
+        return []
 
-    return created_trades
-
-@router.get("/trades", response_model=list[TradeRead])
-def list_trades(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-) -> list[TradeRead]:
-    trades = (
+    created_trade_pks = [trade.pk for trade in created_trades]
+    return (
         db.query(Trade)
-        .filter(Trade.user_id == current_user.id)
+        .options(
+            selectinload(Trade.instrument),
+            selectinload(Trade.account_ref),
+        )
+        .filter(Trade.pk.in_(created_trade_pks))
         .order_by(Trade.entry_time.asc())
         .all()
     )
+
+@router.get("/trades", response_model=list[TradeRead])
+def list_trades(
+    user_id: int | None = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[TradeRead]:
+    trades_query = (
+        db.query(Trade)
+        .options(
+            selectinload(Trade.instrument),
+            selectinload(Trade.account_ref),
+        )
+    )
+    trades_query, _ = apply_trade_scope(
+        db,
+        trades_query,
+        current_user=current_user,
+        selected_user_id=user_id,
+    )
+    trades = trades_query.order_by(Trade.entry_time.asc()).all()
     return trades

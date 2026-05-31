@@ -1,6 +1,7 @@
 @use '@/lib/styles/variables' as var;
 
 .chartWrapper {
+    min-width: 0;
     
     /* ensure the inner Recharts container fills this box */
     & > :global(.recharts-responsive-container) {
@@ -8,6 +9,15 @@
       height: 100% !important;
     }
   }
+
+.clickableBar {
+  cursor: pointer;
+  transition: opacity 0.16s ease;
+}
+
+.clickableBar:hover {
+  opacity: 0.82;
+}
   
 .hasBg{
   box-shadow: var.$defaultShadow;

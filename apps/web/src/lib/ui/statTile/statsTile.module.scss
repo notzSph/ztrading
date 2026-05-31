@@ -1,7 +1,36 @@
-@use '@/lib/styles/variables.scss' as var; 
+.card {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.9rem;
+  min-width: 0;
+  padding: 0.8rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
 
-.stat {
-    font-size: var.$fsLarge;
-    font-weight: var.$fw400;
-    letter-spacing: 0.5px;
-  }
+.card + .card {
+  border-top: 1px solid var(--panel-border);
+}
+
+.title {
+  flex: 1 1 12rem;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.value {
+  flex: 0 1 auto;
+  color: var(--text-primary);
+  font-size: 0.98rem;
+  font-weight: 700;
+  margin-left: auto;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}

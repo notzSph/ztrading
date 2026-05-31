@@ -5,7 +5,6 @@ import StatTile from "../../ui/statTile/statsTile";
 import GenericLineChart from "@/lib/ui/charts/lineChart";
 import GenericBarChart from "@/lib/ui/charts/barChart";
 import Gauge from "@/lib/ui/charts/gaugeChart";
-import { filter } from "rxjs";
 import RadialChart from "@/lib/ui/charts/radialChart";
 import { BAR_EXCLUDE_BY_CARD } from "@/lib/utils/const.utils";
 
@@ -14,6 +13,7 @@ export interface GenericStatsProps {
   stats?: StatTilesProps;
   chartType: "line" | "bar" | "gauge" | "radial";
   lineData?: DataPoints;
+  balanceStats?: boolean;
 }
 
 export default function GenericStatsComponent({
@@ -21,11 +21,8 @@ export default function GenericStatsComponent({
   stats = [],
   chartType,
   lineData,
+  balanceStats = false,
 }: GenericStatsProps) {
-
-  const mainClass = `${styles.card} w-100 h-100 f-column j-start relative o-hiden `;
-  const wrapperClass = `w-100 f-row a-center`;
-
   const excludes = new Set(BAR_EXCLUDE_BY_CARD[title] ?? []);
   const statsList = Array.isArray(stats) ? stats : [];
   const maxDD = statsList.find((s) => s.title === "Max Drawdown")
@@ -100,15 +97,21 @@ export default function GenericStatsComponent({
       : [];
 
   return (
-    <div className={mainClass}>
-      <h2 className="p-4">{title}</h2>
-      <div className={wrapperClass}>
-        <div className="w-40 f-column px-4">
+    <div className={`${styles.card} w-100 f-column j-start relative`}>
+      <div className={styles.header}>
+        <h2 className={styles.title}>{title}</h2>
+      </div>
+      <div className={styles.body}>
+        <div
+          className={`${styles.statsColumn} ${
+            balanceStats ? styles.statsColumnBalanced : ""
+          }`}
+        >
           {statsList.map((x) => (
             <StatTile key={x.title} title={x.title} value={x.value} />
           ))}
         </div>
-        <div className="w-60 flex-center-all px-4">
+        <div className={styles.chartArea}>
           {chartType === "line" && lineData ? (
             <GenericLineChart data={lineData} />
           ) : chartType === "bar" ? (

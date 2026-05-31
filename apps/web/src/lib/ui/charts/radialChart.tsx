@@ -12,14 +12,12 @@ interface RadialChartProps {
   maxValue: number; // e.g. Max Drawdown
   currentValue: number; // e.g. Average Drawdown
   width?: string | number;
-  height?: string | number;
 }
 
 const RadialChart: React.FC<RadialChartProps> = ({
   maxValue,
   currentValue,
   width = "100%",
-  height = "100%",
 }) => {
   // Single datum: our “gauge needle”
   const data = [{ name: "Current", value: currentValue }];
@@ -28,7 +26,7 @@ const RadialChart: React.FC<RadialChartProps> = ({
     <ResponsiveContainer
       width={width}
       height={width}
-      minWidth={300}
+      minWidth={0}
       minHeight={300}
     >
       <RadialBarChart

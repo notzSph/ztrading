@@ -2,13 +2,14 @@ from __future__ import annotations
 
 from io import StringIO
 
-import re
 import pandas as pd
 
+from app.libs.helpers.instruments import (
+    get_asset_class as resolve_asset_class,
+    normalize_trade_ticker,
+)
 from app.models.trade import TradeType
 from app.libs.helpers.utils import (
-    STD_TICKER_MAP,
-    ASSET_CLASS_MAP,
     TOPSTEP_MAP,
     T4TRADE_MAP,
     PRIMEXBT_MAP,
@@ -21,39 +22,7 @@ from app.libs.helpers.utils import (
 
 
 def get_asset_class(ticker: str) -> str:
-    """
-    Map a ticker/symbol to an asset class using ASSET_CLASS_MAP.
-
-    Handles common futures prefixes (e.g. ES, NQ) with contract suffixes like
-    'ESH6', 'ESU2026', 'NQH26', 'CLM6', etc. Also handles separators
-    (e.g. 'ESZ6.CME').
-    """
-    if not ticker:
-        return "Unknown"
-
-    t = str(ticker).strip().upper()
-
-    # Special handling for non-futures FX pairs / crypto labels that may come from CMC
-    if "/" in t:
-        fx_roots = {"EUR/USD", "GBP/USD", "AUD/USD", "USD/CAD", "USD/CHF", "EUR/GBP", "EUR/JPY"}
-        if t in fx_roots:
-            return "Forex"
-
-    if t in {"BTC", "BITCOIN", "BITCOIN (USD)"}:
-        return "Commodities"
-
-    # Remove common suffixes like ".CME", "-PERP", etc (keep left side)
-    t = re.split(r"[.\-/_ ]", t, maxsplit=1)[0]
-
-    # Extract leading alpha+digits root (e.g. ES from ESH6, CL from CLM2026, 6E from 6EH6)
-    m = re.match(r"^([A-Z]+|\d[A-Z])", t)
-    root = m.group(1) if m else t
-
-    for asset_class, roots in ASSET_CLASS_MAP.items():
-        if root in roots:
-            return asset_class
-
-    return "Unknown"
+    return resolve_asset_class(ticker) or "Unknown"
 
 
 def _parse_cmc_number(x) -> float | pd.NA:
@@ -215,7 +184,9 @@ def parse_cmc_markets_csv(src: str, std_ticker: bool = True) -> pd.DataFrame:
     trades["ticker"] = trades["entry_product"].replace(CMC_PRODUCT_MAP)
 
     if std_ticker:
-        trades["ticker"] = trades["ticker"].replace(STD_TICKER_MAP)
+        trades["ticker"] = trades["ticker"].map(
+            lambda ticker: normalize_trade_ticker(ticker) or ticker
+        )
 
     trades["id"] = trades["NEGOZIAZIONE#"].where(
         trades["NEGOZIAZIONE#"].ne("-"),
@@ -397,7 +368,9 @@ def parse_trades_from_csv(
 
     # Ticker & market
     if std_ticker and "ticker" in df_std.columns:
-        df_std["ticker"] = df_std["ticker"].replace(STD_TICKER_MAP)
+        df_std["ticker"] = df_std["ticker"].map(
+            lambda ticker: normalize_trade_ticker(ticker) or ticker
+        )
 
     # fill market from asset class map; fallback to "Unknown"
     df_std["market"] = [get_asset_class(str(t)) for t in df_std["ticker"]]

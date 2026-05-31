@@ -75,10 +75,12 @@ export default function Gauge({
   return (
     <div
       style={{
-        minWidth: 300,
+        width: "100%",
+        maxWidth: size + 100,
+        minWidth: 0,
         minHeight: 250,
-        width: size + 100,
         height: size + 50,
+        margin: "0 auto",
       }}
     >
       <ResponsiveContainer width="100%" height="100%">

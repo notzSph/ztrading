@@ -1,0 +1,308 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  width: 100%;
+  min-width: 0;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+  padding: 0 0 var.$largeMargin;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.eyebrow {
+  color: #9dc8ff;
+  font-size: 0.74rem;
+  letter-spacing: 0.16rem;
+  text-transform: uppercase;
+}
+
+.heroCopy,
+.sectionCopy,
+.actionMeta {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.metaPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border-radius: var.$infiniteRadius;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-secondary);
+}
+
+.configSection,
+.resultsSection {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  min-width: 0;
+}
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sectionLabel {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.16rem;
+  text-transform: uppercase;
+}
+
+.configPanel,
+.summaryCard,
+.statsCard,
+.callout {
+  border: 1px solid var(--panel-border);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  box-shadow: var(--shadow-soft);
+}
+
+.configPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  padding: var.$largeMargin;
+  border-radius: calc(var.$largeRadius + 0.1rem);
+}
+
+.controlsGrid,
+.summaryGrid,
+.cardGrid {
+  display: grid;
+  gap: var.$largeMargin;
+  min-width: 0;
+}
+
+.controlsGrid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.summaryGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.cardGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.fieldLabel {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+}
+
+.fieldInput {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.actionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var.$largeMargin;
+  flex-wrap: wrap;
+  padding-top: var.$largeMargin;
+  border-top: 1px solid var(--panel-border);
+}
+
+.actionText,
+.buttonRow {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.actionText {
+  flex-direction: column;
+  max-width: 48rem;
+}
+
+.callout {
+  padding: 0.95rem 1rem;
+  border-radius: 1rem;
+  color: var(--text-secondary);
+}
+
+.warning {
+  border-color: rgba(255, 210, 123, 0.24);
+  background: rgba(255, 210, 123, 0.08);
+  color: #ffd79d;
+}
+
+.error {
+  border-color: rgba(255, 122, 162, 0.22);
+  background: rgba(255, 122, 162, 0.08);
+  color: var(--color-loss);
+}
+
+.summaryCard,
+.statsCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1rem 1.05rem;
+  border-radius: var.$largeRadius;
+  min-width: 0;
+}
+
+.summaryLabel {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+}
+
+.summaryValue {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.featuredCard {
+  min-width: 0;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+
+  h3 {
+    margin: 0.1rem 0 0;
+  }
+}
+
+.cardMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+
+  strong {
+    color: var(--text-primary);
+    font-size: 1.05rem;
+  }
+}
+
+.statsCard {
+  position: relative;
+  overflow: hidden;
+}
+
+.overallCard {
+  background:
+    linear-gradient(120deg, rgba(71, 148, 255, 0.14), rgba(71, 148, 255, 0) 42%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+}
+
+.alignedCard {
+  background:
+    linear-gradient(120deg, rgba(92, 214, 154, 0.14), rgba(92, 214, 154, 0) 42%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+}
+
+.misalignedCard {
+  background:
+    linear-gradient(120deg, rgba(255, 186, 108, 0.16), rgba(255, 186, 108, 0) 42%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+}
+
+.metricTableWrap {
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.metricTable {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.7rem 0.4rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.12rem;
+    text-transform: uppercase;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  td {
+    color: var(--text-primary);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  td:not(:first-child),
+  th:not(:first-child) {
+    text-align: right;
+  }
+}
+
+@media (max-width: 1440px) {
+  .controlsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .controlsGrid,
+  .summaryGrid,
+  .cardGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cardHeader {
+    flex-direction: column;
+  }
+
+  .cardMeta {
+    align-items: flex-start;
+  }
+}

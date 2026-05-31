@@ -1,5 +1,6 @@
 import React from "react";
-import { FaEllipsisV, FaPlus } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
+import styles from "./uploadFile.module.scss";
 
 interface UploadFileProps {
   src: string;
@@ -12,9 +13,7 @@ export default function UploadFileComponent({
   onClick,
   onUpdate,
 }: UploadFileProps) {
-  const mainClass = `w-100 h-100 f-column flex-center-all o-hidden ${
-    !src ? "c-pointer" : ""
-  }`;
+  const mainClass = `${styles.surface} w-100 h-100 f-column flex-center-all o-hidden ${!src ? "c-pointer" : ""}`;
   return (
     <main
       className={mainClass}
@@ -23,18 +22,17 @@ export default function UploadFileComponent({
       aria-label="Upload File"
       tabIndex={0}
     >
-      <FaPlus size={200} />
+      <span className={styles.iconWrap}>
+        <FaPlus size={72} />
+      </span>
       {src === "" ? (
         <>
-          <h1>No File Selected</h1>
-          <h2>Click to Upload</h2>
+          <h1 className={styles.title}>No File Selected</h1>
+          <p className={styles.copy}>Click to upload a CSV and continue the current workflow.</p>
         </>
       ) : (
-        <div
-          className="c-pointer flex-center-all f-column"
-          style={{ zIndex: 1000 }}
-        >
-          <h1>Selected {src}</h1>
+        <div className={`${styles.selection} c-pointer flex-center-all f-column`}>
+          <h1 className={styles.title}>Selected {src}</h1>
           <button onClick={onUpdate}>Upload {src}</button>
         </div>
       )}

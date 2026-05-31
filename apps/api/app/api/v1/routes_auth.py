@@ -5,15 +5,29 @@ from fastapi import APIRouter, Depends, HTTPException, Response, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.security import (
-    hash_password,
-    verify_password,
     create_session,
+    hash_password,
     invalidate_session,
+    verify_password,
 )
-from app.deps import get_db, get_current_user, SESSION_COOKIE_NAME
+from app.deps import (
+    get_current_user,
+    get_current_user_session,
+    get_db,
+    SESSION_COOKIE_NAME,
+)
+from app.libs.helpers.users import (
+    add_membership,
+    build_user,
+    find_user_by_identity,
+    serialize_user_read,
+    set_active_organization,
+)
+from app.models.organization import Organization
 from app.models.user import User
 from app.schemas.user import UserCreate, UserRead
 from app.schemas.auth import (
+    ActiveOrganizationUpdateRequest,
     LoginRequest,
     LoginResponse,
     ForgotPasswordRequest,
@@ -32,12 +46,10 @@ def register(
     payload: UserCreate,
     db: Session = Depends(get_db),
 ) -> UserRead:
-    existing = (
-        db.query(User)
-        .filter(
-            (User.username == payload.username) | (User.email == payload.email)
-        )
-        .first()
+    existing = find_user_by_identity(
+        db,
+        username=payload.username,
+        email=payload.email,
     )
     if existing:
         raise HTTPException(
@@ -45,17 +57,49 @@ def register(
             detail="Username or email already in use",
         )
 
-    user = User(
+    profile_type = payload.profile_type.strip().lower()
+    if profile_type not in {"individual", "business"}:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid profile type",
+        )
+
+    organization = None
+    if profile_type == "business":
+        organization_name = (payload.organization_name or "").strip()
+        if not organization_name:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Organization name is required for business signup",
+            )
+        organization = Organization(name=organization_name)
+        db.add(organization)
+        db.flush()
+
+    user = build_user(
         username=payload.username,
         email=payload.email,
-        hashed_password=hash_password(payload.password),
+        password=payload.password,
         profile_pic=payload.profile_pic,
     )
     db.add(user)
+    db.flush()
+
+    if organization is not None:
+        add_membership(
+            db,
+            user=user,
+            organization=organization,
+            is_admin=True,
+        )
+
     db.commit()
     db.refresh(user)
+    user.active_organization_id = None
+    user.active_organization = None
+    user.active_is_organization_admin = False
 
-    return user
+    return serialize_user_read(user)
 
 
 @router.post("/login", response_model=LoginResponse)
@@ -102,7 +146,10 @@ def login(
         path="/",
     )
 
-    return LoginResponse(user=user)
+    user.active_organization_id = None
+    user.active_organization = None
+    user.active_is_organization_admin = False
+    return LoginResponse(user=serialize_user_read(user))
 
 
 @router.post("/logout")
@@ -187,5 +234,30 @@ def reset_password(
 def read_me(
     current_user: User = Depends(get_current_user),
 ) -> UserRead:
-    return current_user
+    return serialize_user_read(current_user)
 
+
+@router.put("/active-organization", response_model=UserRead)
+def update_active_organization(
+    payload: ActiveOrganizationUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    current_session=Depends(get_current_user_session),
+    db: Session = Depends(get_db),
+) -> UserRead:
+    updated_session = set_active_organization(
+        db,
+        session=current_session,
+        current_user=current_user,
+        organization_id=payload.organization_id,
+    )
+    current_user.active_organization_id = updated_session.active_organization_id
+    current_user.active_organization = updated_session.active_organization
+    current_user.active_is_organization_admin = bool(
+        updated_session.active_organization_id is not None
+        and any(
+            membership.organization_id == updated_session.active_organization_id
+            and membership.is_admin
+            for membership in current_user.memberships
+        )
+    )
+    return serialize_user_read(current_user)

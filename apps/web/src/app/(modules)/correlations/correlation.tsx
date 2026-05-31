@@ -2,12 +2,13 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 
+import styles from "./correlation.module.scss";
+
 type Universe = {
   groups: { key: string; label: string; symbols: string[] }[];
 };
 
 type CorrResponse = {
-  // keep "pairs" to match your current backend response
   pairs: string[];
   timeframe: string;
   series: string;
@@ -32,17 +33,18 @@ function clamp01(x: number) {
   return Math.max(0, Math.min(1, x));
 }
 
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "Unknown error";
+}
+
 function cellStyle(v: number): React.CSSProperties {
   const a = clamp01(Math.abs(v));
-  const light = 95 - a * 35;
-  const hue = v >= 0 ? 210 : 10;
+  const hue = v >= 0 ? 205 : 344;
+  const alpha = 0.2 + a * 0.35;
+  const lightness = 18 + a * 12;
+
   return {
-    background: `hsl(${hue} 70% ${light}%)`,
-    border: "1px solid rgba(0,0,0,0.06)",
-    padding: "8px 10px",
-    textAlign: "right",
-    fontVariantNumeric: "tabular-nums",
-    whiteSpace: "nowrap",
+    background: `hsla(${hue}, 78%, ${lightness}%, ${alpha})`,
   };
 }
 
@@ -63,10 +65,9 @@ export default function Correlation() {
   const canRun = pairs.length >= 2;
   const base = useMemo(
     () => (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, ""),
-    []
+    [],
   );
 
-  // Load selectable universe from backend (FX + indices + futures + commodities)
   useEffect(() => {
     (async () => {
       try {
@@ -81,9 +82,9 @@ export default function Correlation() {
         }
         const j: Universe = await res.json();
         setUniverse(j);
-      } catch (e: any) {
+      } catch (error) {
         setUniverse(null);
-        setUniverseErr(e?.message ?? "Failed to load universe");
+        setUniverseErr(getErrorMessage(error) || "Failed to load universe");
       }
     })();
   }, [base]);
@@ -123,188 +124,228 @@ export default function Correlation() {
         throw new Error(j?.detail ?? `Request failed (${res.status})`);
       }
       setData(await res.json());
-    } catch (e: any) {
+    } catch (error) {
       setData(null);
-      setErr(e?.message ?? "Unknown error");
+      setErr(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
   }
 
   useEffect(() => {
-    run(); // initial
+    run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <div style={{ padding: 16 }}>
-      <h2 style={{ marginBottom: 10 }}>TA · Correlation (Yahoo Finance)</h2>
-
-      {universeErr && (
-        <div
-          style={{
-            padding: 10,
-            border: "1px solid rgba(255,165,0,0.35)",
-            background: "rgba(255,165,0,0.08)",
-            marginBottom: 12,
-          }}
-        >
-          Universe load failed (using defaults only): {universeErr}
-        </div>
-      )}
-
-      <div
-        style={{
-          display: "flex",
-          gap: 12,
-          flexWrap: "wrap",
-          alignItems: "end",
-          marginBottom: 12,
-        }}
-      >
+    <main className={styles.page}>
+      <header className={styles.hero}>
+        <span className={styles.eyebrow}>Correlations</span>
         <div>
-          <div style={{ fontSize: 12, marginBottom: 6 }}>
-            Symbols (multi-select)
-          </div>
-          <select
-            multiple
-            value={pairs}
-            onChange={(e) =>
-              setPairs(Array.from(e.target.selectedOptions).map((o) => o.value))
-            }
-            style={{ minWidth: 240, height: 170 }}
-          >
-            {sortedOptions.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-          <div style={{ fontSize: 12, marginTop: 6, opacity: 0.7 }}>
-            Ctrl/Cmd for multi
-          </div>
+          <h1>TA Correlation Matrix</h1>
+          <p className={styles.heroCopy}>
+            Configure a symbol set, run the existing TA correlation request, and review the resulting matrix
+            in the same shell and visual language as the rest of the application.
+          </p>
+        </div>
+        <div className={styles.metaRow}>
+          <span className={styles.metaPill}>{pairs.length} selected symbols</span>
+          <span className={styles.metaPill}>Timeframe {timeframe}</span>
+          <span className={styles.metaPill}>Method {method}</span>
+        </div>
+      </header>
+
+      {universeErr ? (
+        <div className={`${styles.callout} ${styles.warning}`}>
+          Universe load failed, so only the default symbol set is guaranteed to be available: {universeErr}
+        </div>
+      ) : null}
+
+      <section className={styles.configSection}>
+        <div className={styles.sectionHeader}>
+          <span className={styles.sectionLabel}>Configuration</span>
+          <h2>Configuration</h2>
+          <p className={styles.sectionCopy}>
+            Choose the symbol universe and statistical settings, then run the existing correlation workflow.
+          </p>
         </div>
 
-        <div>
-          <div style={{ fontSize: 12, marginBottom: 6 }}>Timeframe</div>
-          <select
-            value={timeframe}
-            onChange={(e) => setTimeframe(e.target.value)}
-          >
-            {TIMEFRAMES.map((tf) => (
-              <option key={tf} value={tf}>
-                {tf}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <div style={{ fontSize: 12, marginBottom: 6 }}>Series</div>
-          <select value={series} onChange={(e) => setSeries(e.target.value)}>
-            {SERIES.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <div style={{ fontSize: 12, marginBottom: 6 }}>Method</div>
-          <select value={method} onChange={(e) => setMethod(e.target.value)}>
-            {METHODS.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <div style={{ fontSize: 12, marginBottom: 6 }}>Lookback bars</div>
-          <input
-            type="number"
-            value={lookbackBars}
-            min={200}
-            step={100}
-            onChange={(e) => setLookbackBars(Number(e.target.value))}
-            style={{ width: 120 }}
-          />
-        </div>
-
-        <button
-          onClick={run}
-          disabled={!canRun || loading}
-          style={{ padding: "8px 12px" }}
-        >
-          {loading ? "Computing..." : "Run"}
-        </button>
-
-        <button
-          onClick={() => setPairs(DEFAULT)}
-          disabled={loading}
-          style={{ padding: "8px 12px" }}
-        >
-          Reset majors
-        </button>
-      </div>
-
-      {err && (
-        <div
-          style={{
-            padding: 10,
-            border: "1px solid rgba(255,0,0,0.2)",
-            background: "rgba(255,0,0,0.03)",
-          }}
-        >
-          {err}
-        </div>
-      )}
-
-      {data && (
-        <div>
-          <div style={{ marginBottom: 10, fontSize: 12, opacity: 0.75 }}>
-            tf={data.timeframe} · series={data.series} · method={data.method} ·
-            n={data.n} · {data.start} → {data.end}
-          </div>
-
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ borderCollapse: "collapse", minWidth: 600 }}>
-              <thead>
-                <tr>
-                  <th style={{ padding: "8px 10px", textAlign: "left" }}></th>
-                  {data.pairs.map((p) => (
-                    <th
-                      key={p}
-                      style={{ padding: "8px 10px", textAlign: "right" }}
-                    >
-                      {p}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.pairs.map((rowP, i) => (
-                  <tr key={rowP}>
-                    <th style={{ padding: "8px 10px", textAlign: "left" }}>
-                      {rowP}
-                    </th>
-                    {data.pairs.map((colP, j) => {
-                      const v = data.matrix[i][j];
-                      return (
-                        <td key={`${rowP}-${colP}`} style={cellStyle(v)}>
-                          {Number.isFinite(v) ? v.toFixed(3) : "—"}
-                        </td>
-                      );
-                    })}
-                  </tr>
+        <div className={styles.configPanel}>
+          <div className={styles.controlsGrid}>
+            <label className={styles.field} htmlFor="correlation-symbols">
+              <span className={styles.fieldLabel}>Symbols</span>
+              <select
+                id="correlation-symbols"
+                multiple
+                value={pairs}
+                onChange={(event) =>
+                  setPairs(Array.from(event.target.selectedOptions).map((option) => option.value))
+                }
+                className={styles.multiSelect}
+              >
+                {sortedOptions.map((pair) => (
+                  <option key={pair} value={pair}>
+                    {pair}
+                  </option>
                 ))}
-              </tbody>
-            </table>
+              </select>
+              <span className={styles.fieldHint}>Use Ctrl/Cmd to select multiple symbols.</span>
+            </label>
+
+            <label className={styles.field} htmlFor="correlation-timeframe">
+              <span className={styles.fieldLabel}>Timeframe</span>
+              <select
+                id="correlation-timeframe"
+                value={timeframe}
+                onChange={(event) => setTimeframe(event.target.value)}
+                className={styles.fieldInput}
+              >
+                {TIMEFRAMES.map((tf) => (
+                  <option key={tf} value={tf}>
+                    {tf}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className={styles.field} htmlFor="correlation-series">
+              <span className={styles.fieldLabel}>Series</span>
+              <select
+                id="correlation-series"
+                value={series}
+                onChange={(event) => setSeries(event.target.value)}
+                className={styles.fieldInput}
+              >
+                {SERIES.map((entry) => (
+                  <option key={entry.value} value={entry.value}>
+                    {entry.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className={styles.field} htmlFor="correlation-method">
+              <span className={styles.fieldLabel}>Method</span>
+              <select
+                id="correlation-method"
+                value={method}
+                onChange={(event) => setMethod(event.target.value)}
+                className={styles.fieldInput}
+              >
+                {METHODS.map((entry) => (
+                  <option key={entry} value={entry}>
+                    {entry}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className={styles.field} htmlFor="correlation-lookback">
+              <span className={styles.fieldLabel}>Lookback Bars</span>
+              <input
+                id="correlation-lookback"
+                type="number"
+                value={lookbackBars}
+                min={200}
+                step={100}
+                onChange={(event) => setLookbackBars(Number(event.target.value))}
+                className={styles.fieldInput}
+              />
+            </label>
+          </div>
+
+          <div className={styles.actionRow}>
+            <div className={styles.actionText}>
+              <span className={styles.sectionLabel}>Run</span>
+              <p className={styles.actionMeta}>
+                At least two symbols are required to compute a matrix.
+              </p>
+            </div>
+            <div className={styles.buttonRow}>
+              <button onClick={run} disabled={!canRun || loading}>
+                {loading ? "Computing..." : "Run"}
+              </button>
+              <button
+                type="button"
+                className={styles.secondaryButton}
+                onClick={() => setPairs(DEFAULT)}
+                disabled={loading}
+              >
+                Reset majors
+              </button>
+            </div>
           </div>
         </div>
-      )}
-    </div>
+      </section>
+
+      {err ? <div className={`${styles.callout} ${styles.error}`}>{err}</div> : null}
+
+      <section className={styles.resultsSection}>
+        <div className={styles.sectionHeader}>
+          <span className={styles.sectionLabel}>Results</span>
+          <h2>Results</h2>
+          <p className={styles.sectionCopy}>
+            Correlation values are displayed using the existing response data, with darker heat styling that
+            matches the current application theme.
+          </p>
+        </div>
+
+        {loading && !data ? (
+          <p className={styles.loadingState}>Computing the current correlation matrix.</p>
+        ) : null}
+
+        {!loading && data ? (
+          <>
+            <div className={styles.resultsMeta}>
+              <span className={styles.resultsMetaItem}>tf={data.timeframe}</span>
+              <span className={styles.resultsMetaItem}>series={data.series}</span>
+              <span className={styles.resultsMetaItem}>method={data.method}</span>
+              <span className={styles.resultsMetaItem}>n={data.n}</span>
+              <span className={styles.resultsMetaItem}>
+                {data.start} to {data.end}
+              </span>
+            </div>
+
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th className={styles.tableIndexCell}></th>
+                    {data.pairs.map((pair) => (
+                      <th key={pair} className={styles.tableHeadCell}>
+                        {pair}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.pairs.map((rowPair, i) => (
+                    <tr key={rowPair}>
+                      <th className={styles.tableIndexCell}>{rowPair}</th>
+                      {data.pairs.map((colPair, j) => {
+                        const value = data.matrix[i][j];
+                        return (
+                          <td
+                            key={`${rowPair}-${colPair}`}
+                            className={styles.matrixCell}
+                            style={cellStyle(value)}
+                          >
+                            {Number.isFinite(value) ? value.toFixed(3) : "—"}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ) : null}
+
+        {!loading && !data && !err ? (
+          <p className={styles.emptyState}>No correlation matrix is available for the current selection yet.</p>
+        ) : null}
+      </section>
+    </main>
   );
 }

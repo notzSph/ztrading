@@ -24,6 +24,13 @@ class UserSession(Base):
 
     user_agent = Column(String, nullable=True)
     ip_address = Column(String, nullable=True)
+    active_organization_id = Column(
+        Integer,
+        ForeignKey("organizations.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    active_organization = relationship("Organization", lazy="selectin")
 
     # Timestamps
     created_at = Column(

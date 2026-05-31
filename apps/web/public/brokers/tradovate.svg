@@ -1,0 +1,20 @@
+<svg width="27.367" height="25" viewBox="0 0 27.367 25" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <mask id="a" fill="#fff">
+    <path d="M0 0h8.47217577v7.59454652H0z" fill="#fff" fill-rule="evenodd"/>
+  </mask>
+  <mask id="b" fill="#fff">
+    <path d="M0 0h8.47219926v7.59485335H0z" fill="#fff" fill-rule="evenodd"/>
+  </mask>
+  <mask id="c" fill="#fff">
+    <path d="M0 0h8.47149446v7.59480615H0z" fill="#fff" fill-rule="evenodd"/>
+  </mask>
+  <g fill="none" fill-rule="evenodd">
+    <path d="M-.00002349 3.79739127 8.47217577 7.59454652V0z" fill="#056dff" mask="url(#a)" transform="translate(0 4.351505)"/>
+    <path d="m17.6597264 8.14889626-8.47219931-3.79739128v7.59454652z" fill="#056dff"/>
+    <path d="M8.47219926-.00016522 0 3.79817015l8.47219926 3.7966832z" fill="#056dff" mask="url(#b)" transform="translate(9.707883)"/>
+    <path d="m8.47149446 3.79812295-8.47149446-3.79833537v7.59501857z" fill="#056dff" mask="url(#c)" transform="translate(18.895575)"/>
+    <path d="m9.70788298 12.4999056 8.47219922 3.7973913v-7.59478258z" fill="#056dff"/>
+    <path d="m17.6597264 16.8511273-8.47219931-3.7978633v7.5952546z" fill="#056dff"/>
+    <path d="m9.70788298 21.2023727 8.47219922 3.7976273v-7.5950186z" fill="#056dff"/>
+  </g>
+</svg>

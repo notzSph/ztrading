@@ -14,6 +14,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 
 from app.core.db import Base
+from app.libs.ticker_logo import resolve_ticker_logo
 
 
 class TradeType(enum.Enum):
@@ -24,7 +25,7 @@ class TradeType(enum.Enum):
 class Trade(Base):
     __tablename__ = "trades"
     __table_args__ = (
-        UniqueConstraint("user_id", "account", "id", name="ux_trades_user_account_id"),
+        UniqueConstraint("account_id", "id", name="ux_trades_account_external_id"),
     )
 
     # Internal pk
@@ -33,14 +34,26 @@ class Trade(Base):
     # External ID (string, trade ticket)
     id = Column(String, index=True, nullable=False)
 
-    # Ownership
+    # Personal legacy owner. Org-owned trade ownership is anchored by account_id.
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
         index=True,
     )
-    user = relationship("User", back_populates="trades")
+    user = relationship("User", back_populates="trades", foreign_keys=[user_id])
+
+    operator_user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    operator_user = relationship(
+        "User",
+        back_populates="operated_trades",
+        foreign_keys=[operator_user_id],
+    )
 
     # Instrument link (optional, can be NULL if symbol not mapped)
     instrument_id = Column(
@@ -49,11 +62,19 @@ class Trade(Base):
         nullable=True,
         index=True,
     )
-    instrument = relationship("Instrument", back_populates="trades")
+    instrument = relationship("Instrument", back_populates="trades", lazy="selectin")
+
+    account_id = Column(
+        Integer,
+        ForeignKey("accounts.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    account_ref = relationship("Account", back_populates="trades", lazy="selectin")
 
     # Account / Market / Ticker
     account = Column(String, nullable=False, index=True)
-    market = Column(String, nullable=False)              # e.g. "FX", "Stocks", "Crypto"
+    stored_market = Column("market", String, nullable=False)
     ticker = Column(String, nullable=False, index=True)  # e.g. "EURUSD", "AAPL"
 
     # Trade Details
@@ -73,3 +94,23 @@ class Trade(Base):
     gross_pnl = Column(Numeric(18, 6), nullable=True, default=0)
     net_pnl = Column(Numeric(18, 6), nullable=True, default=0)
     cumulative_pnl = Column(Numeric(18, 6), nullable=True, default=0)
+
+    @property
+    def symbol(self) -> str | None:
+        return self.instrument.symbol if self.instrument is not None else None
+
+    @property
+    def name(self) -> str | None:
+        return self.instrument.name if self.instrument is not None else None
+
+    @property
+    def market(self) -> str | None:
+        if self.instrument is not None and self.instrument.market:
+            return self.instrument.market
+        return self.stored_market
+
+    @property
+    def logo_url(self) -> str | None:
+        if self.instrument is not None and self.instrument.logo_url:
+            return self.instrument.logo_url
+        return resolve_ticker_logo(self.ticker)

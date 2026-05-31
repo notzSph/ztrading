@@ -18,3 +18,5 @@ matplotlib
 scipy
 
 yfinance
+
+requests

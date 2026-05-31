@@ -14,11 +14,10 @@ import { ChartPoints, DataPoints } from "@/lib/utils/types.utils";
 import { withZeroCrossings } from "@/lib/utils/functions.utils";
 export interface ChartProps {
   data: DataPoints;
-  bg?: boolean;
 }
 
-export default function GenericLineChart({ data, bg = false }: ChartProps) {
-  const chartClass = `${styles.chartWrapper} w-100 h-100 flex-center-all p-5 `;
+export default function GenericLineChart({ data }: ChartProps) {
+  const chartClass = `${styles.chartWrapper} w-100 flex-center-all p-5 `;
 
   const baseSeries = data.map((pt, i) => ({ x: i + 1, value: pt.value }));
   const extended = withZeroCrossings(baseSeries);
@@ -42,15 +41,11 @@ export default function GenericLineChart({ data, bg = false }: ChartProps) {
   const step = Math.max(1, Math.floor(totalPoints / (desired - 1)));
   const ticks = clean.filter((_, idx) => idx % step === 0).map((pt) => pt.x);
 
-  // make sure last point is always included
-  console.log({ data, baseSeries, extended, clean });
-
   return (
     <div className={chartClass} style={{ minHeight: 100 }}>
       <ResponsiveContainer
         width="100%"
         height="100%"
-        minWidth={300}
         minHeight={250}
       >
         <LineChart

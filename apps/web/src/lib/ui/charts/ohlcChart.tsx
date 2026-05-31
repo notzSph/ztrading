@@ -19,8 +19,11 @@ import {
 export interface TradeProps {
   id: string | number;
   account: string;
-  market: string;
+  market?: string | null;
   ticker: string;
+  symbol?: string | null;
+  name?: string | null;
+  logoUrl?: string | null;
   type: string;
 
   entryTime: Date;
@@ -50,7 +53,7 @@ interface OhlcTvBar {
 
 interface OhlcChartProps {
   trades: TradesData; // usually [selectedTrade]
-  ticker: string;
+  symbol?: string | null;
   timeframe?: string; // default "5m"
 }
 
@@ -84,7 +87,7 @@ function snapUnixToTimeframe(unixSec: number, timeframe: string): number {
 
 export default function GenericOhlcChart({
   trades,
-  ticker,
+  symbol,
   timeframe = "5m",
 }: OhlcChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -93,6 +96,7 @@ export default function GenericOhlcChart({
     const container = containerRef.current;
     if (!container) return;
     if (!trades || trades.length === 0) return;
+    if (!symbol) return;
 
     // Use the first trade as window anchor
     const trade = trades[0];
@@ -142,7 +146,7 @@ export default function GenericOhlcChart({
 
     (async () => {
       const params = new URLSearchParams({
-        ticker,
+        symbol,
         // use snapped window for the OHLC query as well
         entry_time: String(snappedEntryUnix),
         exit_time: String(snappedExitUnix),
@@ -230,7 +234,22 @@ export default function GenericOhlcChart({
       window.removeEventListener("resize", handleResize);
       chart.remove();
     };
-  }, [trades, ticker, timeframe]);
+  }, [trades, symbol, timeframe]);
+
+  if (!symbol) {
+    return (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "grid",
+          placeItems: "center",
+        }}
+      >
+        Chart unavailable for this trade.
+      </div>
+    );
+  }
 
   return <div ref={containerRef} style={{ width: "100%", height: "100%" }} />;
 }

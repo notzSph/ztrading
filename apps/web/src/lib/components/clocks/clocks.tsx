@@ -2,6 +2,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { FaClock } from "react-icons/fa";
+import styles from "./clocks.module.scss";
 
 type Zone = { label: string; tz: string };
 
@@ -13,28 +14,24 @@ const ZONES: Zone[] = [
 ];
 
 export default function TradingHoursHeader() {
-  // holds real time once mounted
-  const [now, setNow] = useState<Date>(new Date());
-  // flip to true in useEffect so we know we’re in a mounted client
-  const [mounted, setMounted] = useState(false);
+  const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    setMounted(true);
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
 
   return (
-    <header className="w-100 j-between f-row a-center bg-gray-900 text-white px-5 py-4">
-      <div className="w-15">
-        
+    <header className={styles.header}>
+      <div className={styles.labelBlock}>
+        <span className={styles.eyebrow}>Live Session Time</span>
+        <h3 className={styles.heading}>Market Clocks</h3>
       </div>
-      <ul className="w-85 j-between f-row j-center a-center p-5">
+      <ul className={styles.clockGrid}>
         {ZONES.map((z) => {
-          // only format once we’ve actually mounted
-          const timeStr = mounted
+          const timeStr = now
             ? new Intl.DateTimeFormat("en-US", {
-                hour:   "2-digit",
+                hour: "2-digit",
                 minute: "2-digit",
                 second: "2-digit",
                 hour12: true,
@@ -43,10 +40,15 @@ export default function TradingHoursHeader() {
             : "--:--:--";
 
           return (
-            <li className=" f-row a-center j-center" key={z.tz}>
-            <FaClock width={100} />
-            <h3 className="ml-3 mr-4">{z.label}:</h3> <h3>{timeStr}</h3>
-          </li>
+            <li className={styles.clockCard} key={z.tz}>
+              <span className={styles.clockIcon}>
+                <FaClock />
+              </span>
+              <div className={styles.clockInfo}>
+                <span className={styles.zoneLabel}>{z.label}</span>
+                <strong className={styles.zoneValue}>{timeStr}</strong>
+              </div>
+            </li>
           );
         })}
       </ul>

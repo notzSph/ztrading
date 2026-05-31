@@ -1,0 +1,432 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var.$veryLargeMargin;
+  width: 100%;
+  min-width: 0;
+}
+
+.hero,
+.statePanel,
+.formCard,
+.memberRow,
+.accountRow {
+  border: 1px solid var(--panel-border);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  box-shadow: var(--shadow-soft);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  padding: calc(var.$largeMargin + 0.25rem);
+  border-radius: var.$smallRadius;
+}
+
+.heroHeader,
+.titleRow,
+.memberRow,
+.accountRow,
+.accountIdentity,
+.memberIdentity,
+.actionRow {
+  display: flex;
+  align-items: center;
+}
+
+.heroHeader,
+.titleRow,
+.memberRow,
+.accountRow {
+  justify-content: space-between;
+}
+
+.heroHeader,
+.titleRow {
+  gap: var.$mediumMargin;
+}
+
+.heroCopyBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+  min-width: 0;
+}
+
+.heroCopyBlock h1,
+.sectionHeader h2,
+.formHeader h3 {
+  margin-bottom: 0;
+}
+
+.heroCopy,
+.sectionCopy,
+.emptyState,
+.statePanel,
+.formHeader p,
+.fieldHint {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.heroCopy {
+  max-width: 58rem;
+}
+
+.eyebrow,
+.sectionLabel,
+.formKicker {
+  color: var(--accent-strong);
+  font-size: 0.74rem;
+  letter-spacing: 0.16rem;
+  text-transform: uppercase;
+}
+
+.heroBadge,
+.metaPill,
+.countBadge,
+.roleBadge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.heroBadge {
+  padding: 0.72rem 0.95rem;
+  border-radius: var.$smallRadius;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.metaPill,
+.countBadge {
+  padding: 0.62rem 0.85rem;
+  border-radius: var.$smallRadius;
+  font-size: 0.82rem;
+}
+
+.countBadge {
+  color: var(--accent-strong);
+  border-color: var(--panel-border-strong);
+  background: var(--accent-soft);
+}
+
+.error {
+  padding: 0.9rem 1rem;
+  border-radius: var.$smallRadius;
+  border: 1px solid rgba(255, 122, 162, 0.22);
+  background: rgba(255, 122, 162, 0.08);
+  color: var(--color-loss);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+  min-width: 0;
+}
+
+.sectionHeader,
+.formHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.accountList,
+.memberList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  list-style: none;
+  min-width: 0;
+}
+
+.accountRow,
+.memberRow {
+  gap: var.$mediumMargin;
+  min-width: 0;
+  padding: var.$mediumMargin;
+  border-radius: var.$smallRadius;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.accountRow:hover,
+.memberRow:hover {
+  border-color: var(--panel-border-strong);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0) 22%),
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  transform: translateY(-1px);
+}
+
+.accountIdentity,
+.memberIdentity {
+  gap: var.$mediumMargin;
+  min-width: 0;
+}
+
+.accountControls {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 1fr) auto auto;
+  gap: 0.6rem;
+  align-items: center;
+  min-width: min(32rem, 100%);
+}
+
+.brokerMark,
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.brokerMark {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: var.$smallRadius;
+}
+
+.brokerLogo {
+  width: 1.65rem;
+  max-height: 1.65rem;
+  object-fit: contain;
+}
+
+.brokerFallback,
+.avatarFallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.brokerFallback {
+  font-size: 0.78rem;
+}
+
+.accountCopy,
+.memberCopy,
+.memberMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.accountCopy,
+.memberCopy {
+  gap: 0.2rem;
+}
+
+.accountName,
+.memberName {
+  color: var(--text-primary);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountMeta,
+.memberEmail,
+.memberDate {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.accountMeta,
+.memberEmail {
+  white-space: nowrap;
+}
+
+.avatar {
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: var.$infiniteRadius;
+}
+
+.avatarImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatarFallback {
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.14), transparent 36%),
+    linear-gradient(135deg, var(--surface-3) 0%, rgba(78, 196, 255, 0.18) 100%);
+  letter-spacing: 0.08rem;
+}
+
+.memberMeta {
+  align-items: flex-end;
+  gap: 0.45rem;
+  text-align: right;
+}
+
+.roleBadge {
+  padding: 0.45rem 0.7rem;
+  border-radius: var.$smallRadius;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.adminBadge {
+  color: var(--color-profit);
+  border-color: rgba(83, 215, 193, 0.26);
+  background: rgba(83, 215, 193, 0.08);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var.$largeMargin;
+}
+
+.formCard,
+.statePanel {
+  border-radius: var.$smallRadius;
+  padding: var.$largeMargin;
+}
+
+.formCard {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.field label {
+  margin-bottom: 0;
+  color: var(--text-primary);
+  font-weight: 650;
+}
+
+.input {
+  width: 100%;
+  min-height: 2.85rem;
+  margin-bottom: 0;
+}
+
+.compactInput {
+  width: 100%;
+  min-height: 2.45rem;
+  margin-bottom: 0;
+}
+
+.fieldHint {
+  font-size: 0.82rem;
+}
+
+.actionRow {
+  justify-content: flex-end;
+  margin-top: auto;
+}
+
+.primaryButton,
+.secondaryButton,
+.dangerButton {
+  border-radius: var.$smallRadius;
+}
+
+.secondaryButton,
+.dangerButton {
+  box-shadow: none;
+}
+
+.secondaryButton {
+  background: var(--input-background);
+  color: var(--text-primary);
+  border-color: var(--panel-border);
+}
+
+.dangerButton {
+  background: rgba(255, 122, 162, 0.1);
+  color: var(--color-loss);
+  border-color: rgba(255, 122, 162, 0.22);
+}
+
+.accountCreateGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var.$mediumMargin;
+}
+
+.statePanel {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+}
+
+@media only screen and (max-width: 1200px) {
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media only screen and (max-width: 720px) {
+  .heroHeader,
+  .titleRow,
+  .memberRow,
+  .accountRow {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .accountControls,
+  .accountCreateGrid {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .memberMeta {
+    align-items: flex-start;
+    text-align: left;
+    width: 100%;
+  }
+
+  .heroBadge,
+  .countBadge {
+    white-space: normal;
+  }
+
+  .actionRow {
+    align-items: stretch;
+  }
+
+  .primaryButton {
+    width: 100%;
+  }
+}

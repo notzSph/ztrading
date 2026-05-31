@@ -12,9 +12,9 @@ class TradeBase(BaseModel):
     id: str
 
     account: str
-    market: str  
+    account_id: int | None = None
+    market: str | None = None
     ticker: str
-
     instrument_id: int | None = None
 
     entry_time: datetime
@@ -45,7 +45,11 @@ class TradeCreate(TradeBase):
 
 class TradeRead(TradeBase):
     pk: int          # internal DB primary key
-    user_id: int
+    user_id: int | None = None
+    operator_user_id: int | None = None
+    symbol: str | None = None
+    name: str | None = None
+    logo_url: str | None = None
 
     # model_config inherited from TradeBase is enough,
     # but you could override here if you want different behaviour.
@@ -57,3 +61,5 @@ class TradeCsvImport(BaseModel):
     """
     csv_data: str
     std_ticker: bool = True
+    target_user_id: int | None = None
+    target_account_id: int | None = None

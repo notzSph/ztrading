@@ -15,12 +15,12 @@ export type FilterDefinition<T extends string> =
   | { key: T; type: "file";       label: string;          accept?: string }
   | { key: T; type: "checkbox";   label: string }
   | { key: T; type: "text";       placeholder: string;    label?: string }
-  | { key: T; type: "select";     placeholder: string;    options: FilterOption[];    parseValue?: (value: string) => any };
+  | { key: T; type: "select";     placeholder: string;    options: FilterOption[];    parseValue?: (value: string) => unknown };
 
 export interface FilterBarProps<T extends string> {
-  filters: Partial<Record<T, any>>;
+  filters: Partial<Record<T, unknown>>;
   filterDefinitions: FilterDefinition<T>[];
-  onChangeFilter: (key: T, value: any) => void;
+  onChangeFilter: (key: T, value: unknown) => void;
   onRefresh?: () => void;
 }
 
@@ -31,34 +31,32 @@ export function FilterBar<T extends string>({
   onRefresh
 }: FilterBarProps<T>) {
   return (
-    <div className={`${styles.filterBar} w-100 f-row j-between a-center `}>
-      {filterDefinitions.map((def) => (
-        <GenericFilter
-          key={def.key}
-          id={def.key}
-          type={def.type}
-          // file & checkbox use `label`
-          label={def.type === "file" || def.type === "checkbox" ? def.label : undefined}
-          // text & select use `placeholder`
-          placeholder={def.type === "text" || def.type === "select" ? def.placeholder : undefined}
-          // file accepts
-          accept={def.type === "file" ? def.accept : undefined}
-          // select options
-          options={def.type === "select" ? def.options : []}
-          // select parsing
-          parseValue={def.type === "select" ? def.parseValue : undefined}
-          // normalize value per type
-          value={
-            def.type === "checkbox"
-              ? !!filters[def.key]
-              : def.type === "file"
-              ? (filters[def.key] as File) || null
-              : filters[def.key] ?? ""
-          }
-          onChange={(val) => onChangeFilter(def.key, val)}
-        />
-      ))}
-      <button onClick={onRefresh}>Refresh Stats</button>
+    <div className={styles.filterBar}>
+      <div className={styles.filters}>
+        {filterDefinitions.map((def) => (
+          <GenericFilter
+            key={def.key}
+            id={def.key}
+            type={def.type}
+            label={def.type === "file" || def.type === "checkbox" ? def.label : undefined}
+            placeholder={def.type === "text" || def.type === "select" ? def.placeholder : undefined}
+            accept={def.type === "file" ? def.accept : undefined}
+            options={def.type === "select" ? def.options : []}
+            parseValue={def.type === "select" ? def.parseValue : undefined}
+            value={
+              def.type === "checkbox"
+                ? !!filters[def.key]
+                : def.type === "file"
+                ? (filters[def.key] as File) || null
+                : filters[def.key] ?? ""
+            }
+            onChange={(val) => onChangeFilter(def.key, val)}
+          />
+        ))}
+      </div>
+      <button type="button" className={styles.refreshButton} onClick={onRefresh}>
+        Refresh Stats
+      </button>
     </div>
   );
 }
