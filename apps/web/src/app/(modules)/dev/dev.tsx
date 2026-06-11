@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { apiUrl } from "@/lib/utils/api.utils";
 
 type Resp = {
   now_ny: string;
@@ -15,15 +16,12 @@ export default function DevClient() {
   useEffect(() => {
     const run = async () => {
       try {
-        const base = "http://localhost:8000"; // e.g. http://localhost:8000
-        if (!base) throw new Error("NEXT_PUBLIC_API_BASE_URL is not set");
-
-        const res = await fetch(`${base}/api/v1/ta/ny`, { cache: "no-store" });
+        const res = await fetch(apiUrl("/api/v1/ta/ny"), { cache: "no-store" });
         if (!res.ok) throw new Error(`API error ${res.status}`);
 
         setData((await res.json()) as Resp);
-      } catch (e: any) {
-        setErr(e?.message ?? "Unknown error");
+      } catch (e: unknown) {
+        setErr(e instanceof Error ? e.message : "Unknown error");
       }
     };
 

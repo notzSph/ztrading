@@ -177,7 +177,7 @@ export default function Sidebar() {
             <span className={styles.themeValue}>{theme}</span>
           </div>
           <div className={styles.themeButtons}>
-            {(["dark", "night"] as const).map((mode) => (
+            {(["light", "night"] as const).map((mode) => (
               <button
                 key={mode}
                 type="button"

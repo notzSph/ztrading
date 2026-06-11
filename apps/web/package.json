@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "lightweight-charts": "^5.0.9",
-    "next": "16.0.10",
+    "next": "^16.2.9",
     "react": "19.2.0",
     "react-calendar": "^6.0.0",
     "react-dom": "19.2.0",
@@ -24,8 +24,8 @@
     "@types/react-dom": "^19",
     "baseline-browser-mapping": "^2.9.19",
     "eslint": "^9",
-    "eslint-config-next": "16.0.5",
+    "eslint-config-next": "^16.2.9",
     "sass": "^1.94.2",
-    "typescript": "^5"
+    "typescript": "5.9.3"
   }
 }

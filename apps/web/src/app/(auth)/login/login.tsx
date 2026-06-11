@@ -1,89 +1,173 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import Link from "next/link";
+import { FormEvent, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+
+import { apiUrl } from "@/lib/utils/api.utils";
 import styles from "./login.module.scss";
-import Image from "next/image";
+
+type AuthMode = "login" | "register" | "reset";
+
+function AuthFrame({
+  mode,
+  children,
+}: {
+  mode: AuthMode;
+  children: React.ReactNode;
+}) {
+  const copy = {
+    login: {
+      eyebrow: "Secure workspace",
+      title: "Welcome back",
+      body: "Access research, trade logs, performance analytics, and market studies from a focused trading operations shell.",
+    },
+    register: {
+      eyebrow: "Create workspace",
+      title: "Build your trading hub",
+      body: "Create an individual workspace or open a business context for shared accounts and organization scoped analytics.",
+    },
+    reset: {
+      eyebrow: "Account recovery",
+      title: "Reset access",
+      body: "Request a recovery token, set a new password, and get back into the trading workspace cleanly.",
+    },
+  }[mode];
+
+  return (
+    <main className={styles.authPage}>
+      <section className={styles.shell}>
+        <aside className={styles.brandPanel}>
+          <Link href="/login" className={styles.brand}>
+            <span className={styles.brandMark}>ZH</span>
+            <span>
+              <strong>zTrading Hub</strong>
+              <small>Research OS</small>
+            </span>
+          </Link>
+
+          <div className={styles.brandCopy}>
+            <p className={styles.eyebrow}>{copy.eyebrow}</p>
+            <h1>{copy.title}</h1>
+            <p>{copy.body}</p>
+          </div>
+
+          <div className={styles.metricsStrip}>
+            <span>
+              <strong>TA</strong>
+              Models
+            </span>
+            <span>
+              <strong>Risk</strong>
+              Analytics
+            </span>
+            <span>
+              <strong>Ops</strong>
+              Journal
+            </span>
+          </div>
+        </aside>
+
+        <section className={styles.formPanel}>{children}</section>
+      </section>
+    </main>
+  );
+}
+
+export function AuthNotice({ children }: { children: React.ReactNode }) {
+  return <p className={styles.notice}>{children}</p>;
+}
+
+export function AuthError({ children }: { children: React.ReactNode }) {
+  return <p className={styles.error}>{children}</p>;
+}
+
+export { AuthFrame };
 
 export default function LoginClient() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const registered = searchParams.get("registered") === "1";
+  const reset = searchParams.get("reset") === "1";
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const statusMessage = useMemo(() => {
+    if (registered) return "Account created. Sign in to open your workspace.";
+    if (reset) return "Password updated. Sign in with your new password.";
+    return null;
+  }, [registered, reset]);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    setSubmitting(true);
 
     const formData = new FormData(e.currentTarget);
-    const username = formData.get("username")?.toString().trim();
+    const identity = formData.get("identity")?.toString().trim() ?? "";
     const password = formData.get("password")?.toString() ?? "";
 
-    if (!username || !password) {
-      setError("Please enter username and password.");
+    if (!identity || !password) {
+      setError("Enter your username/email and password.");
+      setSubmitting(false);
       return;
     }
 
     try {
-      const res = await fetch("http://localhost:8000/api/v1/auth/login", {
+      const loginBody = identity.includes("@")
+        ? { email: identity, password }
+        : { username: identity, password };
+
+      const res = await fetch(apiUrl("/api/v1/auth/login"), {
         method: "POST",
-        credentials: "include", // 👈 so cookies are stored
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify(loginBody),
       });
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(data.detail || "Login failed");
+        setError(data.detail || "Login failed.");
+        setSubmitting(false);
         return;
       }
 
-      alert("Logged in!"); // later: redirect
+      router.replace("/dashboard");
+      router.refresh();
     } catch (err) {
       console.error(err);
-      setError("Something went wrong.");
+      setError("Could not reach the API. Check the deployment URL.");
+      setSubmitting(false);
     }
   }
 
   return (
-    <main className="w-100 h-100 flex-center-all">
-      <div className={`${styles.wrapper} w-60 f-row a-center j-between`}>
-        <div className="w-50 f-column a-center j-between">
-          <Image src={"/next.svg"} alt="logo" width={300} height={50} />
-        </div>
-        <div className="w-50 f-column a-start j-between">
-          <h1 className="mb-5">Login</h1>
-          <form onSubmit={handleSubmit}>
-            <div style={{ marginBottom: "1rem" }}>
-              <label htmlFor="username">Username:</label>
-              <br />
-              <input
-                id="username"
-                name="username"
-                type="text"
-                required
-                style={{ width: "300px" }}
-              />
-            </div>
-
-            <div style={{ marginBottom: "1rem" }}>
-              <label htmlFor="password">Password:</label>
-              <br />
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                style={{ width: "300px" }}
-              />
-            </div>
-
-            <button type="submit">Login</button>
-          </form>
-          <div className="f-row mt-5">
-            <a href="/reset-password">Forgot Password?</a>
-            <p className="ml-2">|</p>
-            <a className="ml-2" href="/register">Don't Have an Account?</a>
-          </div>
-          {error && <p style={{ color: "red", marginTop: "1rem" }}>{error}</p>}
-        </div>
+    <AuthFrame mode="login">
+      <div className={styles.formHeader}>
+        <p className={styles.eyebrow}>Sign in</p>
+        <h2>Open your workspace</h2>
+        <p>Use your username or email. The session is stored as an HTTP-only cookie.</p>
       </div>
-    </main>
+
+      {statusMessage && <AuthNotice>{statusMessage}</AuthNotice>}
+      {error && <AuthError>{error}</AuthError>}
+
+      <form className={styles.form} onSubmit={handleSubmit}>
+        <label htmlFor="identity">Username or email</label>
+        <input id="identity" name="identity" type="text" autoComplete="username" required />
+
+        <label htmlFor="password">Password</label>
+        <input id="password" name="password" type="password" autoComplete="current-password" required />
+
+        <button type="submit" disabled={submitting}>
+          {submitting ? "Signing in..." : "Sign in"}
+        </button>
+      </form>
+
+      <div className={styles.linkRow}>
+        <Link href="/reset-password">Forgot password?</Link>
+        <span />
+        <Link href="/register">Create account</Link>
+      </div>
+    </AuthFrame>
   );
 }

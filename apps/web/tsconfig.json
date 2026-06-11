@@ -17,15 +17,13 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "ignoreDeprecations": "6.0",
+    "ignoreDeprecations": "5.0",
     "plugins": [
       {
         "name": "next"
       }
     ],
-
     "baseUrl": ".",
-
     "paths": {
       "@/*": [
         "./src/*"
@@ -48,8 +46,9 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts",
-    "**/*.d.ts"
-, "../../styles.d.ts"  ],
+    "**/*.d.ts",
+    "../../styles.d.ts"
+  ],
   "exclude": [
     "node_modules"
   ]

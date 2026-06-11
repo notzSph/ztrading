@@ -13,6 +13,7 @@ import {
   SeriesMarker,
   Time,
 } from "lightweight-charts";
+import { apiUrl } from "@/lib/utils/api.utils";
 
 // ---- Types ----
 
@@ -153,10 +154,9 @@ export default function GenericOhlcChart({
         timeframe,
       });
 
-      const res = await fetch(
-        `http://localhost:8000/api/v1/ohlc?${params.toString()}`,
-        { credentials: "include" }
-      );
+      const res = await fetch(apiUrl(`/api/v1/ohlc?${params.toString()}`), {
+        credentials: "include",
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data: OhlcTvBar[] = await res.json();
 

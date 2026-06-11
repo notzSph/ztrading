@@ -24,6 +24,25 @@ export interface FilterBarProps<T extends string> {
   onRefresh?: () => void;
 }
 
+function getFilterValue<T extends string>(
+  definition: FilterDefinition<T>,
+  value: unknown
+): string | number | boolean | File | null {
+  if (definition.type === "checkbox") {
+    return !!value;
+  }
+
+  if (definition.type === "file") {
+    return value instanceof File ? value : null;
+  }
+
+  if (typeof value === "string" || typeof value === "number") {
+    return value;
+  }
+
+  return "";
+}
+
 export function FilterBar<T extends string>({
   filters,
   filterDefinitions,
@@ -43,13 +62,7 @@ export function FilterBar<T extends string>({
             accept={def.type === "file" ? def.accept : undefined}
             options={def.type === "select" ? def.options : []}
             parseValue={def.type === "select" ? def.parseValue : undefined}
-            value={
-              def.type === "checkbox"
-                ? !!filters[def.key]
-                : def.type === "file"
-                ? (filters[def.key] as File) || null
-                : filters[def.key] ?? ""
-            }
+            value={getFilterValue(def, filters[def.key])}
             onChange={(val) => onChangeFilter(def.key, val)}
           />
         ))}

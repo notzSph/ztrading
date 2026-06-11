@@ -1,16 +1,29 @@
 @use "@/lib/styles/variables.scss" as var;
 
+.appShell {
+  display: grid;
+  grid-template-columns: clamp(14rem, 17vw, 17.5rem) minmax(0, 1fr);
+  gap: var.$mediumMargin;
+  width: 100%;
+  height: 100vh;
+  padding: var.$mediumMargin;
+  overflow: hidden;
+}
+
 .content {
-  width: 85%;
-  max-width: calc(100vw - 200px) !important;
-  min-width: calc(100vw - 250px) !important;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .contentWrapper {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  border-radius: calc(var.$largeRadius + 0.2rem) 0 0 calc(var.$largeRadius + 0.2rem);
+  padding: var.$largeMargin;
+  border-radius: calc(var.$largeRadius + 0.2rem);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 15%),
     linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
@@ -19,14 +32,23 @@
 }
 
 .sidebar {
-  width: 15%;
-  max-width: 250px !important;
-  min-width: 200px !important;
+  min-width: 0;
+  min-height: 0;
 }
 
 .topbar {
-  height: 100px;
-  max-height: 150px;
+  min-height: 5.5rem;
   margin-bottom: var.$mediumMargin;
   padding: 0.35rem 0.15rem 0;
+  overflow: hidden;
+}
+
+@media only screen and (max-width: 980px) {
+  .appShell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    display: none;
+  }
 }

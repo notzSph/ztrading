@@ -27,7 +27,7 @@ export interface GenericRadarChartProps {
    * Array of data objects, each with a category field and numeric values matching each series.key
    * Example: [{ subject: 'Math', seriesA: 120, seriesB: 110 }, ...]
    */
-  data: Record<string, any>[];
+  data: Record<string, unknown>[];
   /** Property name in each data object used for the axis labels */
   subjectKey: string;
   /** Configuration for each radar series to plot */

@@ -1,123 +1,142 @@
 "use client";
 
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+
+import { apiUrl } from "@/lib/utils/api.utils";
+import { AuthError, AuthFrame, AuthNotice } from "../login/login";
+import styles from "../login/login.module.scss";
 
 export default function ResetPasswordClient() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
-  const id = searchParams.get("id"); // user id from link
+  const id = searchParams.get("id");
   const router = useRouter();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState<string>("");
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  async function handleForgotSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleForgotSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setMessage("");
+    setMessage(null);
+    setError(null);
+    setSubmitting(true);
+
     try {
-      const res = await fetch(
-        "http://localhost:8000/api/v1/auth/forgot-password",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email }),
-        }
-      );
+      const res = await fetch(apiUrl("/api/v1/auth/forgot-password"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
       const data = await res.json();
+
       if (res.ok) {
-        // data has { message, token, user_id } in dev mode
         setMessage(
           data.message ||
-            "If an account with that email exists, a reset link has been generated."
+            "If an account with that email exists, a reset link has been generated.",
         );
-        console.log("DEV reset link:", {
-          token: data.token,
-          user_id: data.user_id,
-        });
       } else {
-        setMessage(data.detail || "Failed to request password reset.");
+        setError(data.detail || "Failed to request password reset.");
       }
-    } catch (error) {
-      console.error(error);
-      setMessage("An error occurred. Please try again later.");
+    } catch (err) {
+      console.error(err);
+      setError("Could not reach the API. Check the deployment URL.");
+    } finally {
+      setSubmitting(false);
     }
   }
 
-  async function handleResetSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleResetSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setMessage("");
+    setMessage(null);
+    setError(null);
 
     if (!token || !id) {
-      setMessage("Invalid or missing token.");
+      setError("Invalid or missing reset token.");
       return;
     }
 
+    setSubmitting(true);
+
     try {
-      const res = await fetch(
-        "http://localhost:8000/api/v1/auth/reset-password",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            token,
-            user_id: Number(id),
-            new_password: password,
-          }),
-        }
-      );
+      const res = await fetch(apiUrl("/api/v1/auth/reset-password"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token,
+          user_id: Number(id),
+          new_password: password,
+        }),
+      });
       const data = await res.json();
-      setMessage(data.message || "Password reset response received.");
-      if (res.ok) {
-        setTimeout(() => router.push("/login"), 2000);
+
+      if (!res.ok) {
+        setError(data.detail || "Password reset failed.");
+        setSubmitting(false);
+        return;
       }
-    } catch (error) {
-      console.error(error);
-      setMessage("An error occurred. Please try again later.");
+
+      setMessage(data.message || "Password reset successful.");
+      router.replace("/login?reset=1");
+    } catch (err) {
+      console.error(err);
+      setError("Could not reach the API. Check the deployment URL.");
+      setSubmitting(false);
     }
   }
 
+  const isResetFlow = Boolean(token && id);
+
   return (
-    <div style={{ padding: "2rem", textAlign: "center" }}>
-      {token && id ? (
-        <>
-          <h1>Reset Password</h1>
-          <form onSubmit={handleResetSubmit}>
-            <input
-              type="password"
-              placeholder="Enter new password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              style={{ width: "300px", padding: "0.5rem" }}
-            />
-            <br />
-            <button type="submit" style={{ marginTop: "1rem" }}>
-              Reset Password
-            </button>
-          </form>
-        </>
+    <AuthFrame mode="reset">
+      <div className={styles.formHeader}>
+        <p className={styles.eyebrow}>{isResetFlow ? "New password" : "Recovery"}</p>
+        <h2>{isResetFlow ? "Set a new password" : "Recover your account"}</h2>
+        <p>
+          {isResetFlow
+            ? "Choose a new password and return to the login screen."
+            : "Enter the email tied to your zTrading Hub account."}
+        </p>
+      </div>
+
+      {message && <AuthNotice>{message}</AuthNotice>}
+      {error && <AuthError>{error}</AuthError>}
+
+      {isResetFlow ? (
+        <form className={styles.form} onSubmit={handleResetSubmit}>
+          <label htmlFor="password">New password</label>
+          <input
+            id="password"
+            type="password"
+            placeholder="Enter new password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="new-password"
+            required
+          />
+          <button type="submit" disabled={submitting}>
+            {submitting ? "Updating..." : "Reset password"}
+          </button>
+        </form>
       ) : (
-        <>
-          <h1>Forgot Password</h1>
-          <form onSubmit={handleForgotSubmit}>
-            <input
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              style={{ width: "300px", padding: "0.5rem" }}
-            />
-            <br />
-            <button type="submit" style={{ marginTop: "1rem" }}>
-              Send Reset Link
-            </button>
-          </form>
-        </>
+        <form className={styles.form} onSubmit={handleForgotSubmit}>
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+          />
+          <button type="submit" disabled={submitting}>
+            {submitting ? "Sending..." : "Send reset link"}
+          </button>
+        </form>
       )}
-      {message && <p style={{ marginTop: "1rem" }}>{message}</p>}
-    </div>
+    </AuthFrame>
   );
 }

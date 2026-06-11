@@ -20,6 +20,12 @@ from app.libs.helpers.users import (
 SESSION_COOKIE_NAME = "session_token"
 
 
+def _as_utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
     try:
@@ -55,7 +61,7 @@ def get_current_user(
         )
 
     now = datetime.now(timezone.utc)
-    if session.expires_at and session.expires_at < now:
+    if session.expires_at and _as_utc(session.expires_at) < now:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Session expired",
@@ -115,7 +121,7 @@ def get_current_user_session(
         )
 
     now = datetime.now(timezone.utc)
-    if session.expires_at and session.expires_at < now:
+    if session.expires_at and _as_utc(session.expires_at) < now:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Session expired",

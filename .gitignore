@@ -18,6 +18,7 @@ apps/web/.vercel
 
 # Database
 *.db
+.smoke/
 
 # Env
 .env

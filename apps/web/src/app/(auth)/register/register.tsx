@@ -1,28 +1,28 @@
 "use client";
 
-import Image from "next/image";
+import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-// import styles from "./register.module.scss";
 
-export default function RegisterPage() {
+import { apiUrl } from "@/lib/utils/api.utils";
+import { AuthError, AuthFrame, AuthNotice } from "../login/login";
+import styles from "../login/login.module.scss";
+
+export default function RegisterClient() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [error, setError] = useState<string | null>(null);
-
-  // hold step 1 data
+  const [submitting, setSubmitting] = useState(false);
   const [mandatory, setMandatory] = useState({
     email: "",
     password: "",
     profileType: "individual",
   });
-
-  // local state for profile pic & username
   const [profilePicFile, setProfilePicFile] = useState<File | null>(null);
   const [username, setUsername] = useState("");
   const [organizationName, setOrganizationName] = useState("");
 
-  async function handleMandatorySubmit(event: FormEvent<HTMLFormElement>) {
+  function handleMandatorySubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
 
@@ -33,7 +33,7 @@ export default function RegisterPage() {
     const profileType = formData.get("profileType")?.toString().trim() || "individual";
 
     if (!email || !password || !confirmPassword) {
-      setError("Please fill out all fields.");
+      setError("Fill out all account fields.");
       return;
     }
 
@@ -43,7 +43,7 @@ export default function RegisterPage() {
     }
 
     if (!["individual", "business"].includes(profileType)) {
-      setError("Choose a valid profile type.");
+      setError("Choose a valid workspace type.");
       return;
     }
 
@@ -54,213 +54,162 @@ export default function RegisterPage() {
   async function handleOptionalSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setSubmitting(true);
 
     if (!username.trim()) {
-      setError("Please choose a username.");
+      setError("Choose a username.");
+      setSubmitting(false);
       return;
     }
-    if (
-      mandatory.profileType === "business"
-      && !organizationName.trim()
-    ) {
-      setError("Please enter the business name.");
+
+    if (mandatory.profileType === "business" && !organizationName.trim()) {
+      setError("Enter the business name.");
+      setSubmitting(false);
       return;
     }
 
     let profilePic = "";
 
-    // 1) Upload profile pic if we have one
     if (profilePicFile) {
       const uploadData = new FormData();
       uploadData.append("file", profilePicFile);
+
       try {
-        const uploadRes = await fetch(
-          "http://localhost:8000/api/v1/upload/profile-pic",
-          {
-            method: "POST",
-            body: uploadData,
-          }
-        );
+        const uploadRes = await fetch(apiUrl("/api/v1/upload/profile-pic"), {
+          method: "POST",
+          body: uploadData,
+        });
         const uploadJson = await uploadRes.json();
+
         if (uploadRes.ok && uploadJson.success) {
           profilePic = uploadJson.filename;
         } else {
           setError(uploadJson.detail || "File upload failed.");
+          setSubmitting(false);
           return;
         }
       } catch (err) {
         console.error(err);
-        setError("File upload error.");
+        setError("Profile image upload failed.");
+        setSubmitting(false);
         return;
       }
     }
 
-    // 2) Call backend register
-    const registrationData = {
-      email: mandatory.email,
-      username: username.trim(),
-      password: mandatory.password,
-      profile_pic: profilePic || null,
-      profile_type: mandatory.profileType,
-      organization_name:
-        mandatory.profileType === "business" ? organizationName.trim() : null,
-    };
-
     try {
-      const res = await fetch(
-        "http://localhost:8000/api/v1/auth/register",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(registrationData),
-        }
-      );
+      const res = await fetch(apiUrl("/api/v1/auth/register"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: mandatory.email,
+          username: username.trim(),
+          password: mandatory.password,
+          profile_pic: profilePic || null,
+          profile_type: mandatory.profileType,
+          organization_name:
+            mandatory.profileType === "business" ? organizationName.trim() : null,
+        }),
+      });
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         setError(data.detail || data.message || "Registration failed.");
+        setSubmitting(false);
         return;
       }
 
-      // success → go to login
-      router.push("/login");
+      router.replace("/login?registered=1");
     } catch (err) {
       console.error(err);
-      setError("Something went wrong. Please try again later.");
+      setError("Could not reach the API. Check the deployment URL.");
+      setSubmitting(false);
     }
   }
 
   return (
-    <main className="w-100 h-100 flex-center-all">
-      <div className="w-60" style={{ display: "flex" }}>
-        <div className="w-50">
-          {/* Replace with your actual logo path or text */}
-          <Image src="/vercel.svg" alt="logo" width={300} height={50} />
-        </div>
-
-        <div className="w-50">
-          {step === 1 && (
-            <>
-              <h1>Register</h1>
-              <form onSubmit={handleMandatorySubmit}>
-                <div style={{ marginBottom: "1rem" }}>
-                  <label htmlFor="email">Email:</label>
-                  <br />
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    required
-                    style={{ width: "300px" }}
-                  />
-                </div>
-
-                <div style={{ marginBottom: "1rem" }}>
-                  <label htmlFor="password">Password:</label>
-                  <br />
-                  <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    required
-                    style={{ width: "300px" }}
-                  />
-                </div>
-
-                <div style={{ marginBottom: "1rem" }}>
-                  <label htmlFor="profileType">Profile Type:</label>
-                  <br />
-                  <select
-                    id="profileType"
-                    name="profileType"
-                    defaultValue="individual"
-                    style={{ width: "300px" }}
-                  >
-                    <option value="individual">Individual</option>
-                    <option value="business">Business</option>
-                  </select>
-                </div>
-
-                <div style={{ marginBottom: "1rem" }}>
-                  <label htmlFor="confirmPassword">Confirm Password:</label>
-                  <br />
-                  <input
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    type="password"
-                    required
-                    style={{ width: "300px" }}
-                  />
-                </div>
-
-                <button type="submit">Next</button>
-              </form>
-              {error && (
-                <p style={{ color: "red", marginTop: "1rem" }}>{error}</p>
-              )}
-            </>
-          )}
-
-          {step === 2 && (
-            <>
-              <h1>Account Info</h1>
-              <form onSubmit={handleOptionalSubmit}>
-                {mandatory.profileType === "business" && (
-                  <div style={{ marginBottom: "1rem" }}>
-                    <label htmlFor="organizationName">Business Name:</label>
-                    <br />
-                    <input
-                      id="organizationName"
-                      name="organizationName"
-                      type="text"
-                      value={organizationName}
-                      onChange={(e) => setOrganizationName(e.target.value)}
-                      required
-                      style={{ width: "300px" }}
-                    />
-                  </div>
-                )}
-
-                <div style={{ marginBottom: "1rem" }}>
-                  <label htmlFor="username">Username:</label>
-                  <br />
-                  <input
-                    id="username"
-                    name="username"
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    required
-                    style={{ width: "300px" }}
-                  />
-                </div>
-
-                <div style={{ marginBottom: "1rem" }}>
-                  <label htmlFor="profilePic">Profile Picture:</label>
-                  <br />
-                  <input
-                    id="profilePic"
-                    name="profilePic"
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      if (e.target.files && e.target.files[0]) {
-                        setProfilePicFile(e.target.files[0]);
-                      }
-                    }}
-                    style={{ width: "300px" }}
-                  />
-                </div>
-
-                <button type="submit">Register</button>
-              </form>
-              {error && (
-                <p style={{ color: "red", marginTop: "1rem" }}>{error}</p>
-              )}
-            </>
-          )}
-        </div>
+    <AuthFrame mode="register">
+      <div className={styles.formHeader}>
+        <p className={styles.eyebrow}>Step {step} of 2</p>
+        <h2>{step === 1 ? "Create account" : "Complete workspace"}</h2>
+        <p>
+          {step === 1
+            ? "Start with secure login credentials and choose the workspace scope."
+            : "Add the profile details shown across your trading workspace."}
+        </p>
       </div>
-    </main>
+
+      {error && <AuthError>{error}</AuthError>}
+      {step === 2 && <AuthNotice>{mandatory.email}</AuthNotice>}
+
+      {step === 1 ? (
+        <form className={styles.form} onSubmit={handleMandatorySubmit}>
+          <label htmlFor="email">Email</label>
+          <input id="email" name="email" type="email" autoComplete="email" required />
+
+          <label htmlFor="password">Password</label>
+          <input id="password" name="password" type="password" autoComplete="new-password" required />
+
+          <label htmlFor="confirmPassword">Confirm password</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" required />
+
+          <label htmlFor="profileType">Workspace type</label>
+          <select id="profileType" name="profileType" defaultValue="individual">
+            <option value="individual">Individual</option>
+            <option value="business">Business</option>
+          </select>
+
+          <button type="submit">Continue</button>
+        </form>
+      ) : (
+        <form className={styles.form} onSubmit={handleOptionalSubmit}>
+          {mandatory.profileType === "business" && (
+            <>
+              <label htmlFor="organizationName">Business name</label>
+              <input
+                id="organizationName"
+                name="organizationName"
+                type="text"
+                value={organizationName}
+                onChange={(e) => setOrganizationName(e.target.value)}
+                required
+              />
+            </>
+          )}
+
+          <label htmlFor="username">Username</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
+            required
+          />
+
+          <label htmlFor="profilePic">Profile picture</label>
+          <input
+            id="profilePic"
+            name="profilePic"
+            type="file"
+            accept="image/*"
+            onChange={(e) => setProfilePicFile(e.target.files?.[0] ?? null)}
+          />
+
+          <div className={styles.buttonRow}>
+            <button type="button" className={styles.secondaryButton} onClick={() => setStep(1)}>
+              Back
+            </button>
+            <button type="submit" disabled={submitting}>
+              {submitting ? "Creating..." : "Create account"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      <div className={styles.linkRow}>
+        <Link href="/login">Already have an account?</Link>
+      </div>
+    </AuthFrame>
   );
 }

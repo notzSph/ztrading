@@ -9,22 +9,16 @@ import TradingHoursHeader from "@/lib/components/clocks/clocks";
 export default function GenericLayout({
   ContentComponent,
 }: GenericLayoutProps) {
-  const mainClass = `w-100 vh-100 f-row o-hidden`;
-  const topbarClass = `${styles.topbar} w-100 h-10 f-row j-start  a-center`;
-  const wrapperClass = `${styles.content} h-100 f-column j-start  o-scroll pl-4`;
-  const sidebarWrapperClass = `${styles.sidebar} w-15 h-100 p-3`;
-  const contentWrapperClass = `${styles.contentWrapper}  o-scroll p-4`;
-
   return (
-    <main className={mainClass}>
-      <div className={sidebarWrapperClass}>
+    <main className={styles.appShell}>
+      <div className={styles.sidebar}>
         <Sidebar />
       </div>
-      <div className={wrapperClass}>
-        <div className={topbarClass}>
+      <div className={styles.content}>
+        <div className={styles.topbar}>
           <TradingHoursHeader />
         </div>
-        <div className={contentWrapperClass}>
+        <div className={styles.contentWrapper}>
           <ContentComponent />
         </div>
       </div>

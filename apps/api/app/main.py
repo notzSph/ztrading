@@ -1,10 +1,12 @@
 from pathlib import Path
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.deps import get_db
 from app.models import User
 from app.api.v1.routes_auth import router as auth_router
@@ -20,17 +22,12 @@ from app.api.v1.routes_ta import router as ta_router
 from app.api.v1.routes_ta_correlation import router as correlation_router
 
 
-app = FastAPI(title="zTrading API")
+app = FastAPI(title=settings.project_name)
 UPLOADS_DIR = Path(__file__).resolve().parents[1] / "uploads"
-
-origins = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -44,8 +41,21 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/ready")
+def ready(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="database unavailable") from exc
+
+    return {"status": "ready"}
+
+
 @app.post("/test-db")
 def create_test_user(db: Session = Depends(get_db)):
+    if not settings.enable_test_db_endpoint:
+        raise HTTPException(status_code=404, detail="Not found")
+
     email = "test@example.com"
     username = "testuser"
 

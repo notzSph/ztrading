@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import UploadFileComponent from "@/lib/components/uploadFile/uploadFile";
+import { apiUrl } from "@/lib/utils/api.utils";
 
 interface OhlcUploaderProps {
   symbol: string;
@@ -47,7 +48,7 @@ export default function OhlcUploader({
     setStatus("Uploading…");
 
     try {
-      const res = await fetch("http://localhost:8000/api/v1/ohlc/import-csv", {
+      const res = await fetch(apiUrl("/api/v1/ohlc/import-csv"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

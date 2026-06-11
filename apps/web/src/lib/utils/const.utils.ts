@@ -6,7 +6,10 @@ import {
   FaExchangeAlt,
   FaFileAlt,
   FaHome,
+  FaCog,
   FaSignal,
+  FaUser,
+  FaUsers,
 } from "react-icons/fa";
 import {
   FilterDefinition,
@@ -108,6 +111,21 @@ export const SIDEBAR_ITEMS: SidebarTileProps[] = [
     label: "Organization",
     href: "/businesses",
     Icon: FaBuilding,
+  },
+  {
+    label: "Users",
+    href: "/users",
+    Icon: FaUsers,
+  },
+  {
+    label: "Profile",
+    href: "/profile",
+    Icon: FaUser,
+  },
+  {
+    label: "Settings",
+    href: "/settings",
+    Icon: FaCog,
   },
 ];
 

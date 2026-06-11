@@ -4,6 +4,7 @@ import secrets
 from fastapi import APIRouter, Depends, HTTPException, Response, Request, status
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.security import (
     create_session,
     hash_password,
@@ -134,14 +135,12 @@ def login(
 
     raw_token = create_session(db, user, user_agent, ip_address)
 
-    is_prod = False  # TODO: set to True in prod with HTTPS
-
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=raw_token,
         httponly=True,
-        secure=is_prod,
-        samesite="lax",
+        secure=settings.cookie_secure,
+        samesite=settings.cookie_samesite,
         max_age=COOKIE_MAX_AGE,
         path="/",
     )
@@ -165,6 +164,8 @@ def logout(
     response.delete_cookie(
         key=SESSION_COOKIE_NAME,
         path="/",
+        secure=settings.cookie_secure,
+        samesite=settings.cookie_samesite,
     )
 
     return {"message": "Logged out"}

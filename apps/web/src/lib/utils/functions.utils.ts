@@ -34,23 +34,25 @@ export function withZeroCrossings(
  */
 export interface CategoryMetrics {
   title: string;
-  data: Record<string, any>;
+  data: Record<string, number | number[]>;
   chartType: "line" | "bar" | "gauge";
 }
-export function groupMetricsIntoCategories(data: Record<string, any> | null | undefined) {
+export function groupMetricsIntoCategories(data: Record<string, unknown> | null | undefined) {
   // 1) Guard against no data
   if (!data || typeof data !== "object") return [];
 
   // 2) Build categories, only keeping those with at least one key
   return METRIC_CATEGORIES.map(({ title, keys, chartType }) => {
-    const categoryData: Record<string, any> = {};
+    const categoryData: Record<string, number | number[]> = {};
     keys.forEach((k) => {
-      if (Object.prototype.hasOwnProperty.call(data, k)) {
-        categoryData[k] = data[k];
+      const value = data[k];
+      if (
+        Object.prototype.hasOwnProperty.call(data, k) &&
+        (typeof value === "number" || Array.isArray(value))
+      ) {
+        categoryData[k] = value as number | number[];
       }
     });
     return { title, data: categoryData, chartType };
   }).filter((c) => Object.keys(c.data).length > 0);
 }
-
-  

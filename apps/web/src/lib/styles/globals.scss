@@ -76,41 +76,41 @@
   --table-row-hover: rgba(141, 124, 255, 0.08);
 }
 
-:root[data-theme="dark"] {
-  --foreground: #ecf3ff;
-  --background: #071018;
-  --background-elevated: #0d1724;
-  --background-chrome: #0a1320;
-  --background-glow-primary: rgba(73, 127, 255, 0.15);
-  --background-glow-secondary: rgba(74, 219, 255, 0.1);
-  --surface-1: rgba(13, 20, 33, 0.86);
-  --surface-2: rgba(18, 28, 44, 0.94);
-  --surface-3: rgba(27, 40, 61, 0.98);
-  --surface-overlay: rgba(9, 14, 24, 0.72);
-  --sidebar-surface: linear-gradient(180deg, rgba(11, 19, 31, 0.96) 0%, rgba(7, 12, 22, 0.98) 100%);
-  --topbar-surface: rgba(8, 15, 24, 0.78);
-  --panel-border: rgba(148, 167, 208, 0.12);
-  --panel-border-strong: rgba(122, 140, 255, 0.28);
-  --text-primary: #ffffff;
-  --text-secondary: #9ba8bf;
-  --text-muted: #73819b;
-  --accent: #7a8cff;
-  --accent-soft: rgba(122, 140, 255, 0.16);
-  --accent-strong: #9aa8ff;
-  --interactive-hover: rgba(255, 255, 255, 0.05);
-  --interactive-active: rgba(122, 140, 255, 0.14);
-  --button-background: linear-gradient(135deg, #7a8cff 0%, #4bb8ff 100%);
-  --button-foreground: #08111b;
-  --button-shadow: 0 14px 34px rgba(34, 76, 196, 0.32);
-  --input-background: rgba(255, 255, 255, 0.04);
-  --input-border: rgba(255, 255, 255, 0.1);
-  --shadow-soft: 0 18px 45px rgba(3, 8, 21, 0.24);
-  --shadow-panel: 0 28px 64px rgba(3, 8, 21, 0.38);
-  --color-profit: #47d0b4;
-  --color-loss: #ff7aa2;
-  --color-warning: #ffbf74;
-  --table-row: rgba(255, 255, 255, 0.025);
-  --table-row-hover: rgba(122, 140, 255, 0.07);
+:root[data-theme="light"] {
+  --foreground: #172033;
+  --background: #edf2f8;
+  --background-elevated: #ffffff;
+  --background-chrome: #f6f8fb;
+  --background-glow-primary: rgba(37, 99, 235, 0.14);
+  --background-glow-secondary: rgba(14, 165, 233, 0.12);
+  --surface-1: rgba(255, 255, 255, 0.9);
+  --surface-2: rgba(248, 251, 255, 0.96);
+  --surface-3: rgba(237, 244, 255, 0.98);
+  --surface-overlay: rgba(255, 255, 255, 0.82);
+  --sidebar-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 246, 255, 0.96) 100%);
+  --topbar-surface: rgba(255, 255, 255, 0.82);
+  --panel-border: rgba(30, 47, 78, 0.11);
+  --panel-border-strong: rgba(37, 99, 235, 0.28);
+  --text-primary: #111827;
+  --text-secondary: #475569;
+  --text-muted: #718096;
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --accent-strong: #1d4ed8;
+  --interactive-hover: rgba(37, 99, 235, 0.065);
+  --interactive-active: rgba(37, 99, 235, 0.12);
+  --button-background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+  --button-foreground: #ffffff;
+  --button-shadow: 0 14px 34px rgba(37, 99, 235, 0.22);
+  --input-background: rgba(255, 255, 255, 0.82);
+  --input-border: rgba(30, 47, 78, 0.14);
+  --shadow-soft: 0 16px 38px rgba(30, 47, 78, 0.09);
+  --shadow-panel: 0 26px 62px rgba(30, 47, 78, 0.13);
+  --color-profit: #07866d;
+  --color-loss: #d43669;
+  --color-warning: #b7791f;
+  --table-row: rgba(30, 47, 78, 0.03);
+  --table-row-hover: rgba(37, 99, 235, 0.07);
 }
 
 html,
@@ -244,7 +244,7 @@ button:disabled {
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light dark;
 }
 
 .h-100 {

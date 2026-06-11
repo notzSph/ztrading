@@ -1,18 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { apiUrl } from "@/lib/utils/api.utils";
 
 export default function LogoutClient() {
   const router = useRouter();
 
   const handleLogout = async () => {
     try {
-      const res = await fetch("http://localhost:8000/api/v1/auth/logout", {
+      const res = await fetch(apiUrl("/api/v1/auth/logout"), {
         method: "POST",
         credentials: "include",
       });
       if (res.ok) {
-        router.push("/login");
+        router.replace("/login");
+        router.refresh();
       } else {
         console.error("Logout failed.");
       }
