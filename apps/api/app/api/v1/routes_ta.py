@@ -8,7 +8,6 @@ from app.libs.ta.directional_bars import (
     build_directional_bar_analysis,
     get_directional_query_bounds,
 )
-from app.libs.ta.fake_theory import get_last_open, get_next_open
 from app.libs.ta.session_compare import (
     build_session_comparison,
     get_trading_date_query_bounds,
@@ -61,17 +60,15 @@ def ta_key_level_flow(symbol: str, start_date: date, end_date: date, timeframe: 
 @router.get("/ny")
 def fake_sequence_opens():
     """
-    Returns Fake Sequence last/next open.
+    Legacy dev endpoint. Keep it aligned with the canonical NY Sequence clock.
     """
-    now = datetime.now()
-
-    last_open = get_last_open(now)
-    next_open = get_next_open(now)
+    now = datetime.now(tz=NY)
+    last_open, next_open = bracket_sequence_opens(now)
 
     return {
-        "now_ny": now.isoformat(sep=" "),
-        "last_open_ny": last_open.isoformat(sep=" "),
-        "next_open_ny": next_open.isoformat(sep=" "),
+        "now_ny": now.isoformat(),
+        "last_open_ny": last_open.replace(tzinfo=NY).isoformat(),
+        "next_open_ny": next_open.replace(tzinfo=NY).isoformat(),
     }
 
 
