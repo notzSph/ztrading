@@ -22,6 +22,7 @@ type CurrentUser = {
   organization_id?: number | null;
   organization?: OrganizationSummary | null;
   is_organization_admin?: boolean;
+  active_scope?: "personal" | "organization" | "combined";
 };
 type OrganizationUserRead = {
   id: number;
@@ -127,6 +128,7 @@ export default function TradelogClient() {
     currentUser?.organization_id && currentUser?.is_organization_admin
   );
   const hasActiveOrganization = Boolean(currentUser?.organization_id);
+  const isCombinedScope = currentUser?.active_scope === "combined";
   const organizationName = currentUser?.organization?.name ?? "Organization";
   const scopeUsers = useMemo(() => {
     const normalizedOrganizationName = normalizeSelectorLabel(organizationName);
@@ -168,7 +170,7 @@ export default function TradelogClient() {
 
       if (!raw || raw.length === 0) {
         setTrades([]);
-        if (!isBusinessProfile) {
+        if (!isBusinessProfile && !isCombinedScope) {
           setMode("upload");
         } else {
           setMode("list");

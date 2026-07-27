@@ -1,13 +1,12 @@
 import {
-  FaBalanceScale,
   FaBuilding,
   FaChartLine,
-  FaClock,
+  FaCubes,
+  FaDatabase,
   FaExchangeAlt,
   FaFileAlt,
   FaHome,
   FaCog,
-  FaSignal,
   FaUser,
   FaUsers,
 } from "react-icons/fa";
@@ -93,19 +92,14 @@ export const SIDEBAR_ITEMS: SidebarTileProps[] = [
     Icon: FaFileAlt,
   },
   {
-    label: "Sessions",
-    href: "/sessions",
-    Icon: FaClock,
+    label: "Datafeed",
+    href: "/datafeed",
+    Icon: FaDatabase,
   },
   {
-    label: "Directional Bars",
-    href: "/directional-bars",
-    Icon: FaSignal,
-  },
-  {
-    label: "Correlations",
-    href: "/correlations",
-    Icon: FaBalanceScale,
+    label: "Models",
+    href: "/models",
+    Icon: FaCubes,
   },
   {
     label: "Organization",

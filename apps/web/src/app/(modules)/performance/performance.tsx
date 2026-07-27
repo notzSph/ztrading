@@ -24,6 +24,7 @@ type CurrentUser = {
   organization_id?: number | null;
   organization?: OrganizationSummary | null;
   is_organization_admin?: boolean;
+  active_scope?: "personal" | "organization" | "combined";
 };
 type OrganizationUserRead = {
   id: number;
@@ -85,7 +86,9 @@ export default function PerformanceDashboard() {
     ? userId == null
       ? organizationName
       : scopeUsers.find((user) => user.id === userId)?.username ?? "Selected user"
-    : "Personal workspace";
+    : currentUser?.active_scope === "combined"
+      ? "Combined personal + business"
+      : "Personal workspace";
   const groupingLabel = by === "All" ? "Overview" : `Grouped by ${by}`;
 
   const renderGroupLabel = (group: string) => {

@@ -138,7 +138,8 @@ export default function DatafeedClient() {
           <span className={styles.eyebrow}>Import</span>
           <h2 className={styles.moduleTitle}>Upload feed CSV</h2>
           <p className={styles.moduleCopy}>
-            Choose the ticker symbol and timeframe that match the CSV before importing bars.
+            Choose the ticker symbol and timeframe that match the CSV before importing bars. Required
+            columns: timestamp, open, high, low, close. Volume, delta OHLC and open interest are imported when present.
           </p>
         </div>
 

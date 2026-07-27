@@ -79,7 +79,7 @@ export default function HomeLanding({
   return (
     <main className={styles.page}>
       <section className={styles.hero}>
-        <p className={styles.eyebrow}>zTrading Hub</p>
+        <p className={styles.eyebrow}>zTrading</p>
         <h1>Welcome back, {user.username}</h1>
         <p className={styles.heroCopy}>
           This landing page is the frontend hub for the current usable platform:

@@ -221,6 +221,7 @@ export default function DirectionalBarsClient() {
   const [barStartTime, setBarStartTime] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [showCombinedPo3, setShowCombinedPo3] = useState(false);
 
   const [availableFeeds, setAvailableFeeds] = useState<OhlcFeedOption[]>([]);
   const [availableFeedsLoading, setAvailableFeedsLoading] = useState(true);
@@ -444,9 +445,9 @@ export default function DirectionalBarsClient() {
   return (
     <main className={styles.page}>
       <header className={styles.hero}>
-        <span className={styles.eyebrow}>Directional Bars</span>
+        <span className={styles.eyebrow}>PO3</span>
         <div>
-          <h1>Directional bar stats</h1>
+          <h1>PO3</h1>
           <p className={styles.heroCopy}>
             Ported from the old PO3 or AMD dashboard core, but reframed around close direction first.
             Each analyzed bar is classified as Aligned Up, Misaligned Up, Aligned Down, or
@@ -622,8 +623,8 @@ export default function DirectionalBarsClient() {
       {data ? (
         <section className={styles.resultsSection}>
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionLabel}>Results</span>
-            <h2>Directional opportunity profile</h2>
+            <span className={styles.sectionLabel}>Time</span>
+            <h2>Directional-bar timing</h2>
             <p className={styles.sectionCopy}>
               Overall stats summarize all classified bars. Each bucket below uses the same metrics:
               optimal entry time, entry-to-exit span, time ratio, entry excursion, opportunity move,
@@ -669,6 +670,33 @@ export default function DirectionalBarsClient() {
             {bucketSummaries.map((summary) => (
               <StatsCard key={summary.key} summary={summary} />
             ))}
+          </div>
+        </section>
+      ) : null}
+
+      {data ? (
+        <section className={styles.resultsSection}>
+          <div className={styles.sectionHeader}>
+            <span className={styles.sectionLabel}>Volume · PO3</span>
+            <h2>+PO3 and -PO3 flow filters</h2>
+            <p className={styles.sectionCopy}>
+              +PO3 is an early low; -PO3 is an early high. This layer will evaluate delta/CVD at the live event,
+              then measure forward return. It does not use the completed hourly close to define the setup.
+            </p>
+          </div>
+          <div className={styles.configPanel}>
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Optional</span>
+              <span className={styles.actionText}>
+                <input type="checkbox" checked={showCombinedPo3} onChange={(event) => setShowCombinedPo3(event.target.checked)} />
+                Show combined PO3
+              </span>
+            </label>
+            <div className={`${styles.callout} ${styles.warning}`}>
+              {showCombinedPo3
+                ? "Combined PO3 will be shown only after the causal volume study is complete. Separate +PO3 and -PO3 remain the primary read."
+                : "Combined PO3 is off by default. Separate +PO3 and -PO3 statistics are the primary read."}
+            </div>
           </div>
         </section>
       ) : null}

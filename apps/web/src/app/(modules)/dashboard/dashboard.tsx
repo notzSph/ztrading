@@ -26,6 +26,7 @@ type DashboardUser = {
     name: string;
   } | null;
   is_organization_admin?: boolean;
+  active_scope?: "personal" | "organization" | "combined";
   memberships?: Array<{
     organization_id: number;
     organization: {
@@ -94,6 +95,14 @@ function formatMetric(value: number | null, format: "integer" | "percent" | "pnl
 }
 
 function scopeLabels(user: DashboardUser) {
+  if (user.active_scope === "combined") {
+    return {
+      scope: "Combined personal + business scope",
+      subtitle:
+        "This dashboard combines your personal accounts with business trades attributed to you.",
+    };
+  }
+
   const isBusinessProfile = Boolean(user.organization_id && user.is_organization_admin);
   const organizationName = user.organization?.name ?? null;
 

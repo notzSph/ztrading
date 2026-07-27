@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { FaMoon, FaSignOutAlt, FaSun } from "react-icons/fa";
 
 import { useLayout } from "@/lib/hooks/useLayout";
 import { useTheme } from "@/lib/hooks/useTheme";
@@ -19,6 +20,7 @@ type SidebarUser = {
   organization?: {
     name: string;
   } | null;
+  active_scope?: "personal" | "organization" | "combined";
   memberships?: Array<{
     organization_id: number;
     organization: {
@@ -42,6 +44,7 @@ export default function Sidebar() {
   const { isMobile } = useLayout();
   const { theme, setTheme } = useTheme();
   const pathname = usePathname();
+  const router = useRouter();
   const apiBase = useMemo(
     () => (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, ""),
     [],
@@ -93,6 +96,9 @@ export default function Sidebar() {
   const contextOptions = useMemo(
     () => [
       { value: "personal", label: "Personal" },
+      ...((user?.memberships?.length ?? 0) > 0
+        ? [{ value: "combined", label: "Combined / My Total" }]
+        : []),
       ...((user?.memberships ?? []).map((membership) => ({
         value: String(membership.organization_id),
         label: membership.organization.name,
@@ -101,10 +107,17 @@ export default function Sidebar() {
     [user?.memberships],
   );
   const activeContextValue =
-    user?.organization_id != null ? String(user.organization_id) : "personal";
-  const profileSubtitle = user?.organization?.name
-    ? `${user.organization.name} context`
-    : "Personal context";
+    user?.active_scope === "combined"
+      ? "combined"
+      : user?.organization_id != null
+        ? String(user.organization_id)
+        : "personal";
+  const profileSubtitle =
+    user?.active_scope === "combined"
+      ? "Combined context"
+      : user?.organization?.name
+        ? `${user.organization.name} context`
+        : "Personal context";
   const profileImageSrc =
     apiBase && user?.profile_pic
       ? `${apiBase}/uploads/profile_pics/${user.profile_pic}`
@@ -124,7 +137,16 @@ export default function Sidebar() {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          organization_id: nextValue === "personal" ? null : Number(nextValue),
+          organization_id:
+            nextValue === "personal" || nextValue === "combined"
+              ? null
+              : Number(nextValue),
+          scope:
+            nextValue === "combined"
+              ? "combined"
+              : nextValue === "personal"
+                ? "personal"
+                : "organization",
         }),
       });
 
@@ -140,14 +162,30 @@ export default function Sidebar() {
     }
   };
 
+  const handleLogout = async () => {
+    try {
+      const res = await fetch(`${apiBase}/api/v1/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) {
+        throw new Error("Logout failed");
+      }
+      router.replace("/login");
+      router.refresh();
+    } catch {
+      // Keep the session intact if the API cannot confirm logout.
+    }
+  };
+
   return (
     <aside className={containerClass}>
       <div className={styles.topSection}>
         <Link href="/dashboard" className={styles.brandLink}>
           <div className={styles.logoContainer}>
-            <span className={styles.brandMark}>ZH</span>
+            <span className={styles.brandMark}>z</span>
             <div className={styles.brandCopy}>
-              <span className={styles.brandName}>zTrading Hub</span>
+              <span className={styles.brandName}>zTrading</span>
               <span className={styles.brandTag}>Analytics workspace</span>
             </div>
           </div>
@@ -171,30 +209,16 @@ export default function Sidebar() {
           </div>
         </div>
 
-        <section className={styles.themeToggle} aria-label="Theme selector">
-          <div className={styles.themeHeader}>
-            <span>Theme Mode</span>
-            <span className={styles.themeValue}>{theme}</span>
-          </div>
-          <div className={styles.themeButtons}>
-            {(["light", "night"] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                aria-pressed={theme === mode}
-                onClick={() => setTheme(mode)}
-                className={`${styles.themeButton} ${theme === mode ? styles.themeButtonActive : ""}`}
-              >
-                {mode}
-              </button>
-            ))}
-          </div>
-        </section>
-
         <section className={styles.contextSwitcher} aria-label="Business context selector">
           <div className={styles.contextHeader}>
             <span>Workspace Context</span>
-            <span className={styles.contextValue}>{activeContextValue === "personal" ? "Personal" : "Business"}</span>
+            <span className={styles.contextValue}>
+              {activeContextValue === "personal"
+                ? "Personal"
+                : activeContextValue === "combined"
+                  ? "Combined"
+                  : "Business"}
+            </span>
           </div>
           <select
             className={styles.contextSelect}
@@ -209,7 +233,7 @@ export default function Sidebar() {
             ))}
           </select>
           <span className={styles.contextHint}>
-            Personal shows your own accounts. Business applies the active organization scope.
+            Combined adds your personal trades to business trades attributed to you.
           </span>
         </section>
       </div>
@@ -232,6 +256,21 @@ export default function Sidebar() {
           })}
         </ul>
       </nav>
+
+      <div className={styles.footerDock}>
+        <button
+          type="button"
+          className={styles.utilityButton}
+          aria-label={`Switch to ${theme === "night" ? "light" : "night"} theme`}
+          title={`Switch to ${theme === "night" ? "light" : "night"} theme`}
+          onClick={() => setTheme(theme === "night" ? "light" : "night")}
+        >
+          {theme === "night" ? <FaSun size={15} /> : <FaMoon size={15} />}
+        </button>
+        <button type="button" className={`${styles.utilityButton} ${styles.logoutButton}`} aria-label="Log out" title="Log out" onClick={handleLogout}>
+          <FaSignOutAlt size={15} />
+        </button>
+      </div>
     </aside>
   );
 }

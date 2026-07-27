@@ -28,7 +28,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "zTrading Hub",
+  title: "zTrading",
   description: "Trading research and analytics platform",
 };
 

@@ -10,13 +10,17 @@ type AuthUser = {
   profile_type: string;
   created_at: string;
   is_organization_admin: boolean;
+  active_scope?: "personal" | "organization" | "combined";
   organization?: {
     name: string;
   } | null;
 };
 
 function ProfileContent({ user }: { user: AuthUser }) {
-  const organization = user.organization?.name ?? "Personal workspace";
+  const organization =
+    user.active_scope === "combined"
+      ? "Combined personal + business"
+      : user.organization?.name ?? "Personal workspace";
 
   return (
     <main className={styles.page}>
