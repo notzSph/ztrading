@@ -13,9 +13,17 @@ type Result = { total_samples: number; rows: LevelRow[]; combinations: Combo[]; 
 const DEFAULT_START = "2020-01-01";
 const DEFAULT_END = "2026-03-20";
 const fmt = new Intl.NumberFormat("en-US");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function pct(value: number) { return `${value.toFixed(1)}%`; }
 function minutes(value: number | null) { return value == null ? "—" : value >= 60 ? `${(value / 60).toFixed(1)}h` : `${value.toFixed(0)}m`; }
+function formatSequenceClock(value: string | null | undefined) {
+  if (!value) return "—";
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);
+  if (!match) return value;
+  const [, year, month, day, clock] = match;
+  return `${MONTHS[Number(month) - 1]} ${Number(day)}, ${year} · ${clock}`;
+}
 
 export default function SequenceClient() {
   const [symbol, setSymbol] = useState("NQ");
@@ -59,9 +67,9 @@ export default function SequenceClient() {
     </header>
 
     <section className={styles.liveGrid}>
-      <article><small>Now — Sequence clock</small><strong>{live?.now_ny ?? "Loading…"}</strong></article>
-      <article><small>Previous sequence open</small><strong>{live?.previous_open_ny ?? "—"}</strong></article>
-      <article><small>Next sequence open</small><strong>{live?.next_open_ny ?? "—"}</strong></article>
+      <article><small>Now — Sequence clock</small><strong>{live ? formatSequenceClock(live.now_ny) : "Loading…"}</strong></article>
+      <article><small>Previous sequence open</small><strong>{formatSequenceClock(live?.previous_open_ny)}</strong></article>
+      <article><small>Next sequence open</small><strong>{formatSequenceClock(live?.next_open_ny)}</strong></article>
     </section>
 
     <section className={styles.panel}>
