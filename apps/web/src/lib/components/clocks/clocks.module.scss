@@ -98,3 +98,34 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+@media only screen and (max-width: 600px) {
+  .header {
+    gap: 0.85rem;
+    padding: 0.85rem;
+  }
+
+  .clockGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .clockCard {
+    gap: 0.45rem;
+    padding: 0.65rem;
+  }
+
+  .clockIcon {
+    width: 1.75rem;
+    height: 1.75rem;
+    min-width: 1.75rem;
+  }
+
+  .zoneLabel {
+    font-size: 0.68rem;
+  }
+
+  .zoneValue {
+    font-size: 0.78rem;
+  }
+}
