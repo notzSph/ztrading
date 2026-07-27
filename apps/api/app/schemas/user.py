@@ -38,6 +38,7 @@ class UserRead(UserBase):
     organization: OrganizationSummary | None = None
     is_organization_admin: bool = False
     memberships: list[UserMembershipRead] = []
+    active_scope: str = "personal"
     created_at: datetime
 
     @field_validator("is_organization_admin", mode="before")

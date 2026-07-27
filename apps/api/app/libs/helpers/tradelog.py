@@ -51,7 +51,33 @@ def _parse_cmc_qty(x) -> float | pd.NA:
 
 
 def _parse_cmc_datetime(series: pd.Series) -> pd.Series:
-    dt = pd.to_datetime(series, format="%d %b %Y %H:%M:%S", errors="coerce")
+    italian_months = {
+        "Gen": "Jan",
+        "Feb": "Feb",
+        "Mar": "Mar",
+        "Apr": "Apr",
+        "Mag": "May",
+        "Giu": "Jun",
+        "Lug": "Jul",
+        "Ago": "Aug",
+        "Set": "Sep",
+        "Ott": "Oct",
+        "Nov": "Nov",
+        "Dic": "Dec",
+    }
+    normalized = series.astype(str)
+    for italian, english in italian_months.items():
+        normalized = normalized.str.replace(
+            f" {italian} ",
+            f" {english} ",
+            regex=False,
+        )
+
+    dt = pd.to_datetime(
+        normalized,
+        format="%d %b %Y %H:%M:%S",
+        errors="coerce",
+    )
     dt = dt.dt.tz_localize(
         "Europe/Rome",
         ambiguous="infer",

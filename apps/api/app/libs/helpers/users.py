@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from fastapi import HTTPException, status
+from sqlalchemy import false
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
@@ -116,6 +117,9 @@ def attach_active_context(
 
     user.active_organization_id = active_organization.id if active_organization is not None else None
     user.active_organization = active_organization
+    user.active_scope = getattr(session, "active_scope", None) or (
+        "organization" if active_organization is not None else "personal"
+    )
     user.active_is_organization_admin = bool(
         active_membership is not None and active_membership.is_admin
     )
@@ -157,23 +161,34 @@ def serialize_user_read(user: User) -> UserRead:
             for membership in memberships
             if membership.organization is not None
         ],
+        active_scope=getattr(user, "active_scope", None) or "personal",
         created_at=user.created_at,
     )
 
 
-def set_active_organization(
+def set_active_context(
     db: Session,
     *,
     session: UserSession,
     current_user: User,
     organization_id: int | None,
+    scope: str | None = None,
 ) -> UserSession:
-    if organization_id is None:
+    resolved_scope = scope or ("organization" if organization_id is not None else "personal")
+
+    if resolved_scope in {"personal", "combined"}:
         session.active_organization_id = None
+        session.active_scope = resolved_scope
         db.add(session)
         db.commit()
         db.refresh(session)
         return session
+
+    if organization_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="organization_id is required for organization scope",
+        )
 
     membership = (
         db.query(OrganizationMembership)
@@ -190,10 +205,27 @@ def set_active_organization(
         )
 
     session.active_organization_id = organization_id
+    session.active_scope = "organization"
     db.add(session)
     db.commit()
     db.refresh(session)
     return session
+
+
+def set_active_organization(
+    db: Session,
+    *,
+    session: UserSession,
+    current_user: User,
+    organization_id: int | None,
+) -> UserSession:
+    """Backward-compatible wrapper for callers that only select organization context."""
+    return set_active_context(
+        db,
+        session=session,
+        current_user=current_user,
+        organization_id=organization_id,
+    )
 
 
 def get_active_organization_or_404(user: User) -> Organization:
@@ -222,6 +254,18 @@ def build_trade_scope(
     current_user: User,
     selected_user_id: int | None = None,
 ) -> TradeScope:
+    if getattr(current_user, "active_scope", "personal") == "combined":
+        if selected_user_id is not None and selected_user_id != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found",
+            )
+        return TradeScope(
+            mode="combined",
+            active_organization_id=None,
+            selected_user_id=current_user.id,
+        )
+
     active_membership = get_active_membership(current_user)
 
     if active_membership is None:
@@ -292,6 +336,31 @@ def apply_trade_scope(
             scope,
         )
 
+    if scope.mode == "combined":
+        organization_ids = [
+            membership.organization_id
+            for membership in getattr(current_user, "memberships", []) or []
+        ]
+        organization_trade_filter = Trade.operator_user_id == current_user.id
+        if organization_ids:
+            organization_trade_filter = (
+                Account.organization_id.in_(organization_ids)
+                & organization_trade_filter
+            )
+        else:
+            organization_trade_filter = false()
+
+        return (
+            query.join(Account, Trade.account_id == Account.id).filter(
+                (
+                    Account.organization_id.is_(None)
+                    & (Account.owner_user_id == current_user.id)
+                )
+                | organization_trade_filter
+            ),
+            scope,
+        )
+
     query = query.join(Account, Trade.account_id == Account.id).filter(
         Account.organization_id == scope.active_organization_id,
     )
@@ -302,4 +371,3 @@ def apply_trade_scope(
         return query, scope
 
     return query.filter(Account.assigned_user_id == current_user.id), scope
-

@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import false, select
 from sqlalchemy.orm import Session
 
 from app.models.account import Account
 from app.models.organization_membership import OrganizationMembership
+from app.models.trade import Trade
 from app.models.user import User
 
 
@@ -98,6 +99,37 @@ def get_visible_accounts(
     *,
     current_user: User,
 ) -> list[Account]:
+    if getattr(current_user, "active_scope", "personal") == "combined":
+        organization_ids = [
+            membership.organization_id
+            for membership in getattr(current_user, "memberships", []) or []
+        ]
+        organization_account_filter = Account.id.in_(
+            db.query(Trade.account_id).filter(
+                Trade.operator_user_id == current_user.id,
+                Trade.account_id.is_not(None),
+            )
+        )
+        if organization_ids:
+            organization_account_filter = (
+                Account.organization_id.in_(organization_ids)
+                & organization_account_filter
+            )
+        else:
+            organization_account_filter = false()
+
+        return (
+            db.query(Account)
+            .filter(
+                (
+                    Account.owner_user_id == current_user.id
+                )
+                | organization_account_filter
+            )
+            .order_by(Account.name.asc())
+            .all()
+        )
+
     membership = _active_membership(current_user)
     active_organization_id = membership.organization_id if membership is not None else None
     is_active_admin = bool(membership is not None and membership.is_admin)

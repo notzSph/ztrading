@@ -6,3 +6,5 @@ from .trade import Trade, TradeType  # noqa: F401
 from .instrument import Instrument  # noqa: F401
 from .ohlc import OHLC  # noqa: F401
 from .session import UserSession  # noqa: F401
+from .trading_day import TradingDay  # noqa: F401
+from .agent_api_token import AgentApiToken  # noqa: F401

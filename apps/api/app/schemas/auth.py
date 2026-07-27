@@ -1,4 +1,6 @@
 from datetime import datetime
+from typing import Literal
+
 from pydantic import BaseModel, EmailStr
 
 from app.schemas.user import UserRead
@@ -16,6 +18,7 @@ class LoginResponse(BaseModel):
 
 class ActiveOrganizationUpdateRequest(BaseModel):
     organization_id: int | None = None
+    scope: Literal["personal", "organization", "combined"] | None = None
 
 
 class ForgotPasswordRequest(BaseModel):

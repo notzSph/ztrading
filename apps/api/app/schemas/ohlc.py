@@ -11,6 +11,12 @@ class OHLCBase(BaseModel):
     high: float
     low: float
     close: float
+    volume: float | None = None
+    vol_delta_open: float | None = None
+    vol_delta_high: float | None = None
+    vol_delta_low: float | None = None
+    vol_delta_close: float | None = None
+    open_interest: float | None = None
 
 
 class OHLCCreate(OHLCBase):

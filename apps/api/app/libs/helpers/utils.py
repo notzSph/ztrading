@@ -127,9 +127,9 @@ CMC_PRODUCT_MAP = {
     "Gold - Cash": "GOLD",
     "Silver - Cash": "SILVER",
     "Crude Oil West Texas - Cash": "WTI",
-    "US SPX 500 - Mar 2026": "ES",
-    "Euro 50 - Mar 2026": "FESX",
-    "Euro Bund - Mar 2026": "FGBL",
+    "Natural Gas - Cash": "NG",
+    "Corn - Cash": "CORN",
+    "Soybean Oil - Cash": "ZL",
     "EUR/USD": "EURUSD",
     "GBP/USD": "GBPUSD",
     "AUD/USD": "AUDUSD",
@@ -137,6 +137,17 @@ CMC_PRODUCT_MAP = {
     "USD/CHF": "USDCHF",
     "EUR/GBP": "EURGBP",
     "EUR/JPY": "EURJPY",
+    "USD/JPY": "USDJPY",
+    "US SPX 500 - Cash": "ES",
+    "US SPX 500 - Mar 2026": "ES",
+    "US SPX 500 - Gui 2026": "ES",
+    "US SPX 500 - Set 2026": "ES",
+    "US NDAQ 100 - Gui 2026": "NQ",
+    "US NDAQ 100 - Set 2026": "NQ",
+    "US NDAQ 100 - Cash": "NQ",
+    "US 30 - Gui 2026": "YM",
+    "Euro 50 - Mar 2026": "FESX",
+    "Euro Bund - Mar 2026": "FGBL"
 }
 
 CMC_ENTRY_TYPES = {

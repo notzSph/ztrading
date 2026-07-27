@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import logging
 from datetime import datetime
 
 import pandas as pd
@@ -13,6 +14,42 @@ from app.libs.helpers.instruments import (
     get_chart_instrument,
     get_or_create_chart_instrument,
 )
+
+
+OHLC_REQUIRED_COLUMNS = {"timestamp", "open", "high", "low", "close"}
+OHLC_OPTIONAL_COLUMNS = {
+    "volume", "vol_delta_open", "vol_delta_high", "vol_delta_low",
+    "vol_delta_close", "open_interest",
+}
+OHLC_IMPORT_CHUNK_SIZE = 10_000
+logger = logging.getLogger("api.ohlc_import")
+
+
+def _normalize_ohlc_chunk(df: pd.DataFrame) -> pd.DataFrame:
+    df.columns = [str(column).strip().lower() for column in df.columns]
+    if "datetime" in df.columns and "timestamp" not in df.columns:
+        df = df.rename(columns={"datetime": "timestamp"})
+    missing = OHLC_REQUIRED_COLUMNS - set(df.columns)
+    if missing:
+        raise ValueError(f"CSV is missing required columns: {', '.join(sorted(missing))}")
+
+    raw_timestamp = df["timestamp"]
+    numeric_timestamp = pd.to_numeric(raw_timestamp, errors="coerce")
+    if numeric_timestamp.notna().all():
+        magnitude = numeric_timestamp.abs().median()
+        unit = "ms" if magnitude >= 100_000_000_000 else "s"
+        df["timestamp"] = pd.to_datetime(numeric_timestamp, unit=unit, utc=True)
+    else:
+        df["timestamp"] = pd.to_datetime(raw_timestamp, utc=True, errors="coerce")
+    if df["timestamp"].isna().any():
+        raise ValueError("CSV contains an invalid timestamp")
+
+    numeric_columns = (OHLC_REQUIRED_COLUMNS - {"timestamp"}) | (OHLC_OPTIONAL_COLUMNS & set(df.columns))
+    for column in numeric_columns:
+        df[column] = pd.to_numeric(df[column], errors="coerce")
+    if df[list(OHLC_REQUIRED_COLUMNS - {"timestamp"})].isna().any().any():
+        raise ValueError("CSV contains invalid OHLC values")
+    return df
 
 # PARSE OHLC FROM CSV
 def parse_ohlc_from_csv(
@@ -32,36 +69,31 @@ def parse_ohlc_from_csv(
 
     inst = get_or_create_chart_instrument(db, symbol)
 
-    buf = io.StringIO(csv_text)
-    df = pd.read_csv(
-        buf,
-        dtype={
-            "Datetime": str,
-            "Open": float,
-            "High": float,
-            "Low": float,
-            "Close": float,
-        },
-    )
-
-    ts = pd.to_datetime(df["Datetime"], utc=True)
-    df["Timestamp"] = ts
-
     inserted = 0
-    for _, row in df.iterrows():
-        ohlc = OHLC(
-            instrument_id=inst.id,
-            timeframe=timeframe,              
-            timestamp=row["Timestamp"],       
-            open=float(row["Open"]),
-            high=float(row["High"]),
-            low=float(row["Low"]),
-            close=float(row["Close"]),
-        )
-        db.add(ohlc)
-        inserted += 1
-
-    db.commit()
+    # Chunking limits dataframe and ORM memory. bulk_insert_mappings avoids creating
+    # one Python ORM object per bar, which matters at seven-figure row counts.
+    for chunk in pd.read_csv(io.StringIO(csv_text), chunksize=OHLC_IMPORT_CHUNK_SIZE):
+        df = _normalize_ohlc_chunk(chunk)
+        rows = []
+        for row in df.to_dict(orient="records"):
+            rows.append(
+                {
+                    "instrument_id": inst.id,
+                    "timeframe": timeframe,
+                    "timestamp": row["timestamp"],
+                    "open": float(row["open"]), "high": float(row["high"]),
+                    "low": float(row["low"]), "close": float(row["close"]),
+                    **{
+                        column: (float(row[column]) if column in row and pd.notna(row[column]) else None)
+                        for column in OHLC_OPTIONAL_COLUMNS
+                    },
+                }
+            )
+        db.bulk_insert_mappings(OHLC, rows)
+        db.commit()
+        inserted += len(rows)
+        if inserted % 100_000 == 0:
+            logger.info("OHLC import progress symbol=%s timeframe=%s inserted=%s", symbol, timeframe, inserted)
     return inserted
 
 
@@ -145,6 +177,12 @@ def get_ohlc_frame(
             "High": [row.high for row in rows],
             "Low": [row.low for row in rows],
             "Close": [row.close for row in rows],
+            "Volume": [row.volume for row in rows],
+            "VolDeltaOpen": [row.vol_delta_open for row in rows],
+            "VolDeltaHigh": [row.vol_delta_high for row in rows],
+            "VolDeltaLow": [row.vol_delta_low for row in rows],
+            "VolDeltaClose": [row.vol_delta_close for row in rows],
+            "OpenInterest": [row.open_interest for row in rows],
         }
     )
     df["Datetime"] = pd.to_datetime(df["Datetime"], utc=True)

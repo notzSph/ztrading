@@ -76,6 +76,20 @@ class User(Base):
         lazy="selectin",
     )
 
+    trading_days = relationship(
+        "TradingDay",
+        back_populates="owner",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+    agent_api_tokens = relationship(
+        "AgentApiToken",
+        back_populates="owner",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
     @property
     def profile_type(self) -> str:
         return "business" if any(membership.is_admin for membership in self.memberships) else "individual"

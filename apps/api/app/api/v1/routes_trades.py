@@ -29,6 +29,11 @@ def import_trades(
     Accepts raw CSV text, standardizes it, and stores trades against an explicit account owner.
     """
     active_organization_id = getattr(current_user, "active_organization_id", None)
+    if getattr(current_user, "active_scope", "personal") == "combined":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Switch to Personal or a Business context before importing trades",
+        )
     org_account = None
     operator_user_id: int | None = current_user.id
 

@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
-from typing import Generator
+from dataclasses import dataclass
+from typing import Callable, Generator
 
 from fastapi import Depends, HTTPException, Request, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.db import SessionLocal
@@ -10,6 +12,7 @@ from app.models.organization import Organization
 from app.models.organization_membership import OrganizationMembership
 from app.models.user import User
 from app.models.session import UserSession
+from app.models.agent_api_token import AgentApiToken
 from app.libs.helpers.users import (
     attach_active_context,
     get_active_organization_membership_or_404,
@@ -18,6 +21,14 @@ from app.libs.helpers.users import (
 
 
 SESSION_COOKIE_NAME = "session_token"
+agent_bearer = HTTPBearer(auto_error=False)
+
+
+@dataclass(frozen=True)
+class AgentPrincipal:
+    user: User
+    token: AgentApiToken
+    scopes: set[str]
 
 
 def _as_utc(value: datetime) -> datetime:
@@ -89,6 +100,7 @@ def get_current_user(
         )
     ):
         session.active_organization_id = None
+        session.active_scope = "personal"
         db.add(session)
         db.commit()
         db.refresh(session)
@@ -165,3 +177,28 @@ def get_current_organization_admin(
             detail="Organization admin access is required",
         )
     return current_user
+
+
+def require_agent_scopes(*required_scopes: str) -> Callable:
+    def dependency(
+        credentials: HTTPAuthorizationCredentials | None = Depends(agent_bearer),
+        db: Session = Depends(get_db),
+    ) -> AgentPrincipal:
+        if credentials is None or credentials.scheme.lower() != "bearer":
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Agent token required")
+        token = (
+            db.query(AgentApiToken)
+            .options(selectinload(AgentApiToken.owner))
+            .filter(AgentApiToken.token_hash == hash_token(credentials.credentials))
+            .first()
+        )
+        if token is None or token.revoked or (token.expires_at and _as_utc(token.expires_at) < datetime.now(timezone.utc)):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired agent token")
+        scopes = {scope for scope in token.scopes.split(",") if scope}
+        if not set(required_scopes).issubset(scopes):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Agent token lacks required scope")
+        token.last_used_at = datetime.now(timezone.utc)
+        db.commit()
+        return AgentPrincipal(user=token.owner, token=token, scopes=scopes)
+
+    return dependency

@@ -18,11 +18,42 @@ from app.libs.ta.xotx import (
     XotxTimeframe,
     build_xotx_distribution,
 )
+from app.libs.ta.key_level_flow import build_key_level_flow_analysis
+from app.libs.ta.directional_flow import build_directional_flow_intersection
 from app.schemas.ta_directional_bars import DirectionalBarAnalysisResponse
 from app.schemas.ta_sessions import SessionComparisonResponse
 from app.schemas.ta_xotx import XotxAnalysisResponse
+from app.schemas.ta_key_level_flow import KeyLevelFlowResponse
+from app.schemas.ta_directional_flow import DirectionalFlowResponse
 
 router = APIRouter(prefix="/ta", tags=["ta"])
+
+@router.get("/directional-flow", response_model=DirectionalFlowResponse)
+def ta_directional_flow(symbol: str, start_date: date, end_date: date, timeframe: str = "5m", entry_minutes: int = 10, rolling_level_bars: int = 48, db: Session = Depends(get_db)) -> DirectionalFlowResponse:
+    if not symbol.strip() or end_date < start_date or min(entry_minutes, rolling_level_bars) < 1:
+        raise HTTPException(status_code=400, detail="Provide a symbol, valid dates and positive model settings.")
+    start, end = get_directional_query_bounds(start_date, end_date)
+    df = get_ohlc_frame(db, symbol=symbol, timeframe=timeframe, start=start, end=end)
+    if df.empty: raise HTTPException(status_code=404, detail="No OHLC data found for the requested range.")
+    try: analysis=build_directional_flow_intersection(df, entry_minutes=entry_minutes, rolling_level_bars=rolling_level_bars)
+    except ValueError as exc: raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return DirectionalFlowResponse(symbol=symbol,timeframe=timeframe,requested_start_date=start_date,requested_end_date=end_date,data_start=df.index.min().to_pydatetime(),data_end=df.index.max().to_pydatetime(),entry_minutes=entry_minutes,rolling_level_bars=rolling_level_bars,**analysis)
+
+@router.get("/key-level-flow", response_model=KeyLevelFlowResponse)
+def ta_key_level_flow(symbol: str, start_date: date, end_date: date, timeframe: str = "5m", lookback_bars: int = 12, forward_bars: int = 12, touch_bps: float = 5.0, db: Session = Depends(get_db)) -> KeyLevelFlowResponse:
+    if not symbol.strip() or end_date < start_date or min(lookback_bars, forward_bars, touch_bps) <= 0:
+        raise HTTPException(status_code=400, detail="Provide a symbol, valid dates and positive model settings.")
+    start, end = get_directional_query_bounds(start_date, end_date)
+    df = get_ohlc_frame(db, symbol=symbol, timeframe=timeframe, start=start, end=end)
+    if df.empty:
+        raise HTTPException(status_code=404, detail="No OHLC data found for the requested symbol/timeframe/date range.")
+    try:
+        analysis = build_key_level_flow_analysis(df, lookback_bars=lookback_bars, forward_bars=forward_bars, touch_bps=touch_bps)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return KeyLevelFlowResponse(symbol=symbol, timeframe=timeframe, requested_start_date=start_date, requested_end_date=end_date,
+        data_start=df.index.min().to_pydatetime(), data_end=df.index.max().to_pydatetime(), lookback_bars=lookback_bars,
+        forward_bars=forward_bars, touch_bps=touch_bps, **analysis)
 
 
 @router.get("/ny")

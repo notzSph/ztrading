@@ -41,4 +41,12 @@ class OHLC(Base):
     low = Column(Float, nullable=False)
     close = Column(Float, nullable=False)
 
+    # Optional order-flow fields supplied by footprint/datafeed exports.
+    volume = Column(Float, nullable=True)
+    vol_delta_open = Column(Float, nullable=True)
+    vol_delta_high = Column(Float, nullable=True)
+    vol_delta_low = Column(Float, nullable=True)
+    vol_delta_close = Column(Float, nullable=True)
+    open_interest = Column(Float, nullable=True)
+
     instrument = relationship("Instrument", back_populates="bars")

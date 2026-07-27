@@ -34,6 +34,12 @@ class OhlcTvBar(BaseModel):
     high: float
     low: float
     close: float
+    volume: float | None = None
+    vol_delta_open: float | None = None
+    vol_delta_high: float | None = None
+    vol_delta_low: float | None = None
+    vol_delta_close: float | None = None
+    open_interest: float | None = None
 
 
 class OhlcClearResponse(BaseModel):
@@ -117,6 +123,12 @@ def get_ohlc(
             high=row.high,
             low=row.low,
             close=row.close,
+            volume=row.volume,
+            vol_delta_open=row.vol_delta_open,
+            vol_delta_high=row.vol_delta_high,
+            vol_delta_low=row.vol_delta_low,
+            vol_delta_close=row.vol_delta_close,
+            open_interest=row.open_interest,
         )
         for row in rows
     ]

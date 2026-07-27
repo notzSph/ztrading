@@ -20,6 +20,7 @@ from app.api.v1.routes_ohlc import router as ohlc_router
 from app.api.v1.routes_performance import router as performance_router
 from app.api.v1.routes_ta import router as ta_router
 from app.api.v1.routes_ta_correlation import router as correlation_router
+from app.api.v1.routes_agent import router as agent_router
 
 
 app = FastAPI(title=settings.project_name)
@@ -90,3 +91,4 @@ app.include_router(ohlc_router, prefix="/api/v1")
 app.include_router(performance_router, prefix="/api/v1")
 app.include_router(ta_router, prefix="/api/v1")
 app.include_router(correlation_router, prefix="/api/v1")
+app.include_router(agent_router, prefix="/api/v1")

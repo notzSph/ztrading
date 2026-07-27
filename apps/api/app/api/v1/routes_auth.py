@@ -22,7 +22,7 @@ from app.libs.helpers.users import (
     build_user,
     find_user_by_identity,
     serialize_user_read,
-    set_active_organization,
+    set_active_context,
 )
 from app.models.organization import Organization
 from app.models.user import User
@@ -98,6 +98,7 @@ def register(
     db.refresh(user)
     user.active_organization_id = None
     user.active_organization = None
+    user.active_scope = "personal"
     user.active_is_organization_admin = False
 
     return serialize_user_read(user)
@@ -147,6 +148,7 @@ def login(
 
     user.active_organization_id = None
     user.active_organization = None
+    user.active_scope = "personal"
     user.active_is_organization_admin = False
     return LoginResponse(user=serialize_user_read(user))
 
@@ -245,14 +247,16 @@ def update_active_organization(
     current_session=Depends(get_current_user_session),
     db: Session = Depends(get_db),
 ) -> UserRead:
-    updated_session = set_active_organization(
+    updated_session = set_active_context(
         db,
         session=current_session,
         current_user=current_user,
         organization_id=payload.organization_id,
+        scope=payload.scope,
     )
     current_user.active_organization_id = updated_session.active_organization_id
     current_user.active_organization = updated_session.active_organization
+    current_user.active_scope = updated_session.active_scope
     current_user.active_is_organization_admin = bool(
         updated_session.active_organization_id is not None
         and any(

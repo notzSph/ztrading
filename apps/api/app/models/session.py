@@ -31,6 +31,12 @@ class UserSession(Base):
         index=True,
     )
     active_organization = relationship("Organization", lazy="selectin")
+    active_scope = Column(
+        String,
+        nullable=False,
+        default="personal",
+        server_default="personal",
+    )
 
     # Timestamps
     created_at = Column(
