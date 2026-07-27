@@ -9,20 +9,6 @@ type Resp = {
   next_open_ny: string;
 };
 
-const nyFormatter = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
-  year: "numeric",
-  month: "short",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
-
-function formatNy(value: string) {
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? value : nyFormatter.format(parsed);
-}
 
 export default function DevClient() {
   const [data, setData] = useState<Resp | null>(null);
@@ -54,17 +40,17 @@ export default function DevClient() {
         <div style={{ display: "grid", gap: 10, fontSize: 13 }}>
           <div>
             <div style={{ opacity: 0.7 }}>Now (NY)</div>
-            <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{formatNy(data.now_ny)}</div>
+            <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{data.now_ny}</div>
           </div>
 
           <div>
             <div style={{ opacity: 0.7 }}>Current (last open)</div>
-            <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{formatNy(data.last_open_ny)}</div>
+            <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{data.last_open_ny}</div>
           </div>
 
           <div>
             <div style={{ opacity: 0.7 }}>Next open</div>
-            <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{formatNy(data.next_open_ny)}</div>
+            <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{data.next_open_ny}</div>
           </div>
         </div>
       )}

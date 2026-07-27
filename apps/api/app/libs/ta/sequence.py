@@ -2,57 +2,40 @@ from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta, timezone
 from statistics import median
-from zoneinfo import ZoneInfo
-
 import numpy as np
 import pandas as pd
 
+from app.libs.ta.fake_theory import REFERENCE_OPEN, get_sequence_open
 
-NY = ZoneInfo("America/New_York")
-BASE_INTERVAL = timedelta(hours=31, minutes=30)
-# Canonical Sequence seed supplied by zQuant. All prior/next opens are derived
-# from this NY-local wall-clock open using the 31h30 cycle.
-REFERENCE_OPEN_NY = datetime(2025, 4, 1, 2, 30)
 TIME_WINDOWS_MINUTES = (60, 240, 480, 960)
 
 
-def _closed(dt: datetime) -> bool:
-    return (
-        (dt.weekday() == 4 and dt.time() >= time(17))
-        or dt.weekday() == 5
-        or (dt.weekday() == 6 and dt.time() < time(18))
-    )
-
-
 def sequence_open(current_open: datetime, *, forward: bool) -> datetime:
-    """Move one 31h30 sequence step in New York wall-clock time."""
-    candidate = current_open + BASE_INTERVAL if forward else current_open - BASE_INTERVAL
-    while _closed(candidate):
-        candidate += timedelta(hours=48 if forward else -48)
-    return candidate
+    """Use the original /dev sequence stepping mechanics without alteration."""
+    return get_sequence_open(current_open, forward=forward)
 
 
 def bracket_sequence_opens(now: datetime) -> tuple[datetime, datetime]:
-    """Return NY-local naive opens framing ``now``. The cycle is wall-clock based."""
-    local_now = now.astimezone(NY).replace(tzinfo=None) if now.tzinfo else now
-    current = REFERENCE_OPEN_NY
-    while current > local_now:
+    """Return opens framing the original /dev sequence clock."""
+    sequence_now = now.astimezone(timezone.utc).replace(tzinfo=None) if now.tzinfo else now
+    current = REFERENCE_OPEN
+    while current > sequence_now:
         current = sequence_open(current, forward=False)
     following = sequence_open(current, forward=True)
-    while following <= local_now:
+    while following <= sequence_now:
         current, following = following, sequence_open(following, forward=True)
     return current, following
 
 
 def sequence_opens_between(first: datetime, last: datetime) -> list[datetime]:
-    """Generate all NY-local sequence opens that can intersect the requested range."""
-    first_local = first.astimezone(NY).replace(tzinfo=None)
-    last_local = last.astimezone(NY).replace(tzinfo=None)
-    current, _ = bracket_sequence_opens(first_local)
-    while current > first_local:
+    """Generate UTC-clock sequence opens using the existing /dev convention."""
+    first_clock = first.astimezone(timezone.utc).replace(tzinfo=None)
+    last_clock = last.astimezone(timezone.utc).replace(tzinfo=None)
+    current, _ = bracket_sequence_opens(first_clock)
+    while current > first_clock:
         current = sequence_open(current, forward=False)
     opens: list[datetime] = []
-    while current <= last_local:
+    while current <= last_clock:
         opens.append(current)
         current = sequence_open(current, forward=True)
     return opens
@@ -103,8 +86,8 @@ def build_sequence_analysis(df: pd.DataFrame, *, symbol: str, start_date: date, 
     samples = 0
 
     for anchor_local in anchors:
-        anchor_utc = anchor_local.replace(tzinfo=NY).astimezone(timezone.utc)
-        next_utc = sequence_open(anchor_local, forward=True).replace(tzinfo=NY).astimezone(timezone.utc)
+        anchor_utc = anchor_local.replace(tzinfo=timezone.utc)
+        next_utc = sequence_open(anchor_local, forward=True).replace(tzinfo=timezone.utc)
         if anchor_utc < requested_start or next_utc > requested_end:
             continue
         left = int(index.searchsorted(anchor_utc, side="left"))

@@ -19,7 +19,8 @@ from app.libs.ta.xotx import (
 )
 from app.libs.ta.key_level_flow import build_key_level_flow_analysis
 from app.libs.ta.directional_flow import build_directional_flow_intersection
-from app.libs.ta.sequence import build_sequence_analysis, bracket_sequence_opens, NY
+from app.libs.ta.fake_theory import get_last_open, get_next_open
+from app.libs.ta.sequence import build_sequence_analysis, bracket_sequence_opens
 from app.schemas.ta_directional_bars import DirectionalBarAnalysisResponse
 from app.schemas.ta_sessions import SessionComparisonResponse
 from app.schemas.ta_xotx import XotxAnalysisResponse
@@ -60,26 +61,27 @@ def ta_key_level_flow(symbol: str, start_date: date, end_date: date, timeframe: 
 @router.get("/ny")
 def fake_sequence_opens():
     """
-    Legacy dev endpoint. Keep it aligned with the canonical NY Sequence clock.
+    Returns the original dev Sequence last/next open.
     """
-    now = datetime.now(tz=NY)
-    last_open, next_open = bracket_sequence_opens(now)
+    now = datetime.now()
+    last_open = get_last_open(now)
+    next_open = get_next_open(now)
 
     return {
-        "now_ny": now.isoformat(),
-        "last_open_ny": last_open.replace(tzinfo=NY).isoformat(),
-        "next_open_ny": next_open.replace(tzinfo=NY).isoformat(),
+        "now_ny": now.isoformat(sep=" "),
+        "last_open_ny": last_open.isoformat(sep=" "),
+        "next_open_ny": next_open.isoformat(sep=" "),
     }
 
 
 @router.get("/sequence/opens")
 def ta_sequence_opens():
-    now = datetime.now(tz=NY)
+    now = datetime.now()
     previous, following = bracket_sequence_opens(now)
     return {
-        "now_ny": now.isoformat(),
-        "previous_open_ny": previous.replace(tzinfo=NY).isoformat(),
-        "next_open_ny": following.replace(tzinfo=NY).isoformat(),
+        "now_ny": now.isoformat(sep=" "),
+        "previous_open_ny": previous.isoformat(sep=" "),
+        "next_open_ny": following.isoformat(sep=" "),
     }
 
 

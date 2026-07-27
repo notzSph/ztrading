@@ -13,7 +13,6 @@ type Result = { total_samples: number; rows: LevelRow[]; combinations: Combo[]; 
 const DEFAULT_START = "2020-01-01";
 const DEFAULT_END = "2026-03-20";
 const fmt = new Intl.NumberFormat("en-US");
-const nyDate = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" });
 
 function pct(value: number) { return `${value.toFixed(1)}%`; }
 function minutes(value: number | null) { return value == null ? "—" : value >= 60 ? `${(value / 60).toFixed(1)}h` : `${value.toFixed(0)}m`; }
@@ -56,13 +55,13 @@ export default function SequenceClient() {
     <header className={styles.hero}>
       <span className={styles.eyebrow}>Time + price model</span>
       <h1>Sequence</h1>
-      <p>Each sequence starts 31h 30m after the prior New York open, skips the weekend close, then measures how far and how fast price travels from that open.</p>
+      <p>Uses the existing Sequence clock: each open is 31h 30m after the prior one, with the weekend close skipped. It measures how far and how fast price travels from that open.</p>
     </header>
 
     <section className={styles.liveGrid}>
-      <article><small>Now — New York</small><strong>{live ? nyDate.format(new Date(live.now_ny)) : "Loading…"}</strong></article>
-      <article><small>Previous sequence open</small><strong>{live ? nyDate.format(new Date(live.previous_open_ny)) : "—"}</strong></article>
-      <article><small>Next sequence open</small><strong>{live ? nyDate.format(new Date(live.next_open_ny)) : "—"}</strong></article>
+      <article><small>Now — Sequence clock</small><strong>{live?.now_ny ?? "Loading…"}</strong></article>
+      <article><small>Previous sequence open</small><strong>{live?.previous_open_ny ?? "—"}</strong></article>
+      <article><small>Next sequence open</small><strong>{live?.next_open_ny ?? "—"}</strong></article>
     </section>
 
     <section className={styles.panel}>
