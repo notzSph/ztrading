@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -20,11 +20,13 @@ from app.libs.ta.xotx import (
 )
 from app.libs.ta.key_level_flow import build_key_level_flow_analysis
 from app.libs.ta.directional_flow import build_directional_flow_intersection
+from app.libs.ta.sequence import build_sequence_analysis, bracket_sequence_opens, NY
 from app.schemas.ta_directional_bars import DirectionalBarAnalysisResponse
 from app.schemas.ta_sessions import SessionComparisonResponse
 from app.schemas.ta_xotx import XotxAnalysisResponse
 from app.schemas.ta_key_level_flow import KeyLevelFlowResponse
 from app.schemas.ta_directional_flow import DirectionalFlowResponse
+from app.schemas.ta_sequence import SequenceAnalysisResponse
 
 router = APIRouter(prefix="/ta", tags=["ta"])
 
@@ -71,6 +73,50 @@ def fake_sequence_opens():
         "last_open_ny": last_open.isoformat(sep=" "),
         "next_open_ny": next_open.isoformat(sep=" "),
     }
+
+
+@router.get("/sequence/opens")
+def ta_sequence_opens():
+    now = datetime.now(tz=NY)
+    previous, following = bracket_sequence_opens(now)
+    return {
+        "now_ny": now.isoformat(),
+        "previous_open_ny": previous.replace(tzinfo=NY).isoformat(),
+        "next_open_ny": following.replace(tzinfo=NY).isoformat(),
+    }
+
+
+@router.get("/sequence", response_model=SequenceAnalysisResponse)
+def ta_sequence(
+    symbol: str,
+    start_date: date,
+    end_date: date,
+    timeframe: str = "5m",
+    level_mode: str = "points",
+    db: Session = Depends(get_db),
+) -> SequenceAnalysisResponse:
+    if not symbol.strip() or end_date < start_date:
+        raise HTTPException(status_code=400, detail="Provide a symbol and valid date range.")
+    # Sequence windows can begin just outside the selected calendar dates.
+    query_start = datetime.combine(start_date - timedelta(days=3), datetime.min.time())
+    query_end = datetime.combine(end_date + timedelta(days=3), datetime.max.time())
+    df = get_ohlc_frame(db, symbol=symbol, timeframe=timeframe, start=query_start, end=query_end)
+    if df.empty:
+        raise HTTPException(status_code=404, detail="No OHLC data found for the requested symbol/timeframe/date range.")
+    try:
+        analysis = build_sequence_analysis(df, symbol=symbol, start_date=start_date, end_date=end_date, level_mode=level_mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return SequenceAnalysisResponse(
+        symbol=symbol,
+        timeframe=timeframe,
+        level_mode=level_mode,
+        requested_start_date=start_date,
+        requested_end_date=end_date,
+        data_start=df.index.min().to_pydatetime(),
+        data_end=df.index.max().to_pydatetime(),
+        **analysis,
+    )
 
 
 @router.get("/xotx", response_model=XotxAnalysisResponse)

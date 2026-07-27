@@ -1,9 +1,16 @@
 import Link from "next/link";
-import { FaArrowRight, FaBalanceScale, FaClock, FaSignal, FaCrosshairs } from "react-icons/fa";
+import { FaArrowRight, FaBalanceScale, FaClock, FaSignal, FaCrosshairs, FaStream } from "react-icons/fa";
 
 import styles from "./models.module.scss";
 
 const MODELS = [
+  {
+    title: "Sequence",
+    description: "Track the 31h30 New York sequence cycle: previous and next opens, fixed price bands, hit rate and time-to-hit.",
+    href: "/sequence",
+    Icon: FaStream,
+    label: "Time + price cycle",
+  },
   {
     title: "Correlation",
     description: "Measure how instruments move together so exposure is deliberate instead of accidentally duplicated.",
