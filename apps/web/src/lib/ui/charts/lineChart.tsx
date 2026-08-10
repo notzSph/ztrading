@@ -14,10 +14,23 @@ import { ChartPoints, DataPoints } from "@/lib/utils/types.utils";
 import { withZeroCrossings } from "@/lib/utils/functions.utils";
 export interface ChartProps {
   data: DataPoints;
+  xTickFormatter?: (index: number) => string;
+  tooltipLabelFormatter?: (index: number) => string;
+  filters?: Array<{
+    label?: string;
+    value: string;
+    options: Array<{ value: string; label: string }>;
+    onChange: (value: string) => void;
+  }>;
 }
 
-export default function GenericLineChart({ data }: ChartProps) {
-  const chartClass = `${styles.chartWrapper} w-100 flex-center-all p-5 `;
+export default function GenericLineChart({
+  data,
+  xTickFormatter,
+  tooltipLabelFormatter,
+  filters,
+}: ChartProps) {
+  const chartClass = `${styles.chartWrapper} w-100 p-5`;
 
   const baseSeries = data.map((pt, i) => ({ x: i + 1, value: pt.value }));
   const extended = withZeroCrossings(baseSeries);
@@ -42,12 +55,21 @@ export default function GenericLineChart({ data }: ChartProps) {
   const ticks = clean.filter((_, idx) => idx % step === 0).map((pt) => pt.x);
 
   return (
-    <div className={chartClass} style={{ minHeight: 100 }}>
-      <ResponsiveContainer
-        width="100%"
-        height="100%"
-        minHeight={250}
-      >
+    <div className={chartClass}>
+      {filters?.length ? (
+        <div className={styles.chartFilterBar}>
+          {filters.map((filter) => (
+            <label key={filter.label} className={styles.chartFilter}>
+              {filter.label && <span>{filter.label}</span>}
+              <select value={filter.value} onChange={(event) => filter.onChange(event.target.value)}>
+                {filter.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
+      ) : null}
+      <div className={styles.chartCanvas}>
+        <ResponsiveContainer width="100%" height="100%" minHeight={250}>
         <LineChart
           data={extended}
           margin={{ top: 0, right: 5, bottom: 0, left: 5 }}
@@ -62,6 +84,7 @@ export default function GenericLineChart({ data }: ChartProps) {
             ticks={ticks}
             interval="preserveStartEnd"
             tick={{ fontSize: 12 }}
+            tickFormatter={xTickFormatter}
           />
           <YAxis
             tickMargin={10}
@@ -83,7 +106,9 @@ export default function GenericLineChart({ data }: ChartProps) {
               color: "#fff",
             }}
             formatter={(val: number) => val.toFixed(2)}
-            labelFormatter={(x: number) => `Trade #${x}`}
+            labelFormatter={(x: number) =>
+              tooltipLabelFormatter?.(x) ?? `Trade #${x}`
+            }
           />
           <Line
             type="monotone"
@@ -102,7 +127,8 @@ export default function GenericLineChart({ data }: ChartProps) {
             isAnimationActive={true}
           />
         </LineChart>
-      </ResponsiveContainer>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }

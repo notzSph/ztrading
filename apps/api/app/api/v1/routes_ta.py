@@ -27,8 +27,17 @@ from app.schemas.ta_xotx import XotxAnalysisResponse
 from app.schemas.ta_key_level_flow import KeyLevelFlowResponse
 from app.schemas.ta_directional_flow import DirectionalFlowResponse
 from app.schemas.ta_sequence import SequenceAnalysisResponse
+from app.schemas.ta_seasonality import SeasonalityRead
+from app.libs.ta.seasonality import build_seasonality
 
 router = APIRouter(prefix="/ta", tags=["ta"])
+
+@router.get("/seasonality", response_model=SeasonalityRead)
+def ta_seasonality(symbol: str) -> SeasonalityRead:
+    try:
+        return SeasonalityRead(**build_seasonality(symbol))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 @router.get("/directional-flow", response_model=DirectionalFlowResponse)
 def ta_directional_flow(symbol: str, start_date: date, end_date: date, timeframe: str = "5m", entry_minutes: int = 10, rolling_level_bars: int = 48, db: Session = Depends(get_db)) -> DirectionalFlowResponse:

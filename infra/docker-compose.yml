@@ -67,6 +67,7 @@ services:
         condition: service_healthy
     environment:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+      INTERNAL_API_URL: http://api:8000
     ports:
       - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-3000}:3000"
     healthcheck:
@@ -74,6 +75,25 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  cot-sync:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    container_name: ztrading-cot-sync
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB_HOST: db
+      DB_PORT: 5432
+    command: >
+      sh -c "alembic -c /app/apps/api/alembic.ini upgrade head &&
+            python -m app.jobs.cot_sync"
 
 volumes:
   api_uploads:

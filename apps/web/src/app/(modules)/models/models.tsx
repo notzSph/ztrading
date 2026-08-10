@@ -1,9 +1,17 @@
 import Link from "next/link";
-import { FaArrowRight, FaBalanceScale, FaClock, FaSignal, FaCrosshairs, FaStream } from "react-icons/fa";
+import { FaArrowRight, FaBalanceScale, FaClock, FaSignal, FaCrosshairs, FaStream, FaChartLine } from "react-icons/fa";
 
 import styles from "./models.module.scss";
 
 const MODELS = [
+  { title: "Seasonal Tendencies", description: "Compare normalized calendar-year return paths across historical lookbacks.", href: "/seasonality", Icon: FaChartLine, label: "Higher timeframe" },
+  {
+    title: "COT Positioning",
+    description: "Track commercial long, short and net positions, weekly change and historical extremes from the CFTC.",
+    href: "/cot",
+    Icon: FaChartLine,
+    label: "Weekly positioning",
+  },
   {
     title: "Sequence",
     description: "Track the 31h30 New York sequence cycle: previous and next opens, fixed price bands, hit rate and time-to-hit.",

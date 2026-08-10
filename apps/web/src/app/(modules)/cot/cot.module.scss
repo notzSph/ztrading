@@ -1,0 +1,21 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.page { display: flex; flex-direction: column; gap: 2rem; width: 100%; }
+.hero { max-width: 54rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--panel-border); }
+.hero h1 { margin: 0.35rem 0 0; }
+.hero p { margin: 0.75rem 0; color: var(--text-secondary); line-height: 1.6; }
+.eyebrow { color: var(--accent-strong); font-size: 0.72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.updated { color: var(--text-muted); font-size: .82rem; }
+.globalFilters { display: flex; justify-content: center; flex-wrap: wrap; gap: .7rem; margin-top: 1.25rem; }
+.historyFilter { display: inline-flex; align-items: center; gap: .55rem; padding: .55rem .7rem; border: 1px solid var(--panel-border); border-radius: .65rem; background: var(--surface-1); color: var(--text-muted); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.historyFilter select { border: 1px solid var(--panel-border); border-radius: .4rem; background: var(--surface-2); color: var(--text-primary); padding: .38rem .5rem; font: inherit; letter-spacing: normal; text-transform: none; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var.$largeMargin; }
+.card { overflow: hidden; border: 1px solid var(--panel-border); border-radius: calc(var.$largeRadius + .15rem); background: linear-gradient(180deg, var(--surface-2), var(--surface-1)); box-shadow: var(--shadow-soft); }
+.cardHeader { display: flex; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.25rem 0; }
+.cardHeader h2 { margin: 0; }.cardHeader p { max-width: 28rem; margin: .35rem 0 0; color: var(--text-secondary); font-size: .78rem; }
+.date { white-space: nowrap; color: var(--text-muted); font-size: .78rem; }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; padding: 1.25rem; }
+.metrics div { display: flex; flex-direction: column; gap: .25rem; }.metrics span { color: var(--text-muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }.metrics strong { font-size: 1rem; }
+.chart { border-top: 1px solid var(--panel-border); }.chart :global(.chartWrapper) { padding: 1rem !important; }
+@media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+@media (max-width: 500px) { .metrics { grid-template-columns: 1fr; }.cardHeader { flex-direction: column; } }
