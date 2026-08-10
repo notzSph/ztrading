@@ -22,6 +22,7 @@ from app.api.v1.routes_ta import router as ta_router
 from app.api.v1.routes_ta_correlation import router as correlation_router
 from app.api.v1.routes_agent import router as agent_router
 from app.api.v1.routes_cot import router as cot_router
+from app.api.v1.routes_insider import router as insider_router
 
 
 app = FastAPI(title=settings.project_name)
@@ -94,3 +95,4 @@ app.include_router(ta_router, prefix="/api/v1")
 app.include_router(correlation_router, prefix="/api/v1")
 app.include_router(agent_router, prefix="/api/v1")
 app.include_router(cot_router, prefix="/api/v1")
+app.include_router(insider_router, prefix="/api/v1")

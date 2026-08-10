@@ -18,7 +18,7 @@ from app.schemas.agent import (
 )
 
 router = APIRouter(prefix="/agent", tags=["agent"])
-ALLOWED_SCOPES = {"context:read", "journal:write"}
+ALLOWED_SCOPES = {"context:read", "journal:write", "insider:write"}
 
 
 def _token_read(token: AgentApiToken) -> AgentTokenRead:
