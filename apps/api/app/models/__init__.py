@@ -8,3 +8,4 @@ from .ohlc import OHLC  # noqa: F401
 from .session import UserSession  # noqa: F401
 from .trading_day import TradingDay  # noqa: F401
 from .agent_api_token import AgentApiToken  # noqa: F401
+from .cot_report import COTReport  # noqa: F401
