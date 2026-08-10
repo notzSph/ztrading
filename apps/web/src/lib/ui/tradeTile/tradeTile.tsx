@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { type KeyboardEvent, type MouseEvent, useState } from "react";
 import { TradeProps } from "../charts/ohlcChart";
@@ -7,6 +6,7 @@ import {
   buildInstrumentHref,
   buildMarketHref,
 } from "@/lib/utils/instrument.utils";
+import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import styles from "./tradeTile.module.scss";
 
 export interface TradeTileProps {
@@ -104,23 +104,12 @@ export default function TradeTile({
 
   const renderInstrumentValue = () => (
     <span className={styles.tickerIdentity}>
-      {trade.logoUrl ? (
-        <span className={styles.logoMask} aria-hidden="true">
-          <Image
-            src={trade.logoUrl}
-            alt=""
-            width={18}
-            height={18}
-            className={styles.logoImage}
-          />
-        </span>
-      ) : null}
       <Link
         href={resolvedInstrumentHref}
         className={styles.instrumentLink}
         onClick={stopRowToggle}
       >
-        {instrumentLabel}
+        <TickerLabel ticker={assetLabel} label={instrumentLabel} />
       </Link>
     </span>
   );

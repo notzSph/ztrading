@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import Link from "next/link";
 import {
   useParams,
@@ -367,7 +368,7 @@ export default function InstrumentDetailClient() {
         <div className={styles.metaRow}>
           <span>Requested: {overview.requested_identifier}</span>
           <span>Resolved: {overview.resolved_identifier}</span>
-          <span>Symbol: {overview.symbol}</span>
+          <span>Symbol: <TickerLabel ticker={overview.symbol} /></span>
           {overview.market ? <span>Market: {overview.market}</span> : null}
           {overview.exchange ? <span>Exchange: {overview.exchange}</span> : null}
           <span>Total trades: {overview.total_trades}</span>
@@ -393,7 +394,7 @@ export default function InstrumentDetailClient() {
 
         {rootHref ? (
           <p className={styles.subtle}>
-            <Link href={rootHref}>Open {overview.symbol} aggregate page</Link>
+            <Link href={rootHref}>Open <TickerLabel ticker={overview.symbol} /> aggregate page</Link>
           </p>
         ) : null}
       </header>

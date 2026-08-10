@@ -102,6 +102,117 @@
   gap: var.$largeMargin;
 }
 
+.insiderGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.insiderSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var.$largeMargin;
+  padding-bottom: var.$mediumMargin;
+  border-bottom: 1px solid var(--panel-border);
+
+  > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+
+    strong {
+      font-size: 1.05rem;
+    }
+  }
+}
+
+.insiderStatus,
+.signalModel,
+.levelGrid small {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.insiderStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+
+  span {
+    padding: 0.5rem 0.7rem;
+    border-radius: var.$infiniteRadius;
+    background: var(--table-row);
+    color: var(--text-secondary);
+    font-size: 0.84rem;
+  }
+}
+
+.signalGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.8rem;
+  list-style: none;
+}
+
+.signalCard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid rgba(141, 124, 255, 0.18);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(141, 124, 255, 0.10), rgba(255, 255, 255, 0.025));
+}
+
+.signalHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+}
+
+.signalTicker {
+  font-size: 1.2rem;
+}
+
+.timeframe {
+  padding: 0.3rem 0.5rem;
+  height: fit-content;
+  border: 1px solid var(--panel-border);
+  border-radius: 0.5rem;
+  color: var(--accent-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.levelGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  strong {
+    font-size: 0.9rem;
+  }
+}
+
+.insiderWarning {
+  color: var(--color-loss);
+  font-size: 0.9rem;
+}
+
 .primaryModule {
   min-width: 0;
 }
@@ -251,5 +362,12 @@
   .linksGrid,
   .kpiGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media only screen and (max-width: 640px) {
+  .insiderSummary {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

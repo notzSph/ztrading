@@ -12,6 +12,7 @@ import {
 
 import GenericBarChart from "@/lib/ui/charts/barChart";
 import GenericLineChart from "@/lib/ui/charts/lineChart";
+import TickerLabel, { canonicalTicker } from "@/lib/ui/tickerLabel/tickerLabel";
 import { buildAccountHref, buildInstrumentHref, buildMarketHref } from "@/lib/utils/instrument.utils";
 import { DataPoints } from "@/lib/utils/types.utils";
 
@@ -48,6 +49,34 @@ type PerformanceMetrics = Record<string, unknown> & {
 
 type PerformancePayload = {
   performance: Record<string, PerformanceMetrics>;
+};
+
+type InsiderDigest = {
+  period: "daily" | "weekly";
+  generated_at: string;
+  digest_text: string;
+  signals: InsiderSignal[];
+  bars_count: number;
+  signals_count: number;
+  failures: string[];
+};
+
+type InsiderSignal = {
+  ticker?: string;
+  model?: string;
+  timeframe?: string;
+  direction?: string;
+  signal_date?: string;
+  computed?: Record<string, unknown>;
+};
+
+type InsiderOverview = {
+  total_digests: number;
+  daily_digests: number;
+  weekly_digests: number;
+  total_signals: number;
+  latest_daily: InsiderDigest | null;
+  latest_weekly: InsiderDigest | null;
 };
 
 type EntityRow = {
@@ -92,6 +121,59 @@ function formatMetric(value: number | null, format: "integer" | "percent" | "pnl
 
   const prefix = value > 0 ? "+" : "";
   return `${prefix}${value.toFixed(2)}`;
+}
+
+function formatTimestamp(value: string | undefined) {
+  if (!value) {
+    return "—";
+  }
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+
+const INSIDER_MODEL_LABELS: Record<string, string> = {
+  ID: "Inside Day",
+  IW: "Inside Week",
+  "+RR": "Bullish Rounded Retest",
+  "-RR": "Bearish Rounded Retest",
+  "+RR Weekly": "Bullish Weekly Retest",
+  "-RR Weekly": "Bearish Weekly Retest",
+  "Bullish Zebra": "Bullish Zebra",
+  "Bearish Zebra": "Bearish Zebra",
+};
+
+const INSIDER_TICK_SIZES: Record<string, number> = {
+  EU: 0.00001, EG: 0.00001, EJ: 0.001, GU: 0.00001, GJ: 0.001, CAD: 0.00001, CHF: 0.00001, AU: 0.00001, UJ: 0.001, NZD: 0.00001, DXY: 0.005,
+  ES: 0.25, NQ: 0.25, YM: 1, RTY: 0.1, FDAX: 0.5, FESX: 0.5, FIB: 5,
+  GC: 0.1, SI: 0.005, HG: 0.0005, PL: 0.1, PA: 0.1, CL: 0.01, BRN: 0.01, NG: 0.001, RB: 0.0001,
+  US: 0.03125, ZN: 0.015625, FGBL: 0.01, ZC: 0.25, ZW: 0.25, ZS: 0.25, ZM: 0.1, ZL: 0.01, CC: 1, CT: 0.01, KC: 0.05, HE: 0.025, LE: 0.025,
+};
+
+function formatLevel(ticker: string | undefined, value: unknown) {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return null;
+  }
+  const tick = INSIDER_TICK_SIZES[canonicalTicker(ticker)];
+  if (!tick) {
+    return value.toFixed(5);
+  }
+  const decimals = (String(tick).split(".")[1] ?? "").length;
+  const snapped = Math.round((value + Number.EPSILON) / tick) * tick;
+  return snapped.toFixed(decimals);
+}
+
+function signalLevels(signal: InsiderSignal) {
+  const computed = signal.computed ?? {};
+  const timeframe = signal.timeframe === "W" ? ["PWH", "PWL"] : ["PDH", "PDL"];
+  const levels = [
+    [timeframe[0], formatLevel(signal.ticker, computed.previous_high ?? computed.d1_high)],
+    [timeframe[1], formatLevel(signal.ticker, computed.previous_low ?? computed.d1_low)],
+    ["Trigger", formatLevel(signal.ticker, computed.d3_level)],
+    ["Price", formatLevel(signal.ticker, computed.price ?? computed.d2_close)],
+  ] as const;
+  return levels.filter(([, value]) => value !== null) as Array<readonly [string, string]>;
 }
 
 function scopeLabels(user: DashboardUser) {
@@ -166,6 +248,7 @@ export default function DashboardConsole({
   const [marketPerformance, setMarketPerformance] = useState<Record<string, PerformanceMetrics>>({});
   const [accountPerformance, setAccountPerformance] = useState<Record<string, PerformanceMetrics>>({});
   const [instrumentPerformance, setInstrumentPerformance] = useState<Record<string, PerformanceMetrics>>({});
+  const [insiderOverview, setInsiderOverview] = useState<InsiderOverview | null>(null);
 
   const { scope, subtitle } = scopeLabels(initialUser);
   const quickLinks = useMemo<QuickLink[]>(() => {
@@ -234,6 +317,23 @@ export default function DashboardConsole({
       return (await res.json()) as PerformancePayload;
     };
 
+    const fetchInsiderOverview = async () => {
+      const res = await fetch(`${apiBase}/api/v1/insider/overview`, {
+        credentials: "include",
+        cache: "no-store",
+      });
+
+      if (res.status === 401) {
+        window.location.href = "/login";
+        throw new Error("Unauthorized");
+      }
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || "Could not load zInsider overview");
+      }
+      return (await res.json()) as InsiderOverview;
+    };
+
     const loadDashboard = async () => {
       try {
         if (!apiBase) {
@@ -243,17 +343,19 @@ export default function DashboardConsole({
         setLoading(true);
         setError("");
 
-        const [overallPayload, marketPayload, accountPayload, instrumentPayload] = await Promise.all([
+        const [overallPayload, marketPayload, accountPayload, instrumentPayload, nextInsiderOverview] = await Promise.all([
           fetchPerformance(null),
           fetchPerformance("market"),
           fetchPerformance("account"),
           fetchPerformance("symbol"),
+          fetchInsiderOverview(),
         ]);
 
         setOverall(overallPayload.performance.All ?? null);
         setMarketPerformance(marketPayload.performance ?? {});
         setAccountPerformance(accountPayload.performance ?? {});
         setInstrumentPerformance(instrumentPayload.performance ?? {});
+        setInsiderOverview(nextInsiderOverview);
       } catch (nextError) {
         if ((nextError as Error).message !== "Unauthorized") {
           setError((nextError as Error).message);
@@ -339,6 +441,60 @@ export default function DashboardConsole({
       </section>
 
       <section className={styles.section}>
+        <span className={styles.sectionLabel}>zInsider</span>
+        <div className={styles.insiderGrid}>
+          <article className={styles.module}>
+            <div className={styles.moduleHeader}>
+              <h2>Research Feed</h2>
+              <p className={styles.moduleCopy}>Daily and weekly zInsider scans stored against your account.</p>
+            </div>
+            {insiderOverview?.latest_daily ? (
+              <>
+                <div className={styles.insiderSummary}>
+                  <div>
+                    <span className={styles.insiderStatus}>Latest scan</span>
+                    <strong>{formatTimestamp(insiderOverview.latest_daily.generated_at)}</strong>
+                  </div>
+                  <div className={styles.insiderStats}>
+                    <span><strong>{insiderOverview.latest_daily.signals_count}</strong> setups</span>
+                    <span><strong>{insiderOverview.latest_daily.bars_count}</strong> bars</span>
+                    <span><strong>{insiderOverview.daily_digests}</strong> daily runs</span>
+                  </div>
+                </div>
+                {insiderOverview.latest_daily.signals.length ? (
+                  <ul className={styles.signalGrid}>
+                    {insiderOverview.latest_daily.signals.map((signal, index) => (
+                      <li key={`${signal.ticker}-${signal.model}-${index}`} className={styles.signalCard}>
+                        <div className={styles.signalHeader}>
+                          <div>
+                            <TickerLabel ticker={signal.ticker} className={styles.signalTicker} iconSize={24} />
+                            <span className={styles.signalModel}>{INSIDER_MODEL_LABELS[signal.model ?? ""] ?? signal.model ?? "Setup"}</span>
+                          </div>
+                          <span className={styles.timeframe}>{signal.timeframe ?? "—"}</span>
+                        </div>
+                        <div className={styles.levelGrid}>
+                          {signalLevels(signal).map(([label, value]) => (
+                            <span key={label}><small>{label}</small><strong>{value}</strong></span>
+                          ))}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className={styles.emptyState}>No active setups were found in the latest scan.</p>
+                )}
+                {insiderOverview.latest_daily.failures.length ? (
+                  <p className={styles.insiderWarning}>{insiderOverview.latest_daily.failures.length} scan failure(s) reported with the latest run.</p>
+                ) : null}
+              </>
+            ) : (
+              <p className={styles.emptyState}>No zInsider daily digest has arrived yet. Enable delivery after the receiver is deployed and a scan completes.</p>
+            )}
+          </article>
+        </div>
+      </section>
+
+      <section className={styles.section}>
         <span className={styles.sectionLabel}>Analytics</span>
         <div className={styles.analyticsGrid}>
           <article className={`${styles.module} ${styles.primaryModule}`}>
@@ -380,7 +536,7 @@ export default function DashboardConsole({
                 topInstruments.map((row) => (
                   <li key={row.name} className={styles.entityRow}>
                     <Link href={row.href} className={styles.entityLink}>
-                      {row.name}
+                      <TickerLabel ticker={row.name} />
                     </Link>
                     <span className={styles.entityMeta}>
                       {row.totalTrades} trades · {formatMetric(row.netPnl, "pnl")}

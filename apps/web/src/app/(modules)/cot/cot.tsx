@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import GenericLineChart from "@/lib/ui/charts/lineChart";
+import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import { DataPoints } from "@/lib/utils/types.utils";
 
 import styles from "./cot.module.scss";
@@ -157,7 +158,7 @@ export default function COTClient() {
               <article key={market.symbol} className={styles.card}>
                 <div className={styles.cardHeader}>
                   <div>
-                    <h2>{market.symbol}</h2>
+                    <h2><TickerLabel ticker={market.symbol} iconSize={22} /></h2>
                     <p>{market.market_name}</p>
                   </div>
                   <span className={styles.date}>{market.report_date}</span>

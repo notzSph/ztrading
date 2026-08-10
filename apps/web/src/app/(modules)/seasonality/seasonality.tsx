@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import {
   CartesianGrid,
   Legend,
@@ -241,7 +242,7 @@ export default function Seasonality() {
             {stats.map((item) => (
               <div key={`${item.symbol}-${item.key}`}>
                 <b>
-                  {item.symbol} · {item.key === "all" ? "All" : `${item.key}Y`}
+                  <TickerLabel ticker={item.symbol} /> · {item.key === "all" ? "All" : `${item.key}Y`}
                 </b>
                 <span>Actual {item.actual.toFixed(2)}%</span>
                 <span>Seasonal now {item.seasonal.toFixed(2)}%</span>
@@ -274,7 +275,7 @@ export default function Seasonality() {
             {heatRows.map((row) => (
               <div className={styles.heatRow} key={`${row.symbol}-${row.key}`}>
                 <b>
-                  {row.symbol} {row.key === "all" ? "All" : `${row.key}Y`}
+                  <TickerLabel ticker={row.symbol} /> {row.key === "all" ? "All" : `${row.key}Y`}
                 </b>
                 {Array.from({ length: 12 }, (_, i) => {
                   const m = row.months.find((x) => x.month === i + 1);
@@ -301,8 +302,8 @@ export default function Seasonality() {
           <section className={styles.card}>
             <div className={styles.meta}>
               {comparison
-                ? symbols.join(" vs ")
-                : `${primary.symbol} · ${primary.years_available} completed years`}
+                ? symbols.map((symbol, index) => <span key={symbol}><TickerLabel ticker={symbol} />{index < symbols.length - 1 ? " vs " : ""}</span>)
+                : <><TickerLabel ticker={primary.symbol} /> · {primary.years_available} completed years</>}
             </div>
             <div className={styles.chart}>
               <ResponsiveContainer width="100%" height="100%">

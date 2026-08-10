@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 
+import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import styles from "./test.module.scss";
 
 type OhlcFeedOption = {
@@ -544,7 +545,7 @@ export default function XotxTestClient() {
 
           {selectedFeed ? (
             <div className={styles.callout}>
-              Loaded feed <strong>{selectedFeed.symbol}</strong> / <strong>{selectedFeed.timeframe}</strong> with{" "}
+              Loaded feed <strong><TickerLabel ticker={selectedFeed.symbol} /></strong> / <strong>{selectedFeed.timeframe}</strong> with{" "}
               <strong>{selectedFeed.bars.toLocaleString()}</strong> bars from{" "}
               <strong>{formatDateTime(selectedFeed.first_bar)}</strong> to{" "}
               <strong>{formatDateTime(selectedFeed.last_bar)}</strong>.
@@ -582,7 +583,7 @@ export default function XotxTestClient() {
             </div>
 
             <div className={styles.metaRow}>
-              <span className={styles.metaPill}>Symbol {data.symbol}</span>
+              <span className={styles.metaPill}>Symbol <TickerLabel ticker={data.symbol} /></span>
               <span className={styles.metaPill}>Feed {data.timeframe}</span>
               <span className={styles.metaPill}>XOTX {data.xotx_timeframe}</span>
               <span className={styles.metaPill}>

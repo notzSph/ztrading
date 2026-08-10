@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 
+import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import styles from "./directionalBars.module.scss";
 
 type OhlcFeedOption = {
@@ -460,7 +461,7 @@ export default function DirectionalBarsClient() {
           <span className={styles.metaPill}>UTC resample boundaries</span>
           {selectedFeed ? (
             <span className={styles.metaPill}>
-              Source {selectedFeed.symbol} / {selectedFeed.timeframe}
+              Source <TickerLabel ticker={selectedFeed.symbol} /> / {selectedFeed.timeframe}
             </span>
           ) : null}
         </div>

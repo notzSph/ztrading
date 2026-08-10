@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 
+import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import styles from "./sessions.module.scss";
 
 type OhlcFeedOption = {
@@ -556,7 +557,7 @@ export default function SessionsClient() {
         <div className={styles.metaRow}>
           <span className={styles.metaPill}>Timezone America/New_York</span>
           <span className={styles.metaPill}>Trading day 18:00 to 17:00</span>
-          {selectedFeed ? <span className={styles.metaPill}>Feed {selectedFeed.symbol} / {selectedFeed.timeframe}</span> : null}
+          {selectedFeed ? <span className={styles.metaPill}>Feed <TickerLabel ticker={selectedFeed.symbol} /> / {selectedFeed.timeframe}</span> : null}
         </div>
       </header>
 
@@ -701,7 +702,7 @@ export default function SessionsClient() {
 
           {selectedFeed ? (
             <div className={styles.callout}>
-              Loaded feed <strong>{selectedFeed.symbol}</strong> / <strong>{selectedFeed.timeframe}</strong> with{" "}
+              Loaded feed <strong><TickerLabel ticker={selectedFeed.symbol} /></strong> / <strong>{selectedFeed.timeframe}</strong> with{" "}
               <strong>{formatCount(selectedFeed.bars)}</strong> bars from{" "}
               <strong>{formatDateTime(selectedFeed.first_bar)}</strong> to{" "}
               <strong>{formatDateTime(selectedFeed.last_bar)}</strong>.
