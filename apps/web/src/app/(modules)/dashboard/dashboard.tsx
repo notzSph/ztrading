@@ -146,6 +146,7 @@ const INSIDER_MODEL_LABELS: Record<string, string> = {
 
 const INSIDER_TICK_SIZES: Record<string, number> = {
   EU: 0.00001, EG: 0.00001, EJ: 0.001, GU: 0.00001, GJ: 0.001, CAD: 0.00001, CHF: 0.00001, AU: 0.00001, UJ: 0.001, NZD: 0.00001, DXY: 0.005,
+  EXY: 0.00001, BXY: 0.00001, AXY: 0.00001, CXY: 0.00001, SXY: 0.00001, JXY: 0.001, ZXY: 0.00001,
   ES: 0.25, NQ: 0.25, YM: 1, RTY: 0.1, FDAX: 0.5, FESX: 0.5, FIB: 5,
   GC: 0.1, SI: 0.005, HG: 0.0005, PL: 0.1, PA: 0.1, CL: 0.01, BRN: 0.01, NG: 0.001, RB: 0.0001,
   US: 0.03125, ZN: 0.015625, FGBL: 0.01, ZC: 0.25, ZW: 0.25, ZS: 0.25, ZM: 0.1, ZL: 0.01, CC: 1, CT: 0.01, KC: 0.05, HE: 0.025, LE: 0.025,
@@ -155,7 +156,8 @@ function formatLevel(ticker: string | undefined, value: unknown) {
   if (typeof value !== "number" || !Number.isFinite(value)) {
     return null;
   }
-  const tick = INSIDER_TICK_SIZES[canonicalTicker(ticker)];
+  const rawTicker = (ticker ?? "").trim().toUpperCase();
+  const tick = INSIDER_TICK_SIZES[rawTicker] ?? INSIDER_TICK_SIZES[canonicalTicker(ticker)];
   if (!tick) {
     return value.toFixed(5);
   }

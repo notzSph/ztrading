@@ -8,4 +8,6 @@
 .icon {
   flex: 0 0 auto;
   object-fit: contain;
+  border-radius: 9999px;
+  overflow: hidden;
 }

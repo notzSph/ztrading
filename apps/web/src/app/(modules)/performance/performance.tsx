@@ -3,6 +3,7 @@
 import Link from "next/link";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import GenericStatsComponent from "@/lib/ui/genericStats/genericStats";
+import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import UploadFileComponent from "@/lib/components/uploadFile/uploadFile";
 import { groupMetricsIntoCategories } from "@/lib/utils/functions.utils";
 import { FilterBar } from "@/lib/components/filterBar/filterBar";
@@ -96,7 +97,7 @@ export default function PerformanceDashboard() {
       return "Overall";
     }
     if (by === "ticker" || by === "symbol") {
-      return <Link href={buildInstrumentHref(group, userId)} className={styles.groupLink}>{group}</Link>;
+      return <Link href={buildInstrumentHref(group, userId)} className={styles.groupLink}><TickerLabel ticker={group} /></Link>;
     }
     if (by === "market") {
       return <Link href={buildMarketHref(group, userId)} className={styles.groupLink}>{group}</Link>;
