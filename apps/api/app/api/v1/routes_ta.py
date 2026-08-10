@@ -18,6 +18,7 @@ from app.libs.ta.xotx import (
     build_xotx_distribution,
 )
 from app.libs.ta.key_level_flow import build_key_level_flow_analysis
+from app.libs.ta.sweep_reclaim import build_sweep_reclaim_analysis
 from app.libs.ta.directional_flow import build_directional_flow_intersection
 from app.libs.ta.fake_theory import get_last_open, get_next_open
 from app.libs.ta.sequence import build_sequence_analysis, bracket_sequence_opens
@@ -25,6 +26,7 @@ from app.schemas.ta_directional_bars import DirectionalBarAnalysisResponse
 from app.schemas.ta_sessions import SessionComparisonResponse
 from app.schemas.ta_xotx import XotxAnalysisResponse
 from app.schemas.ta_key_level_flow import KeyLevelFlowResponse
+from app.schemas.ta_sweep_reclaim import SweepReclaimResponse
 from app.schemas.ta_directional_flow import DirectionalFlowResponse
 from app.schemas.ta_sequence import SequenceAnalysisResponse
 from app.schemas.ta_seasonality import SeasonalityRead
@@ -65,6 +67,51 @@ def ta_key_level_flow(symbol: str, start_date: date, end_date: date, timeframe: 
     return KeyLevelFlowResponse(symbol=symbol, timeframe=timeframe, requested_start_date=start_date, requested_end_date=end_date,
         data_start=df.index.min().to_pydatetime(), data_end=df.index.max().to_pydatetime(), lookback_bars=lookback_bars,
         forward_bars=forward_bars, touch_bps=touch_bps, **analysis)
+
+
+@router.get("/sweep-reclaim", response_model=SweepReclaimResponse)
+def ta_sweep_reclaim(
+    symbol: str,
+    start_date: date,
+    end_date: date,
+    timeframe: str = "5m",
+    level_period: str = "D",
+    forward_bars: int = 12,
+    sweep_bps: float = 0.0,
+    db: Session = Depends(get_db),
+) -> SweepReclaimResponse:
+    if not symbol.strip() or end_date < start_date or forward_bars < 1 or sweep_bps < 0:
+        raise HTTPException(status_code=400, detail="Provide a symbol, valid dates and model settings.")
+    if level_period not in {"D", "W"}:
+        raise HTTPException(status_code=400, detail="level_period must be D or W.")
+    start = datetime.combine(start_date - timedelta(days=8), datetime.min.time())
+    end = datetime.combine(end_date + timedelta(days=2), datetime.max.time())
+    df = get_ohlc_frame(db, symbol=symbol, timeframe=timeframe, start=start, end=end)
+    if df.empty:
+        raise HTTPException(status_code=404, detail="No OHLC data found for the requested symbol/timeframe/date range.")
+    try:
+        analysis = build_sweep_reclaim_analysis(
+            df,
+            start_date=start_date,
+            end_date=end_date,
+            level_period=level_period,
+            forward_bars=forward_bars,
+            sweep_bps=sweep_bps,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return SweepReclaimResponse(
+        symbol=symbol,
+        timeframe=timeframe,
+        level_period=level_period,
+        requested_start_date=start_date,
+        requested_end_date=end_date,
+        data_start=df.index.min().to_pydatetime(),
+        data_end=df.index.max().to_pydatetime(),
+        forward_bars=forward_bars,
+        sweep_bps=sweep_bps,
+        **analysis,
+    )
 
 
 @router.get("/ny")

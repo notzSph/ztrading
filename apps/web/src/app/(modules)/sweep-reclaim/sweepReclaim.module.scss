@@ -1,0 +1,21 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.page { display: flex; flex-direction: column; gap: var.$largeMargin; }
+.page header { border-bottom: 1px solid var(--panel-border); padding-bottom: var.$largeMargin; }
+.page header span, .cardTop { color: #9dc8ff; font-size: .72rem; letter-spacing: .1rem; text-transform: uppercase; }
+.page p { color: var(--text-secondary); line-height: 1.6; }
+.readFirst, .panel, .grid article { border: 1px solid var(--panel-border); border-radius: 1rem; background: var(--surface-1); }
+.readFirst, .panel, .grid article { padding: var.$largeMargin; }
+.readFirst ol { margin: .55rem 0 0; padding-left: 1.25rem; color: var(--text-secondary); line-height: 1.8; }
+.panel { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.panel label { display: flex; flex-direction: column; gap: .35rem; color: var(--text-muted); font-size: .75rem; letter-spacing: .08rem; text-transform: uppercase; }
+.panel input, .panel select { min-width: 10rem; }
+.context { margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var.$largeMargin; }
+.cardTop { display: flex; justify-content: space-between; gap: 1rem; }
+.metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--panel-border); }
+.metrics small { display: block; color: var(--text-muted); font-size: .68rem; letter-spacing: .06rem; text-transform: uppercase; }
+.metrics strong { display: block; margin-top: .2rem; }
+.valid { border-color: rgba(65, 201, 132, .45) !important; }
+.weak { opacity: .78; }
+.error { color: #ff9e9e; }

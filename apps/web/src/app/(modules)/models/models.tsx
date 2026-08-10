@@ -47,6 +47,13 @@ const MODELS = [
     Icon: FaCrosshairs,
     label: "Order-flow reference",
   },
+  {
+    title: "Liquidity Sweep / Reclaim",
+    description: "Test first sweeps of prior day or week extremes, then compare reclaim and continuation outcomes.",
+    href: "/sweep-reclaim",
+    Icon: FaCrosshairs,
+    label: "Event study",
+  },
 ];
 
 export default function ModelsClient() {
