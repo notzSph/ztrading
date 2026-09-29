@@ -311,7 +311,7 @@ export default function Seasonality() {
                   data={rows}
                   margin={{ top: 12, right: 24, left: 6, bottom: 8 }}
                 >
-                  <CartesianGrid strokeDasharray="3 5" stroke="#2a2f3a" />
+                  <CartesianGrid strokeDasharray="3 5" stroke="var(--chart-grid)" />
                   <XAxis
                     dataKey="slot"
                     ticks={[
@@ -334,8 +334,16 @@ export default function Seasonality() {
                       ][Math.floor(slot / 21)] ?? ""
                     }
                   />
-                  <YAxis tickFormatter={(v) => `${v}%`} />
+                  <YAxis width={64} tick={{ fill: "var(--text-secondary)" }} tickFormatter={(v) => `${v}%`} />
                   <Tooltip
+                    contentStyle={{
+                      background: "var(--chart-tooltip)",
+                      border: "1px solid var(--panel-border-strong)",
+                      borderRadius: 8,
+                      color: "var(--text-primary)",
+                    }}
+                    labelStyle={{ color: "var(--text-primary)" }}
+                    itemStyle={{ color: "var(--text-primary)" }}
                     formatter={(v: number) => `${v.toFixed(2)}%`}
                     labelFormatter={(slot) => `Trading day ${slot}`}
                   />

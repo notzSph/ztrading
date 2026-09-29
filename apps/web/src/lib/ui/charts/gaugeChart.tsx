@@ -17,7 +17,7 @@ export default function Gauge({
   title = "",
   min = 0,
   max = 100,
-  size = 250,
+  size = 190,
 }: GaugeProps) {
   // Clamp value between min and max
   const normalized = Math.min(Math.max(value, min), max);
@@ -78,8 +78,8 @@ export default function Gauge({
         width: "100%",
         maxWidth: size + 100,
         minWidth: 0,
-        minHeight: 250,
-        height: size + 50,
+        minHeight: 190,
+        height: size + 20,
         margin: "0 auto",
       }}
     >
@@ -89,8 +89,8 @@ export default function Gauge({
             x={cx + offsetX}
             y={cy - offsetY - 70}
             textAnchor="middle"
-            fontSize={24}
-            fill="#ffffff"
+            fontSize={16}
+            fill="var(--text-primary)"
           >
             {title}
           </text>
@@ -105,15 +105,15 @@ export default function Gauge({
             cy={cy + offsetY + 20}
           >
             <Cell fill={fill} stroke="none" />
-            <Cell fill="#ddd" stroke="none" />
+            <Cell fill="var(--panel-border)" stroke="none" />
           </Pie>
           {/* Center value text using native SVG text element */}
           <text
             x={cx + offsetX}
             y={cy + offsetY + 70}
             textAnchor="middle"
-            fontSize={24}
-            fill="#ffffff"
+            fontSize={18}
+            fill="var(--text-primary)"
           >
             {normalized.toFixed(2)}
           </text>

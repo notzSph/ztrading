@@ -445,7 +445,7 @@ export default function DashboardConsole({
       <section className={styles.section}>
         <span className={styles.sectionLabel}>zInsider</span>
         <div className={styles.insiderGrid}>
-          <article className={styles.module}>
+          <article className={`${styles.module} ${!insiderOverview?.latest_daily ? styles.compactEmptyModule : ""}`}>
             <div className={styles.moduleHeader}>
               <h2>Research Feed</h2>
               <p className={styles.moduleCopy}>Daily and weekly zInsider scans stored against your account.</p>

@@ -14,6 +14,7 @@ export default function SidebarTile({
       <Link
         href={href}
         className={`${styles.link} ${active ? styles.active : ""}`}
+        aria-current={active ? "page" : undefined}
         onClick={onClick}
       >
         <span className={styles.iconWrap}>

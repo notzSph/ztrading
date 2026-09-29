@@ -305,6 +305,31 @@ export default function DailyCalendar() {
   const [selectedTrade, setSelectedTrade] = useState<TradeProps | null>(null);
   const [drilldown, setDrilldown] = useState<DrilldownSelection | null>(null);
   const [drilldownTrade, setDrilldownTrade] = useState<TradeProps | null>(null);
+  const dialogOpen = isOpen || drilldown !== null;
+
+  useEffect(() => {
+    if (!dialogOpen) return;
+
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const focusFrame = requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>("[role='dialog'] button")?.focus();
+    });
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setIsOpen(false);
+      setSelectedTrade(null);
+      setDrilldown(null);
+      setDrilldownTrade(null);
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      document.removeEventListener("keydown", closeOnEscape);
+      previousFocus?.focus();
+    };
+  }, [dialogOpen]);
+
   const activeMonthLabel = useMemo(
     () =>
       new Intl.DateTimeFormat("en-US", {
@@ -888,7 +913,7 @@ export default function DailyCalendar() {
 
           {isOpen && selectedDay && (
             <div className={styles.modalOverlay} onClick={() => setIsOpen(false)}>
-              <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+              <div className={styles.modal} role="dialog" aria-modal="true" aria-label={`Trades for ${selectedDay}`} onClick={(e) => e.stopPropagation()}>
                 <div className={styles.modalHeader}>
                   <div>
                     <b>Trades for:</b> {selectedDay}
@@ -945,7 +970,7 @@ export default function DailyCalendar() {
 
           {drilldown ? (
             <div className={styles.modalOverlay} onClick={closeDrilldown}>
-              <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+              <div className={styles.modal} role="dialog" aria-modal="true" aria-label={drilldown.title} onClick={(e) => e.stopPropagation()}>
                 <div className={styles.modalHeader}>
                   <div>
                     <b>{drilldown.title}</b>

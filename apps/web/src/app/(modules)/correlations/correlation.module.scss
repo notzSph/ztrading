@@ -95,14 +95,12 @@
 .configPanel {
   display: flex;
   flex-direction: column;
-  gap: var.$largeMargin;
+  gap: 1rem;
   min-width: 0;
-  padding: var.$largeMargin;
-  border-radius: calc(var.$largeRadius + 0.1rem);
+  padding: 1rem;
+  border-radius: var.$largeRadius;
   border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: var(--surface-1);
   box-shadow: var(--shadow-soft);
 }
 
@@ -201,12 +199,10 @@
 .tableWrap {
   overflow-x: auto;
   min-width: 0;
-  padding: var.$mediumMargin;
+  padding: 0.75rem;
   border-radius: var.$largeRadius;
   border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: var(--surface-1);
   box-shadow: var(--shadow-soft);
 }
 
@@ -244,6 +240,23 @@
 .emptyState {
   color: var(--text-secondary);
   line-height: 1.6;
+}
+
+.loadingState::before {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-right: 0.6rem;
+  border: 2px solid var(--panel-border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  content: "";
+  vertical-align: -0.1rem;
+  animation: correlation-spin 0.8s linear infinite;
+}
+
+@keyframes correlation-spin {
+  to { transform: rotate(360deg); }
 }
 
 @media only screen and (max-width: 1400px) {

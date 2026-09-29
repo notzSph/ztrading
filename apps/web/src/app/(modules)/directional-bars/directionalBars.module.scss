@@ -73,18 +73,16 @@
 .statsCard,
 .callout {
   border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: var(--surface-1);
   box-shadow: var(--shadow-soft);
 }
 
 .configPanel {
   display: flex;
   flex-direction: column;
-  gap: var.$largeMargin;
-  padding: var.$largeMargin;
-  border-radius: calc(var.$largeRadius + 0.1rem);
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: var.$largeRadius;
 }
 
 .controlsGrid,
@@ -96,7 +94,7 @@
 }
 
 .controlsGrid {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(11rem, 1fr));
 }
 
 .summaryGrid {
@@ -158,7 +156,7 @@
 .warning {
   border-color: rgba(255, 210, 123, 0.24);
   background: rgba(255, 210, 123, 0.08);
-  color: #ffd79d;
+  color: var(--color-warning);
 }
 
 .error {

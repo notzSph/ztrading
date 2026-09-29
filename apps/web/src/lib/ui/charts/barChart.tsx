@@ -49,19 +49,19 @@ export default function GenericBarChart({
           <BarChart
             data={data}
             barSize={25}
-            margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+            margin={{ top: 8, right: 8, bottom: 8, left: 8 }}
           >
-            <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-            <YAxis tick={{ fontSize: 12 }} />
+            <XAxis dataKey="name" tick={{ fontSize: 12, fill: "var(--text-secondary)" }} />
+            <YAxis width={58} tick={{ fontSize: 12, fill: "var(--text-secondary)" }} />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#000",
-                border: "1px solid #333",
+                backgroundColor: "var(--chart-tooltip)",
+                border: "1px solid var(--panel-border-strong)",
                 borderRadius: 8,
-                color: "#ffffff",
+                color: "var(--text-primary)",
               }}
-              labelStyle={{ color: "#fff" }}
-              itemStyle={{ color: "#fff" }}
+              labelStyle={{ color: "var(--text-primary)" }}
+              itemStyle={{ color: "var(--text-primary)" }}
               formatter={(val: number) => formatTooltipValue(val)}
               cursor={false}
             />
@@ -96,22 +96,22 @@ export default function GenericBarChart({
           barSize={18}
           margin={{ top: 0, right: 16, bottom: 0, left: 8 }}
         >
-          <XAxis type="number" tick={{ fontSize: 12 }} />
+          <XAxis type="number" tick={{ fontSize: 12, fill: "var(--text-secondary)" }} />
           <YAxis
             dataKey="name"
             type="category"
-            tick={{ fontSize: 12 }}
-            width={yAxisWidth}
+            tick={{ fontSize: 12, fill: "var(--text-secondary)" }}
+            width={Math.max(yAxisWidth, 88)}
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: "#000",
-              border: "1px solid #333",
+              backgroundColor: "var(--chart-tooltip)",
+              border: "1px solid var(--panel-border-strong)",
               borderRadius: 8,
-              color: "#ffffff",
+              color: "var(--text-primary)",
             }}
-            labelStyle={{ color: "#fff" }}
-            itemStyle={{ color: "#fff" }}
+            labelStyle={{ color: "var(--text-primary)" }}
+            itemStyle={{ color: "var(--text-primary)" }}
             formatter={(
               val: number,
               _name: string,

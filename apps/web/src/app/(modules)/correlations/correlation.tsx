@@ -144,8 +144,7 @@ export default function Correlation() {
         <div>
           <h1>TA Correlation Matrix</h1>
           <p className={styles.heroCopy}>
-            Configure a symbol set, run the existing TA correlation request, and review the resulting matrix
-            in the same shell and visual language as the rest of the application.
+            Configure a symbol set and statistical method, then review cross-market relationships in a focused matrix.
           </p>
         </div>
         <div className={styles.metaRow}>
@@ -285,8 +284,7 @@ export default function Correlation() {
           <span className={styles.sectionLabel}>Results</span>
           <h2>Results</h2>
           <p className={styles.sectionCopy}>
-            Correlation values are displayed using the existing response data, with darker heat styling that
-            matches the current application theme.
+            Compare pair relationships while preserving the selected timeframe, series, method, and sample window.
           </p>
         </div>
 

@@ -1,4 +1,49 @@
-.chartInnerWrapper {
-  flex: 1 1 auto;      /* take all remaining vertical space */
-  min-height: 0;       /* important with flex layouts so children can shrink */
+@use "@/lib/styles/variables.scss" as var;
+
+.tablePage {
+  min-width: 0;
+  padding-inline: 0 !important;
+}
+
+.tableHeader {
+  min-width: 62rem;
+  min-height: auto !important;
+  padding-block: 0.75rem !important;
+  border-bottom: 1px solid var(--panel-border);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chartView {
+  gap: 0.75rem;
+  min-height: min(38rem, calc(100dvh - 10rem));
+  padding: 0.25rem;
+}
+
+.backButton {
+  align-self: flex-start;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--panel-border);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.backButton:hover {
+  color: var(--text-primary);
+  border-color: var(--panel-border-strong);
+  box-shadow: none;
+}
+
+@media (max-width: 980px) {
+  .tablePage {
+    overflow-x: auto;
+  }
+
+  .chartView {
+    min-height: 32rem;
+  }
 }

@@ -3,10 +3,10 @@
 .appShell {
   display: grid;
   grid-template-columns: clamp(14rem, 17vw, 17.5rem) minmax(0, 1fr);
-  gap: var.$mediumMargin;
+  gap: 0;
   width: 100%;
   height: 100vh;
-  padding: var.$mediumMargin;
+  padding: 0;
   overflow: hidden;
 }
 
@@ -22,26 +22,19 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  margin-top: 1rem;
-  padding: var.$largeMargin;
-  border-radius: calc(var.$largeRadius + 0.2rem);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 15%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
-  border: 1px solid var(--panel-border);
-  box-shadow: var(--shadow-panel);
+  padding: 1.5rem;
+  background: var(--background);
 }
 
 .sidebar {
   min-width: 0;
   min-height: 0;
+  padding: 0.75rem 0 0.75rem 0.75rem;
 }
 
 .topbar {
-  min-height: 5.5rem;
-  margin-bottom: var.$mediumMargin;
-  padding: 0.35rem 0.15rem 0;
-  overflow: hidden;
+  min-height: 4.5rem;
+  padding: 0.75rem 1.5rem 0;
 }
 
 .mobileNav { display: none; }
@@ -66,9 +59,7 @@
   }
 
   .contentWrapper {
-    padding: 1rem;
-    padding-bottom: 5.5rem;
-    border-radius: 1rem;
+    padding: 1rem 0 5.5rem;
   }
 
   .topbar {

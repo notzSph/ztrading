@@ -6,12 +6,10 @@
   justify-content: space-between;
   gap: var.$largeMargin;
   width: 100%;
-  padding: var.$largeMargin;
-  border-radius: var.$largeRadius;
+  padding: 1rem;
+  border-radius: 0.75rem;
   border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: var(--surface-1);
   box-shadow: var(--shadow-soft);
 }
 
@@ -34,6 +32,6 @@
   }
 
   .refreshButton {
-    width: 100%;
+    align-self: flex-start;
   }
 }

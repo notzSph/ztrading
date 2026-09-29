@@ -72,7 +72,7 @@ export default function GenericLineChart({
         <ResponsiveContainer width="100%" height="100%" minHeight={250}>
         <LineChart
           data={extended}
-          margin={{ top: 0, right: 5, bottom: 0, left: 5 }}
+          margin={{ top: 8, right: 12, bottom: 4, left: 12 }}
         >
           <XAxis
             dataKey="x"
@@ -83,7 +83,7 @@ export default function GenericLineChart({
             padding={{ left: 0, right: 10 }}
             ticks={ticks}
             interval="preserveStartEnd"
-            tick={{ fontSize: 12 }}
+            tick={{ fontSize: 12, fill: "var(--text-secondary)" }}
             tickFormatter={xTickFormatter}
           />
           <YAxis
@@ -93,17 +93,17 @@ export default function GenericLineChart({
             allowDataOverflow={false}
             padding={{ top: 20, bottom: 15 }}
             interval="preserveStartEnd"
-            width={40}
+            width={58}
             height={200}
             mirror={false}
-            tick={{ fontSize: 12 }}
+            tick={{ fontSize: 12, fill: "var(--text-secondary)" }}
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: "#000",
-              border: "1px solid #333",
+              backgroundColor: "var(--chart-tooltip)",
+              border: "1px solid var(--panel-border-strong)",
               borderRadius: 8,
-              color: "#fff",
+              color: "var(--text-primary)",
             }}
             formatter={(val: number) => val.toFixed(2)}
             labelFormatter={(x: number) =>

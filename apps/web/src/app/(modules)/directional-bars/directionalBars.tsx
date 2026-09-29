@@ -450,7 +450,7 @@ export default function DirectionalBarsClient() {
         <div>
           <h1>PO3</h1>
           <p className={styles.heroCopy}>
-            Ported from the old PO3 or AMD dashboard core, but reframed around close direction first.
+            Review close direction, event timing, and volume context in one focused workflow.
             Each analyzed bar is classified as Aligned Up, Misaligned Up, Aligned Down, or
             Misaligned Down based on the intrabar order of the high and low. Optional bar-start
             filtering uses the same UTC resample clock as the rest of this feature.

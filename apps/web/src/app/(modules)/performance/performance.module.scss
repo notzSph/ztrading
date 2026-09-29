@@ -5,7 +5,6 @@
   flex-direction: column;
   gap: var.$largeMargin;
   width: 100%;
-  min-height: 100%;
   min-width: 0;
 }
 
@@ -63,13 +62,11 @@
 .statePanel {
   display: flex;
   flex-direction: column;
-  gap: var.$largeMargin;
-  padding: var.$largeMargin;
-  border-radius: calc(var.$largeRadius + 0.1rem);
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: var.$largeRadius;
   border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: var(--surface-1);
   box-shadow: var(--shadow-soft);
 }
 
@@ -89,16 +86,16 @@
 .groups {
   display: flex;
   flex-direction: column;
-  gap: var.$veryLargeMargin;
+  gap: 1.5rem;
   min-width: 0;
 }
 
 .groupSection {
   display: flex;
   flex-direction: column;
-  gap: var.$largeMargin;
+  gap: 1rem;
   min-width: 0;
-  padding-top: var.$largeMargin;
+  padding-top: 1rem;
   border-top: 1px solid var(--panel-border);
 }
 

@@ -44,20 +44,18 @@
 .card {
   display: flex;
   flex-direction: column;
-  min-height: 16.5rem;
-  padding: 1.35rem;
+  min-height: 13.5rem;
+  padding: 1.15rem;
   border: 1px solid var(--panel-border);
   border-radius: calc(var.$largeRadius + 0.15rem);
-  background:
-    linear-gradient(150deg, var(--accent-soft) 0%, transparent 44%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: var(--surface-1);
   box-shadow: var(--shadow-soft);
   color: var(--text-primary);
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   border-color: var(--panel-border-strong);
   box-shadow: var(--shadow-panel);
 }
@@ -86,7 +84,7 @@
 }
 
 .cardContent {
-  margin-top: 1.5rem;
+  margin-top: 1rem;
 
   h2 {
     margin: 0;
@@ -103,7 +101,7 @@
 .cardAction {
   gap: 0.5rem;
   margin-top: auto;
-  padding-top: 1.5rem;
+  padding-top: 1rem;
   color: var(--accent-strong);
   font-size: 0.84rem;
   font-weight: 700;

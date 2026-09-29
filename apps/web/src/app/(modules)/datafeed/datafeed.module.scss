@@ -3,7 +3,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var.$veryLargeMargin;
+  gap: 1.5rem;
   width: 100%;
   min-width: 0;
 }
@@ -12,12 +12,10 @@
   display: flex;
   flex-direction: column;
   gap: var.$largeMargin;
-  padding: calc(var.$largeMargin + 0.25rem);
+  padding: 1rem;
   border: 1px solid var(--panel-border);
   border-radius: var.$smallRadius;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: var(--surface-1);
   box-shadow: var(--shadow-soft);
 }
 

@@ -12,6 +12,18 @@ import { SIDEBAR_ITEMS } from "@/lib/utils/const.utils";
 
 import styles from "./sideBar.module.scss";
 
+const NAV_GROUPS: ReadonlyArray<{ label: string; hrefs: readonly string[] }> = [
+  {
+    label: "Analytics",
+    hrefs: ["/dashboard", "/tradelog", "/performance", "/daily"],
+  },
+  { label: "Research", hrefs: ["/datafeed", "/models"] },
+  {
+    label: "Workspace",
+    hrefs: ["/businesses", "/users", "/profile", "/settings"],
+  },
+];
+
 type SidebarUser = {
   username: string;
   profile_pic?: string | null;
@@ -238,22 +250,29 @@ export default function Sidebar() {
         </section>
       </div>
 
-      <nav className={styles.navDock}>
+      <nav className={styles.navDock} aria-label="Primary navigation">
         <ul className={styles.navList}>
-          {SIDEBAR_ITEMS.map((item, index) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          {NAV_GROUPS.map((group) => (
+            <li key={group.label} className={styles.navGroup}>
+              <span className={styles.navGroupLabel}>{group.label}</span>
+              <ul>
+                {SIDEBAR_ITEMS.filter((item) =>
+                  group.hrefs.includes(item.href),
+                ).map((item) => {
+                  const isActive =
+                    pathname === item.href || pathname.startsWith(`${item.href}/`);
 
-            return (
-              <SidebarTile
-                key={`${item.href}-${index}`}
-                {...item}
-                active={isActive}
-              />
-            );
-          })}
+                  return (
+                    <SidebarTile
+                      key={item.href}
+                      {...item}
+                      active={isActive}
+                    />
+                  );
+                })}
+              </ul>
+            </li>
+          ))}
         </ul>
       </nav>
 

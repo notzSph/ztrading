@@ -10,7 +10,7 @@
 
 .tile {
   overflow: hidden;
-  border-radius: var.$largeRadius;
+  border-radius: 0.65rem;
   border: 1px solid transparent;
   transition:
     border-color 0.18s ease,
@@ -30,8 +30,9 @@
 
 .summaryRow {
   gap: var.$mediumMargin;
-  padding-left: var.$mediumMargin;
-  padding-right: var.$mediumMargin;
+  min-height: 3.25rem;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
   cursor: pointer;
   outline: none;
 }
@@ -55,7 +56,7 @@
 
 .divider {
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, var(--panel-border-strong) 20%, transparent 100%);
+  background: var(--panel-border);
   opacity: 0.5;
   margin: var.$smallMargin 0;
 }
@@ -120,12 +121,12 @@
   display: flex;
   flex-direction: column;
   gap: var.$mediumMargin;
-  padding: 0 var.$mediumMargin var.$mediumMargin;
+  padding: 0 0.75rem 0.75rem;
 }
 
 .detailHeader,
 .detailRows {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--surface-1);
 }
 
 .detailHeader {

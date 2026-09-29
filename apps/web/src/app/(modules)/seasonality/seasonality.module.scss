@@ -87,8 +87,19 @@
   padding: 1rem;
 }
 .chart {
-  height: 460px;
+  height: clamp(20rem, 38vw, 28rem);
   margin-top: 1rem;
+}
+
+.chart :global(.recharts-cartesian-axis-tick text),
+.chart :global(.recharts-legend-item-text) {
+  fill: var(--text-secondary);
+  color: var(--text-secondary) !important;
+}
+
+.chart :global(.recharts-default-tooltip) {
+  background: var(--chart-tooltip) !important;
+  color: var(--text-primary) !important;
 }
 .mode {
   display: flex;
@@ -125,5 +136,5 @@
 .heatHead span { padding: .45rem .2rem; color: var(--text-muted); font-size: .72rem; text-align: center; }
 .heatHead span:first-child { text-align: left; }
 .heatRow b, .heatRow span { padding: .55rem .3rem; border: 1px solid var(--panel-border); font-size: .75rem; }
-.heatRow span { color: #fff; text-align: center; }
+.heatRow span { color: #fff; font-weight: 650; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,.55); }
 .heatRow b { display: flex; align-items: center; background: var(--surface-2); }
