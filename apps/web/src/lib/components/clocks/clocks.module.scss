@@ -1,22 +1,16 @@
 @use "@/lib/styles/variables.scss" as var;
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
+  gap: var.$mediumMargin;
   height: 100%;
-  padding: 0.65rem 0.9rem;
+  padding: calc(var.$smallMargin + var.$microMargin) calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
   border-radius: 0.75rem;
   border: 1px solid var(--panel-border);
   background: var(--topbar-surface);
 }
 
 .labelBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
+  gap: var.$tinyMargin;
   min-width: 8rem;
 }
 
@@ -24,7 +18,6 @@
   color: var(--text-muted);
   font-size: 0.72rem;
   letter-spacing: 0.16rem;
-  text-transform: uppercase;
 }
 
 .heading {
@@ -35,26 +28,21 @@
 .clockGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.45rem;
+  gap: var.$smallMargin;
   width: 100%;
   list-style: none;
 }
 
 .clockCard {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  gap: var.$smallMargin;
   min-width: 0;
-  padding: 0.45rem 0.6rem;
+  padding: var.$smallMargin calc(var.$smallMargin + var.$microMargin);
   border-radius: 0.6rem;
   border: 1px solid rgba(255, 255, 255, 0.05);
   background: rgba(255, 255, 255, 0.025);
 }
 
 .clockIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 1.7rem;
   height: 1.7rem;
   min-width: 1.7rem;
@@ -64,10 +52,8 @@
 }
 
 .clockInfo {
-  display: flex;
-  flex-direction: column;
   min-width: 0;
-  gap: 0.15rem;
+  gap: var.$microMargin;
 }
 
 .zoneLabel {
@@ -81,11 +67,6 @@
 }
 
 @media only screen and (max-width: 1400px) {
-  .header {
-    align-items: center;
-    flex-direction: row;
-  }
-
   .labelBlock {
     min-width: 0;
   }
@@ -97,18 +78,18 @@
 
 @media only screen and (max-width: 600px) {
   .header {
-    gap: 0.85rem;
-    padding: 0.85rem;
+    gap: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
+    padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
   }
 
   .clockGrid {
     grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
+    gap: var.$smallMargin;
   }
 
   .clockCard {
-    gap: 0.45rem;
-    padding: 0.65rem;
+    gap: var.$smallMargin;
+    padding: calc(var.$smallMargin + var.$microMargin);
   }
 
   .clockIcon {

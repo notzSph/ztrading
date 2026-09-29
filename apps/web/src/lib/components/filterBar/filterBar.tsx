@@ -50,8 +50,8 @@ export function FilterBar<T extends string>({
   onRefresh
 }: FilterBarProps<T>) {
   return (
-    <div className={styles.filterBar}>
-      <div className={styles.filters}>
+    <div className={`${styles.filterBar} a-end j-between w-100`}>
+      <div className={`${styles.filters} a-end f-wrap`}>
         {filterDefinitions.map((def) => (
           <GenericFilter
             key={def.key}

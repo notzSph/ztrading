@@ -8,24 +8,23 @@
 .tableHeader {
   min-width: 62rem;
   min-height: auto !important;
-  padding-block: 0.75rem !important;
+  padding-block: calc(var.$smallMargin + var.$tinyMargin) !important;
   border-bottom: 1px solid var(--panel-border);
   color: var(--text-secondary);
   font-size: 0.78rem;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .chartView {
-  gap: 0.75rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
   min-height: min(38rem, calc(100dvh - 10rem));
-  padding: 0.25rem;
+  padding: var.$tinyMargin;
 }
 
 .backButton {
   align-self: flex-start;
   min-height: 2.25rem;
-  padding: 0.4rem 0.75rem;
+  padding: calc(var.$tinyMargin + var.$microMargin) calc(var.$smallMargin + var.$tinyMargin);
   border: 1px solid var(--panel-border);
   background: var(--surface-1);
   color: var(--text-secondary);

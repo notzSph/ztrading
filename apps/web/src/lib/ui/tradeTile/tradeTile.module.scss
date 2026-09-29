@@ -31,8 +31,8 @@
 .summaryRow {
   gap: var.$mediumMargin;
   min-height: 3.25rem;
-  padding-left: 0.75rem;
-  padding-right: 0.75rem;
+  padding-left: calc(var.$smallMargin + var.$tinyMargin);
+  padding-right: calc(var.$smallMargin + var.$tinyMargin);
   cursor: pointer;
   outline: none;
 }
@@ -42,7 +42,7 @@
 }
 
 .summaryStats {
-  gap: 0.2rem;
+  gap: var.$tinyMargin;
 }
 
 .summaryStat {
@@ -72,7 +72,7 @@
 .tickerIdentity {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var.$smallMargin;
   min-width: 0;
   font-weight: 700;
 }
@@ -121,7 +121,7 @@
   display: flex;
   flex-direction: column;
   gap: var.$mediumMargin;
-  padding: 0 0.75rem 0.75rem;
+  padding: 0 calc(var.$smallMargin + var.$tinyMargin) calc(var.$smallMargin + var.$tinyMargin);
 }
 
 .detailHeader,
@@ -132,7 +132,7 @@
 .detailHeader {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: calc(var.$tinyMargin + var.$microMargin);
   padding: var.$mediumMargin var.$mediumMargin 0;
   border-top: 1px solid var(--panel-border);
 }
@@ -144,20 +144,20 @@
 .detailRows {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
   padding: var.$mediumMargin;
 }
 
 .detailRow {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
 }
 
 .detailItem {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: var.$tinyMargin;
   min-width: 0;
 }
 
@@ -165,13 +165,12 @@
   color: var(--text-secondary);
   font-size: 0.72rem;
   letter-spacing: 0.08rem;
-  text-transform: uppercase;
 }
 
 .detailValue {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: calc(var.$tinyMargin + var.$microMargin);
   min-width: 0;
   color: var(--text-primary);
   font-weight: 650;

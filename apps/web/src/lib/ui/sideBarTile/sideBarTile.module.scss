@@ -1,14 +1,13 @@
+@use "@/lib/styles/variables.scss" as var;
+
 .item {
   list-style: none;
 }
 
 .link {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  width: 100%;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
   min-width: 0;
-  padding: 0.55rem 0.7rem;
+  padding: var.$smallMargin calc(var.$smallMargin + var.$tinyMargin);
   border-radius: 0.65rem;
   border: 1px solid transparent;
   color: var(--text-secondary);
@@ -35,9 +34,6 @@
 }
 
 .iconWrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 1.75rem;
   height: 1.75rem;
   min-width: 1.75rem;

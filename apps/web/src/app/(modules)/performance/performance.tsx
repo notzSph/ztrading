@@ -314,7 +314,7 @@ export default function PerformanceDashboard() {
     return (
       <main className={styles.page}>
         <header className={styles.hero}>
-          <span className={styles.eyebrow}>Performance</span>
+          <span className={`${styles.eyebrow} uppercase`}>Performance</span>
           <div>
             <h1>Performance Analytics</h1>
             <p className={styles.heroCopy}>
@@ -330,7 +330,7 @@ export default function PerformanceDashboard() {
         </header>
 
         <section className={styles.controlsSection}>
-          <span className={styles.sectionLabel}>Controls</span>
+          <span className={`${styles.sectionLabel} uppercase`}>Controls</span>
           {filterBar}
         </section>
 
@@ -346,7 +346,7 @@ export default function PerformanceDashboard() {
     return (
       <main className={styles.page}>
         <header className={styles.hero}>
-          <span className={styles.eyebrow}>Performance</span>
+          <span className={`${styles.eyebrow} uppercase`}>Performance</span>
           <div>
             <h1>Performance Analytics</h1>
             <p className={styles.heroCopy}>
@@ -362,7 +362,7 @@ export default function PerformanceDashboard() {
         </header>
 
         <section className={styles.controlsSection}>
-          <span className={styles.sectionLabel}>Controls</span>
+          <span className={`${styles.sectionLabel} uppercase`}>Controls</span>
           {filterBar}
         </section>
 
@@ -403,7 +403,7 @@ export default function PerformanceDashboard() {
   return (
     <main className={styles.page}>
       <header className={styles.hero}>
-        <span className={styles.eyebrow}>Performance</span>
+        <span className={`${styles.eyebrow} uppercase`}>Performance</span>
         <div>
           <h1>Performance Analytics</h1>
           <p className={styles.heroCopy}>
@@ -419,7 +419,7 @@ export default function PerformanceDashboard() {
       </header>
 
       <section className={styles.controlsSection}>
-        <span className={styles.sectionLabel}>Controls</span>
+        <span className={`${styles.sectionLabel} uppercase`}>Controls</span>
         {filterBar}
       </section>
 

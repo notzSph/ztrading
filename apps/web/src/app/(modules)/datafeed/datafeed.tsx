@@ -125,7 +125,7 @@ export default function DatafeedClient() {
   return (
     <main className={styles.page}>
       <header className={styles.pageHeader}>
-        <span className={styles.eyebrow}>Datafeed</span>
+        <span className={`${styles.eyebrow} uppercase`}>Datafeed</span>
         <h1 className={styles.title}>OHLC Feed Import</h1>
         <p className={styles.pageCopy}>
           Upload the chart feed data used by OHLC chart views. Clearing the feed removes the
@@ -135,7 +135,7 @@ export default function DatafeedClient() {
 
       <section className={styles.module}>
         <div className={styles.moduleHeader}>
-          <span className={styles.eyebrow}>Import</span>
+          <span className={`${styles.eyebrow} uppercase`}>Import</span>
           <h2 className={styles.moduleTitle}>Upload feed CSV</h2>
           <p className={styles.moduleCopy}>
             Choose the ticker symbol and timeframe that match the CSV before importing bars. Required
@@ -203,7 +203,7 @@ export default function DatafeedClient() {
 
       <section className={`${styles.module} ${styles.dangerModule}`}>
         <div className={styles.moduleHeader}>
-          <span className={styles.eyebrow}>Reset</span>
+          <span className={`${styles.eyebrow} uppercase`}>Reset</span>
           <h2 className={styles.moduleTitle}>Clear current feed</h2>
           <p className={styles.moduleCopy}>
             This removes the OHLC bars currently stored for chart feed data. It does not touch

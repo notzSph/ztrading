@@ -1,94 +1,96 @@
 @use "@/lib/styles/variables.scss" as var;
+
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 0.75rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
 }
+
 .stats div {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  padding: 0.85rem;
+  gap: var.$tinyMargin;
+  padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
   border: 1px solid var(--panel-border);
-  border-radius: 0.7rem;
+  border-radius: calc(var.$smallRadius + var.$microMargin);
   background: var(--surface-1);
   font-size: 0.8rem;
 }
+
 .stats b {
   color: var(--accent-strong);
 }
+
 .stats span {
   color: var(--text-secondary);
 }
+
 .page {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+  gap: var.$veryLargeMargin;
 }
+
 .hero {
-  padding-bottom: 1.25rem;
+  padding-bottom: var.$largeMargin;
   border-bottom: 1px solid var(--panel-border);
 }
+
 .hero span {
   color: var(--accent-strong);
   font-size: 0.72rem;
-  text-transform: uppercase;
   letter-spacing: 0.12em;
 }
+
 .hero h1 {
-  margin: 0.35rem 0;
+  margin: calc(var.$tinyMargin + var.$microMargin) 0;
 }
+
 .hero p,
 .meta {
   color: var(--text-secondary);
 }
+
 .controls {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-  padding: 1rem;
+  gap: var.$mediumMargin;
+  padding: var.$mediumMargin;
   border: 1px solid var(--panel-border);
-  border-radius: 0.75rem;
+  border-radius: calc(var.$smallRadius + var.$tinyRadius);
   background: var(--surface-1);
 }
+
 .controls label {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
+  gap: var.$smallMargin;
   color: var(--text-muted);
   font-size: 0.75rem;
-  text-transform: uppercase;
 }
+
 .controls select,
 .windows button {
+  padding: var.$smallMargin calc(var.$smallMargin + var.$microMargin);
   border: 1px solid var(--panel-border);
-  border-radius: 0.4rem;
+  border-radius: var.$tinyRadius;
   background: var(--surface-2);
   color: var(--text-primary);
-  padding: 0.42rem 0.6rem;
 }
+
 .windows {
-  display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
+  gap: calc(var.$tinyMargin + var.$microMargin);
 }
+
 .windows .active,
 .mode .active {
   background: var(--accent-strong);
   color: #071014;
   border-color: var(--accent-strong);
 }
+
 .card {
+  padding: var.$mediumMargin;
   border: 1px solid var(--panel-border);
-  border-radius: 0.8rem;
+  border-radius: calc(var.$smallRadius + var.$tinyRadius);
   background: var(--surface-1);
-  padding: 1rem;
 }
+
 .chart {
   height: clamp(20rem, 38vw, 28rem);
-  margin-top: 1rem;
+  margin-top: var.$mediumMargin;
 }
 
 .chart :global(.recharts-cartesian-axis-tick text),
@@ -101,40 +103,108 @@
   background: var(--chart-tooltip) !important;
   color: var(--text-primary) !important;
 }
+
 .mode {
-  display: flex;
-  border: 1px solid var(--panel-border);
-  border-radius: 0.5rem;
   overflow: hidden;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
 }
+
 .mode button {
+  padding: var.$smallMargin calc(var.$smallMargin + var.$tinyMargin);
   border: 0;
   background: var(--surface-2);
   color: var(--text-secondary);
-  padding: 0.45rem 0.8rem;
 }
+
 .checkGrid {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem 0.8rem;
-  flex-wrap: wrap;
+  gap: var.$smallMargin calc(var.$smallMargin + var.$tinyMargin);
   max-width: 48rem;
 }
+
 .checkGrid label {
-  padding: 0.25rem 0.4rem;
-  border-radius: 0.35rem;
+  padding: var.$tinyMargin calc(var.$tinyMargin + var.$microMargin);
+  border-radius: var.$tinyRadius;
   background: var(--surface-2);
 }
-.filters { position: relative; }
-.filters summary { cursor: pointer; list-style: none; padding: .5rem .8rem; border: 1px solid var(--panel-border); border-radius: .5rem; background: var(--surface-2); color: var(--text-secondary); font-size: .75rem; text-transform: uppercase; }
-.filters summary::-webkit-details-marker { display: none; }
-.filterBody { position: absolute; z-index: 5; top: calc(100% + .5rem); right: 0; display: flex; flex-direction: column; align-items: center; gap: .75rem; width: min(44rem, 80vw); padding: 1rem; border: 1px solid var(--panel-border); border-radius: .75rem; background: var(--surface-1); box-shadow: var(--shadow-soft); }
 
-.heatmap { overflow: auto; padding: 1rem; border: 1px solid var(--panel-border); border-radius: .8rem; background: var(--surface-1); }
-.heatmap h2 { margin: 0 0 1rem; }
-.heatHead, .heatRow { display: grid; grid-template-columns: 110px repeat(12, minmax(52px, 1fr)); min-width: 780px; }
-.heatHead span { padding: .45rem .2rem; color: var(--text-muted); font-size: .72rem; text-align: center; }
-.heatHead span:first-child { text-align: left; }
-.heatRow b, .heatRow span { padding: .55rem .3rem; border: 1px solid var(--panel-border); font-size: .75rem; }
-.heatRow span { color: #fff; font-weight: 650; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,.55); }
-.heatRow b { display: flex; align-items: center; background: var(--surface-2); }
+.filters {
+  position: relative;
+}
+
+.filters summary {
+  padding: var.$smallMargin calc(var.$smallMargin + var.$tinyMargin);
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.filters summary::-webkit-details-marker {
+  display: none;
+}
+
+.filterBody {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + var.$smallMargin);
+  right: 0;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
+  width: min(44rem, 80vw);
+  padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var.$smallRadius + var.$tinyRadius);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-soft);
+}
+
+.heatmap {
+  overflow: auto;
+  padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var.$smallRadius + var.$tinyRadius);
+  background: var(--surface-1);
+}
+
+.heatmap h2 {
+  margin: 0 0 var.$mediumMargin;
+}
+
+.heatHead,
+.heatRow {
+  display: grid;
+  grid-template-columns: 110px repeat(12, minmax(52px, 1fr));
+  min-width: 780px;
+}
+
+.heatHead span {
+  padding: var.$smallMargin var.$tinyMargin;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.heatHead span:first-child {
+  text-align: left;
+}
+
+.heatRow b,
+.heatRow span {
+  padding: var.$smallMargin var.$tinyMargin;
+  border: 1px solid var(--panel-border);
+  font-size: 0.75rem;
+}
+
+.heatRow span {
+  color: #fff;
+  font-weight: 650;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.heatRow b {
+  background: var(--surface-2);
+}

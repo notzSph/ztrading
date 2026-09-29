@@ -175,7 +175,7 @@ function StatsCard({ summary }: { summary: DirectionalBarBucketSummary }) {
     <article className={`${styles.statsCard} ${toneClass}`}>
       <div className={styles.cardHeader}>
         <div>
-          <span className={styles.sectionLabel}>Bucket</span>
+          <span className={`${styles.sectionLabel} uppercase`}>Bucket</span>
           <h3>{summary.label}</h3>
         </div>
         <div className={styles.cardMeta}>
@@ -185,7 +185,7 @@ function StatsCard({ summary }: { summary: DirectionalBarBucketSummary }) {
       </div>
 
       <div className={styles.metricTableWrap}>
-        <table className={styles.metricTable}>
+        <table className={`${styles.metricTable} uppercase`}>
           <thead>
             <tr>
               <th>Metric</th>
@@ -446,7 +446,7 @@ export default function DirectionalBarsClient() {
   return (
     <main className={styles.page}>
       <header className={styles.hero}>
-        <span className={styles.eyebrow}>PO3</span>
+        <span className={`${styles.eyebrow} uppercase`}>PO3</span>
         <div>
           <h1>PO3</h1>
           <p className={styles.heroCopy}>
@@ -475,7 +475,7 @@ export default function DirectionalBarsClient() {
 
       <section className={styles.configSection}>
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionLabel}>Configuration</span>
+          <span className={`${styles.sectionLabel} uppercase`}>Configuration</span>
           <h2>Inputs</h2>
           <p className={styles.sectionCopy}>
             Choose the stored source feed, then resample it into a higher analysis timeframe so the
@@ -486,7 +486,7 @@ export default function DirectionalBarsClient() {
         <div className={styles.configPanel}>
           <div className={styles.controlsGrid}>
             <label className={styles.field} htmlFor="directional-bars-symbol">
-              <span className={styles.fieldLabel}>Symbol</span>
+              <span className={`${styles.fieldLabel} uppercase`}>Symbol</span>
               <select
                 id="directional-bars-symbol"
                 className={styles.fieldInput}
@@ -503,7 +503,7 @@ export default function DirectionalBarsClient() {
             </label>
 
             <label className={styles.field} htmlFor="directional-bars-source-timeframe">
-              <span className={styles.fieldLabel}>Source Feed</span>
+              <span className={`${styles.fieldLabel} uppercase`}>Source Feed</span>
               <select
                 id="directional-bars-source-timeframe"
                 className={styles.fieldInput}
@@ -520,7 +520,7 @@ export default function DirectionalBarsClient() {
             </label>
 
             <label className={styles.field} htmlFor="directional-bars-analysis-timeframe">
-              <span className={styles.fieldLabel}>Analysis Timeframe</span>
+              <span className={`${styles.fieldLabel} uppercase`}>Analysis Timeframe</span>
               <select
                 id="directional-bars-analysis-timeframe"
                 className={styles.fieldInput}
@@ -537,7 +537,7 @@ export default function DirectionalBarsClient() {
             </label>
 
             <label className={styles.field} htmlFor="directional-bars-bar-start-time">
-              <span className={styles.fieldLabel}>Bar Start Time</span>
+              <span className={`${styles.fieldLabel} uppercase`}>Bar Start Time</span>
               <select
                 id="directional-bars-bar-start-time"
                 className={styles.fieldInput}
@@ -555,7 +555,7 @@ export default function DirectionalBarsClient() {
             </label>
 
             <label className={styles.field} htmlFor="directional-bars-start-date">
-              <span className={styles.fieldLabel}>Start Date</span>
+              <span className={`${styles.fieldLabel} uppercase`}>Start Date</span>
               <input
                 id="directional-bars-start-date"
                 className={styles.fieldInput}
@@ -566,7 +566,7 @@ export default function DirectionalBarsClient() {
             </label>
 
             <label className={styles.field} htmlFor="directional-bars-end-date">
-              <span className={styles.fieldLabel}>End Date</span>
+              <span className={`${styles.fieldLabel} uppercase`}>End Date</span>
               <input
                 id="directional-bars-end-date"
                 className={styles.fieldInput}
@@ -624,7 +624,7 @@ export default function DirectionalBarsClient() {
       {data ? (
         <section className={styles.resultsSection}>
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionLabel}>Time</span>
+            <span className={`${styles.sectionLabel} uppercase`}>Time</span>
             <h2>Directional-bar timing</h2>
             <p className={styles.sectionCopy}>
               Overall stats summarize all classified bars. Each bucket below uses the same metrics:
@@ -648,7 +648,7 @@ export default function DirectionalBarsClient() {
           <div className={styles.summaryGrid}>
             {summaryCards.map((card) => (
               <article key={card.label} className={styles.summaryCard}>
-                <span className={styles.summaryLabel}>{card.label}</span>
+                <span className={`${styles.summaryLabel} uppercase`}>{card.label}</span>
                 <strong className={styles.summaryValue}>{card.value}</strong>
               </article>
             ))}
@@ -678,7 +678,7 @@ export default function DirectionalBarsClient() {
       {data ? (
         <section className={styles.resultsSection}>
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionLabel}>Volume · PO3</span>
+            <span className={`${styles.sectionLabel} uppercase`}>Volume · PO3</span>
             <h2>+PO3 and -PO3 flow filters</h2>
             <p className={styles.sectionCopy}>
               +PO3 is an early low; -PO3 is an early high. This layer will evaluate delta/CVD at the live event,
@@ -687,7 +687,7 @@ export default function DirectionalBarsClient() {
           </div>
           <div className={styles.configPanel}>
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>Optional</span>
+              <span className={`${styles.fieldLabel} uppercase`}>Optional</span>
               <span className={styles.actionText}>
                 <input type="checkbox" checked={showCombinedPo3} onChange={(event) => setShowCombinedPo3(event.target.checked)} />
                 Show combined PO3

@@ -198,7 +198,7 @@ export default function Sidebar() {
             <span className={styles.brandMark}>z</span>
             <div className={styles.brandCopy}>
               <span className={styles.brandName}>zTrading</span>
-              <span className={styles.brandTag}>Analytics workspace</span>
+              <span className={`${styles.brandTag} uppercase`}>Analytics workspace</span>
             </div>
           </div>
         </Link>
@@ -222,7 +222,7 @@ export default function Sidebar() {
         </div>
 
         <section className={styles.contextSwitcher} aria-label="Business context selector">
-          <div className={styles.contextHeader}>
+          <div className={`${styles.contextHeader} uppercase`}>
             <span>Workspace Context</span>
             <span className={styles.contextValue}>
               {activeContextValue === "personal"
@@ -251,10 +251,10 @@ export default function Sidebar() {
       </div>
 
       <nav className={styles.navDock} aria-label="Primary navigation">
-        <ul className={styles.navList}>
+        <ul className={`${styles.navList} f-column w-100`}>
           {NAV_GROUPS.map((group) => (
-            <li key={group.label} className={styles.navGroup}>
-              <span className={styles.navGroupLabel}>{group.label}</span>
+            <li key={group.label} className={`${styles.navGroup} f-column`}>
+              <span className={`${styles.navGroupLabel} uppercase`}>{group.label}</span>
               <ul>
                 {SIDEBAR_ITEMS.filter((item) =>
                   group.hrefs.includes(item.href),

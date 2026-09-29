@@ -162,11 +162,11 @@ select {
   font-size: 0.875rem;
   line-height: 1.25;
   margin-bottom: var.$mediumMargin;
-  padding: 0.625rem 0.75rem;
+  padding: calc(var.$smallMargin + var.$microMargin) calc(var.$smallMargin + var.$tinyMargin);
 }
 
 select:not([multiple]) {
-  padding-right: 2.25rem;
+  padding-right: calc(var.$mediumMargin * 2 + var.$tinyMargin);
 }
 
 textarea {
@@ -239,7 +239,7 @@ h2 {
 
 button {
   min-height: 2.625rem;
-  padding: 0.625rem 1rem;
+  padding: calc(var.$smallMargin + var.$microMargin) var.$mediumMargin;
   border-radius: var.$smallRadius;
   border: 1px solid transparent;
   background: var(--button-background);
@@ -346,50 +346,6 @@ html {
     /* Internet Explorer/Edge */
     user-select: none;
     outline: 0;
-}
-
-/* Primary Colors /
-:global(:root) {
-  --primary-color: ; / Dark Blue /
-  --secondary-color: ; / Medium Blue /
-  --accent-color: ; / Light Orange /
-  --text-color: #333333; / Dark Gray /
-  --background-color: #ffffff; / White /
-}
-
-/ Gradient Backgrounds /
-.gradient-primary {
-  background: ;
-}
-
-.gradient-accent {
-  background: linear-gradient(to right, var(--accent-color), var(--secondary-color));
-}
-
-/ Button Styles /
-.btn-primary {
-  background: var(--primary-color);
-  color: var(--background-color);
-  border: none;
-  padding: 10px 20px;
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  background: var(--secondary-color);
-}
-
-/ Text Styles */
-.text-primary {
-  color: var(--primary-color);
-}
-
-.text-secondary {
-  color: var(--secondary-color);
-}
-.gradient {
-  background: radial-gradient(200% 100% at 50% 0%, #ffffff 20%, #a5b4fc 40%, #6366f1 60%, #312e81 80%, #1e1b4b 100%);
 }
 
 ::selection {

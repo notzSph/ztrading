@@ -98,12 +98,12 @@ export default function GenericStatsComponent({
 
   return (
     <div className={`${styles.card} w-100 f-column j-start relative`}>
-      <div className={styles.header}>
+      <div className={`${styles.header} a-center j-between`}>
         <h2 className={styles.title}>{title}</h2>
       </div>
-      <div className={styles.body}>
+      <div className={`${styles.body} flex w-100`}>
         <div
-          className={`${styles.statsColumn} ${
+          className={`${styles.statsColumn} f-column ${
             balanceStats ? styles.statsColumnBalanced : ""
           }`}
         >
@@ -111,7 +111,7 @@ export default function GenericStatsComponent({
             <StatTile key={x.title} title={x.title} value={x.value} />
           ))}
         </div>
-        <div className={styles.chartArea}>
+        <div className={`${styles.chartArea} flex-center-all`}>
           {chartType === "line" && lineData ? (
             <GenericLineChart data={lineData} />
           ) : chartType === "bar" ? (

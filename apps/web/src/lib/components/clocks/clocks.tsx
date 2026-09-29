@@ -22,9 +22,9 @@ export default function TradingHoursHeader() {
   }, []);
 
   return (
-    <header className={styles.header}>
-      <div className={styles.labelBlock}>
-        <span className={styles.eyebrow}>Live Session Time</span>
+    <header className={`${styles.header} a-center j-between w-100`}>
+      <div className={`${styles.labelBlock} f-column`}>
+        <span className={`${styles.eyebrow} uppercase`}>Live Session Time</span>
         <h3 className={styles.heading}>Market Clocks</h3>
       </div>
       <ul className={styles.clockGrid}>
@@ -40,11 +40,11 @@ export default function TradingHoursHeader() {
             : "--:--:--";
 
           return (
-            <li className={styles.clockCard} key={z.tz}>
-              <span className={styles.clockIcon}>
+            <li className={`${styles.clockCard} a-center`} key={z.tz}>
+              <span className={`${styles.clockIcon} flex-center-all`}>
                 <FaClock />
               </span>
-              <div className={styles.clockInfo}>
+              <div className={`${styles.clockInfo} f-column`}>
                 <span className={styles.zoneLabel}>{z.label}</span>
                 <strong className={styles.zoneValue}>{timeStr}</strong>
               </div>
