@@ -38,27 +38,34 @@ async function getAccounts() {
 function AccountsContent({ accounts }: { accounts: AccountRead[] }) {
   return (
     <main className={styles.page}>
-      <section className={styles.hero}>
+      <header className={styles.hero}>
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>Accounts</p>
           <h1>Trading accounts</h1>
-          <p>
-            Review every visible account and open its focused performance drill-down.
-          </p>
+          <p>Review every visible account and open its focused performance drill-down.</p>
         </div>
-      </section>
+        <span className={styles.statusBadge}>
+          {accounts.length} {accounts.length === 1 ? "account" : "accounts"}
+        </span>
+      </header>
 
-      <section className={styles.panel}>
-        <h2>Visible accounts</h2>
+      <section className={styles.panel} aria-labelledby="visible-accounts-title">
+        <div className={styles.panelHeader}>
+          <div>
+            <p className={styles.panelKicker}>Available scope</p>
+            <h2 id="visible-accounts-title">Visible accounts</h2>
+          </div>
+          <span className={styles.panelIndex}>01</span>
+        </div>
         {accounts.length ? (
-          <div className={styles.list}>
+          <nav className={styles.list} aria-label="Trading account details">
             {accounts.map((account) => (
               <Link className={styles.row} href={buildAccountHref(account.name)} key={account.id}>
                 <span>{account.name}</span>
-                <strong>Open</strong>
+                <strong>View overview →</strong>
               </Link>
             ))}
-          </div>
+          </nav>
         ) : (
           <p className={styles.muted}>
             No accounts yet. Import trades from the tradelog to create the first one.
