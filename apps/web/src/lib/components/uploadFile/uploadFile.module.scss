@@ -2,38 +2,76 @@
 
 .surface {
   gap: var.$mediumMargin;
-  padding: calc(var.$veryLargeMargin + 0.5rem);
-  border-radius: calc(var.$largeRadius + 0.2rem);
+  min-width: 0;
+  min-height: 19rem;
+  padding: calc(var.$veryLargeMargin + var.$smallMargin);
+  overflow: hidden;
   border: 1px dashed var(--panel-border-strong);
+  border-radius: calc(var.$largeRadius + var.$tinyMargin);
   background:
     radial-gradient(circle at 20% 0%, var(--background-glow-primary), transparent 36%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
     linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  color: var(--text-primary);
   text-align: center;
+  box-shadow: none;
+}
+
+.emptySurface {
+  cursor: pointer;
+}
+
+.emptySurface:hover {
+  border-color: var(--accent-strong);
+  background:
+    radial-gradient(circle at 20% 0%, var(--background-glow-primary), transparent 42%),
+    linear-gradient(180deg, var(--surface-3) 0%, var(--surface-1) 100%);
+  box-shadow: var(--shadow-soft);
 }
 
 .iconWrap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 7rem;
-  height: 7rem;
-  border-radius: 1.8rem;
-  background: linear-gradient(135deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.03) 100%);
+  width: 5rem;
+  height: 5rem;
+  border-radius: var.$largeRadius;
+  background: var(--accent-soft);
   color: var(--accent-strong);
 }
 
 .title {
   margin: 0;
+  font-size: var.$fsLarge;
+  font-weight: 700;
 }
 
-.copy {
+.copy,
+.fileName {
+  max-width: 32rem;
+  overflow-wrap: anywhere;
   color: var(--text-secondary);
-  max-width: 26rem;
   line-height: 1.6;
 }
 
 .selection {
   gap: var.$mediumMargin;
-  z-index: 1000;
+  min-width: 0;
+  width: 100%;
+}
+
+.selection button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .surface {
+    min-height: 16rem;
+    padding: var.$largeMargin;
+  }
+
+  .iconWrap {
+    width: 4rem;
+    height: 4rem;
+  }
 }

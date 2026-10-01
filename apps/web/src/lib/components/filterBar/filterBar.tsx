@@ -67,9 +67,11 @@ export function FilterBar<T extends string>({
           />
         ))}
       </div>
-      <button type="button" className={styles.refreshButton} onClick={onRefresh}>
-        Refresh Stats
-      </button>
+      {onRefresh ? (
+        <button type="button" className={styles.refreshButton} onClick={onRefresh}>
+          Refresh stats
+        </button>
+      ) : null}
     </div>
   );
 }
