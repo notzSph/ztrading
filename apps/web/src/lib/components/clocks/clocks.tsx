@@ -24,7 +24,6 @@ export default function TradingHoursHeader() {
   return (
     <header className={`${styles.header} a-center j-between w-100`}>
       <div className={`${styles.labelBlock} f-column`}>
-        <span className={`${styles.eyebrow} uppercase`}>Live Session Time</span>
         <h3 className={styles.heading}>Market Clocks</h3>
       </div>
       <ul className={styles.clockGrid}>
