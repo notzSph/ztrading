@@ -67,8 +67,8 @@ Validation legend:
 Before merging the four feature branches together:
 
 - [x] Re-run the route inventory and confirm every `page.tsx` appears exactly once above (31/31).
-- [ ] Resolve shared-shell conflicts in favor of the final reviewed `feat/core-auth-ui-refresh` shell while retaining route-specific feature work.
-- [ ] Run `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `git diff --check` after reconciliation.
+- [x] Reconcile all four branches without conflicts while retaining route-specific work and the reviewed shared shell.
+- [x] Run `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `git diff --check` on the combined source tree.
 - [ ] Exercise every route at representative desktop and mobile widths in both light and night themes.
 - [ ] Capture authenticated loading, empty, populated, and error states where each route supports them.
 - [ ] Replace **Browser pending** only after the corresponding route and state have been observed.
