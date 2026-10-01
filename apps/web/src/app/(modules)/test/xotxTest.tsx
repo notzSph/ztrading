@@ -451,7 +451,7 @@ export default function XotxTestClient() {
               >
                 {!availableSymbols.length ? (
                   <option value="">
-                    {availableFeedsLoading ? "Loading feeds..." : "No feeds available"}
+                    {availableFeedsLoading ? "Loading feeds…" : "No feeds available"}
                   </option>
                 ) : null}
                 {availableSymbols.map((option) => (
@@ -473,7 +473,7 @@ export default function XotxTestClient() {
               >
                 {!availableTimeframes.length ? (
                   <option value="">
-                    {availableFeedsLoading ? "Loading timeframes..." : "No timeframes available"}
+                    {availableFeedsLoading ? "Loading timeframes…" : "No timeframes available"}
                   </option>
                 ) : null}
                 {availableTimeframes.map((option) => (
@@ -538,7 +538,7 @@ export default function XotxTestClient() {
                   !selectedFeed
                 }
               >
-                {loading ? "Computing..." : "Run XOTX"}
+                {loading ? "Computing…" : "Run XOTX"}
               </button>
             </div>
           </div>
@@ -554,11 +554,13 @@ export default function XotxTestClient() {
         </div>
       </section>
 
-      {availableFeedsError ? (
-        <div className={`${styles.callout} ${styles.error}`}>{availableFeedsError}</div>
-      ) : null}
+      <div aria-live="polite" aria-atomic="true">
+        {availableFeedsError ? (
+          <div className={`${styles.callout} ${styles.error}`} role="alert">{availableFeedsError}</div>
+        ) : null}
 
-      {error ? <div className={`${styles.callout} ${styles.error}`}>{error}</div> : null}
+        {error ? <div className={`${styles.callout} ${styles.error}`} role="alert">{error}</div> : null}
+      </div>
 
       <section className={styles.resultsSection}>
         <div className={styles.sectionHeader}>
