@@ -6,6 +6,7 @@ import GenericLineChart from "@/lib/ui/charts/lineChart";
 import GenericBarChart from "@/lib/ui/charts/barChart";
 import Gauge from "@/lib/ui/charts/gaugeChart";
 import RadialChart from "@/lib/ui/charts/radialChart";
+import TradesDonut from "@/lib/ui/charts/tradesDonut";
 import { BAR_EXCLUDE_BY_CARD } from "@/lib/utils/const.utils";
 
 export interface GenericStatsProps {
@@ -14,6 +15,7 @@ export interface GenericStatsProps {
   chartType: "line" | "bar" | "gauge" | "radial";
   lineData?: DataPoints;
   balanceStats?: boolean;
+  presentation?: "default" | "performance";
 }
 
 export default function GenericStatsComponent({
@@ -22,6 +24,7 @@ export default function GenericStatsComponent({
   chartType,
   lineData,
   balanceStats = false,
+  presentation = "default",
 }: GenericStatsProps) {
   const excludes = new Set(BAR_EXCLUDE_BY_CARD[title] ?? []);
   const statsList = Array.isArray(stats) ? stats : [];
@@ -96,23 +99,22 @@ export default function GenericStatsComponent({
           }))
       : [];
 
+  const isPerformance = presentation === "performance";
+  const isTradesOverview = title === "Trades Overview";
+  const wonTrades = statsList.find((stat) => stat.title === "Won Trades")?.value;
+  const lostTrades = statsList.find((stat) => stat.title === "Lost Trades")?.value;
+  const winRate = statsList.find((stat) => stat.title === "Win Rate (%)")?.value;
+
   return (
-    <div className={`${styles.card} w-100 f-column j-start relative`}>
+    <div className={`${styles.card} ${isPerformance ? styles.performanceCard : ""} w-100 f-column j-start relative`}>
       <div className={`${styles.header} a-center j-between`}>
         <h2 className={styles.title}>{title}</h2>
       </div>
-      <div className={`${styles.body} flex w-100`}>
-        <div
-          className={`${styles.statsColumn} f-column ${
-            balanceStats ? styles.statsColumnBalanced : ""
-          }`}
-        >
-          {statsList.map((x) => (
-            <StatTile key={x.title} title={x.title} value={x.value} />
-          ))}
-        </div>
-        <div className={`${styles.chartArea} flex-center-all`}>
-          {chartType === "line" && lineData ? (
+      <div className={`${styles.body} ${isPerformance ? styles.performanceBody : ""} flex w-100`}>
+        <div className={`${styles.chartArea} ${isPerformance ? styles.performanceChartArea : ""} flex-center-all`}>
+          {isPerformance && isTradesOverview ? (
+            <TradesDonut wonTrades={wonTrades} lostTrades={lostTrades} winRate={winRate} />
+          ) : chartType === "line" && lineData ? (
             <GenericLineChart data={lineData} />
           ) : chartType === "bar" ? (
             <GenericBarChart data={barData} />
@@ -127,6 +129,15 @@ export default function GenericStatsComponent({
           ) : chartType === "radial" ? (
             <RadialChart maxValue={maxDD} currentValue={avgDD} />
           ) : null}
+        </div>
+        <div
+          className={`${styles.statsColumn} ${isPerformance ? styles.performanceStats : "f-column"} ${
+            balanceStats ? styles.statsColumnBalanced : ""
+          }`}
+        >
+          {statsList.map((x) => (
+            <StatTile key={x.title} title={x.title} value={x.value} />
+          ))}
         </div>
       </div>
     </div>

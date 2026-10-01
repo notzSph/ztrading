@@ -32,6 +32,7 @@
 }
 
 .statsColumn {
+  order: 1;
   gap: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
   flex: 0 1 16rem;
   min-width: 0;
@@ -42,11 +43,45 @@
 }
 
 .chartArea {
+  order: 2;
   flex: 1 1 18rem;
   max-height: 19rem;
   min-height: 0;
   min-width: 0;
   padding: var.$tinyMargin 0;
+}
+
+.performanceCard {
+  height: 100%;
+}
+
+.performanceBody {
+  flex: 1;
+  flex-direction: column;
+}
+
+.performanceChartArea {
+  order: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 17rem;
+  max-height: 22rem;
+  padding: var.$smallMargin 0;
+}
+
+.performanceStats {
+  order: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 0 0 auto;
+  width: 100%;
+  gap: 0 var.$largeMargin;
+  padding-top: var.$smallMargin;
+  border-top: 1px solid var(--panel-border);
+}
+
+.performanceStats > * {
+  min-width: 0;
 }
 
 @media only screen and (max-width: 1200px) {
@@ -65,5 +100,15 @@
 
   .chartArea {
     min-height: 0;
+  }
+
+  .performanceChartArea {
+    min-height: 16rem;
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .performanceStats {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -9,6 +9,7 @@ import { groupMetricsIntoCategories } from "@/lib/utils/functions.utils";
 import { FilterBar } from "@/lib/components/filterBar/filterBar";
 import { DataPoints, Keys } from "@/lib/utils/types.utils";
 import { FILTERS_DEFINITION } from "@/lib/utils/const.utils";
+import DailyCalendar from "@/lib/ui/genericCalendar/genericCalendar";
 import {
   buildAccountHref,
   buildInstrumentHref,
@@ -310,62 +311,39 @@ export default function PerformanceDashboard() {
     />
   );
 
-  if (loading) {
-    return (
-      <main className={styles.page}>
-        <header className={styles.hero}>
-          <span className={`${styles.eyebrow} uppercase`}>Performance</span>
-          <div>
-            <h1>Performance Analytics</h1>
-            <p className={styles.heroCopy}>
-              Review grouped trade analytics, compare visible scopes, and use the existing drill-down links
-              to open instrument, market, and account detail pages.
-            </p>
-          </div>
-          <div className={styles.metaRow}>
-            <span className={styles.metaPill}>{pageScopeLabel}</span>
-            <span className={styles.metaPill}>{groupingLabel}</span>
-            <span className={styles.metaPill}>{compact ? "Compact metrics" : "Expanded metrics"}</span>
-          </div>
-        </header>
+  return (
+    <main className={styles.page}>
+      <header className={styles.hero}>
+        <span className={`${styles.eyebrow} uppercase`}>Performance</span>
+        <div>
+          <h1>Performance Analytics</h1>
+          <p className={styles.heroCopy}>
+            Review grouped trade analytics, compare visible scopes, and open drill-down pages directly from
+            grouped performance rows where they already exist.
+          </p>
+        </div>
+        <div className={styles.metaRow}>
+          <span className={styles.metaPill}>{pageScopeLabel}</span>
+          <span className={styles.metaPill}>{groupingLabel}</span>
+          <span className={styles.metaPill}>
+            {loading
+              ? "Loading groups"
+              : `${Object.keys(perf ?? {}).length} visible groups`}
+          </span>
+        </div>
+      </header>
 
-        <section className={styles.controlsSection}>
-          <span className={`${styles.sectionLabel} uppercase`}>Controls</span>
-          {filterBar}
-        </section>
+      <section className={styles.controlsSection}>
+        <span className={`${styles.sectionLabel} uppercase`}>Controls</span>
+        {filterBar}
+      </section>
 
+      {loading ? (
         <section className={styles.statePanel}>
           <h2>Loading analytics</h2>
           <p className={styles.stateMessage}>Fetching the current performance view for the selected scope.</p>
         </section>
-      </main>
-    );
-  }
-
-  if (!perf) {
-    return (
-      <main className={styles.page}>
-        <header className={styles.hero}>
-          <span className={`${styles.eyebrow} uppercase`}>Performance</span>
-          <div>
-            <h1>Performance Analytics</h1>
-            <p className={styles.heroCopy}>
-              Review grouped trade analytics, compare visible scopes, and use the existing drill-down links
-              to open instrument, market, and account detail pages.
-            </p>
-          </div>
-          <div className={styles.metaRow}>
-            <span className={styles.metaPill}>{pageScopeLabel}</span>
-            <span className={styles.metaPill}>{groupingLabel}</span>
-            <span className={styles.metaPill}>{compact ? "Compact metrics" : "Expanded metrics"}</span>
-          </div>
-        </header>
-
-        <section className={styles.controlsSection}>
-          <span className={`${styles.sectionLabel} uppercase`}>Controls</span>
-          {filterBar}
-        </section>
-
+      ) : !perf ? (
         <section className={styles.statePanel}>
           <div>
             <h2>Performance Data</h2>
@@ -387,7 +365,6 @@ export default function PerformanceDashboard() {
                 onChange={handleFile}
                 style={{ display: "none" }}
               />
-
               <UploadFileComponent
                 src={fileName}
                 onClick={() => fileInputRef.current?.click()}
@@ -396,36 +373,8 @@ export default function PerformanceDashboard() {
             </>
           )}
         </section>
-      </main>
-    );
-  }
-
-  return (
-    <main className={styles.page}>
-      <header className={styles.hero}>
-        <span className={`${styles.eyebrow} uppercase`}>Performance</span>
-        <div>
-          <h1>Performance Analytics</h1>
-          <p className={styles.heroCopy}>
-            Review grouped trade analytics, compare visible scopes, and open drill-down pages directly from
-            grouped performance rows where they already exist.
-          </p>
-        </div>
-        <div className={styles.metaRow}>
-          <span className={styles.metaPill}>{pageScopeLabel}</span>
-          <span className={styles.metaPill}>{groupingLabel}</span>
-          <span className={styles.metaPill}>{Object.keys(perf).length} visible groups</span>
-        </div>
-      </header>
-
-      <section className={styles.controlsSection}>
-        <span className={`${styles.sectionLabel} uppercase`}>Controls</span>
-        {filterBar}
-      </section>
-
-      {error ? <p className={styles.error}>{error}</p> : null}
-
-      <section className={styles.groups}>
+      ) : (
+        <section className={styles.groups}>
         {Object.entries(perf).map(([group, statsObj]) => {
         const sections = [
           { name: "Overall Stats", metrics: statsObj },
@@ -480,6 +429,7 @@ export default function PerformanceDashboard() {
                       chartType={chartType}
                       lineData={lineData}
                       balanceStats
+                      presentation="performance"
                     />
                   );
                 })
@@ -498,7 +448,12 @@ export default function PerformanceDashboard() {
           </section>
         );
       })}
-      </section>
+        </section>
+      )}
+
+      {!loading && perf && error ? <p className={styles.error}>{error}</p> : null}
+
+      <DailyCalendar presentation="embedded" />
     </main>
   );
 }

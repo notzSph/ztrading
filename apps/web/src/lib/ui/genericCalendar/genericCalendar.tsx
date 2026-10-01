@@ -266,7 +266,12 @@ function tradeMatchesDrilldown(trade: TradeRead, drilldown: DrilldownSelection) 
   return getDurationBucket(trade) === drilldown.value;
 }
 
-export default function DailyCalendar() {
+type DailyCalendarProps = {
+  presentation?: "standalone" | "embedded";
+};
+
+export default function DailyCalendar({ presentation = "standalone" }: DailyCalendarProps) {
+  const isEmbedded = presentation === "embedded";
   const apiBase = useMemo(
     () => (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, ""),
     []
@@ -741,23 +746,22 @@ export default function DailyCalendar() {
 
   if (loading) {
     return (
-      <div className={styles.container}>
-        <div className={styles.calendarWrapper}>Loading...</div>
-      </div>
+      <section className={`${styles.page} ${isEmbedded ? styles.embedded : ""}`} aria-label="Daily analytics">
+        <div className={styles.statePanel}>Loading daily analytics...</div>
+      </section>
     );
   }
 
   const hasTrades = trades.length > 0;
 
   return (
-    <main className={styles.page}>
-      <header className={styles.hero}>
+    <section className={`${styles.page} ${isEmbedded ? styles.embedded : ""}`} aria-labelledby="daily-analytics-title">
+      <header className={isEmbedded ? styles.embeddedHeader : styles.hero}>
         <span className={styles.eyebrow}>Daily</span>
         <div>
-          <h1>Daily Calendar</h1>
+          {isEmbedded ? <h2 id="daily-analytics-title">Daily Analytics</h2> : <h1 id="daily-analytics-title">Daily Calendar</h1>}
           <p className={styles.heroCopy}>
-            Review daily trade distribution, open a session, and preserve the existing trade-to-chart analysis
-            workflow inside a cleaner calendar surface.
+            Review daily trade distribution, timing performance, and drill into each session without leaving Performance.
           </p>
         </div>
         <div className={styles.metaRow}>
@@ -1028,6 +1032,6 @@ export default function DailyCalendar() {
           ) : null}
         </>
       )}
-    </main>
+    </section>
   );
 }
