@@ -1,5 +1,5 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import styles from "./charts.module.scss";
+import styles from "./tradesDonut.module.scss";
 
 type TradesDonutProps = {
   wonTrades: unknown;

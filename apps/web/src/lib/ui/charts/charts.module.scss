@@ -31,69 +31,6 @@
 .clickableBar:hover {
   opacity: 0.82;
 }
-
-.donutShell {
-  position: relative;
-  width: min(100%, 20rem);
-  height: 17rem;
-  min-width: 0;
-}
-
-.donutCenter {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var.$tinyMargin;
-  width: 7rem;
-  transform: translate(-50%, -58%);
-  text-align: center;
-}
-
-.donutCenter strong {
-  color: var(--text-primary);
-  font-size: var.$fsXL;
-  line-height: 1;
-}
-
-.donutCenter span,
-.donutLegend {
-  color: var(--text-secondary);
-  font-size: var.$fsSmall;
-}
-
-.donutLegend {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: var.$mediumMargin;
-}
-
-.donutLegend span {
-  display: inline-flex;
-  align-items: center;
-  gap: var.$smallMargin;
-}
-
-.donutLegend i {
-  width: var.$smallMargin;
-  height: var.$smallMargin;
-  border-radius: var.$infiniteRadius;
-}
-
-.profitDot {
-  background: var(--color-profit);
-}
-
-.lossDot {
-  background: var(--color-loss);
-}
   
 .hasBg{
   box-shadow: var.$defaultShadow;
