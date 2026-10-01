@@ -308,15 +308,26 @@ export default function MarketDetailClient() {
   };
 
   if (loading) {
-    return <div>Loading market overview...</div>;
+    return (
+      <main className={styles.page}>
+        <section className={styles.statePanel} role="status" aria-live="polite">
+          <span className={styles.eyebrow}>Market analytics</span>
+          <h1>Loading overview</h1>
+          <p>Preparing market performance and timing data…</p>
+        </section>
+      </main>
+    );
   }
 
   if (!overview) {
     return (
-      <div className={styles.page}>
-        <h1>Market Overview</h1>
-        <p>{error || "Market overview unavailable."}</p>
-      </div>
+      <main className={styles.page}>
+        <section className={styles.statePanel} role="alert">
+          <span className={styles.eyebrow}>Market analytics</span>
+          <h1>Overview unavailable</h1>
+          <p>{error || "Market overview unavailable."}</p>
+        </section>
+      </main>
     );
   }
 
@@ -325,20 +336,22 @@ export default function MarketDetailClient() {
       <header className={styles.header}>
         <div className={styles.titleRow}>
           <div>
+            <span className={styles.eyebrow}>Market analytics</span>
             <h1>{overview.market ?? overview.resolved_identifier}</h1>
             <p className={styles.subtle}>Market aggregate scope</p>
           </div>
+          <span className={styles.tradeCount}>{overview.total_trades} trades</span>
         </div>
 
         <div className={styles.metaRow}>
           <span>Requested: {overview.requested_identifier}</span>
           <span>Resolved: {overview.resolved_identifier}</span>
-          <span>Total trades: {overview.total_trades}</span>
+          <span>Scope: visible trades</span>
         </div>
 
         {isBusinessProfile ? (
-          <div className={styles.metaRow}>
-            <label htmlFor="market-user-filter">User</label>
+          <div className={styles.filterGroup}>
+            <label htmlFor="market-user-filter">Performance owner</label>
             <select
               id="market-user-filter"
               value={effectiveSelectedUserId ?? ""}
@@ -355,14 +368,21 @@ export default function MarketDetailClient() {
         ) : null}
       </header>
 
-      {error ? <p>{error}</p> : null}
+      {error ? <p className={styles.errorPanel} role="alert">{error}</p> : null}
 
       {overview.total_trades === 0 ? (
-        <p>No trades found for this market in the current visible scope.</p>
+        <section className={styles.emptyPanel}>
+          <span className={styles.eyebrow}>No activity</span>
+          <h2>No trades in this scope</h2>
+          <p>No trades were found for this market in the current visible scope.</p>
+        </section>
       ) : (
         <>
-          <section className={styles.section}>
-            <h2>Performance Overview</h2>
+          <section className={styles.section} aria-labelledby="market-performance-title">
+            <div className={styles.sectionHeading}>
+              <span className={styles.eyebrow}>Analytics</span>
+              <h2 id="market-performance-title">Performance overview</h2>
+            </div>
             <div className={styles.cards}>
               {summarySections.map(({ title, stats, chartType }) => (
                 <GenericStatsComponent
@@ -376,8 +396,11 @@ export default function MarketDetailClient() {
             </div>
           </section>
 
-          <section className={styles.section}>
-            <h2>Timing & Behavior</h2>
+          <section className={styles.section} aria-labelledby="market-timing-title">
+            <div className={styles.sectionHeading}>
+              <span className={styles.eyebrow}>Trade patterns</span>
+              <h2 id="market-timing-title">Timing &amp; behavior</h2>
+            </div>
             {TIMING_SECTIONS.map(({ key, label }) => {
               const rows = sortTimingEntries(
                 key,
@@ -392,6 +415,7 @@ export default function MarketDetailClient() {
                   <h3>{label}</h3>
                   <div className={styles.tableWrap}>
                     <table className={styles.table}>
+                      <caption className={styles.srOnly}>{label} performance breakdown</caption>
                       <thead>
                         <tr>
                           <th>{label}</th>
