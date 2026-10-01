@@ -12,7 +12,7 @@ export default function GenericLayout({
   ContentComponent,
 }: GenericLayoutProps) {
   return (
-    <main className={styles.appShell}>
+    <div className={styles.appShell}>
       <div className={styles.sidebar}>
         <Sidebar />
       </div>
@@ -26,6 +26,6 @@ export default function GenericLayout({
         </div>
       </div>
       <MobileNavigation />
-    </main>
+    </div>
   );
 }
