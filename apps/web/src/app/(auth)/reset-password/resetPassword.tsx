@@ -101,11 +101,13 @@ export default function ResetPasswordClient() {
         </p>
       </div>
 
-      {message && <AuthNotice>{message}</AuthNotice>}
-      {error && <AuthError>{error}</AuthError>}
+      <div aria-live="polite" aria-atomic="true">
+        {message && <AuthNotice>{message}</AuthNotice>}
+        {error && <AuthError>{error}</AuthError>}
+      </div>
 
       {isResetFlow ? (
-        <form className={styles.form} onSubmit={handleResetSubmit}>
+        <form className={styles.form} onSubmit={handleResetSubmit} aria-busy={submitting}>
           <label htmlFor="password">New password</label>
           <input
             id="password"
@@ -117,11 +119,11 @@ export default function ResetPasswordClient() {
             required
           />
           <button type="submit" disabled={submitting}>
-            {submitting ? "Updating..." : "Reset password"}
+            {submitting ? "Updating…" : "Reset password"}
           </button>
         </form>
       ) : (
-        <form className={styles.form} onSubmit={handleForgotSubmit}>
+        <form className={styles.form} onSubmit={handleForgotSubmit} aria-busy={submitting}>
           <label htmlFor="email">Email</label>
           <input
             id="email"
@@ -133,7 +135,7 @@ export default function ResetPasswordClient() {
             required
           />
           <button type="submit" disabled={submitting}>
-            {submitting ? "Sending..." : "Send reset link"}
+            {submitting ? "Sending…" : "Send reset link"}
           </button>
         </form>
       )}
