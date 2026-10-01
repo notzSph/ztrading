@@ -416,7 +416,7 @@ export default function DashboardConsole({
   return (
     <main className={styles.page}>
       <header className={styles.hero}>
-        <span className={styles.eyebrow}>Dashboard</span>
+        <span className={`${styles.eyebrow} uppercase`}>Dashboard</span>
         <div>
           <h1>Trading Console</h1>
           <p className={styles.heroCopy}>{subtitle}</p>
@@ -431,7 +431,7 @@ export default function DashboardConsole({
       {error ? <p className={styles.error}>{error}</p> : null}
 
       <section className={styles.section}>
-        <span className={styles.sectionLabel}>At A Glance</span>
+        <span className={`${styles.sectionLabel} uppercase`}>At A Glance</span>
         <div className={styles.kpiGrid}>
           {kpis.map((kpi) => (
             <article key={kpi.label} className={styles.kpiCard}>
@@ -443,9 +443,9 @@ export default function DashboardConsole({
       </section>
 
       <section className={styles.section}>
-        <span className={styles.sectionLabel}>zInsider</span>
+        <span className={`${styles.sectionLabel} uppercase`}>zInsider</span>
         <div className={styles.insiderGrid}>
-          <article className={styles.module}>
+          <article className={`${styles.module} ${!insiderOverview?.latest_daily ? styles.compactEmptyModule : ""}`}>
             <div className={styles.moduleHeader}>
               <h2>Research Feed</h2>
               <p className={styles.moduleCopy}>Daily and weekly zInsider scans stored against your account.</p>
@@ -454,7 +454,7 @@ export default function DashboardConsole({
               <>
                 <div className={styles.insiderSummary}>
                   <div>
-                    <span className={styles.insiderStatus}>Latest scan</span>
+                    <span className={`${styles.insiderStatus} uppercase`}>Latest scan</span>
                     <strong>{formatTimestamp(insiderOverview.latest_daily.generated_at)}</strong>
                   </div>
                   <div className={styles.insiderStats}>
@@ -470,13 +470,13 @@ export default function DashboardConsole({
                         <div className={styles.signalHeader}>
                           <div>
                             <TickerLabel ticker={signal.ticker} className={styles.signalTicker} iconSize={24} />
-                            <span className={styles.signalModel}>{INSIDER_MODEL_LABELS[signal.model ?? ""] ?? signal.model ?? "Setup"}</span>
+                            <span className={`${styles.signalModel} uppercase`}>{INSIDER_MODEL_LABELS[signal.model ?? ""] ?? signal.model ?? "Setup"}</span>
                           </div>
                           <span className={styles.timeframe}>{signal.timeframe ?? "—"}</span>
                         </div>
                         <div className={styles.levelGrid}>
                           {signalLevels(signal).map(([label, value]) => (
-                            <span key={label}><small>{label}</small><strong>{value}</strong></span>
+                            <span key={label}><small className="uppercase">{label}</small><strong>{value}</strong></span>
                           ))}
                         </div>
                       </li>
@@ -497,7 +497,7 @@ export default function DashboardConsole({
       </section>
 
       <section className={styles.section}>
-        <span className={styles.sectionLabel}>Analytics</span>
+        <span className={`${styles.sectionLabel} uppercase`}>Analytics</span>
         <div className={styles.analyticsGrid}>
           <article className={`${styles.module} ${styles.primaryModule}`}>
             <div className={styles.moduleHeader}>
@@ -526,7 +526,7 @@ export default function DashboardConsole({
       </section>
 
       <section className={styles.section}>
-        <span className={styles.sectionLabel}>Top Entities</span>
+        <span className={`${styles.sectionLabel} uppercase`}>Top Entities</span>
         <div className={styles.entityGrid}>
           <article className={styles.module}>
             <div className={styles.moduleHeader}>
@@ -600,7 +600,7 @@ export default function DashboardConsole({
       </section>
 
       <section className={styles.section}>
-        <span className={styles.sectionLabel}>Quick Access</span>
+        <span className={`${styles.sectionLabel} uppercase`}>Quick Access</span>
         <div className={styles.linksGrid}>
           {quickLinks.map(({ title, href, description, Icon }) => (
             <Link key={href} href={href} className={styles.linkCard}>
@@ -611,7 +611,7 @@ export default function DashboardConsole({
                 <h3>{title}</h3>
               </div>
               <p className={styles.linkCopy}>{description}</p>
-              <span className={styles.linkCta}>Open {title}</span>
+              <span className={`${styles.linkCta} uppercase`}>Open {title}</span>
             </Link>
           ))}
         </div>

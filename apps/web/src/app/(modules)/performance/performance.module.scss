@@ -5,7 +5,6 @@
   flex-direction: column;
   gap: var.$largeMargin;
   width: 100%;
-  min-height: 100%;
   min-width: 0;
 }
 
@@ -21,7 +20,6 @@
   color: var(--accent-strong);
   font-size: 0.74rem;
   letter-spacing: 0.16rem;
-  text-transform: uppercase;
 }
 
 .heroCopy {
@@ -33,13 +31,13 @@
 .metaRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
 }
 
 .metaPill {
   display: inline-flex;
   align-items: center;
-  padding: 0.7rem 1rem;
+  padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
   border-radius: var.$infiniteRadius;
   border: 1px solid var(--panel-border);
   background: rgba(255, 255, 255, 0.035);
@@ -49,7 +47,7 @@
 .controlsSection {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
   min-width: 0;
 }
 
@@ -57,19 +55,16 @@
   color: var(--text-muted);
   font-size: 0.76rem;
   letter-spacing: 0.16rem;
-  text-transform: uppercase;
 }
 
 .statePanel {
   display: flex;
   flex-direction: column;
-  gap: var.$largeMargin;
-  padding: var.$largeMargin;
-  border-radius: calc(var.$largeRadius + 0.1rem);
+  gap: var.$mediumMargin;
+  padding: var.$mediumMargin;
+  border-radius: var.$largeRadius;
   border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: var(--surface-1);
   box-shadow: var(--shadow-soft);
 }
 
@@ -79,7 +74,7 @@
 }
 
 .error {
-  padding: 0.9rem 1rem;
+  padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin) var.$mediumMargin;
   border-radius: 1rem;
   border: 1px solid rgba(255, 122, 162, 0.22);
   background: rgba(255, 122, 162, 0.08);
@@ -96,16 +91,16 @@
 .groupSection {
   display: flex;
   flex-direction: column;
-  gap: var.$largeMargin;
+  gap: var.$mediumMargin;
   min-width: 0;
-  padding-top: var.$largeMargin;
+  padding-top: var.$mediumMargin;
   border-top: 1px solid var(--panel-border);
 }
 
 .groupHeader {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: calc(var.$smallMargin + var.$microMargin);
 }
 
 .groupTitle {

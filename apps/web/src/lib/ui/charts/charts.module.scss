@@ -10,7 +10,18 @@
     }
   }
 
-.chartCanvas { min-height: 250px; width: 100%; }
+.chartCanvas { min-height: 240px; width: 100%; }
+
+.chartWrapper :global(.recharts-cartesian-axis-line),
+.chartWrapper :global(.recharts-cartesian-axis-tick-line) {
+  stroke: var(--chart-grid);
+}
+
+.chartWrapper :global(.recharts-default-tooltip) {
+  background: var(--chart-tooltip) !important;
+  border-color: var(--panel-border-strong) !important;
+  color: var(--text-primary) !important;
+}
 
 .clickableBar {
   cursor: pointer;
@@ -23,7 +34,7 @@
   
 .hasBg{
   box-shadow: var.$defaultShadow;
-  background: radial-gradient(200% 100% at 50% 0%, #0f1016 20%, #171a29 40%, #262751 60%, #252364 80%, #110f2c 100%);
+  background: var(--surface-1);
   }
 .chartFilterBar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .65rem; width: 100%; margin-bottom: 1rem; padding: .65rem; border: 1px solid var(--panel-border); border-radius: .65rem; background: var(--surface-1); }
 .chartFilter { display: inline-flex; align-items: center; gap: .5rem; color: var(--text-muted); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }

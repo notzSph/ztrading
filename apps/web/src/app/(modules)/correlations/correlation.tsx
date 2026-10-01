@@ -140,12 +140,11 @@ export default function Correlation() {
   return (
     <main className={styles.page}>
       <header className={styles.hero}>
-        <span className={styles.eyebrow}>Correlations</span>
+        <span className={`${styles.eyebrow} uppercase`}>Correlations</span>
         <div>
           <h1>TA Correlation Matrix</h1>
           <p className={styles.heroCopy}>
-            Configure a symbol set, run the existing TA correlation request, and review the resulting matrix
-            in the same shell and visual language as the rest of the application.
+            Configure a symbol set and statistical method, then review cross-market relationships in a focused matrix.
           </p>
         </div>
         <div className={styles.metaRow}>
@@ -163,7 +162,7 @@ export default function Correlation() {
 
       <section className={styles.configSection}>
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionLabel}>Configuration</span>
+          <span className={`${styles.sectionLabel} uppercase`}>Configuration</span>
           <h2>Configuration</h2>
           <p className={styles.sectionCopy}>
             Choose the symbol universe and statistical settings, then run the existing correlation workflow.
@@ -173,7 +172,7 @@ export default function Correlation() {
         <div className={styles.configPanel}>
           <div className={styles.controlsGrid}>
             <label className={styles.field} htmlFor="correlation-symbols">
-              <span className={styles.fieldLabel}>Symbols</span>
+              <span className={`${styles.fieldLabel} uppercase`}>Symbols</span>
               <select
                 id="correlation-symbols"
                 multiple
@@ -193,7 +192,7 @@ export default function Correlation() {
             </label>
 
             <label className={styles.field} htmlFor="correlation-timeframe">
-              <span className={styles.fieldLabel}>Timeframe</span>
+              <span className={`${styles.fieldLabel} uppercase`}>Timeframe</span>
               <select
                 id="correlation-timeframe"
                 value={timeframe}
@@ -209,7 +208,7 @@ export default function Correlation() {
             </label>
 
             <label className={styles.field} htmlFor="correlation-series">
-              <span className={styles.fieldLabel}>Series</span>
+              <span className={`${styles.fieldLabel} uppercase`}>Series</span>
               <select
                 id="correlation-series"
                 value={series}
@@ -225,7 +224,7 @@ export default function Correlation() {
             </label>
 
             <label className={styles.field} htmlFor="correlation-method">
-              <span className={styles.fieldLabel}>Method</span>
+              <span className={`${styles.fieldLabel} uppercase`}>Method</span>
               <select
                 id="correlation-method"
                 value={method}
@@ -241,7 +240,7 @@ export default function Correlation() {
             </label>
 
             <label className={styles.field} htmlFor="correlation-lookback">
-              <span className={styles.fieldLabel}>Lookback Bars</span>
+              <span className={`${styles.fieldLabel} uppercase`}>Lookback Bars</span>
               <input
                 id="correlation-lookback"
                 type="number"
@@ -256,7 +255,7 @@ export default function Correlation() {
 
           <div className={styles.actionRow}>
             <div className={styles.actionText}>
-              <span className={styles.sectionLabel}>Run</span>
+              <span className={`${styles.sectionLabel} uppercase`}>Run</span>
               <p className={styles.actionMeta}>
                 At least two symbols are required to compute a matrix.
               </p>
@@ -282,11 +281,10 @@ export default function Correlation() {
 
       <section className={styles.resultsSection}>
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionLabel}>Results</span>
+          <span className={`${styles.sectionLabel} uppercase`}>Results</span>
           <h2>Results</h2>
           <p className={styles.sectionCopy}>
-            Correlation values are displayed using the existing response data, with darker heat styling that
-            matches the current application theme.
+            Compare pair relationships while preserving the selected timeframe, series, method, and sample window.
           </p>
         </div>
 
@@ -310,9 +308,9 @@ export default function Correlation() {
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th className={styles.tableIndexCell}></th>
+                    <th className={`${styles.tableIndexCell} uppercase`}></th>
                     {data.pairs.map((pair) => (
-                      <th key={pair} className={styles.tableHeadCell}>
+                      <th key={pair} className={`${styles.tableHeadCell} uppercase`}>
                         {pair}
                       </th>
                     ))}
@@ -321,7 +319,7 @@ export default function Correlation() {
                 <tbody>
                   {data.pairs.map((rowPair, i) => (
                     <tr key={rowPair}>
-                      <th className={styles.tableIndexCell}>{rowPair}</th>
+                      <th className={`${styles.tableIndexCell} uppercase`}>{rowPair}</th>
                       {data.pairs.map((colPair, j) => {
                         const value = data.matrix[i][j];
                         return (

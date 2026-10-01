@@ -150,17 +150,17 @@ export default function Seasonality() {
     "NG",
   ];
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} f-column`}>
       <header className={styles.hero}>
-        <span>Higher timeframe analysis</span>
+        <span className="uppercase">Higher timeframe analysis</span>
         <h1>Seasonal tendencies</h1>
         <p>
           White is <b>Current Year</b>. Every other line is an average
           normalized historical return path.
         </p>
       </header>
-      <section className={styles.controls}>
-        <div className={styles.mode}>
+      <section className={`${styles.controls} f-row j-center a-center f-wrap`}>
+        <div className={`${styles.mode} f-row`}>
           <button
             className={!comparison ? styles.active : ""}
             onClick={() => setMode("single")}
@@ -175,12 +175,12 @@ export default function Seasonality() {
           </button>
         </div>
         <details className={styles.filters}>
-          <summary>Filters</summary>
-          <div className={styles.filterBody}>
+          <summary className="uppercase">Filters</summary>
+          <div className={`${styles.filterBody} f-column a-center`}>
         {comparison ? (
-          <div className={styles.checkGrid}>
+          <div className={`${styles.checkGrid} f-row j-center f-wrap`}>
             {assets.map((asset) => (
-              <label key={asset}>
+              <label key={asset} className="uppercase f-row a-center">
                 <input
                   type="checkbox"
                   checked={symbols.includes(asset)}
@@ -197,7 +197,7 @@ export default function Seasonality() {
             ))}
           </div>
         ) : (
-          <label>
+          <label className="uppercase f-row a-center">
             Asset
             <select
               value={symbols[0]}
@@ -209,9 +209,9 @@ export default function Seasonality() {
             </select>
           </label>
         )}
-        <div className={styles.checkGrid}>
+        <div className={`${styles.checkGrid} f-row j-center f-wrap`}>
           {WINDOWS.map((key) => (
-            <label key={key}>
+            <label key={key} className="uppercase f-row a-center">
               <input
                 type="checkbox"
                 checked={selected.includes(key)}
@@ -220,7 +220,7 @@ export default function Seasonality() {
               {key === "all" ? "All" : `${key}Y`}
             </label>
           ))}
-          <label>
+          <label className="uppercase f-row a-center">
             <input
               type="checkbox"
               checked={showActual}
@@ -240,7 +240,7 @@ export default function Seasonality() {
         <>
           <section className={styles.stats}>
             {stats.map((item) => (
-              <div key={`${item.symbol}-${item.key}`}>
+              <div key={`${item.symbol}-${item.key}`} className="f-column">
                 <b>
                   <TickerLabel ticker={item.symbol} /> · {item.key === "all" ? "All" : `${item.key}Y`}
                 </b>
@@ -274,7 +274,7 @@ export default function Seasonality() {
             </div>
             {heatRows.map((row) => (
               <div className={styles.heatRow} key={`${row.symbol}-${row.key}`}>
-                <b>
+                <b className="a-center">
                   <TickerLabel ticker={row.symbol} /> {row.key === "all" ? "All" : `${row.key}Y`}
                 </b>
                 {Array.from({ length: 12 }, (_, i) => {
@@ -311,7 +311,7 @@ export default function Seasonality() {
                   data={rows}
                   margin={{ top: 12, right: 24, left: 6, bottom: 8 }}
                 >
-                  <CartesianGrid strokeDasharray="3 5" stroke="#2a2f3a" />
+                  <CartesianGrid strokeDasharray="3 5" stroke="var(--chart-grid)" />
                   <XAxis
                     dataKey="slot"
                     ticks={[
@@ -334,8 +334,16 @@ export default function Seasonality() {
                       ][Math.floor(slot / 21)] ?? ""
                     }
                   />
-                  <YAxis tickFormatter={(v) => `${v}%`} />
+                  <YAxis width={64} tick={{ fill: "var(--text-secondary)" }} tickFormatter={(v) => `${v}%`} />
                   <Tooltip
+                    contentStyle={{
+                      background: "var(--chart-tooltip)",
+                      border: "1px solid var(--panel-border-strong)",
+                      borderRadius: 8,
+                      color: "var(--text-primary)",
+                    }}
+                    labelStyle={{ color: "var(--text-primary)" }}
+                    itemStyle={{ color: "var(--text-primary)" }}
                     formatter={(v: number) => `${v.toFixed(2)}%`}
                     labelFormatter={(slot) => `Trading day ${slot}`}
                   />

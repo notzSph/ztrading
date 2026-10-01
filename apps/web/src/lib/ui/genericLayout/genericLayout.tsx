@@ -17,7 +17,7 @@ export default function GenericLayout({
       <div className={styles.sidebar}>
         <Sidebar />
       </div>
-      <div className={styles.content}>
+      <div className={`${styles.content} f-column`}>
         <MobileTopbar />
         <div className={styles.topbar}>
           <TradingHoursHeader />
@@ -28,7 +28,7 @@ export default function GenericLayout({
       </div>
       <nav className={styles.mobileNav} aria-label="Mobile navigation">
         {SIDEBAR_ITEMS.filter((item) => ["/dashboard", "/tradelog", "/daily", "/datafeed", "/models"].includes(item.href)).map(({ href, label, Icon }) => (
-          <Link key={href} href={href} className={styles.mobileNavLink}>
+          <Link key={href} href={href} className={`${styles.mobileNavLink} f-column a-center`}>
             <Icon size={17} />
             <span>{label}</span>
           </Link>

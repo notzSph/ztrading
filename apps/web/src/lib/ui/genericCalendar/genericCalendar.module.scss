@@ -227,13 +227,14 @@
 .modal {
   display: flex;
   flex-direction: column;
-  width: min(1100px, 95vw);
-  height: min(760px, 90vh);
-  padding: var.$largeMargin;
+  width: min(1100px, calc(100vw - 2rem));
+  height: auto;
+  max-height: min(760px, calc(100dvh - 2rem));
+  padding: 1rem;
   border-radius: calc(var.$largeRadius + 0.1rem);
   border: 1px solid var(--panel-border);
-  background: rgba(10, 16, 27, 0.96);
-  box-shadow: none;
+  background: var(--background-elevated);
+  box-shadow: var(--shadow-panel);
 }
 
 .modalHeader {
@@ -251,10 +252,16 @@
 .modalBody {
   flex: 1;
   min-height: 0;
+  overflow: auto;
 }
 
 .closeButton,
 .backButton {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.75rem;
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  border-color: var(--panel-border);
   box-shadow: none;
 }
 
@@ -354,11 +361,11 @@
   justify-content: flex-start;
   width: auto !important;
   max-width: none !important;
-  min-height: 6.5rem;
+  min-height: 5.5rem;
   padding: 0.55rem !important;
   border-radius: 0.85rem !important;
-  border: 1px solid rgba(255, 255, 255, 0.06) !important;
-  background: rgba(255, 255, 255, 0.015) !important;
+  border: 1px solid var(--panel-border) !important;
+  background: var(--surface-1) !important;
   font-size: 0.8rem;
   color: var(--text-primary) !important;
   box-shadow: none !important;
@@ -367,7 +374,7 @@
 }
 
 .calendar :global(.react-calendar__tile:hover) {
-  background: rgba(255, 255, 255, 0.04) !important;
+  background: var(--interactive-hover) !important;
   color: var(--text-primary) !important;
   box-shadow: none !important;
   transform: none !important;
@@ -383,13 +390,13 @@
 }
 
 .calendar :global(.react-calendar__tile--now) {
-  background: rgba(255, 255, 255, 0.035) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  background: var(--interactive-hover) !important;
+  border-color: var(--panel-border-strong) !important;
 }
 
 .calendar :global(.react-calendar__tile--active) {
-  background: rgba(255, 255, 255, 0.055) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  background: var(--interactive-active) !important;
+  border-color: var(--accent) !important;
 }
 
 .calendar :global(.react-calendar__month-view__days__day--neighboringMonth) {
@@ -410,6 +417,20 @@
 }
 
 @media only screen and (max-width: 900px) {
+  .calendarFrame {
+    overflow-x: auto;
+  }
+
+  .calendar {
+    min-width: 44rem;
+    padding: 0.75rem;
+  }
+
+  .modal {
+    width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+
   .summaryGrid,
   .workspaceGrid,
   .analyticsGrid {

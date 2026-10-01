@@ -13,10 +13,11 @@ export default function SidebarTile({
     <li className={styles.item}>
       <Link
         href={href}
-        className={`${styles.link} ${active ? styles.active : ""}`}
+        className={`${styles.link} a-center w-100 ${active ? styles.active : ""}`}
+        aria-current={active ? "page" : undefined}
         onClick={onClick}
       >
-        <span className={styles.iconWrap}>
+        <span className={`${styles.iconWrap} flex-center-all`}>
           <Icon size={16} className={styles.icon} />
         </span>
         <span className={styles.label}>{label}</span>

@@ -158,7 +158,7 @@ export default function TradeTile({
         {expanded ? (
           <div className={styles.detailPanel}>
             <div className={styles.detailHeader}>
-              <span className={styles.detailLabel}>Instrument</span>
+              <span className={`${styles.detailLabel} uppercase`}>Instrument</span>
               <span className={`${styles.detailValue} ${styles.detailTitle}`}>
                 {renderInstrumentValue()}
               </span>
@@ -167,7 +167,7 @@ export default function TradeTile({
             <div className={styles.detailRows}>
               <div className={styles.detailRow}>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Market</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Market</span>
                   <span className={styles.detailValue}>
                     {resolvedMarketHref ? (
                       <Link
@@ -182,11 +182,11 @@ export default function TradeTile({
                   </span>
                 </div>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Asset</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Asset</span>
                   <span className={styles.detailValue}>{assetLabel}</span>
                 </div>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Account</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Account</span>
                   <span className={styles.detailValue}>
                     <Link href={resolvedAccountHref} className={styles.instrumentLink}>
                       {trade.account}
@@ -194,57 +194,57 @@ export default function TradeTile({
                   </span>
                 </div>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Type</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Type</span>
                   <span className={`${styles.detailValue} ${typeClass}`}>{direction}</span>
                 </div>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Qty</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Qty</span>
                   <span className={styles.detailValue}>{fmt(trade.qty)}</span>
                 </div>
               </div>
 
               <div className={styles.detailRow}>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Entry Time</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Entry Time</span>
                   <span className={styles.detailValue}>{entryDateLabel}</span>
                 </div>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Exit Time</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Exit Time</span>
                   <span className={styles.detailValue}>{exitDateLabel}</span>
                 </div>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Duration</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Duration</span>
                   <span className={styles.detailValue}>{durationLabel}</span>
                 </div>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Entry Price</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Entry Price</span>
                   <span className={styles.detailValue}>{fmt(trade.entryPrice)}</span>
                 </div>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Exit Price</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Exit Price</span>
                   <span className={styles.detailValue}>{fmt(trade.exitPrice)}</span>
                 </div>
               </div>
 
               <div className={styles.detailRow}>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Gross Pnl</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Gross Pnl</span>
                   <span className={styles.detailValue}>{fmt(trade.grossPnl)}</span>
                 </div>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Fees</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Fees</span>
                   <span className={styles.detailValue}>{fmt(feeTotal)}</span>
                 </div>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Net Pnl</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Net Pnl</span>
                   <span className={`${styles.detailValue} ${pnlClass}`}>{fmt(trade.netPnl)}</span>
                 </div>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Net / Unit</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Net / Unit</span>
                   <span className={styles.detailValue}>{netPerUnit}</span>
                 </div>
                 <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Aggregate Pnl</span>
+                  <span className={`${styles.detailLabel} uppercase`}>Aggregate Pnl</span>
                   <span className={styles.detailValue}>{fmt(trade.cumulativePnl)}</span>
                 </div>
               </div>

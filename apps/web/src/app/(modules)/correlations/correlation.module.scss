@@ -20,7 +20,6 @@
   color: var(--accent-strong);
   font-size: 0.74rem;
   letter-spacing: 0.16rem;
-  text-transform: uppercase;
 }
 
 .heroCopy {
@@ -32,13 +31,13 @@
 .metaRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
 }
 
 .metaPill {
   display: inline-flex;
   align-items: center;
-  padding: 0.7rem 1rem;
+  padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
   border-radius: var.$infiniteRadius;
   border: 1px solid var(--panel-border);
   background: rgba(255, 255, 255, 0.035);
@@ -46,7 +45,7 @@
 }
 
 .callout {
-  padding: 0.95rem 1rem;
+  padding: var.$mediumMargin var.$mediumMargin;
   border-radius: 1rem;
   border: 1px solid var(--panel-border);
   background: rgba(255, 255, 255, 0.03);
@@ -77,14 +76,13 @@
 .sectionHeader {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var.$smallMargin;
 }
 
 .sectionLabel {
   color: var(--text-muted);
   font-size: 0.76rem;
   letter-spacing: 0.16rem;
-  text-transform: uppercase;
 }
 
 .sectionCopy {
@@ -95,14 +93,12 @@
 .configPanel {
   display: flex;
   flex-direction: column;
-  gap: var.$largeMargin;
+  gap: var.$mediumMargin;
   min-width: 0;
-  padding: var.$largeMargin;
-  border-radius: calc(var.$largeRadius + 0.1rem);
+  padding: var.$mediumMargin;
+  border-radius: var.$largeRadius;
   border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: var(--surface-1);
   box-shadow: var(--shadow-soft);
 }
 
@@ -117,7 +113,7 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: var.$smallMargin;
   min-width: 0;
 }
 
@@ -125,7 +121,6 @@
   color: var(--text-muted);
   font-size: 0.72rem;
   letter-spacing: 0.12rem;
-  text-transform: uppercase;
 }
 
 .fieldInput,
@@ -137,8 +132,8 @@
 
 .multiSelect {
   min-height: 14rem;
-  padding-top: 0.7rem;
-  padding-bottom: 0.7rem;
+  padding-top: calc(var.$smallMargin + var.$tinyMargin);
+  padding-bottom: calc(var.$smallMargin + var.$tinyMargin);
   border-radius: 1rem;
 }
 
@@ -161,7 +156,7 @@
 .actionText {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: calc(var.$tinyMargin + var.$microMargin);
 }
 
 .actionMeta {
@@ -170,7 +165,7 @@
 
 .buttonRow {
   display: flex;
-  gap: 0.75rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
   flex-wrap: wrap;
 }
 
@@ -184,14 +179,14 @@
 .resultsMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
   min-width: 0;
 }
 
 .resultsMetaItem {
   display: inline-flex;
   align-items: center;
-  padding: 0.7rem 1rem;
+  padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
   border-radius: var.$infiniteRadius;
   border: 1px solid var(--panel-border);
   background: rgba(255, 255, 255, 0.035);
@@ -201,12 +196,10 @@
 .tableWrap {
   overflow-x: auto;
   min-width: 0;
-  padding: var.$mediumMargin;
+  padding: calc(var.$smallMargin + var.$tinyMargin);
   border-radius: var.$largeRadius;
   border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: var(--surface-1);
   box-shadow: var(--shadow-soft);
 }
 
@@ -218,12 +211,11 @@
 
 .tableHeadCell,
 .tableIndexCell {
-  padding: 0.9rem 0.85rem;
+  padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin) calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
   color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.12rem;
-  text-transform: uppercase;
   text-align: right;
 }
 
@@ -232,7 +224,7 @@
 }
 
 .matrixCell {
-  padding: 0.85rem 1rem;
+  padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin) var.$mediumMargin;
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -244,6 +236,23 @@
 .emptyState {
   color: var(--text-secondary);
   line-height: 1.6;
+}
+
+.loadingState::before {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-right: calc(var.$smallMargin + var.$microMargin);
+  border: 2px solid var(--panel-border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  content: "";
+  vertical-align: -0.1rem;
+  animation: correlation-spin 0.8s linear infinite;
+}
+
+@keyframes correlation-spin {
+  to { transform: rotate(360deg); }
 }
 
 @media only screen and (max-width: 1400px) {

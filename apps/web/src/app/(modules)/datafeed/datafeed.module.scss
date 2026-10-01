@@ -12,12 +12,10 @@
   display: flex;
   flex-direction: column;
   gap: var.$largeMargin;
-  padding: calc(var.$largeMargin + 0.25rem);
+  padding: var.$mediumMargin;
   border: 1px solid var(--panel-border);
   border-radius: var.$smallRadius;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: var(--surface-1);
   box-shadow: var(--shadow-soft);
 }
 
@@ -38,11 +36,11 @@
 }
 
 .moduleHeader {
-  gap: 0.45rem;
+  gap: var.$smallMargin;
 }
 
 .fieldGroup {
-  gap: 0.35rem;
+  gap: calc(var.$tinyMargin + var.$microMargin);
   min-width: 0;
 }
 
@@ -57,7 +55,6 @@
   color: var(--accent-strong);
   font-size: 0.74rem;
   letter-spacing: 0.16rem;
-  text-transform: uppercase;
 }
 
 .title,
@@ -87,7 +84,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
 }
 
 .secondaryButton,
@@ -135,12 +132,12 @@
 }
 
 .statusStack {
-  gap: 0.5rem;
+  gap: var.$smallMargin;
 }
 
 .success,
 .error {
-  padding: 0.9rem 1rem;
+  padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin) var.$mediumMargin;
   border-radius: var.$smallRadius;
   line-height: 1.5;
 }

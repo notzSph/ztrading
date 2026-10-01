@@ -7,6 +7,7 @@ import GenericOhlcChart, {
   TradesData,
 } from "@/lib/ui/charts/ohlcChart";
 import TradeTile from "@/lib/ui/tradeTile/tradeTile";
+import styles from "./tradelog.module.scss";
 import {
   buildAccountHref,
   buildInstrumentHref,
@@ -117,10 +118,10 @@ export default function TradelogClient() {
   const [contextReady, setContextReady] = useState(false);
 
   const uploadWrapperClass = `w-100 h-100 f-column`;
-  const tradesWrapperClass = `w-100 px-4`;
-  const chartWrapperClass = `w-100 h-100 f-column`;
+  const tradesWrapperClass = `${styles.tablePage} w-100 px-4`;
+  const chartWrapperClass = `${styles.chartView} w-100 h-100 f-column`;
 
-  const wrapperClass = `w-100 h-100 f-row a-center py-5`;
+  const wrapperClass = `${styles.tableHeader} uppercase w-100 h-100 f-row a-center py-5`;
   const infoWrapper = `w-30`;
   const statsWrapper = `w-60 f-row j-start a-center j-between pr-5`;
   const statsClass = `w-20 px-3 j-start`;
@@ -525,6 +526,7 @@ export default function TradelogClient() {
     return (
       <div className={chartWrapperClass}>
         <button
+          className={styles.backButton}
           onClick={() => {
             setSelected(null);
             setMode("list");

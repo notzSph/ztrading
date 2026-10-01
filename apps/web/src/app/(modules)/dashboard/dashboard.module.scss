@@ -20,7 +20,6 @@
   color: var(--accent-strong);
   font-size: 0.74rem;
   letter-spacing: 0.16rem;
-  text-transform: uppercase;
 }
 
 .heroCopy {
@@ -32,13 +31,13 @@
 .metaRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
 }
 
 .metaPill {
   display: inline-flex;
   align-items: center;
-  padding: 0.7rem 1rem;
+  padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
   border-radius: var.$infiniteRadius;
   border: 1px solid var(--panel-border);
   background: rgba(255, 255, 255, 0.035);
@@ -56,7 +55,6 @@
   color: var(--text-muted);
   font-size: 0.76rem;
   letter-spacing: 0.16rem;
-  text-transform: uppercase;
 }
 
 .kpiGrid {
@@ -69,18 +67,16 @@
 .module,
 .linkCard,
 .statePanel {
-  border-radius: calc(var.$largeRadius + 0.1rem);
+  border-radius: var.$largeRadius;
   border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: var(--surface-1);
   box-shadow: var(--shadow-soft);
 }
 
 .kpiCard {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var.$smallMargin;
   min-width: 0;
   padding: var.$largeMargin;
 }
@@ -118,7 +114,7 @@
   > div:first-child {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: var.$tinyMargin;
 
     strong {
       font-size: 1.05rem;
@@ -132,16 +128,15 @@
   color: var(--text-secondary);
   font-size: 0.74rem;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .insiderStats {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
+  gap: calc(var.$smallMargin + var.$microMargin);
 
   span {
-    padding: 0.5rem 0.7rem;
+    padding: var.$smallMargin calc(var.$smallMargin + var.$tinyMargin);
     border-radius: var.$infiniteRadius;
     background: var(--table-row);
     color: var(--text-secondary);
@@ -152,15 +147,15 @@
 .signalGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 0.8rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
   list-style: none;
 }
 
 .signalCard {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1rem;
+  gap: var.$mediumMargin;
+  padding: var.$mediumMargin;
   border: 1px solid rgba(141, 124, 255, 0.18);
   border-radius: 1rem;
   background: linear-gradient(135deg, rgba(141, 124, 255, 0.10), rgba(255, 255, 255, 0.025));
@@ -169,12 +164,12 @@
 .signalHeader {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var.$mediumMargin;
 
   > div {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: var.$tinyMargin;
   }
 }
 
@@ -183,7 +178,7 @@
 }
 
 .timeframe {
-  padding: 0.3rem 0.5rem;
+  padding: var.$tinyMargin var.$smallMargin;
   height: fit-content;
   border: 1px solid var(--panel-border);
   border-radius: 0.5rem;
@@ -195,12 +190,12 @@
 .levelGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
+  gap: calc(var.$smallMargin + var.$microMargin);
 
   span {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var.$tinyMargin;
   }
 
   strong {
@@ -220,15 +215,27 @@
 .module {
   display: flex;
   flex-direction: column;
-  gap: var.$largeMargin;
+  gap: var.$mediumMargin;
   min-width: 0;
-  padding: var.$largeMargin;
+  padding: var.$mediumMargin;
 }
 
 .moduleHeader {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: calc(var.$tinyMargin + var.$microMargin);
+}
+
+.compactEmptyModule {
+  display: grid;
+  grid-template-columns: minmax(12rem, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: var.$mediumMargin;
+  padding-block: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
+}
+
+.compactEmptyModule .emptyState {
+  margin: 0;
 }
 
 .moduleCopy {
@@ -250,15 +257,15 @@
 .entityList {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
   list-style: none;
 }
 
 .entityRow {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.85rem 1rem;
+  gap: var.$tinyMargin;
+  padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin) var.$mediumMargin;
   border-radius: 1rem;
   background: var(--table-row);
   border: 1px solid rgba(255, 255, 255, 0.04);
@@ -327,7 +334,6 @@
   color: var(--accent-strong);
   font-size: 0.8rem;
   letter-spacing: 0.05rem;
-  text-transform: uppercase;
 }
 
 .statePanel {
@@ -338,7 +344,7 @@
 }
 
 .error {
-  padding: 0.9rem 1rem;
+  padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin) var.$mediumMargin;
   border-radius: 1rem;
   border: 1px solid rgba(255, 122, 162, 0.22);
   background: rgba(255, 122, 162, 0.08);
@@ -366,6 +372,10 @@
 }
 
 @media only screen and (max-width: 640px) {
+  .compactEmptyModule {
+    grid-template-columns: 1fr;
+  }
+
   .insiderSummary {
     align-items: flex-start;
     flex-direction: column;

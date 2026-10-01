@@ -114,9 +114,9 @@ export default function COTClient() {
   if (error) return <div className={styles.page}><h1>COT</h1><p>{error}</p></div>;
 
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} f-column w-100`}>
       <header className={styles.hero}>
-        <span className={styles.eyebrow}>Commitments of Traders</span>
+        <span className={`${styles.eyebrow} uppercase`}>Commitments of Traders</span>
         <h1>Commercial positioning</h1>
         <p>
           CFTC Legacy Futures-Only data. Net position is commercial longs less commercial shorts;
@@ -125,14 +125,14 @@ export default function COTClient() {
         <span className={styles.updated}>
           Last database refresh: {overview?.updated_at ? new Date(overview.updated_at).toLocaleString() : "awaiting first sync"}
         </span>
-        <div className={styles.globalFilters}>
-          <label className={styles.historyFilter}>
+        <div className={`${styles.globalFilters} f-row j-center f-wrap`}>
+          <label className={`${styles.historyFilter} uppercase a-center`}>
             <span>All periods</span>
             <select value={historyWindow} onChange={(event) => { setHistoryWindow(event.target.value as HistoryWindow); setChartWindows({}); }}>
               {HISTORY_WINDOWS.map((window) => <option key={window.value} value={window.value}>{window.label}</option>)}
             </select>
           </label>
-          <label className={styles.historyFilter}>
+          <label className={`${styles.historyFilter} uppercase a-center`}>
             <span>All charts</span>
             <select value={globalGroup} onChange={(event) => { setGlobalGroup(event.target.value); setChartGroups({}); }}>
               {POSITION_GROUPS.map((group) => <option key={group.value} value={group.value}>{group.label}</option>)}
@@ -156,7 +156,7 @@ export default function COTClient() {
             }));
             return (
               <article key={market.symbol} className={styles.card}>
-                <div className={styles.cardHeader}>
+                <div className={`${styles.cardHeader} f-row j-between`}>
                   <div>
                     <h2><TickerLabel ticker={market.symbol} label={market.symbol} iconSize={22} /></h2>
                     <p>{market.market_name}</p>
@@ -164,13 +164,13 @@ export default function COTClient() {
                   <span className={styles.date}>{market.report_date}</span>
                 </div>
                 <div className={styles.metrics}>
-                  <div><span>Commercial net</span><strong>{signed(market.commercial_net)}</strong></div>
-                  <div><span>Weekly change</span><strong>{signed(market.commercial_net_change)}</strong></div>
-                  <div><span>Commercial long</span><strong>{number(market.commercial_long)}</strong></div>
-                  <div><span>Commercial short</span><strong>{number(market.commercial_short)}</strong></div>
-                  <div><span>Net / open interest</span><strong>{market.commercial_net_pct_open_interest ?? "—"}%</strong></div>
-                  <div><span>5Y percentile</span><strong>{market.five_year_percentile}%</strong></div>
-                  <div><span>3Y COT index</span><strong>{market.three_year_cot_index}</strong></div>
+                  <div className="f-column"><span className="uppercase">Commercial net</span><strong>{signed(market.commercial_net)}</strong></div>
+                  <div className="f-column"><span className="uppercase">Weekly change</span><strong>{signed(market.commercial_net_change)}</strong></div>
+                  <div className="f-column"><span className="uppercase">Commercial long</span><strong>{number(market.commercial_long)}</strong></div>
+                  <div className="f-column"><span className="uppercase">Commercial short</span><strong>{number(market.commercial_short)}</strong></div>
+                  <div className="f-column"><span className="uppercase">Net / open interest</span><strong>{market.commercial_net_pct_open_interest ?? "—"}%</strong></div>
+                  <div className="f-column"><span className="uppercase">5Y percentile</span><strong>{market.five_year_percentile}%</strong></div>
+                  <div className="f-column"><span className="uppercase">3Y COT index</span><strong>{market.three_year_cot_index}</strong></div>
                 </div>
                 <div className={styles.chart}>
                   <GenericLineChart

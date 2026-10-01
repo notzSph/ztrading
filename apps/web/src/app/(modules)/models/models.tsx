@@ -60,7 +60,7 @@ export default function ModelsClient() {
   return (
     <main className={styles.page}>
       <header className={styles.hero}>
-        <span className={styles.eyebrow}>Research Workspace</span>
+        <span className={`${styles.eyebrow} uppercase`}>Research Workspace</span>
         <h1>Models</h1>
         <p>Focused analysis tools for validating market behaviour before it turns into a trading decision.</p>
       </header>
@@ -70,7 +70,7 @@ export default function ModelsClient() {
           <Link key={href} href={href} className={styles.card}>
             <div className={styles.cardHeader}>
               <span className={styles.iconWrap}><Icon size={20} /></span>
-              <span className={styles.label}>{label}</span>
+              <span className={`${styles.label} uppercase`}>{label}</span>
             </div>
             <div className={styles.cardContent}>
               <h2>{title}</h2>

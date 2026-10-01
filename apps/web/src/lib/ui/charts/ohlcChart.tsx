@@ -113,17 +113,27 @@ export default function GenericOhlcChart({
       rect.width || container.clientWidth || container.offsetWidth || 800;
     const height = rect.height || container.clientHeight || 400;
 
+    const readThemeColors = () => {
+      const rootStyles = getComputedStyle(document.documentElement);
+      return {
+        background: rootStyles.getPropertyValue("--surface-1").trim() || "#0d1724",
+        text: rootStyles.getPropertyValue("--text-secondary").trim() || "#9ba8bf",
+        grid: rootStyles.getPropertyValue("--chart-grid").trim() || "rgba(155, 168, 191, 0.18)",
+      };
+    };
+    const themeColors = readThemeColors();
+
     // ---- Chart init ----
     const chart = createChart(container, {
       layout: {
-        textColor: "#555",
-        background: { type: ColorType.Solid, color: "#eee0d5" },
+        textColor: themeColors.text,
+        background: { type: ColorType.Solid, color: themeColors.background },
       },
       width,
       height,
       grid: {
-        vertLines: { visible: false },
-        horzLines: { visible: false },
+        vertLines: { visible: true, color: themeColors.grid },
+        horzLines: { visible: true, color: themeColors.grid },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
@@ -228,10 +238,30 @@ export default function GenericOhlcChart({
       chart.applyOptions({ width, height });
     };
 
+    const applyTheme = () => {
+      const colors = readThemeColors();
+      chart.applyOptions({
+        layout: {
+          textColor: colors.text,
+          background: { type: ColorType.Solid, color: colors.background },
+        },
+        grid: {
+          vertLines: { visible: true, color: colors.grid },
+          horzLines: { visible: true, color: colors.grid },
+        },
+      });
+    };
+    const themeObserver = new MutationObserver(applyTheme);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
     window.addEventListener("resize", handleResize);
 
     return () => {
       window.removeEventListener("resize", handleResize);
+      themeObserver.disconnect();
       chart.remove();
     };
   }, [trades, symbol, timeframe]);

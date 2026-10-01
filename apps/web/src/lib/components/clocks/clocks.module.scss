@@ -1,34 +1,23 @@
 @use "@/lib/styles/variables.scss" as var;
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var.$largeMargin;
-  width: 100%;
+  gap: var.$mediumMargin;
   height: 100%;
-  padding: 1.1rem 1.4rem;
-  border-radius: calc(var.$largeRadius - 0.2rem);
+  padding: calc(var.$smallMargin + var.$microMargin) calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
+  border-radius: 0.75rem;
   border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 18%),
-    var(--topbar-surface);
-  backdrop-filter: blur(16px);
-  box-shadow: var(--shadow-soft);
+  background: var(--topbar-surface);
 }
 
 .labelBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  min-width: 11rem;
+  gap: var.$tinyMargin;
+  min-width: 8rem;
 }
 
 .eyebrow {
   color: var(--text-muted);
   font-size: 0.72rem;
   letter-spacing: 0.16rem;
-  text-transform: uppercase;
 }
 
 .heading {
@@ -39,39 +28,32 @@
 .clockGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.8rem;
+  gap: var.$smallMargin;
   width: 100%;
   list-style: none;
 }
 
 .clockCard {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  gap: var.$smallMargin;
   min-width: 0;
-  padding: 0.85rem 1rem;
-  border-radius: 1rem;
+  padding: var.$smallMargin calc(var.$smallMargin + var.$microMargin);
+  border-radius: 0.6rem;
   border: 1px solid rgba(255, 255, 255, 0.05);
   background: rgba(255, 255, 255, 0.025);
 }
 
 .clockIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  min-width: 2.1rem;
-  border-radius: 0.85rem;
+  width: 1.7rem;
+  height: 1.7rem;
+  min-width: 1.7rem;
+  border-radius: 0.5rem;
   color: var(--accent-strong);
   background: var(--accent-soft);
 }
 
 .clockInfo {
-  display: flex;
-  flex-direction: column;
   min-width: 0;
-  gap: 0.15rem;
+  gap: var.$microMargin;
 }
 
 .zoneLabel {
@@ -85,34 +67,29 @@
 }
 
 @media only screen and (max-width: 1400px) {
-  .header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
   .labelBlock {
     min-width: 0;
   }
 
   .clockGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 @media only screen and (max-width: 600px) {
   .header {
-    gap: 0.85rem;
-    padding: 0.85rem;
+    gap: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
+    padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
   }
 
   .clockGrid {
     grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
+    gap: var.$smallMargin;
   }
 
   .clockCard {
-    gap: 0.45rem;
-    padding: 0.65rem;
+    gap: var.$smallMargin;
+    padding: calc(var.$smallMargin + var.$microMargin);
   }
 
   .clockIcon {
