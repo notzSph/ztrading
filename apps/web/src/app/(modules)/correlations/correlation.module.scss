@@ -238,6 +238,16 @@
   line-height: 1.6;
 }
 
+.page :is(input, select, button):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.table tbody tr:hover .matrixCell {
+  outline: 1px solid var(--panel-border-strong);
+  outline-offset: -1px;
+}
+
 .loadingState::before {
   display: inline-block;
   width: 0.85rem;
@@ -264,5 +274,22 @@
 @media only screen and (max-width: 900px) {
   .controlsGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media only screen and (max-width: 640px) {
+  .actionRow,
+  .buttonRow {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .buttonRow,
+  .buttonRow button {
+    width: 100%;
+  }
+
+  .tableWrap {
+    padding: var.$smallMargin;
   }
 }

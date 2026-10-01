@@ -208,3 +208,50 @@
 .heatRow b {
   background: var(--surface-2);
 }
+
+.errorState,
+.loadingState {
+  margin: 0;
+  padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+  color: var(--text-secondary);
+}
+
+.errorState {
+  border-color: color-mix(in srgb, var(--color-loss) 35%, transparent);
+  color: var(--color-loss);
+}
+
+.page :is(button, select, input, summary):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .controls {
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  .filters,
+  .filters summary,
+  .mode {
+    width: 100%;
+  }
+
+  .mode button {
+    flex: 1;
+  }
+
+  .filterBody {
+    position: static;
+    width: 100%;
+    margin-top: var.$smallMargin;
+  }
+
+  .chart {
+    height: 21rem;
+  }
+}

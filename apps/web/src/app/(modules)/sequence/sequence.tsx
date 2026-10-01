@@ -80,7 +80,7 @@ export default function SequenceClient() {
       <button onClick={run} disabled={loading}>{loading ? "Running…" : "Run backtest"}</button>
     </section>
     <p className={styles.reading}>Hit rate = this level was touched before the next sequence open. Time hit rate = the same level was reached within 1h, 4h, 8h or 16h of the sequence open. It is descriptive research, not a trade signal.</p>
-    {error && <p className={styles.error}>{error}</p>}
+    {error && <p className={styles.error} role="alert">{error}</p>}
 
     {result && <>
       <section className={styles.summary}><strong>{fmt.format(result.total_samples)} complete sequence windows</strong><span>{mode === "points" ? "Fixed price bands" : "Percentage bands"} · 5m feed</span></section>

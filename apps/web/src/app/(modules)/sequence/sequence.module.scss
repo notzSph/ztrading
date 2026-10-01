@@ -1,4 +1,4 @@
-.page { display:grid; gap:1rem; max-width:1500px; margin:0 auto; }
+.page { display:grid; gap:1.25rem; width:100%; min-width:0; max-width:1500px; margin:0 auto; }
 .hero { display:grid; gap:.4rem; }
 .hero h1,.combinations h2,.tableCard h2 { margin:0; }
 .hero p,.combinations p,.reading { margin:0; color:var(--text-secondary); max-width:860px; line-height:1.55; }
@@ -14,7 +14,7 @@
 .panel button { min-height:2.5rem; border:0; border-radius:8px; padding:0 1rem; background:var(--button-background); color:var(--button-foreground); font-weight:800; cursor:pointer; }
 .panel button:disabled { opacity:.6; cursor:wait; }
 .reading { font-size:.85rem; }
-.error { margin:0; color:#dc2626; font-weight:700; }
+.error { margin:0; padding:1rem; border:1px solid color-mix(in srgb,var(--color-loss) 35%,transparent); border-radius:12px; background:color-mix(in srgb,var(--color-loss) 8%,transparent); color:var(--color-loss); font-weight:700; }
 .summary { display:flex; gap:.5rem; justify-content:space-between; align-items:center; padding:1rem; }
 .summary span { color:var(--text-secondary); font-size:.85rem; }
 .tables { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
@@ -27,5 +27,7 @@
 .tableWrap td small { display:block; font-size:.67rem; }
 .combinations { display:grid; grid-template-columns:.8fr 1.2fr; gap:1.25rem; padding:1rem; }
 .comboRows { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }.comboRows div { display:grid; grid-template-columns:1fr auto; gap:.1rem .5rem; padding:.7rem; border-radius:8px; background:var(--surface-3); }.comboRows small { grid-column:1 / -1; }
+.page :is(input,select,button):focus-visible { outline:3px solid var(--focus-ring); outline-offset:2px; }
+.tableWrap { scrollbar-width:thin; scrollbar-color:var(--panel-border-strong) transparent; }
 @media (max-width:900px) { .liveGrid,.tables,.combinations { grid-template-columns:1fr; }.panel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; }.panel button { width:100%; }.comboRows { grid-template-columns:1fr; } }
 @media (max-width:520px) { .panel { grid-template-columns:1fr; }.summary { display:grid; }.liveGrid strong { font-size:.88rem; } }

@@ -233,9 +233,9 @@ export default function Seasonality() {
         </details>
       </section>
       {err ? (
-        <p>{err}</p>
+        <p className={styles.errorState} role="alert">{err}</p>
       ) : !primary ? (
-        <p>Loading seasonal history...</p>
+        <p className={styles.loadingState} role="status" aria-live="polite">Loading seasonal history...</p>
       ) : (
         <>
           <section className={styles.stats}>

@@ -110,8 +110,8 @@ export default function COTClient() {
     load();
   }, [apiBase]);
 
-  if (loading) return <div>Loading COT data...</div>;
-  if (error) return <div className={styles.page}><h1>COT</h1><p>{error}</p></div>;
+  if (loading) return <div className={styles.statePanel} role="status" aria-live="polite">Loading COT data...</div>;
+  if (error) return <div className={`${styles.statePanel} ${styles.errorState}`} role="alert"><h1>COT</h1><p>{error}</p></div>;
 
   return (
     <main className={`${styles.page} f-column w-100`}>

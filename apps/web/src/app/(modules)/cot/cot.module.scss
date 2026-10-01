@@ -129,6 +129,27 @@
   padding: var.$mediumMargin !important;
 }
 
+.statePanel {
+  width: min(100%, 54rem);
+  margin: var.$largeMargin auto;
+  padding: var.$largeMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-soft);
+}
+
+.errorState {
+  border-color: color-mix(in srgb, var(--color-loss) 35%, transparent);
+  color: var(--color-loss);
+}
+
+.page :is(select, button):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 @media (max-width: 1100px) {
   .grid {
     grid-template-columns: 1fr;
@@ -136,6 +157,15 @@
 }
 
 @media (max-width: 500px) {
+  .globalFilters,
+  .historyFilter {
+    width: 100%;
+  }
+
+  .historyFilter {
+    justify-content: space-between;
+  }
+
   .metrics {
     grid-template-columns: 1fr;
   }
