@@ -278,6 +278,16 @@
   }
 }
 
+.page :is(input, select, button):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.metricTableWrap {
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-border-strong) transparent;
+}
+
 @media (max-width: 1440px) {
   .controlsGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -297,5 +307,10 @@
 
   .cardMeta {
     align-items: flex-start;
+  }
+
+  .buttonRow,
+  .buttonRow button {
+    width: 100%;
   }
 }
