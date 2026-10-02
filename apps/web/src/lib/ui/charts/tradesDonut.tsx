@@ -33,7 +33,7 @@ export default function TradesDonut({
       aria-label={`Won trades: ${String(wonTrades ?? "—")}. Lost trades: ${String(lostTrades ?? "—")}. Win rate: ${String(winRate ?? "—")} percent.`}
     >
       <div className={styles.donutChart}>
-        <ResponsiveContainer width="100%" height="100%" minWidth={220} minHeight={220}>
+        <ResponsiveContainer width="100%" height="100%" minWidth={180} minHeight={160}>
           <PieChart>
             <Pie
               data={data}

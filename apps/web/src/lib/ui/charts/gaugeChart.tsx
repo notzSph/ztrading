@@ -68,7 +68,7 @@ export default function Gauge({
   
   const arrowPath = `M${p2} L${p1} L${p3} A${arrowHeadSize} ${arrowHeadSize} 0 0 0 ${p2}`;
   
-  const fill = percent > 0.5 ? "#00d5b8" : "#ff00a3";
+  const fill = percent > 0.5 ? "var(--color-profit)" : "var(--color-loss)";
 
 
 

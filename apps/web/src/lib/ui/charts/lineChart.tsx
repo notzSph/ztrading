@@ -16,6 +16,7 @@ export interface ChartProps {
   data: DataPoints;
   xTickFormatter?: (index: number) => string;
   tooltipLabelFormatter?: (index: number) => string;
+  compact?: boolean;
   filters?: Array<{
     label?: string;
     value: string;
@@ -28,9 +29,10 @@ export default function GenericLineChart({
   data,
   xTickFormatter,
   tooltipLabelFormatter,
+  compact = false,
   filters,
 }: ChartProps) {
-  const chartClass = `${styles.chartWrapper} w-100 p-5`;
+  const chartClass = `${styles.chartWrapper} ${compact ? styles.compactChart : ""} w-100 p-5`;
 
   const baseSeries = data.map((pt, i) => ({ x: i + 1, value: pt.value }));
   const extended = withZeroCrossings(baseSeries);
@@ -69,7 +71,7 @@ export default function GenericLineChart({
         </div>
       ) : null}
       <div className={styles.chartCanvas}>
-        <ResponsiveContainer width="100%" height="100%" minHeight={250}>
+        <ResponsiveContainer width="100%" height="100%" minHeight={compact ? 190 : 250}>
         <LineChart
           data={extended}
           margin={{ top: 8, right: 12, bottom: 4, left: 12 }}
@@ -114,7 +116,7 @@ export default function GenericLineChart({
             type="monotone"
             data={posSeries}
             dataKey="value"
-            stroke="#00d4b8"
+            stroke="var(--color-profit)"
             dot={false}
             isAnimationActive={true}
           />
@@ -122,7 +124,7 @@ export default function GenericLineChart({
             type="monotone"
             data={negSeries}
             dataKey="value"
-            stroke="#ff00a3"
+            stroke="var(--color-loss)"
             dot={false}
             isAnimationActive={true}
           />

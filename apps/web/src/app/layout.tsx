@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 /* Core Style */
@@ -30,6 +30,12 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "zTrading",
   description: "Trading research and analytics platform",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

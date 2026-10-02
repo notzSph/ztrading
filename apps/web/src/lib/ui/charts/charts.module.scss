@@ -16,6 +16,14 @@
   min-height: 15rem;
 }
 
+.compactChart {
+  padding: var.$smallMargin !important;
+}
+
+.compactChart .chartCanvas {
+  min-height: 11.875rem;
+}
+
 .chartWrapper :global(.recharts-cartesian-axis-line),
 .chartWrapper :global(.recharts-cartesian-axis-tick-line) {
   stroke: var(--chart-grid);

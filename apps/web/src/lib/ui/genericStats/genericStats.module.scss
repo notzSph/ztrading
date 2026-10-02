@@ -1,6 +1,8 @@
 @use "@/lib/styles/variables.scss" as var;
 
 .card {
+  --stats-signal: var(--accent-strong);
+  --stats-signal-soft: var(--accent-soft);
   gap: calc(var.$smallMargin + var.$tinyMargin);
   padding: var.$mediumMargin;
   border-radius: var.$largeRadius;
@@ -8,13 +10,61 @@
   background: var(--surface-1);
   box-shadow: var(--shadow-soft);
   min-width: 0;
+  overflow: hidden;
+}
+
+.performanceCard::before {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: var.$mediumMargin;
+  left: var.$mediumMargin;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--stats-signal), transparent);
+  opacity: 0.8;
+  content: "";
+}
+
+.toneCyan {
+  --stats-signal: var(--signal-cyan);
+  --stats-signal-soft: color-mix(in srgb, var(--signal-cyan) 12%, transparent);
+}
+
+.toneProfit {
+  --stats-signal: var(--color-profit);
+  --stats-signal-soft: color-mix(in srgb, var(--color-profit) 12%, transparent);
+}
+
+.toneLoss {
+  --stats-signal: var(--color-loss);
+  --stats-signal-soft: color-mix(in srgb, var(--color-loss) 11%, transparent);
+}
+
+.toneAmber {
+  --stats-signal: var(--signal-amber);
+  --stats-signal-soft: color-mix(in srgb, var(--signal-amber) 12%, transparent);
+}
+
+.toneViolet {
+  --stats-signal: var(--signal-violet);
+  --stats-signal-soft: color-mix(in srgb, var(--signal-violet) 12%, transparent);
 }
 
 .header {
   gap: var.$smallMargin;
   min-width: 0;
   padding-bottom: calc(var.$smallMargin + var.$tinyMargin);
-  border-bottom: 1px solid var(--panel-border);
+  border-bottom: 1px solid color-mix(in srgb, var(--stats-signal) 24%, var(--panel-border));
+}
+
+.performanceCard .header::after {
+  flex: 0 0 auto;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: var.$infiniteRadius;
+  background: var(--stats-signal);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--stats-signal) 58%, transparent);
+  content: "";
 }
 
 .title {
@@ -53,6 +103,14 @@
 
 .performanceCard {
   height: 100%;
+  border-color: color-mix(in srgb, var(--stats-signal) 22%, var(--panel-border));
+  background:
+    linear-gradient(135deg, var(--stats-signal-soft), transparent 42%),
+    var(--surface-1);
+}
+
+.performanceCard .title {
+  color: var(--stats-signal);
 }
 
 .performanceBody {
@@ -93,8 +151,8 @@
 }
 
 .performanceOverviewChart {
-  min-height: 16rem;
-  max-height: 16rem;
+  min-height: 12rem;
+  max-height: 12rem;
 }
 
 .performanceOverviewStats {
@@ -161,6 +219,34 @@
 }
 
 @media only screen and (max-width: 600px) {
+  .performanceCard {
+    gap: var.$smallMargin;
+    padding: calc(var.$smallMargin + var.$tinyMargin);
+    border-radius: var.$mediumRadius;
+  }
+
+  .performanceCard .header {
+    padding-bottom: var.$smallMargin;
+  }
+
+  .performanceCard .title {
+    font-size: 1rem;
+  }
+
+  .performanceOverviewChart {
+    min-height: 11.875rem;
+    max-height: 11.875rem;
+    padding: 0;
+  }
+
+  .performanceStats,
+  .distributionStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var.$mediumMargin;
+  }
+}
+
+@media only screen and (max-width: 360px) {
   .performanceStats,
   .distributionStats {
     grid-template-columns: minmax(0, 1fr);
