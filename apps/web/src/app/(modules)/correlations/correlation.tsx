@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { AnalysisHeader, AnalysisSection, AnalysisState, AnalysisTableFrame } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 
@@ -57,6 +57,10 @@ export default function Correlation() {
   const [method, setMethod] = useState("pearson");
   const [lookbackBars, setLookbackBars] = useState(1500);
   const [symbolQuery, setSymbolQuery] = useState("");
+  const [symbolMenuOpen, setSymbolMenuOpen] = useState(false);
+  const symbolPickerRef = useRef<HTMLDivElement>(null);
+  const symbolTriggerRef = useRef<HTMLButtonElement>(null);
+  const symbolSearchRef = useRef<HTMLInputElement>(null);
 
   const [universe, setUniverse] = useState<Universe | null>(null);
   const [universeErr, setUniverseErr] = useState<string | null>(null);
@@ -117,6 +121,31 @@ export default function Correlation() {
     });
   };
 
+  useEffect(() => {
+    if (!symbolMenuOpen) return;
+
+    const focusFrame = requestAnimationFrame(() => symbolSearchRef.current?.focus());
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setSymbolMenuOpen(false);
+      requestAnimationFrame(() => symbolTriggerRef.current?.focus());
+    };
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (!symbolPickerRef.current?.contains(event.target as Node)) {
+        setSymbolMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+    };
+  }, [symbolMenuOpen]);
+
   async function run() {
     if (!canRun) return;
     setLoading(true);
@@ -160,11 +189,6 @@ export default function Correlation() {
         eyebrow="Correlations"
         title="TA Correlation Matrix"
         description="Configure a symbol set and statistical method, then review cross-market relationships in a focused matrix."
-        meta={<>
-          <span className={styles.metaPill}>{pairs.length} selected symbols</span>
-          <span className={styles.metaPill}>Timeframe {timeframe}</span>
-          <span className={styles.metaPill}>Method {method}</span>
-        </>}
       />
       {universeErr ? (
         <div className={`${styles.callout} ${styles.warning}`}>
@@ -175,64 +199,63 @@ export default function Correlation() {
       <AnalysisSection stage="configuration">
         <div className={styles.configPanel}>
           <div className={styles.controlsGrid}>
-            <fieldset className={`${styles.field} ${styles.symbolField}`}>
-              <legend className={`${styles.fieldLabel} uppercase`}>Symbols</legend>
-              <div className={styles.symbolSelector}>
-                <div className={`${styles.selectorHeader} f-row j-between a-center f-wrap`}>
-                  <strong>{pairs.length} selected</strong>
-                  <span id="correlation-symbol-help" className={styles.fieldHint}>
-                    Choose at least two symbols. Selection order is preserved.
-                  </span>
+            <div className={`${styles.field} ${styles.symbolField}`} ref={symbolPickerRef}>
+              <span className={`${styles.fieldLabel} uppercase`} id="correlation-symbol-label">Symbols</span>
+              <button
+                ref={symbolTriggerRef}
+                type="button"
+                className={styles.symbolTrigger}
+                aria-labelledby="correlation-symbol-label correlation-symbol-trigger"
+                aria-haspopup="dialog"
+                aria-expanded={symbolMenuOpen}
+                aria-controls="correlation-symbol-menu"
+                id="correlation-symbol-trigger"
+                onClick={() => setSymbolMenuOpen((open) => !open)}
+              >
+                <span>{pairs.length ? `${pairs.length} selected` : "Choose symbols"}</span>
+                <span aria-hidden="true">{symbolMenuOpen ? "▴" : "▾"}</span>
+              </button>
+              <span id="correlation-symbol-help" className={styles.fieldHint}>
+                Selection order: {pairs.length ? pairs.join(" → ") : "none"}. Choose at least two.
+              </span>
+
+              {symbolMenuOpen ? (
+                <div
+                  id="correlation-symbol-menu"
+                  className={styles.symbolMenu}
+                  role="dialog"
+                  aria-label="Select correlation symbols"
+                  aria-describedby="correlation-symbol-help"
+                >
+                  <label className={styles.searchField} htmlFor="correlation-symbol-search">
+                    <span className={styles.fieldLabel}>Search symbols</span>
+                    <input
+                      ref={symbolSearchRef}
+                      id="correlation-symbol-search"
+                      type="search"
+                      value={symbolQuery}
+                      onChange={(event) => setSymbolQuery(event.target.value)}
+                      placeholder="Type a symbol"
+                    />
+                  </label>
+
+                  <div className={styles.symbolChecklist} role="group" aria-label="Available symbols">
+                    {filteredOptions.length ? filteredOptions.map((pair) => (
+                      <label key={pair} className={styles.symbolOption}>
+                        <input
+                          type="checkbox"
+                          checked={pairs.includes(pair)}
+                          onChange={(event) => togglePair(pair, event.target.checked)}
+                        />
+                        <span>{pair}</span>
+                      </label>
+                    )) : (
+                      <p className={styles.noMatches}>No symbols match “{symbolQuery}”.</p>
+                    )}
+                  </div>
                 </div>
-
-                {pairs.length ? (
-                  <ul className={`${styles.selectedSymbols} f-row f-wrap`} aria-label="Selected symbols">
-                    {pairs.map((pair) => (
-                      <li key={pair}>
-                        <button
-                          type="button"
-                          className={styles.symbolChip}
-                          onClick={() => togglePair(pair, false)}
-                          aria-label={`Remove ${pair}`}
-                        >
-                          <span>{pair}</span>
-                          <span aria-hidden="true">×</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className={styles.emptySelection}>No symbols selected.</p>
-                )}
-
-                <label className={styles.searchField} htmlFor="correlation-symbol-search">
-                  <span className={styles.fieldLabel}>Search available symbols</span>
-                  <input
-                    id="correlation-symbol-search"
-                    type="search"
-                    value={symbolQuery}
-                    onChange={(event) => setSymbolQuery(event.target.value)}
-                    placeholder="Search symbols"
-                    aria-describedby="correlation-symbol-help"
-                  />
-                </label>
-
-                <div className={styles.symbolChecklist} role="group" aria-label="Available symbols">
-                  {filteredOptions.length ? filteredOptions.map((pair) => (
-                    <label key={pair} className={styles.symbolOption}>
-                      <input
-                        type="checkbox"
-                        checked={pairs.includes(pair)}
-                        onChange={(event) => togglePair(pair, event.target.checked)}
-                      />
-                      <span>{pair}</span>
-                    </label>
-                  )) : (
-                    <p className={styles.noMatches}>No symbols match “{symbolQuery}”.</p>
-                  )}
-                </div>
-              </div>
-            </fieldset>
+              ) : null}
+            </div>
 
             <label className={styles.field} htmlFor="correlation-timeframe">
               <span className={`${styles.fieldLabel} uppercase`}>Timeframe</span>
@@ -320,15 +343,13 @@ export default function Correlation() {
 
         {!loading && data ? (
           <>
-            <div className={styles.resultsMeta}>
-              <span className={styles.resultsMetaItem}>tf={data.timeframe}</span>
-              <span className={styles.resultsMetaItem}>series={data.series}</span>
-              <span className={styles.resultsMetaItem}>method={data.method}</span>
-              <span className={styles.resultsMetaItem}>n={data.n}</span>
-              <span className={styles.resultsMetaItem}>
-                {data.start} to {data.end}
-              </span>
-            </div>
+            <dl className={styles.resultsMeta} aria-label="Correlation study metadata">
+              <div><dt>Timeframe</dt><dd>{data.timeframe}</dd></div>
+              <div><dt>Series</dt><dd>{data.series}</dd></div>
+              <div><dt>Method</dt><dd>{data.method}</dd></div>
+              <div><dt>Observations</dt><dd>{data.n}</dd></div>
+              <div><dt>Range</dt><dd>{data.start} to {data.end}</dd></div>
+            </dl>
 
             <AnalysisTableFrame className={styles.tableWrap}>
               <table className={styles.table}>
