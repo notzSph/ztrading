@@ -22,6 +22,7 @@ _FOREX_PAIR_LOGO_ROOTS = {
 
 _SPECIAL_LOGO_ROOTS = {
     "FGBL": "EU",
+    "M2K": "RTY",
     "MES": "ES",
     "MNQ": "NQ",
     "MYM": "YM",

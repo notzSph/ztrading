@@ -15,6 +15,7 @@ import {
   TickMarkType,
 } from "lightweight-charts";
 import { apiUrl } from "@/lib/utils/api.utils";
+import { resolveInstrumentIdentity } from "@/lib/utils/instrument-symbol.utils";
 import {
   buildOhlcQuery,
   buildTradePricePoints,
@@ -139,7 +140,7 @@ export default function GenericOhlcChart({
 
     (async () => {
       const params = buildOhlcQuery(
-        symbol,
+        resolveInstrumentIdentity(symbol).chartSymbol,
         trade.entryUnix,
         trade.exitUnix,
         timeframe,
