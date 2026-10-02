@@ -50,6 +50,7 @@ Validation legend:
 | Route | `page.tsx` | Source / responsive review | Lint · typecheck · build | Desktop / mobile browser |
 |---|---|---|---|---|
 | `/` | `apps/web/src/app/page.tsx` | Reviewed; authenticated redirect preserved | Pass · Pass · Turbopack blocked; Webpack pass | Browser pending |
+| `/profiles/[slug]` | `apps/web/src/app/profiles/[slug]/page.tsx` | Reviewed; intentionally minimal public disclosure preserved | Pass · Pass · Turbopack blocked; Webpack pass | Browser pending |
 | `/login` | `apps/web/src/app/(auth)/login/page.tsx` | Reviewed | Pass · Pass · Turbopack blocked; Webpack pass | Browser pending |
 | `/logout` | `apps/web/src/app/(auth)/logout/page.tsx` | Reviewed | Pass · Pass · Turbopack blocked; Webpack pass | Browser pending |
 | `/register` | `apps/web/src/app/(auth)/register/page.tsx` | Reviewed | Pass · Pass · Turbopack blocked; Webpack pass | Browser pending |
@@ -75,7 +76,7 @@ Approved follow-up coverage on 2026-10-02:
 
 Before merging the four feature branches together:
 
-- [x] Re-run the route inventory and confirm every current `page.tsx` appears exactly once above (30/30).
+- [x] Re-run the route inventory and confirm every current `page.tsx` appears exactly once above (31/31).
 - [x] Reconcile all four branches without conflicts while retaining route-specific work and the reviewed shared shell.
 - [x] Run `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `git diff --check` on the combined source tree.
 - [ ] Exercise every route at representative desktop and mobile widths in both light and night themes.
