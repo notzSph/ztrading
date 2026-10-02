@@ -40,14 +40,16 @@ function getErrorMessage(error: unknown) {
 }
 
 function cellStyle(v: number): React.CSSProperties {
-  const a = clamp01(Math.abs(v));
-  const hue = v >= 0 ? 205 : 344;
-  const alpha = 0.2 + a * 0.35;
-  const lightness = 18 + a * 12;
+  const strength = 12 + clamp01(Math.abs(v)) * 44;
+  return { "--correlation-strength": `${strength}%` } as React.CSSProperties;
+}
 
-  return {
-    background: `hsla(${hue}, 78%, ${lightness}%, ${alpha})`,
-  };
+function cellTone(value: number, diagonal: boolean) {
+  if (!Number.isFinite(value)) return styles.missingCell;
+  if (diagonal) return styles.diagonalCell;
+  if (value > 0.05) return styles.positiveCell;
+  if (value < -0.05) return styles.negativeCell;
+  return styles.neutralCell;
 }
 
 export default function Correlation() {
@@ -257,7 +259,7 @@ export default function Correlation() {
               ) : null}
             </div>
 
-            <label className={styles.field} htmlFor="correlation-timeframe">
+            <label className={`${styles.field} ${styles.timeframeField}`} htmlFor="correlation-timeframe">
               <span className={`${styles.fieldLabel} uppercase`}>Timeframe</span>
               <select
                 id="correlation-timeframe"
@@ -273,7 +275,7 @@ export default function Correlation() {
               </select>
             </label>
 
-            <label className={styles.field} htmlFor="correlation-series">
+            <label className={`${styles.field} ${styles.seriesField}`} htmlFor="correlation-series">
               <span className={`${styles.fieldLabel} uppercase`}>Series</span>
               <select
                 id="correlation-series"
@@ -289,7 +291,7 @@ export default function Correlation() {
               </select>
             </label>
 
-            <label className={styles.field} htmlFor="correlation-method">
+            <label className={`${styles.field} ${styles.methodField}`} htmlFor="correlation-method">
               <span className={`${styles.fieldLabel} uppercase`}>Method</span>
               <select
                 id="correlation-method"
@@ -305,8 +307,8 @@ export default function Correlation() {
               </select>
             </label>
 
-            <label className={styles.field} htmlFor="correlation-lookback">
-              <span className={`${styles.fieldLabel} uppercase`}>Lookback Bars</span>
+            <label className={`${styles.field} ${styles.lookbackField}`} htmlFor="correlation-lookback">
+              <span className={`${styles.fieldLabel} uppercase`}>Lookback</span>
               <input
                 id="correlation-lookback"
                 type="number"
@@ -317,13 +319,8 @@ export default function Correlation() {
                 className={styles.fieldInput}
               />
             </label>
-          </div>
-          <div className={`${styles.actionRow} f-row j-between a-center f-wrap`}>
-            <details className={styles.definitions}>
-              <summary>Definitions</summary>
-              <p>Pearson measures linear correlation; Spearman and Kendall measure rank relationships. Returns compare changes, while Close compares price levels. At least two symbols are required.</p>
-            </details>
-            <div className={`${styles.buttonRow} f-row f-wrap`}>
+
+            <div className={`${styles.buttonRow} f-row`}>
               <button onClick={run} disabled={!canRun || loading}>
                 {loading ? "Computing..." : "Run matrix"}
               </button>
@@ -331,6 +328,12 @@ export default function Correlation() {
                 Reset majors
               </button>
             </div>
+          </div>
+          <div className={styles.actionRow}>
+            <details className={styles.definitions}>
+              <summary>Definitions</summary>
+              <p>Pearson measures linear correlation; Spearman and Kendall measure rank relationships. Returns compare changes, while Close compares price levels. At least two symbols are required.</p>
+            </details>
           </div>
         </div>
         {err ? <AnalysisState tone="error">{err}</AnalysisState> : null}
@@ -351,8 +354,20 @@ export default function Correlation() {
               <div><dt>Range</dt><dd>{data.start} to {data.end}</dd></div>
             </dl>
 
+            <div className={styles.matrixLegend} aria-label="Correlation strength legend">
+              <div className={styles.legendScale}>
+                <span><b>−1</b> inverse</span>
+                <span><b>0</b> neutral</span>
+                <span><b>+1</b> aligned</span>
+                <span className={styles.legendGradient} aria-hidden="true" />
+              </div>
+              <span className={styles.legendKey}><i className={styles.missingSwatch} aria-hidden="true" /> Missing</span>
+              <span className={styles.legendKey}><i className={styles.diagonalSwatch} aria-hidden="true" /> Self</span>
+            </div>
+
             <AnalysisTableFrame className={styles.tableWrap}>
               <table className={styles.table}>
+                <caption className={styles.srOnly}>Signed correlation matrix for the selected symbols</caption>
                 <thead>
                   <tr>
                     <th className={`${styles.tableIndexCell} uppercase`}></th>
@@ -369,13 +384,16 @@ export default function Correlation() {
                       <th className={`${styles.tableIndexCell} uppercase`}>{rowPair}</th>
                       {data.pairs.map((colPair, j) => {
                         const value = data.matrix[i][j];
+                        const finite = Number.isFinite(value);
+                        const diagonal = finite && i === j;
                         return (
                           <td
                             key={`${rowPair}-${colPair}`}
-                            className={styles.matrixCell}
-                            style={cellStyle(value)}
+                            className={`${styles.matrixCell} ${cellTone(value, diagonal)}`}
+                            style={finite && !diagonal ? cellStyle(value) : undefined}
+                            aria-label={`${rowPair} to ${colPair}: ${finite ? `${value.toFixed(3)}${diagonal ? ", self correlation" : value > 0.05 ? ", aligned" : value < -0.05 ? ", inverse" : ", neutral"}` : "missing data"}`}
                           >
-                            {Number.isFinite(value) ? value.toFixed(3) : "—"}
+                            {finite ? value.toFixed(3) : "—"}
                           </td>
                         );
                       })}

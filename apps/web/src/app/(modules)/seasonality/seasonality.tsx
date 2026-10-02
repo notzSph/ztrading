@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import { AnalysisHeader, AnalysisSection, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 import {
@@ -16,16 +16,23 @@ import styles from "./seasonality.module.scss";
 const WINDOWS = ["3", "5", "10", "15", "25", "30", "50", "all"];
 const DEFAULT = ["3", "5", "10", "25", "all"];
 const COLORS: Record<string, string> = {
-  "3": "#00d4b8",
-  "5": "#4ea1ff",
-  "10": "#ffad42",
-  "15": "#ff6b6b",
-  "25": "#ad7cff",
-  "30": "#ff6bb5",
-  "50": "#96a0b5",
-  all: "#e4e7ee",
-  actual: "#ffffff",
+  "3": "var(--seasonal-3)",
+  "5": "var(--seasonal-5)",
+  "10": "var(--seasonal-10)",
+  "15": "var(--seasonal-15)",
+  "25": "var(--seasonal-25)",
+  "30": "var(--seasonal-30)",
+  "50": "var(--seasonal-50)",
+  all: "var(--seasonal-all)",
+  actual: "var(--seasonal-actual)",
 };
+const COMPARE_COLORS = ["var(--seasonal-3)", "var(--seasonal-5)", "var(--seasonal-10)", "var(--seasonal-25)"];
+const COMPARE_ACTUAL_COLORS = ["var(--seasonal-actual)", "var(--seasonal-actual-2)", "var(--seasonal-actual-3)", "var(--seasonal-actual-4)"];
+
+function heatCellStyle(value: number): CSSProperties {
+  const strength = 14 + Math.min(1, Math.abs(value) / 4) * 38;
+  return { "--seasonality-strength": `${strength}%` } as CSSProperties;
+}
 type Point = { slot: number; value: number };
 type Month = {
   month: number;
@@ -254,7 +261,17 @@ export default function Seasonality() {
             ))}
           </section>
           <section className={styles.heatmap}>
-            <h2>Monthly seasonal heatmap</h2>
+            <div className={styles.heatmapTitleRow}>
+              <h2>Monthly seasonal heatmap</h2>
+              <div className={styles.heatLegend} aria-label="Average monthly return legend">
+                <span><b>−</b> negative</span>
+                <i aria-hidden="true" />
+                <span><b>0</b> neutral</span>
+                <i aria-hidden="true" />
+                <span><b>+</b> positive</span>
+                <span className={styles.missingLegend}><em aria-hidden="true" /> missing</span>
+              </div>
+            </div>
             <div className={styles.heatHead}>
               <span>Model</span>
               {[
@@ -281,20 +298,20 @@ export default function Seasonality() {
                 </b>
                 {Array.from({ length: 12 }, (_, i) => {
                   const m = row.months.find((x) => x.month === i + 1);
-                  const value = m?.average_return ?? 0;
+                  const value = m?.average_return;
                   return (
                     <span
                       key={i}
+                      className={value == null ? styles.heatMissing : value > 0.05 ? styles.heatPositive : value < -0.05 ? styles.heatNegative : styles.heatNeutral}
                       title={
-                        m
+                        m && value != null
                           ? `Avg ${value.toFixed(2)}% · Win ${m.win_rate}% · ${m.samples} years`
                           : "No data"
                       }
-                      style={{
-                        background: `hsla(${value >= 0 ? 160 : 350},75%,${Math.max(17, 35 - Math.min(16, Math.abs(value) * 4))}%,.9)`,
-                      }}
+                      style={value == null ? undefined : heatCellStyle(value)}
+                      aria-label={value == null ? "No monthly data" : `${value.toFixed(2)} percent average return`}
                     >
-                      {m ? `${value.toFixed(1)}%` : "—"}
+                      {value == null ? "—" : `${value.toFixed(1)}%`}
                     </span>
                   );
                 })}
@@ -308,7 +325,7 @@ export default function Seasonality() {
                 : <><TickerLabel ticker={primary.symbol} /> · {primary.years_available} completed years</>}
             </div>
             <div className={styles.chart}>
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height="100%" minHeight={600}>
                 <LineChart
                   data={rows}
                   margin={{ top: 12, right: 24, left: 6, bottom: 8 }}
@@ -356,9 +373,7 @@ export default function Seasonality() {
                           key={`${symbol}-${key}`}
                           dataKey={`${symbol}-${key}`}
                           name={`${symbol} · ${key === "all" ? "All" : `${key}Y`}`}
-                          stroke={
-                            ["#00d4b8", "#4ea1ff", "#ffad42", "#ff6bb5"][i % 4]
-                          }
+                          stroke={COMPARE_COLORS[i % COMPARE_COLORS.length]}
                           strokeDasharray={key === "all" ? "5 3" : undefined}
                           dot={false}
                           strokeWidth={1}
@@ -370,11 +385,7 @@ export default function Seasonality() {
                               key={`${symbol}-actual`}
                               dataKey={`${symbol}-actual`}
                               name={`${symbol} · Current Year`}
-                              stroke={
-                                ["#e4e7ee", "#b9d8ff", "#ffe1a8", "#ffc0df"][
-                                  i % 4
-                                ]
-                              }
+                              stroke={COMPARE_ACTUAL_COLORS[i % COMPARE_ACTUAL_COLORS.length]}
                               dot={false}
                               strokeWidth={1.5}
                             />,

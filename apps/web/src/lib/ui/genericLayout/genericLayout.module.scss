@@ -22,6 +22,9 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: var.$veryLargeMargin;
+  border-top: 1px solid var(--panel-border);
+  border-left: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius 0 0 0;
   background: var(--background);
   scrollbar-gutter: stable;
 }
@@ -62,6 +65,8 @@
 
   .contentWrapper {
     padding: var.$mediumMargin 0 calc(6rem + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 0;
     scrollbar-gutter: auto;
   }
 
@@ -82,6 +87,17 @@
     box-shadow: var(--shadow-panel);
   }
 
+  .mobileNav::before {
+    position: absolute;
+    top: 0;
+    right: var.$largeMargin;
+    left: var.$largeMargin;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-strong), transparent);
+    opacity: 0.45;
+    content: "";
+  }
+
   .mobileNavLink {
     min-width: 0;
     gap: var.$tinyMargin;
@@ -93,6 +109,7 @@
     line-height: 1.2;
     text-align: center;
     text-decoration: none;
+    font-family: var(--font-geist-mono), monospace;
   }
 
   .mobileNavLink span {
