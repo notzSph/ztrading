@@ -34,16 +34,6 @@
   gap: calc(var.$smallMargin + var.$tinyMargin);
 }
 
-.metaPill {
-  display: inline-flex;
-  align-items: center;
-  padding: var.$tinyMargin calc(var.$smallMargin + var.$tinyMargin);
-  border-radius: var.$infiniteRadius;
-  border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.035);
-  color: var(--text-secondary);
-}
-
 .callout {
   padding: var.$mediumMargin var.$mediumMargin;
   border-radius: 1rem;
@@ -95,7 +85,7 @@
   flex-direction: column;
   gap: var.$mediumMargin;
   min-width: 0;
-  padding: calc(var.$smallMargin + var.$tinyMargin);
+  padding: var.$mediumMargin;
   border-radius: var.$largeRadius;
   border: 1px solid var(--panel-border);
   background: var(--surface-1);
@@ -105,7 +95,7 @@
 .controlsGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(8rem, 1fr));
-  gap: calc(var.$smallMargin + var.$tinyMargin);
+  gap: var.$mediumMargin;
   align-items: start;
   min-width: 0;
 }
@@ -130,56 +120,14 @@
 }
 
 .symbolField {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.symbolField legend {
-  padding: 0;
-}
-
-.symbolSelector {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var.$smallMargin + var.$tinyMargin);
-  padding: var.$mediumMargin;
-  border: 1px solid var(--panel-border);
-  border-radius: var.$mediumRadius;
-  background: var(--input-background);
-}
-
-.selectorHeader {
-  gap: var.$smallMargin;
-}
-
-.selectedSymbols {
-  gap: var.$smallMargin;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.symbolChip {
-  display: inline-flex;
-  align-items: center;
-  gap: var.$smallMargin;
-  min-height: 2rem;
-  padding: var.$tinyMargin calc(var.$smallMargin + var.$tinyMargin);
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--panel-border));
-  border-radius: var.$infiniteRadius;
-  background: var(--interactive-active);
-  color: var(--text-primary);
-  box-shadow: none;
-  font-size: 0.8rem;
+  position: relative;
+  grid-column: span 2;
 }
 
 .searchField {
   display: flex;
   flex-direction: column;
   gap: var.$tinyMargin;
-  max-width: 24rem;
 }
 
 .searchField input {
@@ -188,11 +136,41 @@
   margin: 0;
 }
 
+.symbolTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: var.$smallMargin var.$mediumMargin;
+  border-color: var(--panel-border);
+  background: var(--input-background);
+  color: var(--text-primary);
+  box-shadow: none;
+  text-align: left;
+}
+
+.symbolMenu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + var.$smallMargin);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+  width: min(32rem, 90vw);
+  padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border-strong);
+  border-radius: var.$mediumRadius;
+  background: var(--background-elevated);
+  box-shadow: var(--shadow-panel);
+}
+
 .symbolChecklist {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
   gap: var.$smallMargin;
-  max-height: 12rem;
+  max-height: 14rem;
   overflow-y: auto;
   padding: var.$smallMargin;
   border: 1px solid var(--panel-border);
@@ -225,13 +203,11 @@
 }
 
 .fieldHint,
-.emptySelection,
 .noMatches {
   color: var(--text-muted);
   font-size: 0.78rem;
 }
 
-.emptySelection,
 .noMatches {
   margin: 0;
 }
@@ -292,18 +268,26 @@
 .resultsMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var.$smallMargin + var.$tinyMargin);
+  gap: var.$smallMargin var.$mediumMargin;
   min-width: 0;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
 }
 
-.resultsMetaItem {
+.resultsMeta > div {
   display: inline-flex;
   align-items: center;
-  padding: var.$tinyMargin calc(var.$smallMargin + var.$tinyMargin);
-  border-radius: var.$infiniteRadius;
-  border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.035);
-  color: var(--text-secondary);
+  gap: var.$tinyMargin;
+}
+
+.resultsMeta dt {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.resultsMeta dd {
+  margin: 0;
 }
 
 .tableWrap {
@@ -387,6 +371,10 @@
 @media only screen and (max-width: 900px) {
   .controlsGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .symbolField {
+    grid-column: auto;
   }
 }
 
