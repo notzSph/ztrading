@@ -99,6 +99,34 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.runContext {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var.$smallMargin var.$mediumMargin;
+  margin: 0;
+  padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+}
+
+.runContext > div {
+  min-width: 0;
+}
+
+.runContext dt {
+  color: var(--text-muted);
+  font-size: var.$fsSmall;
+  text-transform: uppercase;
+  letter-spacing: 0.08rem;
+}
+
+.runContext dd {
+  margin: var.$tinyMargin 0 0;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
 .cardGrid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -182,6 +210,107 @@
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--text-primary);
+}
+
+.bucketOverview {
+  min-width: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-soft);
+}
+
+.bucketOverviewHeader {
+  padding: var.$mediumMargin;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.bucketOverviewHeader h3,
+.bucketOverviewHeader p {
+  margin: 0;
+}
+
+.bucketOverviewHeader p {
+  margin-top: var.$tinyMargin;
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+}
+
+.comparisonWrap {
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.comparisonTable {
+  width: 100%;
+  min-width: 70rem;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: var.$smallMargin var.$mediumMargin;
+    border-bottom: 1px solid var(--panel-border);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  th:first-child {
+    text-align: left;
+  }
+
+  thead th {
+    color: var(--text-muted);
+    font-size: var.$fsSmall;
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+  }
+
+  tbody th {
+    color: var(--text-primary);
+  }
+
+  tbody tr:last-child :is(th, td) {
+    border-bottom: 0;
+  }
+}
+
+.bucketDisclosure {
+  min-width: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-soft);
+}
+
+.bucketDisclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var.$mediumMargin;
+  padding: var.$mediumMargin;
+  cursor: pointer;
+}
+
+.bucketDisclosure > summary span {
+  color: var(--text-primary);
+  font-weight: var.$fw700;
+}
+
+.bucketDisclosure > summary small {
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.bucketDisclosure[open] > summary {
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.bucketDetails {
+  display: flex;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+  padding: var.$mediumMargin;
 }
 
 .featuredCard {
@@ -315,21 +444,63 @@
   font-size: 0.8rem;
 }
 
+.volumeControls {
+  gap: var.$mediumMargin;
+  min-width: 0;
+}
+
+.inlineToggle {
+  flex: 0 0 auto;
+  gap: var.$smallMargin;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: var.$smallMargin var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$infiniteRadius;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.compactWarning {
+  flex: 1 1 30rem;
+  margin: 0;
+  padding: var.$smallMargin var.$mediumMargin;
+  border: 1px solid rgba(255, 210, 123, 0.24);
+  border-radius: var.$mediumRadius;
+  font-size: var.$fsSmall;
+  line-height: 1.45;
+}
+
 @media (max-width: 1440px) {
   .controlsGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
+@media (max-width: 1200px) {
+  .runContext,
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 960px) {
   .controlsGrid,
+  .runContext,
   .summaryGrid,
   .cardGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .cardHeader {
+  .cardHeader,
+  .bucketDisclosure > summary {
+    align-items: flex-start;
     flex-direction: column;
+  }
+
+  .bucketDisclosure > summary small {
+    text-align: left;
   }
 
   .cardMeta {

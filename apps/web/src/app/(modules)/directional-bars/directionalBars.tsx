@@ -164,6 +164,40 @@ function formatMetricValue(metric: DirectionalBarMetricSummary, value: number) {
   return `${value.toFixed(2)}x`;
 }
 
+function BucketComparison({ summaries }: { summaries: DirectionalBarBucketSummary[] }) {
+  const metricColumns = summaries[0]?.metrics ?? [];
+
+  return (
+    <div className={styles.comparisonWrap}>
+      <table className={styles.comparisonTable}>
+        <thead>
+          <tr>
+            <th>Bucket</th>
+            <th>Bars</th>
+            <th>Share</th>
+            {metricColumns.map((metric) => (
+              <th key={metric.key}>{metric.label} mean</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {summaries.map((summary) => (
+            <tr key={summary.key}>
+              <th>{summary.label}</th>
+              <td>{formatCount(summary.samples)}</td>
+              <td>{formatRate(summary.share_rate)}</td>
+              {metricColumns.map((column) => {
+                const metric = summary.metrics.find((entry) => entry.key === column.key);
+                return <td key={column.key}>{metric ? formatMetricValue(metric, metric.mean) : "—"}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function StatsCard({ summary }: { summary: DirectionalBarBucketSummary }) {
   const toneClass =
     summary.key === "aligned_up" || summary.key === "aligned_down"
@@ -450,15 +484,6 @@ export default function DirectionalBarsClient() {
         eyebrow="PO3"
         title="PO3"
         description="Review close direction, event timing, and volume context in one focused workflow. Each analyzed bar is classified by close direction and intrabar extreme order; optional bar-start filtering uses the same UTC resample clock."
-        meta={<>
-          <span className={styles.metaPill}>Stored OHLC feed</span>
-          <span className={styles.metaPill}>UTC resample boundaries</span>
-          {selectedFeed ? (
-            <span className={styles.metaPill}>
-              Source <TickerLabel ticker={selectedFeed.symbol} /> / {selectedFeed.timeframe}
-            </span>
-          ) : null}
-        </>}
       />
       <AnalysisSection stage="configuration">
         {availableFeedsError ? <AnalysisState tone="error">{availableFeedsError}</AnalysisState> : null}
@@ -590,17 +615,24 @@ export default function DirectionalBarsClient() {
             <p>Each bucket reports optimal-entry time, entry-to-exit span, time ratio, entry excursion, opportunity move and move ratio. Overall includes every classified bar.</p>
           </details>
 
-          <div className={styles.metaRow}>
-            <span className={styles.metaPill}>Clock {data.timezone}</span>
-            <span className={styles.metaPill}>Source {data.source_timeframe}</span>
-            <span className={styles.metaPill}>Analysis {data.analysis_timeframe}</span>
-            <span className={styles.metaPill}>
-              Bar Start {data.bar_start_time_filter ?? "All"}
-            </span>
-            <span className={styles.metaPill}>
-              Requested {formatUtcDate(data.requested_start_date)} to {formatUtcDate(data.requested_end_date)}
-            </span>
-          </div>
+          <dl className={styles.runContext}>
+            <div>
+              <dt>Run</dt>
+              <dd><TickerLabel ticker={data.symbol} /> · {data.source_timeframe} → {data.analysis_timeframe}</dd>
+            </div>
+            <div>
+              <dt>Clock</dt>
+              <dd>{data.timezone} · Bar start {data.bar_start_time_filter ?? "All"}</dd>
+            </div>
+            <div>
+              <dt>Requested</dt>
+              <dd>{formatUtcDate(data.requested_start_date)} to {formatUtcDate(data.requested_end_date)}</dd>
+            </div>
+            <div>
+              <dt>Available data</dt>
+              <dd>{formatUtcDateTime(data.data_start)} to {formatUtcDateTime(data.data_end)} · {formatCount(data.total_source_bars)} source bars</dd>
+            </div>
+          </dl>
 
           <div className={styles.summaryGrid}>
             {summaryCards.map((card) => (
@@ -611,24 +643,33 @@ export default function DirectionalBarsClient() {
             ))}
           </div>
 
-          <div className={styles.metaRow}>
-            <span className={styles.metaPill}>Source Bars {formatCount(data.total_source_bars)}</span>
-            <span className={styles.metaPill}>
-              Data {formatUtcDateTime(data.data_start)} to {formatUtcDateTime(data.data_end)}
-            </span>
-          </div>
-
-          {overallSummary ? (
-            <div className={styles.featuredCard}>
-              <StatsCard summary={overallSummary} />
+          <section className={styles.bucketOverview} aria-labelledby="po3-bucket-overview">
+            <div className={styles.bucketOverviewHeader}>
+              <h3 id="po3-bucket-overview">Bucket comparison</h3>
+              <p>Counts, share of classified bars, and metric means. Units remain attached to each value.</p>
             </div>
-          ) : null}
+            <BucketComparison summaries={data.summaries} />
+          </section>
 
-          <div className={styles.cardGrid}>
-            {bucketSummaries.map((summary) => (
-              <StatsCard key={summary.key} summary={summary} />
-            ))}
-          </div>
+          <details className={styles.bucketDisclosure}>
+            <summary>
+              <span>Full bucket statistics</span>
+              <small>Mean, 25th percentile, and 75th percentile for every metric</small>
+            </summary>
+            <div className={styles.bucketDetails}>
+              {overallSummary ? (
+                <div className={styles.featuredCard}>
+                  <StatsCard summary={overallSummary} />
+                </div>
+              ) : null}
+
+              <div className={styles.cardGrid}>
+                {bucketSummaries.map((summary) => (
+                  <StatsCard key={summary.key} summary={summary} />
+                ))}
+              </div>
+            </div>
+          </details>
         </div>
       ) : <AnalysisState>Configure the source sample and run the analysis to populate PO3 timing and flow results.</AnalysisState>}
 
@@ -638,19 +679,21 @@ export default function DirectionalBarsClient() {
             <strong>+PO3 / −PO3 flow</strong>
             <span>+PO3 is an early low; −PO3 is an early high. Delta/CVD is evaluated at the live event, before the completed hourly close.</span>
           </div>
-          <div className={styles.configPanel}>
-            <label className={styles.field}>
-              <span className={`${styles.fieldLabel} uppercase`}>Optional</span>
-              <span className={styles.actionText}>
-                <input type="checkbox" checked={showCombinedPo3} onChange={(event) => setShowCombinedPo3(event.target.checked)} />
-                Show combined PO3
-              </span>
+          <div className={`${styles.volumeControls} f-row a-center f-wrap`}>
+            <label className={`${styles.inlineToggle} f-row a-center`}>
+              <input
+                type="checkbox"
+                checked={showCombinedPo3}
+                onChange={(event) => setShowCombinedPo3(event.target.checked)}
+                aria-describedby="combined-po3-status"
+              />
+              <span>Show combined PO3</span>
             </label>
-            <div className={`${styles.callout} ${styles.warning}`}>
+            <p id="combined-po3-status" className={`${styles.compactWarning} ${styles.warning}`}>
               {showCombinedPo3
-                ? "Combined PO3 will be shown only after the causal volume study is complete. Separate +PO3 and -PO3 remain the primary read."
-                : "Combined PO3 is off by default. Separate +PO3 and -PO3 statistics are the primary read."}
-            </div>
+                ? "Combined results remain unavailable until the causal volume study is complete; separate +PO3 and −PO3 stay primary."
+                : "Separate +PO3 and −PO3 are primary; combined results require the completed causal volume study."}
+            </p>
           </div>
         </div>
       ) : null}
