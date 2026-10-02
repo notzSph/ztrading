@@ -1,7 +1,6 @@
 # apps/api/app/api/v1/routes_ohlc.py
 
 from typing import List
-from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -15,6 +14,7 @@ from app.libs.helpers.ohlc import (
     list_available_ohlc_feeds,
     parse_ohlc_from_csv,
 )
+from app.libs.helpers.timestamps import as_utc_datetime, ohlc_query_window
 from app.deps import get_current_user, get_db
 from app.models.user import User
 from app.schemas.ohlc import OhlcFeedOption
@@ -48,12 +48,15 @@ class OhlcClearResponse(BaseModel):
 
 @router.post("/import-csv")
 def import_ohlc_csv(payload: OhlcCsvImport, db: Session = Depends(get_db)):
-    inserted = parse_ohlc_from_csv(
-        db=db,
-        csv_text=payload.csv_data,
-        symbol=payload.symbol,
-        timeframe=payload.timeframe,
-    )
+    try:
+        inserted = parse_ohlc_from_csv(
+            db=db,
+            csv_text=payload.csv_data,
+            symbol=payload.symbol,
+            timeframe=payload.timeframe,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"inserted": inserted}
 
 
@@ -93,11 +96,10 @@ def get_ohlc(
     if inst is None:
         raise HTTPException(status_code=404, detail="Instrument not found")
 
-    entry_dt = datetime.fromtimestamp(entry_time, tz=timezone.utc)
-    exit_dt = datetime.fromtimestamp(exit_time, tz=timezone.utc)
-
-    start = entry_dt - timedelta(weeks=8)
-    end = exit_dt + timedelta(days=1)
+    try:
+        start, end = ohlc_query_window(entry_time, exit_time)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     rows = (
         db.execute(
@@ -118,7 +120,7 @@ def get_ohlc(
 
     return [
         OhlcTvBar(
-            time=int(row.timestamp.astimezone(timezone.utc).timestamp()),
+            time=int(as_utc_datetime(row.timestamp).timestamp()),
             open=row.open,
             high=row.high,
             low=row.low,

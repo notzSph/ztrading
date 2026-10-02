@@ -14,6 +14,7 @@ from app.libs.helpers.instruments import (
     get_chart_instrument,
     get_or_create_chart_instrument,
 )
+from app.libs.helpers.timestamps import parse_ohlc_timestamp
 
 
 OHLC_REQUIRED_COLUMNS = {"timestamp", "open", "high", "low", "close"}
@@ -33,16 +34,10 @@ def _normalize_ohlc_chunk(df: pd.DataFrame) -> pd.DataFrame:
     if missing:
         raise ValueError(f"CSV is missing required columns: {', '.join(sorted(missing))}")
 
-    raw_timestamp = df["timestamp"]
-    numeric_timestamp = pd.to_numeric(raw_timestamp, errors="coerce")
-    if numeric_timestamp.notna().all():
-        magnitude = numeric_timestamp.abs().median()
-        unit = "ms" if magnitude >= 100_000_000_000 else "s"
-        df["timestamp"] = pd.to_datetime(numeric_timestamp, unit=unit, utc=True)
-    else:
-        df["timestamp"] = pd.to_datetime(raw_timestamp, utc=True, errors="coerce")
-    if df["timestamp"].isna().any():
-        raise ValueError("CSV contains an invalid timestamp")
+    # Normalize each source value exactly once. Numeric feeds may use Unix seconds
+    # or milliseconds; textual timestamps need an explicit offset or Z suffix.
+    # Rejecting timezone-naive text avoids silently applying a server-local offset.
+    df["timestamp"] = df["timestamp"].map(parse_ohlc_timestamp)
 
     numeric_columns = (OHLC_REQUIRED_COLUMNS - {"timestamp"}) | (OHLC_OPTIONAL_COLUMNS & set(df.columns))
     for column in numeric_columns:

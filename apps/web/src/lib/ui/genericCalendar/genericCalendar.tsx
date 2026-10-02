@@ -7,6 +7,7 @@ import GenericBarChart, { type GenericBarChartDatum } from "@/lib/ui/charts/barC
 import GenericOhlcChart, { TradeProps } from "@/lib/ui/charts/ohlcChart";
 import TradeTile from "@/lib/ui/tradeTile/tradeTile";
 import styles from "./genericCalendar.module.scss";
+import { parseApiInstant } from "@/lib/utils/chart-time.utils";
 import "react-calendar/dist/Calendar.css";
 
 type DaySummary = { date: string; pnl: number; count: number };
@@ -58,8 +59,8 @@ type TradeRead = {
 };
 
 const mapApiTradeToTradeProps = (r: TradeRead): TradeProps => {
-  const entryDate = new Date(r.entry_time);
-  const exitDate = new Date(r.exit_time);
+  const entry = parseApiInstant(r.entry_time, "entry_time");
+  const exit = parseApiInstant(r.exit_time, "exit_time");
 
   return {
     id: r.id,
@@ -71,10 +72,10 @@ const mapApiTradeToTradeProps = (r: TradeRead): TradeProps => {
     logoUrl: r.logo_url ?? null,
     type: r.type,
 
-    entryTime: entryDate,
-    exitTime: exitDate,
-    entryUnix: Math.floor(entryDate.getTime() / 1000),
-    exitUnix: Math.floor(exitDate.getTime() / 1000),
+    entryTime: entry.date,
+    exitTime: exit.date,
+    entryUnix: entry.unixSeconds,
+    exitUnix: exit.unixSeconds,
 
     entryPrice: Number(r.entry_price),
     exitPrice: Number(r.exit_price),
