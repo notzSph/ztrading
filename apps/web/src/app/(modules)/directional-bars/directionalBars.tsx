@@ -468,10 +468,10 @@ export default function DirectionalBarsClient() {
       </header>
 
       {availableFeedsError ? (
-        <div className={`${styles.callout} ${styles.error}`}>{availableFeedsError}</div>
+        <div className={`${styles.callout} ${styles.error}`} role="alert">{availableFeedsError}</div>
       ) : null}
 
-      {error ? <div className={`${styles.callout} ${styles.error}`}>{error}</div> : null}
+      {error ? <div className={`${styles.callout} ${styles.error}`} role="alert">{error}</div> : null}
 
       <section className={styles.configSection}>
         <div className={styles.sectionHeader}>

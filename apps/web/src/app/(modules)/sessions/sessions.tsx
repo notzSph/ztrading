@@ -562,10 +562,10 @@ export default function SessionsClient() {
       </header>
 
       {availableFeedsError ? (
-        <div className={`${styles.callout} ${styles.error}`}>{availableFeedsError}</div>
+        <div className={`${styles.callout} ${styles.error}`} role="alert">{availableFeedsError}</div>
       ) : null}
 
-      {error ? <div className={`${styles.callout} ${styles.error}`}>{error}</div> : null}
+      {error ? <div className={`${styles.callout} ${styles.error}`} role="alert">{error}</div> : null}
 
       <section className={styles.configSection}>
         <div className={styles.sectionHeader}>
@@ -797,7 +797,7 @@ export default function SessionsClient() {
             </div>
           </>
         ) : (
-          <div className={styles.emptyState}>
+          <div className={styles.emptyState} role="status">
             Pick two New York session windows and run the study to populate the comparison cards, matrix, and
             conditional breakdowns.
           </div>

@@ -85,14 +85,14 @@ export default function SweepReclaimClient() {
           <li>Forward return, MFE and MAE use the next 12 five-minute bars.</li>
         </ol>
       </section>
-      <section className={styles.panel}>
-        <label>Market<input value={symbol} onChange={(event) => setSymbol(event.target.value.toUpperCase())} /></label>
-        <label>Reference<select value={period} onChange={(event) => setPeriod(event.target.value)}><option value="D">Prior day</option><option value="W">Prior week</option></select></label>
-        <label>From<input type="date" value={start} onChange={(event) => setStart(event.target.value)} /></label>
-        <label>To<input type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label>
-        <button onClick={run} disabled={loading}>{loading ? "Running…" : "Run event study"}</button>
+      <section className={styles.panel} aria-label="Sweep and reclaim study filters">
+        <label>Market<input aria-label="Market symbol" value={symbol} onChange={(event) => setSymbol(event.target.value.toUpperCase())} /></label>
+        <label>Reference<select aria-label="Reference period" value={period} onChange={(event) => setPeriod(event.target.value)}><option value="D">Prior day</option><option value="W">Prior week</option></select></label>
+        <label>From<input aria-label="Start date" type="date" value={start} onChange={(event) => setStart(event.target.value)} /></label>
+        <label>To<input aria-label="End date" type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label>
+        <button type="button" onClick={run} disabled={loading}>{loading ? "Running…" : "Run event study"}</button>
       </section>
-      {error && <p className={styles.error}>{error}</p>}
+      {error && <p className={styles.error} role="alert">{error}</p>}
       {result && (
         <>
           <p className={styles.context}>{result.events} first-sweep events. Returns are aligned to the observed setup direction.</p>
