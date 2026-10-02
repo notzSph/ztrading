@@ -1,16 +1,31 @@
 # Repairing trades imported with the wrong source timezone
 
-This change corrects future CSV imports. It does **not** rewrite existing rows.
+Future imports now require an explicit source timezone. Existing rows have no import-batch, source-timezone, source-file, or `created_at` provenance, so **never infer the affected set** and never run a global four/five-hour shift. A repair requires one exact `account_id`, the source IANA timezone (for example `America/New_York`), and an explicit JSON allowlist of external trade IDs proven to belong to the known naive-source import.
 
-1. Identify the account, CSV import, source IANA timezone, and affected external trade IDs. Preview the affected rows with an authorized read-only trade export or database query. Export at least the account ID/name, external ID, instrument, entry/exit timestamps, prices, quantity, and P&L fields.
-2. Save the preview/export as the rollback backup and reconcile its row count and external IDs against the original broker CSV. Keep the backup under the project's normal access and retention controls.
-3. In a non-production preview, parse the original CSV with the correct source timezone and compare the resulting UTC entry/exit instants with the backup. Timestamps that already contained `Z`, an explicit offset, or Unix seconds/milliseconds should represent the same instants as before.
-4. Obtain explicit approval for the affected account and exact external IDs before any write. Use only an authorized deletion mechanism and a transaction or other recoverable procedure. Do not run a broad timestamp update.
-5. Delete only the approved corrupted rows, then reimport the original CSV while explicitly selecting its source IANA timezone. Import deduplication is keyed by **account ID + external trade ID**; reimporting before those rows are removed will skip them rather than repair them.
-6. Re-export the repaired rows. Verify the account/external-ID set and row count, confirm entry and exit timestamps are the expected UTC instants, and spot-check standard-time and daylight-time dates. Reconcile prices, quantities, and P&L against the backup and source CSV.
+The bounded tool interprets each selected row's stored UTC clock components as the original naive broker wall time in the supplied source zone, applies historical timezone rules, and converts once to UTC. Ambiguous or nonexistent DST wall times are rejected. Preview is read-only and emits only account/source-zone metadata, row PK/external ID, exact old/new UTC entry and exit instants, current-row guards, count, rollback mapping, and a deterministic SHA-256 checksum.
 
-Stop and restore/escalate if the affected set, backup, approval scope, or post-import reconciliation does not match.
+## Required preparation
+
+1. Back up the exact rows using an authorized mechanism and retain it under normal access controls. Reconcile the backup's account, external IDs, and count to the original broker source. Do not include unrelated rows.
+2. Create an allowlist file containing only JSON strings, for example `["<EXTERNAL_TRADE_ID_1>", "<EXTERNAL_TRADE_ID_2>"]`. Import deduplication is keyed by **account ID + external trade ID**.
+3. From `apps/api`, with the normal read-only database configuration, generate a plan (this is the safe/default operation):
+
+```sh
+python3 scripts/repair_trade_timestamps.py preview --account-id <ACCOUNT_ID> --source-timezone <IANA_SOURCE_TIMEZONE> --external-ids-file <ALLOWLIST_JSON_PATH> --plan-output <SAVED_PLAN_JSON_PATH>
+```
+
+Review the saved plan and checksum. The command refuses missing, duplicate, cross-account, extra, or mismatched rows. Preserve the plan with the backup; its `rollback` entries are the exact manual rollback mapping.
+
+## Apply preview — do not run without separate authorization
+
+Direct timestamp-only repair does **not** require delete/reimport. It still requires a backup, exact reconciliation, and separate approval. The only supported write path consumes the immutable saved plan and exact checksum:
+
+```sh
+python3 scripts/repair_trade_timestamps.py apply-saved-plan --plan <SAVED_PLAN_JSON_PATH> --confirm-checksum <EXACT_PLAN_SHA256> --i-understand-this-writes-the-database
+```
+
+Apply starts one transaction, locks the allowlisted rows with `SELECT FOR UPDATE`, rereads identity and both old timestamps, rejects stale/concurrent or already/partially-applied state, performs guarded updates, verifies the exact row count, and rolls back on any mismatch. There is intentionally no automated rollback mode: use the plan's rollback mapping only through a separately reviewed, equally guarded procedure. After any authorized apply, re-export and exactly reconcile account, external IDs, row count, entry/exit instants, and backup content.
 
 ## Separate candle discrepancy
 
-The reported `11:32` broker source time versus an approximately `10:30` price-matching candle is **not resolved by this import fix**. It needs raw OHLC/feed timestamp, timezone, interval-boundary, and contract/symbol evidence. Do not shift candles or force the trade marker to match a candle without that evidence.
+The reported `11:32` broker source time versus an approximately `10:30` price-matching candle is **not resolved by this repair**. It needs raw OHLC/feed timestamp, timezone, interval-boundary, and contract/symbol evidence. Do not shift candles or force the trade marker to match a candle without that evidence.
