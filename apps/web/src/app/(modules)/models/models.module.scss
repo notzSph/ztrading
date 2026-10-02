@@ -15,6 +15,7 @@
 
 .card {
   position: relative;
+  overflow: hidden;
   gap: var.$mediumMargin;
   min-width: 0;
   min-height: 5.75rem;
@@ -25,6 +26,17 @@
   box-shadow: var(--shadow-soft);
   color: var(--text-primary);
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card::before {
+  position: absolute;
+  top: 0;
+  right: var.$largeMargin;
+  left: var.$largeMargin;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-strong), transparent);
+  opacity: 0.38;
+  content: "";
 }
 
 .card:hover {
@@ -59,6 +71,7 @@
   font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.12em;
+  font-family: var(--font-geist-mono), monospace;
 }
 
 .cardContent strong {

@@ -48,11 +48,13 @@
 .zoneLabel {
   color: var(--text-secondary);
   font-size: 0.78rem;
+  font-family: var(--font-geist-mono), monospace;
 }
 
 .zoneValue {
   font-size: 0.92rem;
   letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
 @media only screen and (max-width: 1400px) {
