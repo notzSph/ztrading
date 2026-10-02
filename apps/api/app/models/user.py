@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, Integer, String
+from sqlalchemy import Boolean, Column, DateTime, Integer, String
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -15,7 +15,11 @@ class User(Base):
     username = Column(String, unique=True, nullable=False, index=True)
     email = Column(String, unique=True, nullable=False, index=True)
     hashed_password = Column(String, nullable=False)
-    profile_pic = Column(String, nullable=True) 
+    profile_pic = Column(String, nullable=True)
+    preference_theme = Column(String, nullable=False, default="night", server_default="night")
+    public_profile_enabled = Column(Boolean, nullable=False, default=False, server_default="false")
+    public_profile_token = Column(String(64), unique=True, nullable=True, index=True)
+    public_profile_show_best_asset = Column(Boolean, nullable=False, default=False, server_default="false")
 
     # Password reset
     reset_token = Column(String, nullable=True, index=True)

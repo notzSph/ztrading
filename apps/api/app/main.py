@@ -1,6 +1,8 @@
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
@@ -12,7 +14,7 @@ from app.models import User
 from app.api.v1.routes_auth import router as auth_router
 from app.api.v1.routes_accounts import router as accounts_router
 from app.api.v1.routes_organizations import router as organizations_router
-from app.api.v1.routes_upload import router as upload_router 
+from app.api.v1.routes_account_security import router as account_security_router
 from app.api.v1.routes_trades import router as trades_router 
 from app.api.v1.routes_instruments import router as instruments_router
 from app.api.v1.routes_markets import router as markets_router
@@ -35,6 +37,35 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+def _origin_from_header(value: str | None) -> str | None:
+    if not value:
+        return None
+    parsed = urlsplit(value)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return None
+    return f"{parsed.scheme}://{parsed.netloc}"
+
+
+@app.middleware("http")
+async def enforce_cookie_csrf(request: Request, call_next):
+    """Reject cross-site cookie-authenticated mutations before route handling."""
+    if request.method not in {"GET", "HEAD", "OPTIONS"} and request.cookies.get("session_token"):
+        request_origin = _origin_from_header(request.headers.get("origin"))
+        if request_origin is None:
+            request_origin = _origin_from_header(request.headers.get("referer"))
+        allowed_origins = {_origin_from_header(origin) for origin in settings.cors_origins}
+        request_host = request.headers.get("host", "").lower()
+        is_same_origin_host = bool(
+            request_origin and urlsplit(request_origin).netloc.lower() == request_host
+        )
+        if request_origin is None or (
+            request_origin not in allowed_origins and not is_same_origin_host
+        ):
+            return JSONResponse(status_code=403, content={"detail": "CSRF origin check failed"})
+    return await call_next(request)
+
 
 app.mount("/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
 
@@ -85,7 +116,7 @@ def create_test_user(db: Session = Depends(get_db)):
 app.include_router(auth_router, prefix="/api/v1/auth")
 app.include_router(accounts_router, prefix="/api/v1")
 app.include_router(organizations_router, prefix="/api/v1")
-app.include_router(upload_router, prefix="/api/v1")
+app.include_router(account_security_router, prefix="/api/v1")
 app.include_router(trades_router, prefix="/api/v1")
 app.include_router(instruments_router, prefix="/api/v1")
 app.include_router(markets_router, prefix="/api/v1")

@@ -10,6 +10,7 @@ class Organization(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     name = Column(String, nullable=False, index=True)
+    logo_filename = Column(String, nullable=True)
 
     created_at = Column(
         DateTime(timezone=True),
