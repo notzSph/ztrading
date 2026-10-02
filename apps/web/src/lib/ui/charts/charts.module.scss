@@ -1,26 +1,40 @@
-@use '@/lib/styles/variables' as var;
+@use "@/lib/styles/variables" as var;
 
 .chartWrapper {
-    min-width: 0;
-    
-    /* ensure the inner Recharts container fills this box */
-    & > :global(.recharts-responsive-container) {
-      width: 100% !important;
-      height: 100% !important;
-    }
-  }
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 
-.chartCanvas { min-height: 240px; width: 100%; }
+  > :global(.recharts-responsive-container) {
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
+
+.chartCanvas {
+  width: 100%;
+  min-height: 15rem;
+}
 
 .chartWrapper :global(.recharts-cartesian-axis-line),
 .chartWrapper :global(.recharts-cartesian-axis-tick-line) {
   stroke: var(--chart-grid);
 }
 
+.chartWrapper :global(.recharts-cartesian-grid line) {
+  stroke: var(--chart-grid);
+}
+
+.chartWrapper :global(.recharts-text) {
+  fill: var(--text-secondary);
+}
+
 .chartWrapper :global(.recharts-default-tooltip) {
-  background: var(--chart-tooltip) !important;
+  max-width: min(20rem, calc(100vw - 2rem));
   border-color: var(--panel-border-strong) !important;
+  background: var(--chart-tooltip) !important;
   color: var(--text-primary) !important;
+  box-shadow: var(--shadow-soft);
 }
 
 .clickableBar {
@@ -31,11 +45,63 @@
 .clickableBar:hover {
   opacity: 0.82;
 }
-  
-.hasBg{
-  box-shadow: var.$defaultShadow;
+
+.hasBg {
+  border: 1px solid var(--panel-border);
   background: var(--surface-1);
+  box-shadow: var.$defaultShadow;
+}
+
+.chartFilterBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var.$smallMargin;
+  width: 100%;
+  margin-bottom: var.$mediumMargin;
+  padding: var.$smallMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background: var(--surface-1);
+}
+
+.chartFilter {
+  display: inline-flex;
+  align-items: center;
+  gap: var.$smallMargin;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chartFilter select {
+  min-width: 8.5rem;
+  margin-bottom: 0;
+  padding: calc(var.$smallMargin + var.$microMargin);
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background: var(--surface-2);
+  color: var(--text-primary);
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+@media (max-width: 560px) {
+  .chartWrapper {
+    padding-inline: var.$smallMargin !important;
   }
-.chartFilterBar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .65rem; width: 100%; margin-bottom: 1rem; padding: .65rem; border: 1px solid var(--panel-border); border-radius: .65rem; background: var(--surface-1); }
-.chartFilter { display: inline-flex; align-items: center; gap: .5rem; color: var(--text-muted); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.chartFilter select { min-width: 8.5rem; border: 1px solid var(--panel-border); border-radius: .4rem; background: var(--surface-2); color: var(--text-primary); padding: .42rem .55rem; font: inherit; letter-spacing: normal; text-transform: none; }
+
+  .chartCanvas {
+    min-height: 13rem;
+  }
+
+  .chartFilter,
+  .chartFilter select {
+    width: 100%;
+  }
+}

@@ -117,8 +117,8 @@ export default function TradelogClient() {
   const [importTargetAccountId, setImportTargetAccountId] = useState<number | null>(null);
   const [contextReady, setContextReady] = useState(false);
 
-  const uploadWrapperClass = `w-100 h-100 f-column`;
-  const tradesWrapperClass = `${styles.tablePage} w-100 px-4`;
+  const uploadWrapperClass = `${styles.uploadPage} w-100 f-column`;
+  const tradesWrapperClass = `${styles.tablePage} w-100`;
   const chartWrapperClass = `${styles.chartView} w-100 h-100 f-column`;
 
   const wrapperClass = `${styles.tableHeader} uppercase w-100 h-100 f-row a-center py-5`;
@@ -364,13 +364,24 @@ export default function TradelogClient() {
   // -----------------------
 
   if (mode === "loading") {
-    return <div className="p-4">Loading trades…</div>;
+    return (
+      <section className={styles.statePanel} aria-live="polite" aria-busy="true">
+        <span className={`${styles.eyebrow} uppercase`}>Tradelog</span>
+        <h1>Loading trades</h1>
+        <p>Preparing the current workspace and its visible trade history…</p>
+      </section>
+    );
   }
 
   // Upload screen (used both when no trades yet and when user clicks "Import from CSV")
   if (mode === "upload") {
     return (
-      <div className={uploadWrapperClass}>
+      <main className={uploadWrapperClass}>
+        <header className={styles.pageHeader}>
+          <span className={`${styles.eyebrow} uppercase`}>Tradelog import</span>
+          <h1>Import trades from CSV</h1>
+          <p>Select the destination account when required, then choose a CSV to review and import.</p>
+        </header>
         <input
           ref={fileInputRef}
           type="file"
@@ -378,10 +389,11 @@ export default function TradelogClient() {
           onChange={handleFile}
           style={{ display: "none" }}
         />
-        {error && <p style={{ color: "red", marginTop: 12 }}>{error}</p>}
+        {error && <p className={styles.error} role="alert">{error}</p>}
         {(hasActiveOrganization || (trades && trades.length > 0)) && (
           <button
-            className="mb-3"
+            type="button"
+            className={styles.secondaryButton}
             onClick={() => {
               setCsvData(null);
               setFileName("");
@@ -394,7 +406,7 @@ export default function TradelogClient() {
           </button>
         )}
         {hasActiveOrganization ? (
-          <div className="mb-3">
+          <div className={styles.importContext}>
             <label htmlFor="tradelog-import-account" className="mr-2">
               Organization account
             </label>
@@ -417,7 +429,7 @@ export default function TradelogClient() {
               ))}
             </select>
             {organizationAccounts.length === 0 ? (
-              <p>No organization accounts are assigned or available for import.</p>
+              <p className={styles.helperText}>No organization accounts are assigned or available for import.</p>
             ) : null}
           </div>
         ) : null}
@@ -426,7 +438,7 @@ export default function TradelogClient() {
           onClick={() => fileInputRef.current?.click()}
           onUpdate={handleFetchTrades}
         />
-      </div>
+      </main>
     );
   }
 
@@ -434,16 +446,28 @@ export default function TradelogClient() {
   if (mode === "list") {
     if (!selected) {
       return (
-        <div className={tradesWrapperClass}>
-          <div className="mt-5 mb-4 f-row a-center">
-            <h2 className="mt-2 mb-3">Tradelog</h2>
+        <main className={tradesWrapperClass}>
+          <header className={styles.pageHeader}>
+            <span className={`${styles.eyebrow} uppercase`}>Journal</span>
+            <div className={styles.titleRow}>
+              <div>
+                <h1>Tradelog</h1>
+                <p>Review the visible trade history, open entity details, or analyze a trade on its chart.</p>
+              </div>
+              <button type="button" onClick={openImportScreen}>
+                Import from CSV
+              </button>
+            </div>
+          </header>
+          <div className={styles.toolbar}>
             {isBusinessProfile ? (
-              <div className="ml-5">
+              <div className={styles.filterField}>
                 <label htmlFor="tradelog-user-filter" className="mr-2">
                   User
                 </label>
                 <select
                   id="tradelog-user-filter"
+                  className={styles.filterSelect}
                   value={selectedUserId ?? ""}
                   onChange={(event) => {
                     setSelected(null);
@@ -462,14 +486,18 @@ export default function TradelogClient() {
                   ))}
                 </select>
               </div>
-            ) : null}
-            <button className="ml-5" onClick={openImportScreen}>
-              Import from CSV
-            </button>
+            ) : (
+              <span className={styles.scopeLabel}>Current workspace scope</span>
+            )}
+            <span className={styles.tradeCount}>{trades?.length ?? 0} trades</span>
           </div>
-          {error && <p style={{ color: "red", marginTop: 12 }}>{error}</p>}
+          {error && <p className={styles.error} role="alert">{error}</p>}
           {!trades || trades.length === 0 ? (
-            <p>No trades found for the selected scope.</p>
+            <section className={styles.emptyState}>
+              <h2>No trades found</h2>
+              <p>No trades are available for the selected scope. Import a CSV or choose another user scope.</p>
+              <button type="button" onClick={openImportScreen}>Import from CSV</button>
+            </section>
           ) : (
             <>
               <div className={wrapperClass}>
@@ -516,7 +544,7 @@ export default function TradelogClient() {
               ))}
             </>
           )}
-        </div>
+        </main>
       );
     }
   }

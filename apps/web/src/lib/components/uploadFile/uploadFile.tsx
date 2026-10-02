@@ -1,10 +1,11 @@
 import React from "react";
 import { FaPlus } from "react-icons/fa";
+
 import styles from "./uploadFile.module.scss";
 
 interface UploadFileProps {
   src: string;
-  onClick?: React.MouseEventHandler<HTMLDivElement>;
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
   onUpdate?: () => void;
 }
 
@@ -13,29 +14,33 @@ export default function UploadFileComponent({
   onClick,
   onUpdate,
 }: UploadFileProps) {
-  const mainClass = `${styles.surface} w-100 h-100 f-column flex-center-all o-hidden ${!src ? "c-pointer" : ""}`;
+  if (!src) {
+    return (
+      <button
+        type="button"
+        className={`${styles.surface} ${styles.emptySurface} w-100 f-column flex-center-all`}
+        onClick={onClick}
+        aria-label="Choose a CSV file"
+      >
+        <span className={styles.iconWrap} aria-hidden="true">
+          <FaPlus size={48} />
+        </span>
+        <span className={styles.title}>No file selected</span>
+        <span className={styles.copy}>Choose a CSV to continue the current workflow.</span>
+      </button>
+    );
+  }
+
   return (
-    <main
-      className={mainClass}
-      onClick={!src ? onClick : undefined}
-      role="button"
-      aria-label="Upload File"
-      tabIndex={0}
-    >
-      <span className={styles.iconWrap}>
-        <FaPlus size={72} />
+    <section className={`${styles.surface} w-100 f-column flex-center-all`} aria-label="Selected upload file">
+      <span className={styles.iconWrap} aria-hidden="true">
+        <FaPlus size={48} />
       </span>
-      {src === "" ? (
-        <>
-          <h1 className={styles.title}>No File Selected</h1>
-          <p className={styles.copy}>Click to upload a CSV and continue the current workflow.</p>
-        </>
-      ) : (
-        <div className={`${styles.selection} c-pointer flex-center-all f-column`}>
-          <h1 className={styles.title}>Selected {src}</h1>
-          <button onClick={onUpdate}>Upload {src}</button>
-        </div>
-      )}
-    </main>
+      <div className={`${styles.selection} flex-center-all f-column`}>
+        <h2 className={styles.title}>Ready to upload</h2>
+        <p className={styles.fileName}>{src}</p>
+        <button type="button" onClick={onUpdate}>Upload {src}</button>
+      </div>
+    </section>
   );
 }

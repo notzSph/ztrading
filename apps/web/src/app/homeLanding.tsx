@@ -82,9 +82,8 @@ export default function HomeLanding({
         <p className={styles.eyebrow}>zTrading</p>
         <h1>Welcome back, {user.username}</h1>
         <p className={styles.heroCopy}>
-          This landing page is the frontend hub for the current usable platform:
-          start from the journal, inspect analytics, review daily performance,
-          and manage organization scope from one coherent shell.
+          Start with your journal, inspect performance, review daily results, or
+          manage the organization workspace from one place.
         </p>
         <div className={styles.metaRow}>
           <span className={styles.metaPill}>{scopeLabel}</span>
@@ -96,8 +95,8 @@ export default function HomeLanding({
         <div className={styles.sectionHeader}>
           <h2>Core Workflows</h2>
           <p className={styles.sectionCopy}>
-            The main routes below are the supported first-pass application flow.
-            Detail pages remain reachable from Tradelog and Performance links.
+            Choose a workspace to continue. Instrument, market, and account
+            details remain available from the related trade and analytics views.
           </p>
         </div>
 
@@ -118,12 +117,10 @@ export default function HomeLanding({
       </section>
 
       <section className={styles.note}>
-        <h2>Flow Notes</h2>
+        <h2>Need a starting point?</h2>
         <p>
-          Instrument, market, and account detail pages stay deep-linked from the
-          existing trade tiles and performance group headers. This pass keeps
-          those flows intact and makes the main entry points discoverable without
-          direct URLs.
+          Open Tradelog to import or review trades. Use Performance and Daily
+          when you are ready to inspect results in more detail.
         </p>
       </section>
     </main>

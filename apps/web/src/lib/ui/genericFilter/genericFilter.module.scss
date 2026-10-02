@@ -44,3 +44,11 @@
 .checkboxLabel {
   font-size: 0.9rem;
 }
+
+@media (max-width: 560px) {
+  .field,
+  .checkboxField {
+    width: 100%;
+    min-width: 0;
+  }
+}

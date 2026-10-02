@@ -10,7 +10,9 @@
 }
 
 .filters {
+  flex: 1 1 auto;
   gap: var.$mediumMargin;
+  min-width: 0;
 }
 
 .refreshButton {
@@ -26,5 +28,21 @@
 
   .refreshButton {
     align-self: flex-start;
+  }
+}
+
+@media only screen and (max-width: 560px) {
+  .filterBar,
+  .filters {
+    align-items: stretch;
+  }
+
+  .filters {
+    flex-direction: column;
+  }
+
+  .refreshButton {
+    align-self: stretch;
+    width: 100%;
   }
 }

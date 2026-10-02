@@ -1,2 +1,85 @@
 @use "@/lib/styles/variables.scss" as var;
-.bar{display:none}.brand,.actions a,.actions button{display:inline-flex;align-items:center;justify-content:center}.brand{gap:.55rem;color:var(--text-primary);text-decoration:none}.brand span{width:2rem;height:2rem;border-radius:.65rem;background:linear-gradient(135deg,var(--accent),#4ec4ff);color:#020611;font-weight:900;justify-content:center;display:inline-flex;align-items:center}.actions{display:flex;gap:.45rem}.actions a,.actions button{width:2.25rem;height:2.25rem;padding:0;border:1px solid var(--panel-border);border-radius:.7rem;background:var(--surface-2);color:var(--text-secondary)}@media(max-width:980px){.bar{display:flex;align-items:center;justify-content:space-between;padding:.65rem .75rem;border:1px solid var(--panel-border);border-radius:1rem;background:var(--topbar-surface);box-shadow:var(--shadow-soft)}}
+
+.bar {
+  display: none;
+}
+
+.brand,
+.actions a,
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand {
+  gap: var.$smallMargin;
+  min-width: 0;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.brand span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var.$smallRadius;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 900;
+}
+
+.actions {
+  display: flex;
+  gap: var.$smallMargin;
+}
+
+.actions a,
+.actions button {
+  width: 2.5rem;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.actions a:hover,
+.actions button:hover {
+  border-color: var(--panel-border-strong);
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+@media (max-width: 980px) {
+  .bar {
+    position: sticky;
+    z-index: 20;
+    top: max(var.$smallMargin, env(safe-area-inset-top));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var.$mediumMargin;
+    padding: var.$smallMargin calc(var.$smallMargin + var.$tinyMargin);
+    border: 1px solid var(--panel-border);
+    border-radius: var.$largeRadius;
+    background: color-mix(in srgb, var(--topbar-surface) 94%, transparent);
+    backdrop-filter: blur(18px);
+    box-shadow: var(--shadow-soft);
+  }
+}
+
+@media (max-width: 420px) {
+  .brand strong {
+    font-size: var.$fsSmall;
+  }
+
+  .actions {
+    gap: var.$tinyMargin;
+  }
+}
