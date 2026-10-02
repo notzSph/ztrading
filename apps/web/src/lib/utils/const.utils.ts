@@ -4,7 +4,6 @@ import {
   FaCubes,
   FaDatabase,
   FaExchangeAlt,
-  FaFileAlt,
   FaHome,
   FaCog,
   FaUser,
@@ -85,11 +84,6 @@ export const SIDEBAR_ITEMS: SidebarTileProps[] = [
     label: "Performance",
     href: "/performance",
     Icon: FaChartLine,
-  },
-  {
-    label: "Daily",
-    href: "/daily",
-    Icon: FaFileAlt,
   },
   {
     label: "Datafeed",

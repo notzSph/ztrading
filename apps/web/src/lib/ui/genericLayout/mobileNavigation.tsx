@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { SIDEBAR_ITEMS } from "@/lib/utils/const.utils";
 import styles from "./genericLayout.module.scss";
 
-const MOBILE_ROUTES = ["/dashboard", "/tradelog", "/daily", "/datafeed", "/models"];
+const MOBILE_ROUTES = ["/dashboard", "/tradelog", "/performance", "/datafeed", "/models"];
 
 export default function MobileNavigation() {
   const pathname = usePathname();

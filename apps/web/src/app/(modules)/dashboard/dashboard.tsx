@@ -256,9 +256,9 @@ export default function DashboardConsole({
         Icon: FaExchangeAlt,
       },
       {
-        title: "Daily",
-        href: "/daily",
-        description: "Open the daily calendar and session review flow.",
+        title: "Calendar",
+        href: "/performance#daily-analytics-title",
+        description: "Open the daily calendar and session review inside Performance.",
         Icon: FaFileAlt,
       },
       {
