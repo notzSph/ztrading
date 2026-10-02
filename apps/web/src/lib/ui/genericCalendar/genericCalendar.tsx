@@ -802,7 +802,11 @@ export default function DailyCalendar({
 
   if (loading) {
     return (
-      <section className={`${styles.page} ${isEmbedded ? styles.embedded : ""}`} aria-label="Daily analytics">
+      <section
+        id={content === "calendar" ? "daily-calendar" : "timing-analysis"}
+        className={`${styles.page} ${isEmbedded ? styles.embedded : ""}`}
+        aria-label="Daily analytics"
+      >
         <div className={styles.statePanel}>Loading daily analytics...</div>
       </section>
     );
@@ -811,7 +815,11 @@ export default function DailyCalendar({
   const hasTrades = trades.length > 0;
 
   return (
-    <section className={`${styles.page} ${isEmbedded ? styles.embedded : ""}`} aria-labelledby="daily-analytics-title">
+    <section
+      id={content === "calendar" ? "daily-calendar" : "timing-analysis"}
+      className={`${styles.page} ${isEmbedded ? styles.embedded : ""}`}
+      aria-labelledby="daily-analytics-title"
+    >
       <header className={isEmbedded ? styles.embeddedHeader : styles.hero}>
         <span className={styles.eyebrow}>{content === "timing" ? "Breakdown" : "Daily"}</span>
         <div>

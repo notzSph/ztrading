@@ -102,7 +102,7 @@ export default function GenericStatsComponent({
   const isPerformance = presentation !== "default";
   const isPerformanceOverview = presentation === "performance-overview";
   const isTradesOverview = title === "Trades Overview";
-  const isDistributionStats = title === "Distributions Stats";
+  const isDistributionStats = title === "Distribution Stats";
   const wonTrades = statsList.find((stat) => stat.title === "Won Trades")?.value;
   const lostTrades = statsList.find((stat) => stat.title === "Lost Trades")?.value;
   const winRate = statsList.find((stat) => stat.title === "Win Rate (%)")?.value;
@@ -119,25 +119,25 @@ export default function GenericStatsComponent({
       ) : null}
       <div className={`${styles.body} ${isPerformance ? styles.performanceBody : ""} ${isDistributionStats ? styles.distributionBody : ""} flex w-100`}>
         {!isDistributionStats ? (
-        <div className={`${styles.chartArea} ${isPerformance ? styles.performanceChartArea : ""} ${isPerformanceOverview ? styles.performanceOverviewChart : ""} flex-center-all`}>
-          {isPerformance && isTradesOverview ? (
-            <TradesDonut wonTrades={wonTrades} lostTrades={lostTrades} winRate={winRate} />
-          ) : chartType === "line" && lineData ? (
-            <GenericLineChart data={lineData} />
-          ) : chartType === "bar" ? (
-            <GenericBarChart data={barData} />
-          ) : chartType === "gauge" ? (
-            <Gauge
-              value={gaugeValue}
-              title={chartTitle}
-              min={gaugeMin}
-              max={gaugeMax}
-              size={250}
-            />
-          ) : chartType === "radial" ? (
-            <RadialChart maxValue={maxDD} currentValue={avgDD} />
-          ) : null}
-        </div>
+          <div className={`${styles.chartArea} ${isPerformance ? styles.performanceChartArea : ""} ${isPerformanceOverview ? styles.performanceOverviewChart : ""} flex-center-all`}>
+            {isPerformance && isTradesOverview ? (
+              <TradesDonut wonTrades={wonTrades} lostTrades={lostTrades} winRate={winRate} />
+            ) : chartType === "line" && lineData ? (
+              <GenericLineChart data={lineData} />
+            ) : chartType === "bar" ? (
+              <GenericBarChart data={barData} />
+            ) : chartType === "gauge" ? (
+              <Gauge
+                value={gaugeValue}
+                title={chartTitle}
+                min={gaugeMin}
+                max={gaugeMax}
+                size={250}
+              />
+            ) : chartType === "radial" ? (
+              <RadialChart maxValue={maxDD} currentValue={avgDD} />
+            ) : null}
+          </div>
         ) : null}
         <div
           className={`${styles.statsColumn} ${isPerformance ? styles.performanceStats : "f-column"} ${isPerformanceOverview ? styles.performanceOverviewStats : ""} ${isDistributionStats ? styles.distributionStats : ""} ${

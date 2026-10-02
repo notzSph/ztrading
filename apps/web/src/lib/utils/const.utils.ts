@@ -52,7 +52,7 @@ export const METRIC_CATEGORIES: MetricCategory[] = [
     chartType: "gauge",
   },
   {
-    title: "Distributions Stats",
+    title: "Distribution Stats",
     keys: ["Mean", "Std", "25%", "Median", "75%"],
     chartType: "bar",
   },
