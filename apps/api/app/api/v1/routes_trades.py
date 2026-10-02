@@ -59,6 +59,7 @@ def import_trades(
     try:
         df = parse_trades_from_csv(
             payload.csv_data,
+            source_timezone=payload.source_timezone,
             std_ticker=payload.std_ticker,
         )
     except ValueError as e:
