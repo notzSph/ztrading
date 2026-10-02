@@ -10,12 +10,33 @@
 }
 
 .toolbar {
-  flex: 1 1 38rem;
+  flex: 1 1 30rem;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+}
+
+.toolbar .filters {
+  gap: calc(var.$smallMargin + var.$tinyMargin);
+}
+
+.toolbar .filters > * {
+  flex: 0 1 11rem;
+  min-width: 8rem;
+}
+
+.toolbar :is(select, input:not([type="checkbox"])),
+.toolbar .refreshButton {
+  min-height: 2.25rem;
+  padding-block: calc(var.$smallMargin + var.$microMargin);
+  border-radius: var.$smallRadius;
+}
+
+.toolbar .refreshButton {
+  min-width: auto;
+  padding-inline: var.$mediumMargin;
 }
 
 .filters {
@@ -35,6 +56,11 @@
     flex-direction: column;
   }
 
+  .toolbar {
+    align-items: flex-end;
+    flex-direction: row;
+  }
+
   .refreshButton {
     align-self: flex-start;
   }
@@ -42,6 +68,7 @@
 
 @media only screen and (max-width: 560px) {
   .filterBar,
+  .toolbar,
   .filters {
     align-items: stretch;
   }

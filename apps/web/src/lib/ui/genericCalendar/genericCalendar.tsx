@@ -880,8 +880,9 @@ export default function DailyCalendar({
         </section>
       ) : (
         <>
-          {showCalendar ? (
-            <section className={styles.section}>
+          <div className={showCalendar && !showTiming ? styles.calendarOverview : undefined}>
+            {showCalendar ? (
+              <section className={styles.section}>
               <span className={styles.sectionLabel}>Daily Snapshot</span>
               <div className={styles.summaryGrid}>
                 {summaryCards.map((card) => (
@@ -966,6 +967,7 @@ export default function DailyCalendar({
                 </div>
               </section>
             ) : null}
+          </div>
           </div>
 
           {showCalendar && isOpen && selectedDay && (

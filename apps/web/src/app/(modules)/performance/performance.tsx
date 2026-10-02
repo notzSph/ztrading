@@ -526,14 +526,14 @@ export default function PerformanceDashboard() {
         {activeTab === "overview" ? (
           <>
             {renderPerformanceState()}
-            {!loading ? renderPerformanceGroups("overview") : null}
-            {!loading && perf && error ? <p className={styles.error}>{error}</p> : null}
             <DailyCalendar
               presentation="embedded"
               content="calendar"
               userId={userId}
               allowImport={canUploadForScope}
             />
+            {!loading ? renderPerformanceGroups("overview") : null}
+            {!loading && perf && error ? <p className={styles.error}>{error}</p> : null}
           </>
         ) : null}
       </section>
