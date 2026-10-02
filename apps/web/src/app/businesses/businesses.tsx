@@ -395,9 +395,12 @@ export default function BusinessesClient() {
   if (loading) {
     return (
       <main className={styles.page}>
-        <section className={styles.statePanel}>
+        <section className={styles.statePanel} role="status" aria-live="polite">
           <span className={styles.eyebrow}>Organization Workspace</span>
-          <p>Loading organization data...</p>
+          <div className={styles.loadingRow}>
+            <span className={styles.loadingDot} aria-hidden="true" />
+            <p>Loading organization data...</p>
+          </div>
         </section>
       </main>
     );
@@ -514,10 +517,14 @@ export default function BusinessesClient() {
                 </option>
               ))}
             </select>
-            <button type="submit" className={styles.secondaryButton}>Save</button>
+            <button type="submit" className={styles.secondaryButton}>
+              Save
+              <span className={styles.srOnly}> changes to {account.name}</span>
+            </button>
             <button
               type="button"
               className={styles.dangerButton}
+              aria-label={`Delete ${account.name}`}
               onClick={() => deleteOrganizationAccount(account.id)}
             >
               Delete
@@ -566,7 +573,7 @@ export default function BusinessesClient() {
         </div>
       </header>
 
-      {error ? <p className={styles.error}>{error}</p> : null}
+      {error ? <p className={styles.error} role="alert">{error}</p> : null}
 
       {!organization ? (
         <>
@@ -602,7 +609,7 @@ export default function BusinessesClient() {
                 No accounts are linked to this user profile yet.
               </p>
             ) : (
-              <ul className={styles.accountList}>
+              <ul className={styles.accountList} aria-label="User-owned accounts">
                 {userAccounts.map((account) => renderAccountRow(account))}
               </ul>
             )}
@@ -625,7 +632,7 @@ export default function BusinessesClient() {
             {organizationUsers.length === 0 ? (
               <p className={styles.emptyState}>No members found.</p>
             ) : (
-              <ul className={styles.memberList}>
+              <ul className={styles.memberList} aria-label="Organization members">
                 {organizationUsers.map((user) => {
                   const profileImageSrc = getProfileImageSrc(user.profile_pic);
                   const visibleProfileImageSrc =
@@ -843,7 +850,7 @@ export default function BusinessesClient() {
                 No organization-owned accounts yet. Create and assign a funded account before traders import organization trades.
               </p>
             ) : (
-              <ul className={styles.accountList}>
+              <ul className={styles.accountList} aria-label="Organization-owned accounts">
                 {organizationAccounts.map((account) =>
                   renderAccountRow(account, `Owned by ${activeOrganizationName}`, {
                     manage: Boolean(currentUser?.is_organization_admin),

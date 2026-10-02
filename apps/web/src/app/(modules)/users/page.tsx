@@ -9,9 +9,7 @@ type AuthUser = {
   profile_type: string;
   memberships?: Array<{
     organization_id: number;
-    organization: {
-      name: string;
-    };
+    organization: { name: string };
     is_organization_admin: boolean;
   }>;
 };
@@ -21,51 +19,50 @@ function UsersContent({ user }: { user: AuthUser }) {
 
   return (
     <main className={styles.page}>
-      <section className={styles.hero}>
+      <header className={styles.hero}>
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>Users</p>
           <h1>Workspace access</h1>
           <p>
-            User administration starts from the current account and organization memberships.
-            Full user management can plug into this route once the API exposes member invites.
+            Review the signed-in identity and the business memberships currently attached to it.
           </p>
         </div>
-      </section>
+        <span className={styles.statusBadge}>
+          {memberships.length} {memberships.length === 1 ? "membership" : "memberships"}
+        </span>
+      </header>
 
-      <section className={styles.grid}>
-        <div className={styles.panel}>
-          <h2>Current user</h2>
-          <div className={styles.list}>
-            <div className={styles.row}>
-              <span>Username</span>
-              <strong>{user.username}</strong>
-            </div>
-            <div className={styles.row}>
-              <span>Email</span>
-              <strong>{user.email}</strong>
-            </div>
-            <div className={styles.row}>
-              <span>Profile</span>
-              <strong>{user.profile_type}</strong>
-            </div>
+      <section className={styles.grid} aria-label="User access summary">
+        <article className={styles.panel}>
+          <div className={styles.panelHeader}>
+            <div><p className={styles.panelKicker}>Signed in</p><h2>Current user</h2></div>
+            <span className={styles.panelIndex}>01</span>
           </div>
-        </div>
+          <dl className={styles.list}>
+            <div className={styles.row}><dt>Username</dt><dd>{user.username}</dd></div>
+            <div className={styles.row}><dt>Email</dt><dd>{user.email}</dd></div>
+            <div className={styles.row}><dt>Profile</dt><dd>{user.profile_type}</dd></div>
+          </dl>
+        </article>
 
-        <div className={styles.panel}>
-          <h2>Memberships</h2>
+        <article className={styles.panel}>
+          <div className={styles.panelHeader}>
+            <div><p className={styles.panelKicker}>Organizations</p><h2>Memberships</h2></div>
+            <span className={styles.panelIndex}>02</span>
+          </div>
           {memberships.length ? (
-            <div className={styles.list}>
+            <dl className={styles.list}>
               {memberships.map((membership) => (
                 <div className={styles.row} key={membership.organization_id}>
-                  <span>{membership.organization.name}</span>
-                  <strong>{membership.is_organization_admin ? "Admin" : "Member"}</strong>
+                  <dt>{membership.organization.name}</dt>
+                  <dd>{membership.is_organization_admin ? "Admin" : "Member"}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
           ) : (
-            <p className={styles.muted}>No business memberships yet.</p>
+            <p className={styles.muted}>No business memberships are linked to this profile.</p>
           )}
-        </div>
+        </article>
       </section>
     </main>
   );

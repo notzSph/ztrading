@@ -24,46 +24,59 @@ function ProfileContent({ user }: { user: AuthUser }) {
 
   return (
     <main className={styles.page}>
-      <section className={styles.hero}>
+      <header className={styles.hero}>
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>Profile</p>
           <h1>{user.username}</h1>
           <p>{user.email}</p>
         </div>
-      </section>
+        <span className={styles.statusBadge}>{user.profile_type}</span>
+      </header>
 
-      <section className={styles.grid}>
-        <div className={styles.panel}>
-          <h2>Account</h2>
-          <div className={styles.list}>
-            <div className={styles.row}>
-              <span>User ID</span>
-              <strong>{user.id}</strong>
+      <section className={styles.grid} aria-label="Profile details">
+        <article className={styles.panel}>
+          <div className={styles.panelHeader}>
+            <div>
+              <p className={styles.panelKicker}>Identity</p>
+              <h2>Account</h2>
             </div>
-            <div className={styles.row}>
-              <span>Profile type</span>
-              <strong>{user.profile_type}</strong>
-            </div>
-            <div className={styles.row}>
-              <span>Created</span>
-              <strong>{new Date(user.created_at).toLocaleDateString()}</strong>
-            </div>
+            <span className={styles.panelIndex}>01</span>
           </div>
-        </div>
+          <dl className={styles.list}>
+            <div className={styles.row}>
+              <dt>User ID</dt>
+              <dd>{user.id}</dd>
+            </div>
+            <div className={styles.row}>
+              <dt>Profile type</dt>
+              <dd>{user.profile_type}</dd>
+            </div>
+            <div className={styles.row}>
+              <dt>Created</dt>
+              <dd>{new Date(user.created_at).toLocaleDateString()}</dd>
+            </div>
+          </dl>
+        </article>
 
-        <div className={styles.panel}>
-          <h2>Current context</h2>
-          <div className={styles.list}>
-            <div className={styles.row}>
-              <span>Workspace</span>
-              <strong>{organization}</strong>
+        <article className={styles.panel}>
+          <div className={styles.panelHeader}>
+            <div>
+              <p className={styles.panelKicker}>Active scope</p>
+              <h2>Current context</h2>
             </div>
-            <div className={styles.row}>
-              <span>Admin access</span>
-              <strong>{user.is_organization_admin ? "Yes" : "No"}</strong>
-            </div>
+            <span className={styles.panelIndex}>02</span>
           </div>
-        </div>
+          <dl className={styles.list}>
+            <div className={styles.row}>
+              <dt>Workspace</dt>
+              <dd>{organization}</dd>
+            </div>
+            <div className={styles.row}>
+              <dt>Admin access</dt>
+              <dd>{user.is_organization_admin ? "Yes" : "No"}</dd>
+            </div>
+          </dl>
+        </article>
       </section>
     </main>
   );
