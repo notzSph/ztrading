@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { AnalysisHeader, AnalysisSection, AnalysisStages, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+
 import styles from "./sequence.module.scss";
 
 type LiveOpens = { now_ny: string; previous_open_ny: string; next_open_ny: string };
@@ -60,39 +62,48 @@ export default function SequenceClient() {
   const up = result?.rows.filter((row) => row.side === "up") ?? [];
   const down = result?.rows.filter((row) => row.side === "down") ?? [];
   return <main className={styles.page}>
-    <header className={styles.hero}>
-      <span className={styles.eyebrow}>Time + price model</span>
-      <h1>Sequence</h1>
-      <p>Uses the existing Sequence clock: each open is 31h 30m after the prior one, with the weekend close skipped. It measures how far and how fast price travels from that open.</p>
-    </header>
+    <AnalysisHeader
+      eyebrow="Time + price model"
+      title="Sequence"
+      description="Uses the existing Sequence clock: each open is 31h 30m after the prior one, with the weekend close skipped. It measures how far and how fast price travels from that open."
+    />
+    <AnalysisStages />
 
-    <section className={styles.liveGrid}>
-      <article><small>Now — Sequence clock</small><strong>{live ? formatSequenceClock(live.now_ny) : "Loading…"}</strong></article>
-      <article><small>Previous sequence open</small><strong>{formatSequenceClock(live?.previous_open_ny)}</strong></article>
-      <article><small>Next sequence open</small><strong>{formatSequenceClock(live?.next_open_ny)}</strong></article>
-    </section>
+    <AnalysisSection stage="configuration" title="Set the sequence window" description="Review the live Sequence clock, then choose the market, historical range, and level type.">
+      <div className={styles.liveGrid}>
+        <article><small>Now — Sequence clock</small><strong>{live ? formatSequenceClock(live.now_ny) : "Loading…"}</strong></article>
+        <article><small>Previous sequence open</small><strong>{formatSequenceClock(live?.previous_open_ny)}</strong></article>
+        <article><small>Next sequence open</small><strong>{formatSequenceClock(live?.next_open_ny)}</strong></article>
+      </div>
+      <div className={styles.panel}>
+        <label>Market<input value={symbol} onChange={(event) => setSymbol(event.target.value.toUpperCase())} /></label>
+        <label>From<input type="date" value={start} onChange={(event) => setStart(event.target.value)} /></label>
+        <label>To<input type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label>
+        <label>Level type<select value={mode} onChange={(event) => setMode(event.target.value as "points" | "percent")}><option value="points">Fixed price points</option><option value="percent">Percentage bands</option></select></label>
+      </div>
+    </AnalysisSection>
 
-    <section className={styles.panel}>
-      <label>Market<input value={symbol} onChange={(event) => setSymbol(event.target.value.toUpperCase())} /></label>
-      <label>From<input type="date" value={start} onChange={(event) => setStart(event.target.value)} /></label>
-      <label>To<input type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label>
-      <label>Level type<select value={mode} onChange={(event) => setMode(event.target.value as "points" | "percent")}><option value="points">Fixed price points</option><option value="percent">Percentage bands</option></select></label>
-      <button onClick={run} disabled={loading}>{loading ? "Running…" : "Run backtest"}</button>
-    </section>
-    <p className={styles.reading}>Hit rate = this level was touched before the next sequence open. Time hit rate = the same level was reached within 1h, 4h, 8h or 16h of the sequence open. It is descriptive research, not a trade signal.</p>
-    {error && <p className={styles.error} role="alert">{error}</p>}
+    <AnalysisSection stage="execution" title="Run the backtest" description="The study keeps the existing 5m feed and measures each complete 31h 30m sequence window.">
+      <div className={`${styles.executionPanel} f-row j-between a-center f-wrap`}>
+        <p className={styles.reading}>Hit rate = this level was touched before the next sequence open. Time hit rate = the same level was reached within 1h, 4h, 8h or 16h of the sequence open. It is descriptive research, not a trade signal.</p>
+        <button onClick={run} disabled={loading}>{loading ? "Running…" : "Run backtest"}</button>
+      </div>
+      {error ? <AnalysisState tone="error">{error}</AnalysisState> : null}
+    </AnalysisSection>
 
-    {result && <>
-      <section className={styles.summary}><strong>{fmt.format(result.total_samples)} complete sequence windows</strong><span>{mode === "points" ? "Fixed price bands" : "Percentage bands"} · 5m feed</span></section>
-      <section className={styles.tables}>
-        <LevelTable title="Upside levels" side="up" rows={up} />
-        <LevelTable title="Downside levels" side="down" rows={down} />
-      </section>
-      <section className={styles.combinations}>
-        <div><span className={styles.eyebrow}>Range outcome</span><h2>How far did each sequence stretch?</h2><p>Furthest downside and upside bands reached inside the same complete sequence window.</p></div>
-        <div className={styles.comboRows}>{result.combinations.slice(0, 12).map((combo) => <div key={`${combo.furthest_down}-${combo.furthest_up}`}><span>−{combo.furthest_down} / +{combo.furthest_up}</span><strong>{pct(combo.rate)}</strong><small>{fmt.format(combo.count)} windows</small></div>)}</div>
-      </section>
-    </>}
+    <AnalysisSection stage="results" title="Sequence outcomes" description="Compare level touch rates, time-to-hit, and the furthest range reached inside each complete window.">
+      {result ? <>
+        <div className={styles.summary}><strong>{fmt.format(result.total_samples)} complete sequence windows</strong><span>{mode === "points" ? "Fixed price bands" : "Percentage bands"} · 5m feed</span></div>
+        <div className={styles.tables}>
+          <LevelTable title="Upside levels" side="up" rows={up} />
+          <LevelTable title="Downside levels" side="down" rows={down} />
+        </div>
+        <div className={styles.combinations}>
+          <div><span className={styles.eyebrow}>Range outcome</span><h2>How far did each sequence stretch?</h2><p>Furthest downside and upside bands reached inside the same complete sequence window.</p></div>
+          <div className={styles.comboRows}>{result.combinations.slice(0, 12).map((combo) => <div key={`${combo.furthest_down}-${combo.furthest_up}`}><span>−{combo.furthest_down} / +{combo.furthest_up}</span><strong>{pct(combo.rate)}</strong><small>{fmt.format(combo.count)} windows</small></div>)}</div>
+        </div>
+      </> : <AnalysisState>Configure the study and run the backtest to populate sequence outcomes.</AnalysisState>}
+    </AnalysisSection>
   </main>;
 }
 

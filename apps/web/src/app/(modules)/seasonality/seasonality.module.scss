@@ -47,6 +47,14 @@
   color: var(--text-secondary);
 }
 
+.executionNote {
+  padding: var.$mediumMargin;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
 .controls {
   gap: var.$mediumMargin;
   padding: var.$mediumMargin;
