@@ -51,8 +51,10 @@ export function FilterBar<T extends string>({
   onRefresh,
   variant = "panel",
 }: FilterBarProps<T>) {
+  const layoutClasses = variant === "toolbar" ? "a-end j-start" : "a-end j-between w-100";
+
   return (
-    <div className={`${styles.filterBar} ${variant === "toolbar" ? styles.toolbar : ""} a-end j-between w-100`}>
+    <div className={`${styles.filterBar} ${variant === "toolbar" ? styles.toolbar : ""} ${layoutClasses}`}>
       <div className={`${styles.filters} a-end f-wrap`}>
         {filterDefinitions.map((def) => (
           <GenericFilter
@@ -71,7 +73,7 @@ export function FilterBar<T extends string>({
       </div>
       {onRefresh ? (
         <button type="button" className={styles.refreshButton} onClick={onRefresh}>
-          Refresh stats
+          {variant === "toolbar" ? "Refresh" : "Refresh stats"}
         </button>
       ) : null}
     </div>

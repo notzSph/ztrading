@@ -88,13 +88,32 @@
   min-height: 0;
 }
 
+.performanceOverviewCard .title {
+  font-size: var.$fsLarge;
+}
+
 .performanceOverviewChart {
-  min-height: 11rem;
-  max-height: 14rem;
+  min-height: 16rem;
+  max-height: 16rem;
 }
 
 .performanceOverviewStats {
   gap: 0 var.$mediumMargin;
+}
+
+.tradesOverviewCard .performanceOverviewChart {
+  align-items: center;
+  justify-content: center;
+}
+
+.pnlOverviewCard .performanceOverviewStats,
+.drawdownOverviewCard .performanceOverviewStats {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pnlOverviewCard .performanceOverviewStats > *,
+.drawdownOverviewCard .performanceOverviewStats > * {
+  padding-block: calc(var.$smallMargin + var.$microMargin);
 }
 
 .cardHelp {

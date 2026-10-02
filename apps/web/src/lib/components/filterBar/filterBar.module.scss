@@ -11,6 +11,7 @@
 
 .toolbar {
   flex: 1 1 30rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -19,6 +20,7 @@
 }
 
 .toolbar .filters {
+  flex: 0 1 auto;
   gap: calc(var.$smallMargin + var.$tinyMargin);
 }
 

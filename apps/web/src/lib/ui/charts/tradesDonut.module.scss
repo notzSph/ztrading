@@ -2,8 +2,9 @@
 
 .donutShell {
   width: min(100%, 20rem);
-  height: 17rem;
+  height: 16rem;
   min-width: 0;
+  margin-inline: auto;
   gap: var.$smallMargin;
 }
 

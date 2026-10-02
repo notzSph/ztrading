@@ -7,15 +7,12 @@
 }
 
 .hero {
-  gap: var.$mediumMargin;
-  padding: 0 0 var.$largeMargin;
-  border-bottom: 1px solid var(--panel-border);
+  gap: var.$smallMargin;
 }
 
-.eyebrow {
-  color: var(--accent-strong);
-  font-size: 0.74rem;
-  letter-spacing: 0.16rem;
+.hero h1,
+.heroCopy {
+  margin: 0;
 }
 
 .heroCopy {
@@ -27,16 +24,10 @@
 .analysisToolbar {
   gap: var.$mediumMargin;
   min-width: 0;
-  padding-bottom: var.$mediumMargin;
-  border-bottom: 1px solid var(--panel-border);
-}
-
-.toolbarLabel {
-  display: block;
-  margin-bottom: var.$tinyMargin;
-  color: var(--text-muted);
-  font-size: 0.7rem;
-  letter-spacing: 0.12rem;
+  padding: var.$smallMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
 }
 
 .tabs {
@@ -123,8 +114,6 @@
 .groupSection {
   gap: var.$mediumMargin;
   min-width: 0;
-  padding-top: var.$mediumMargin;
-  border-top: 1px solid var(--panel-border);
 }
 
 .groupHeader {
@@ -176,17 +165,25 @@
 }
 
 .overviewCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
   gap: var.$largeMargin;
   min-width: 0;
 }
 
 .overviewCards > * {
-  flex: 1 1 24rem;
   min-width: 0;
 }
 
 @media only screen and (max-width: 1500px) {
   .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media only screen and (max-width: 1200px) {
+  .overviewCards {
     grid-template-columns: minmax(0, 1fr);
   }
 }

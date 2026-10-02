@@ -269,6 +269,7 @@ function tradeMatchesDrilldown(trade: TradeRead, drilldown: DrilldownSelection) 
 
 type DailyCalendarProps = {
   presentation?: "standalone" | "embedded";
+  density?: "standard" | "compact";
   content?: "all" | "timing" | "calendar";
   userId?: number | null;
   allowImport?: boolean;
@@ -276,11 +277,13 @@ type DailyCalendarProps = {
 
 export default function DailyCalendar({
   presentation = "standalone",
+  density = "standard",
   content = "all",
   userId = null,
   allowImport = true,
 }: DailyCalendarProps) {
   const isEmbedded = presentation === "embedded";
+  const isCompact = density === "compact";
   const showTiming = content !== "calendar";
   const showCalendar = content !== "timing";
   const apiBase = useMemo(
@@ -804,7 +807,7 @@ export default function DailyCalendar({
     return (
       <section
         id={content === "calendar" ? "daily-calendar" : "timing-analysis"}
-        className={`${styles.page} ${isEmbedded ? styles.embedded : ""}`}
+        className={`${styles.page} ${isEmbedded ? styles.embedded : ""} ${isCompact ? styles.compact : ""}`}
         aria-label="Daily analytics"
       >
         <div className={styles.statePanel}>Loading daily analytics...</div>
@@ -817,9 +820,11 @@ export default function DailyCalendar({
   return (
     <section
       id={content === "calendar" ? "daily-calendar" : "timing-analysis"}
-      className={`${styles.page} ${isEmbedded ? styles.embedded : ""}`}
-      aria-labelledby="daily-analytics-title"
+      className={`${styles.page} ${isEmbedded ? styles.embedded : ""} ${isCompact ? styles.compact : ""}`}
+      aria-labelledby={isCompact ? undefined : "daily-analytics-title"}
+      aria-label={isCompact ? "Daily performance snapshot" : undefined}
     >
+      {isCompact ? null : (
       <header className={isEmbedded ? styles.embeddedHeader : styles.hero}>
         <span className={styles.eyebrow}>{content === "timing" ? "Breakdown" : "Daily"}</span>
         <div>
@@ -846,6 +851,7 @@ export default function DailyCalendar({
           </div>
         ) : null}
       </header>
+      )}
 
       {!hasTrades ? (
         <section className={styles.statePanel}>
@@ -882,8 +888,8 @@ export default function DailyCalendar({
         <>
           <div className={showCalendar && !showTiming ? styles.calendarOverview : undefined}>
             {showCalendar ? (
-              <section className={styles.section}>
-              <span className={styles.sectionLabel}>Daily Snapshot</span>
+              <section className={styles.section} aria-label="Performance highlights">
+              {isCompact ? null : <span className={styles.sectionLabel}>Highlights</span>}
               <div className={styles.summaryGrid}>
                 {summaryCards.map((card) => (
                   <article key={card.label} className={styles.summaryCard}>
@@ -950,7 +956,7 @@ export default function DailyCalendar({
 
             {showCalendar ? (
               <section className={`${styles.section} ${styles.calendarSection}`}>
-                <span className={styles.sectionLabel}>Calendar</span>
+                <span className={styles.sectionLabel}>{isCompact ? "Trading calendar" : "Calendar"}</span>
                 <div className={styles.calendarPanel}>
                   {error && <p className={styles.error}>{error}</p>}
 

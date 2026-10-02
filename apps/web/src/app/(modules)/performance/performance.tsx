@@ -406,18 +406,20 @@ export default function PerformanceDashboard() {
                   })),
               ];
 
+          const showGroupHeader = group !== "All" || Object.keys(perf).length > 1;
+
           return (
             <section key={group} className={`${styles.groupSection} f-column`}>
-              <header className={`${styles.groupHeader} f-column`}>
-                <h2 className={styles.groupTitle}>{renderGroupLabel(group)}</h2>
-                <p className={styles.groupCopy}>
-                  {mode === "overview"
-                    ? "A focused read of core results, equity, drawdown, and win/loss balance."
-                    : group === "All"
-                      ? "This section contains every metric available for the current performance scope."
-                      : "This grouped section preserves the existing drill-down path and metric behavior."}
-                </p>
-              </header>
+              {showGroupHeader ? (
+                <header className={`${styles.groupHeader} f-column`}>
+                  <h2 className={styles.groupTitle}>{renderGroupLabel(group)}</h2>
+                  {mode === "breakdown" ? (
+                    <p className={styles.groupCopy}>
+                      Metrics for this grouped performance scope.
+                    </p>
+                  ) : null}
+                </header>
+              ) : null}
 
               <div className={`${styles.sectionStack} f-column`}>
                 {sections.map(({ name, metrics }) => {
@@ -462,8 +464,10 @@ export default function PerformanceDashboard() {
 
                   return (
                     <div key={name} className={`${styles.metricSection} f-column`}>
-                      <h3 className={styles.metricSectionTitle}>{name}</h3>
-                      <div className={mode === "overview" ? `${styles.overviewCards} flex f-wrap` : styles.cards}>
+                      {mode === "breakdown" ? (
+                        <h3 className={styles.metricSectionTitle}>{name}</h3>
+                      ) : null}
+                      <div className={mode === "overview" ? styles.overviewCards : styles.cards}>
                         {cards}
                       </div>
                     </div>
@@ -480,20 +484,14 @@ export default function PerformanceDashboard() {
   return (
     <main className={`${styles.page} f-column`}>
       <header className={`${styles.hero} f-column`}>
-        <span className={`${styles.eyebrow} uppercase`}>Performance</span>
-        <div>
-          <h1>Performance Analytics</h1>
-          <p className={styles.heroCopy}>
-            Review grouped trade analytics, compare visible scopes, and open drill-down pages directly from
-            grouped performance rows where they already exist.
-          </p>
-        </div>
+        <h1>Performance</h1>
+        <p className={styles.heroCopy}>
+          Review results, daily sessions, and detailed breakdowns for the selected scope.
+        </p>
       </header>
 
-      <section className={`${styles.analysisToolbar} f-row a-end f-wrap`} aria-label="Performance controls">
-        <div>
-          <span className={`${styles.toolbarLabel} uppercase`}>View</span>
-          <div className={`${styles.tabs} f-row`} role="tablist" aria-label="Performance views">
+      <section className={`${styles.analysisToolbar} f-row a-center f-wrap`} aria-label="Performance controls">
+        <div className={`${styles.tabs} f-row`} role="tablist" aria-label="Performance views">
             {PERFORMANCE_TABS.map((tab, index) => (
               <button
                 key={tab.id}
@@ -510,7 +508,6 @@ export default function PerformanceDashboard() {
                 {tab.label}
               </button>
             ))}
-          </div>
         </div>
         {filterBar}
       </section>
@@ -528,6 +525,7 @@ export default function PerformanceDashboard() {
             {renderPerformanceState()}
             <DailyCalendar
               presentation="embedded"
+              density="compact"
               content="calendar"
               userId={userId}
               allowImport={canUploadForScope}
