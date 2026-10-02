@@ -84,6 +84,19 @@
   min-width: 0;
 }
 
+.performanceOverviewCard {
+  min-height: 0;
+}
+
+.performanceOverviewChart {
+  min-height: 11rem;
+  max-height: 14rem;
+}
+
+.performanceOverviewStats {
+  gap: 0 var.$mediumMargin;
+}
+
 @media only screen and (max-width: 1200px) {
   .body {
     flex-direction: column;

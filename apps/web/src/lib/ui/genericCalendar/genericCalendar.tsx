@@ -268,19 +268,34 @@ function tradeMatchesDrilldown(trade: TradeRead, drilldown: DrilldownSelection) 
 
 type DailyCalendarProps = {
   presentation?: "standalone" | "embedded";
+  content?: "all" | "timing" | "calendar";
+  userId?: number | null;
+  allowImport?: boolean;
 };
 
-export default function DailyCalendar({ presentation = "standalone" }: DailyCalendarProps) {
+export default function DailyCalendar({
+  presentation = "standalone",
+  content = "all",
+  userId = null,
+  allowImport = true,
+}: DailyCalendarProps) {
   const isEmbedded = presentation === "embedded";
+  const showTiming = content !== "calendar";
+  const showCalendar = content !== "timing";
   const apiBase = useMemo(
     () => (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, ""),
     []
   );
 
-  const TRADES_ENDPOINT = useMemo(
-    () => (apiBase ? `${apiBase}/api/v1/trades` : ""),
-    [apiBase]
-  );
+  const TRADES_ENDPOINT = useMemo(() => {
+    if (!apiBase) return "";
+
+    const url = new URL(`${apiBase}/api/v1/trades`);
+    if (userId != null) {
+      url.searchParams.set("user_id", String(userId));
+    }
+    return url.toString();
+  }, [apiBase, userId]);
   const IMPORT_ENDPOINT = useMemo(
     () => (apiBase ? `${apiBase}/api/v1/trades/import` : ""),
     [apiBase]
@@ -398,6 +413,7 @@ export default function DailyCalendar({ presentation = "standalone" }: DailyCale
       body: JSON.stringify({
         by,
         compact: true,
+        user_id: userId,
       }),
     });
 
@@ -528,7 +544,7 @@ export default function DailyCalendar({ presentation = "standalone" }: DailyCale
   useEffect(() => {
     loadDailyWorkspace();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [userId]);
 
   // trades for selected day
   const dayTradeProps: TradeProps[] = useMemo(() => {
@@ -757,11 +773,21 @@ export default function DailyCalendar({ presentation = "standalone" }: DailyCale
   return (
     <section className={`${styles.page} ${isEmbedded ? styles.embedded : ""}`} aria-labelledby="daily-analytics-title">
       <header className={isEmbedded ? styles.embeddedHeader : styles.hero}>
-        <span className={styles.eyebrow}>Daily</span>
+        <span className={styles.eyebrow}>{content === "timing" ? "Breakdown" : "Daily"}</span>
         <div>
-          {isEmbedded ? <h2 id="daily-analytics-title">Daily Analytics</h2> : <h1 id="daily-analytics-title">Daily Calendar</h1>}
+          {isEmbedded ? (
+            <h2 id="daily-analytics-title">
+              {content === "timing" ? "Timing Analysis" : "Daily Analytics"}
+            </h2>
+          ) : (
+            <h1 id="daily-analytics-title">Daily Calendar</h1>
+          )}
           <p className={styles.heroCopy}>
-            Review daily trade distribution, timing performance, and drill into each session without leaving Performance.
+            {content === "timing"
+              ? "Compare profitability across trading hours, weekdays, months, and holding periods."
+              : content === "calendar"
+                ? "Review the compact calendar snapshot and drill into each trading session."
+                : "Review daily trade distribution, timing performance, and drill into each session without leaving Performance."}
           </p>
         </div>
         <div className={styles.metaRow}>
@@ -776,69 +802,78 @@ export default function DailyCalendar({ presentation = "standalone" }: DailyCale
           <div>
             <h2>Daily Performance Data</h2>
             <p className={styles.stateMessage}>
-              Import a trade file to populate the calendar with daily PnL summaries and drill into each session.
+              {allowImport
+                ? "Import a trade file to populate the calendar with daily PnL summaries and drill into each session."
+                : "No daily performance data was found for the selected business user."}
             </p>
           </div>
 
           {error && <p className={styles.error}>{error}</p>}
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".csv"
-            onChange={handleFile}
-            style={{ display: "none" }}
-          />
+          {allowImport ? (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv"
+                onChange={handleFile}
+                style={{ display: "none" }}
+              />
 
-          <UploadFileComponent
-            src={fileName}
-            onClick={() => fileInputRef.current?.click()}
-            onUpdate={importCsvToDb}
-          />
+              <UploadFileComponent
+                src={fileName}
+                onClick={() => fileInputRef.current?.click()}
+                onUpdate={importCsvToDb}
+              />
+            </>
+          ) : null}
         </section>
       ) : (
         <>
-          <section className={styles.section}>
-            <span className={styles.sectionLabel}>Daily Snapshot</span>
-            <div className={styles.summaryGrid}>
-              {summaryCards.map((card) => (
-                <article key={card.label} className={styles.summaryCard}>
-                  <span className={styles.summaryLabel}>{card.label}</span>
-                  <strong className={styles.summaryValue}>{card.value}</strong>
-                  <span className={styles.summaryMeta}>{card.meta}</span>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <div className={styles.workspaceGrid}>
-            <section className={`${styles.section} ${styles.timingSection}`}>
-              <span className={styles.sectionLabel}>Timing Analytics</span>
-              {timingError ? <p className={styles.error}>{timingError}</p> : null}
-              {timingLoading ? (
-                <div className={styles.statePanel}>
-                  <h2>Loading timing analytics</h2>
-                  <p className={styles.stateMessage}>
-                    Reusing the existing grouped performance endpoint for daily and hourly timing views.
-                  </p>
-                </div>
-              ) : (
-                <div className={styles.analyticsGrid}>
-                  <article className={styles.analyticsModule}>
-                    <div className={styles.moduleHeader}>
-                      <h2>Profitability By Hour</h2>
-                      <p className={styles.moduleCopy}>
-                        Hour-of-day net PnL using the existing grouped performance response.
-                      </p>
-                    </div>
-                    <div className={styles.analyticsChartShell}>
-                      {hourlyPnlData.length ? (
-                        <GenericBarChart data={hourlyPnlData} onBarClick={openDrilldown} />
-                      ) : (
-                        <p className={styles.emptyState}>No hourly timing analytics are available for the current scope.</p>
-                      )}
-                    </div>
+          {showCalendar ? (
+            <section className={styles.section}>
+              <span className={styles.sectionLabel}>Daily Snapshot</span>
+              <div className={styles.summaryGrid}>
+                {summaryCards.map((card) => (
+                  <article key={card.label} className={styles.summaryCard}>
+                    <span className={styles.summaryLabel}>{card.label}</span>
+                    <strong className={styles.summaryValue}>{card.value}</strong>
+                    <span className={styles.summaryMeta}>{card.meta}</span>
                   </article>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          <div className={`${styles.workspaceGrid} ${!showCalendar ? styles.timingOnly : ""}`}>
+            {showTiming ? (
+              <section className={`${styles.section} ${styles.timingSection}`}>
+                <span className={styles.sectionLabel}>Timing Analytics</span>
+                {timingError ? <p className={styles.error}>{timingError}</p> : null}
+                {timingLoading ? (
+                  <div className={styles.statePanel}>
+                    <h2>Loading timing analytics</h2>
+                    <p className={styles.stateMessage}>
+                      Reusing the existing grouped performance endpoint for daily and hourly timing views.
+                    </p>
+                  </div>
+                ) : (
+                  <div className={styles.analyticsGrid}>
+                    <article className={styles.analyticsModule}>
+                      <div className={styles.moduleHeader}>
+                        <h2>Profitability By Hour</h2>
+                        <p className={styles.moduleCopy}>
+                          Hour-of-day net PnL using the existing grouped performance response.
+                        </p>
+                      </div>
+                      <div className={styles.analyticsChartShell}>
+                        {hourlyPnlData.length ? (
+                          <GenericBarChart data={hourlyPnlData} onBarClick={openDrilldown} />
+                        ) : (
+                          <p className={styles.emptyState}>No hourly timing analytics are available for the current scope.</p>
+                        )}
+                      </div>
+                    </article>
 
                   <article className={styles.analyticsModule}>
                     <div className={styles.moduleHeader}>
@@ -892,30 +927,33 @@ export default function DailyCalendar({ presentation = "standalone" }: DailyCale
                       )}
                     </div>
                   </article>
-                </div>
-              )}
-            </section>
+                  </div>
+                )}
+              </section>
+            ) : null}
 
-            <section className={`${styles.section} ${styles.calendarSection}`}>
-              <span className={styles.sectionLabel}>Calendar</span>
-              <div className={styles.calendarPanel}>
-                {error && <p className={styles.error}>{error}</p>}
+            {showCalendar ? (
+              <section className={`${styles.section} ${styles.calendarSection}`}>
+                <span className={styles.sectionLabel}>Calendar</span>
+                <div className={styles.calendarPanel}>
+                  {error && <p className={styles.error}>{error}</p>}
 
-                <div className={styles.calendarFrame}>
-                  <Calendar
-                    className={styles.calendar}
-                    showFixedNumberOfWeeks
-                    activeStartDate={activeStart}
-                    onActiveStartDateChange={({ activeStartDate }) => setActiveStart(activeStartDate!)}
-                    tileContent={tileContent}
-                    onClickDay={onClickDay}
-                  />
+                  <div className={styles.calendarFrame}>
+                    <Calendar
+                      className={styles.calendar}
+                      showFixedNumberOfWeeks
+                      activeStartDate={activeStart}
+                      onActiveStartDateChange={({ activeStartDate }) => setActiveStart(activeStartDate!)}
+                      tileContent={tileContent}
+                      onClickDay={onClickDay}
+                    />
+                  </div>
                 </div>
-              </div>
-            </section>
+              </section>
+            ) : null}
           </div>
 
-          {isOpen && selectedDay && (
+          {showCalendar && isOpen && selectedDay && (
             <div className={styles.modalOverlay} onClick={() => setIsOpen(false)}>
               <div className={styles.modal} role="dialog" aria-modal="true" aria-label={`Trades for ${selectedDay}`} onClick={(e) => e.stopPropagation()}>
                 <div className={styles.modalHeader}>
@@ -972,7 +1010,7 @@ export default function DailyCalendar({ presentation = "standalone" }: DailyCale
             </div>
           )}
 
-          {drilldown ? (
+          {showTiming && drilldown ? (
             <div className={styles.modalOverlay} onClick={closeDrilldown}>
               <div className={styles.modal} role="dialog" aria-modal="true" aria-label={drilldown.title} onClick={(e) => e.stopPropagation()}>
                 <div className={styles.modalHeader}>

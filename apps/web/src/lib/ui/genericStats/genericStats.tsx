@@ -15,7 +15,7 @@ export interface GenericStatsProps {
   chartType: "line" | "bar" | "gauge" | "radial";
   lineData?: DataPoints;
   balanceStats?: boolean;
-  presentation?: "default" | "performance";
+  presentation?: "default" | "performance" | "performance-overview";
 }
 
 export default function GenericStatsComponent({
@@ -99,19 +99,20 @@ export default function GenericStatsComponent({
           }))
       : [];
 
-  const isPerformance = presentation === "performance";
+  const isPerformance = presentation !== "default";
+  const isPerformanceOverview = presentation === "performance-overview";
   const isTradesOverview = title === "Trades Overview";
   const wonTrades = statsList.find((stat) => stat.title === "Won Trades")?.value;
   const lostTrades = statsList.find((stat) => stat.title === "Lost Trades")?.value;
   const winRate = statsList.find((stat) => stat.title === "Win Rate (%)")?.value;
 
   return (
-    <div className={`${styles.card} ${isPerformance ? styles.performanceCard : ""} w-100 f-column j-start relative`}>
+    <div className={`${styles.card} ${isPerformance ? styles.performanceCard : ""} ${isPerformanceOverview ? styles.performanceOverviewCard : ""} w-100 f-column j-start relative`}>
       <div className={`${styles.header} a-center j-between`}>
         <h2 className={styles.title}>{title}</h2>
       </div>
       <div className={`${styles.body} ${isPerformance ? styles.performanceBody : ""} flex w-100`}>
-        <div className={`${styles.chartArea} ${isPerformance ? styles.performanceChartArea : ""} flex-center-all`}>
+        <div className={`${styles.chartArea} ${isPerformance ? styles.performanceChartArea : ""} ${isPerformanceOverview ? styles.performanceOverviewChart : ""} flex-center-all`}>
           {isPerformance && isTradesOverview ? (
             <TradesDonut wonTrades={wonTrades} lostTrades={lostTrades} winRate={winRate} />
           ) : chartType === "line" && lineData ? (
@@ -131,7 +132,7 @@ export default function GenericStatsComponent({
           ) : null}
         </div>
         <div
-          className={`${styles.statsColumn} ${isPerformance ? styles.performanceStats : "f-column"} ${
+          className={`${styles.statsColumn} ${isPerformance ? styles.performanceStats : "f-column"} ${isPerformanceOverview ? styles.performanceOverviewStats : ""} ${
             balanceStats ? styles.statsColumnBalanced : ""
           }`}
         >

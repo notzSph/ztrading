@@ -51,6 +51,65 @@
   min-width: 0;
 }
 
+.tabs {
+  gap: var.$smallMargin;
+  padding-bottom: var.$smallMargin;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.tab {
+  position: relative;
+  min-height: 2.75rem;
+  padding: calc(var.$smallMargin + var.$tinyMargin) var.$largeMargin;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.tab::after {
+  content: "";
+  position: absolute;
+  right: var.$mediumMargin;
+  bottom: calc(-1 * var.$smallMargin - 1px);
+  left: var.$mediumMargin;
+  height: 2px;
+  border-radius: var.$infiniteRadius;
+  background: transparent;
+}
+
+.tab:hover {
+  transform: none;
+  background: var(--interactive-hover);
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+.tab:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--text-primary);
+  background: var(--interactive-active);
+}
+
+.tab[aria-selected="true"]::after {
+  background: var(--accent);
+}
+
+.tabPanel {
+  gap: var.$largeMargin;
+  min-width: 0;
+  outline: none;
+}
+
+.tabPanel:focus-visible {
+  border-radius: var.$smallRadius;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
 .sectionLabel {
   color: var(--text-muted);
   font-size: 0.76rem;
@@ -98,8 +157,6 @@
 }
 
 .groupHeader {
-  display: flex;
-  flex-direction: column;
   gap: calc(var.$smallMargin + var.$microMargin);
 }
 
@@ -121,15 +178,11 @@
 }
 
 .sectionStack {
-  display: flex;
-  flex-direction: column;
   gap: var.$largeMargin;
   min-width: 0;
 }
 
 .metricSection {
-  display: flex;
-  flex-direction: column;
   gap: var.$mediumMargin;
   min-width: 0;
 }
@@ -147,8 +200,34 @@
   min-width: 0;
 }
 
+.overviewGroups {
+  gap: var.$largeMargin;
+}
+
+.overviewCards {
+  gap: var.$largeMargin;
+  min-width: 0;
+}
+
+.overviewCards > * {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
 @media only screen and (max-width: 1500px) {
   .cards {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .tab {
+    flex: 1 0 auto;
+    padding-inline: var.$mediumMargin;
   }
 }
