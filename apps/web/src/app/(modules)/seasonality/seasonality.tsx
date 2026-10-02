@@ -275,7 +275,7 @@ export default function Seasonality() {
             </div>
             {heatRows.map((row) => (
               <div className={styles.heatRow} key={`${row.symbol}-${row.key}`}>
-                <b className="a-center">
+                <b className="f-row a-center">
                   <TickerLabel ticker={row.symbol} /> {row.key === "all" ? "All" : `${row.key}Y`}
                 </b>
                 {Array.from({ length: 12 }, (_, i) => {
