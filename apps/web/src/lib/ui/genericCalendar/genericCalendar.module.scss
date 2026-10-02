@@ -22,6 +22,11 @@
   border-top: 1px solid var(--panel-border);
 }
 
+.compact.embedded {
+  padding-top: 0;
+  border-top: 0;
+}
+
 .embeddedHeader h2 {
   margin: 0;
 }
@@ -107,6 +112,14 @@
 }
 
 .calendarOverview .summaryGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.compact .calendarOverview {
+  grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+}
+
+.compact .calendarOverview .summaryGrid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -458,6 +471,21 @@
   opacity: 0.32;
 }
 
+.compact .calendar {
+  padding: var.$mediumMargin;
+}
+
+.compact .calendar :global(.react-calendar__navigation) {
+  margin-bottom: var.$mediumMargin;
+}
+
+.compact .calendar :global(.react-calendar__tile) {
+  height: calc(var.$ultraLargeMargin + var.$mediumMargin);
+  min-height: calc(var.$ultraLargeMargin + var.$mediumMargin);
+  max-height: calc(var.$ultraLargeMargin + var.$mediumMargin);
+  overflow: hidden;
+}
+
 @media only screen and (max-width: 1400px) {
   .summaryGrid,
   .analyticsGrid {
@@ -467,7 +495,8 @@
 
 @media only screen and (max-width: 1200px) {
   .analyticsGrid,
-  .calendarOverview {
+  .calendarOverview,
+  .compact .calendarOverview {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -499,6 +528,16 @@
   .calendarOverview .summaryGrid,
   .workspaceGrid,
   .analyticsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .compact .calendarOverview .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .compact .calendarOverview .summaryGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
