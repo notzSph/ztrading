@@ -8,21 +8,25 @@ export function getInitials(value: string | undefined) {
   return parts.map((part) => part.charAt(0).toUpperCase()).join("") || "U";
 }
 
+function hasManagedPng(profilePic: string | null | undefined) {
+  return /^[a-f0-9]{32}\.png$/i.test(profilePic?.trim() ?? "");
+}
+
 export function getProfileImageUrl(
   apiBase: string,
   profilePic: string | null | undefined,
 ) {
   const normalizedBase = apiBase.replace(/\/+$/, "");
-  const filename = profilePic?.trim() ?? "";
+  if (!normalizedBase || !hasManagedPng(profilePic)) return null;
+  return `${normalizedBase}/api/v1/auth/me/avatar`;
+}
 
-  // The existing upload service generates UUID-style filenames. Restrict rendering
-  // to its raster output shape so stored arbitrary URLs and SVG files are ignored.
-  if (
-    !normalizedBase
-    || !/^[a-f0-9]{32}\.(?:png|jpe?g|webp|gif)$/i.test(filename)
-  ) {
-    return null;
-  }
-
-  return `${normalizedBase}/uploads/profile_pics/${encodeURIComponent(filename)}`;
+export function getOrganizationMemberImageUrl(
+  apiBase: string,
+  userId: number,
+  profilePic: string | null | undefined,
+) {
+  const normalizedBase = apiBase.replace(/\/+$/, "");
+  if (!normalizedBase || !hasManagedPng(profilePic)) return null;
+  return `${normalizedBase}/api/v1/organizations/me/users/${userId}/avatar`;
 }

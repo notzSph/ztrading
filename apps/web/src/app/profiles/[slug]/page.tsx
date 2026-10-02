@@ -4,18 +4,10 @@ import { getApiBaseUrl } from "@/lib/utils/api.utils";
 
 import styles from "./publicProfile.module.scss";
 
-type PublicAsset = {
-  symbol?: string;
-  name?: string;
-  net_pnl?: number;
-  netPnl?: number;
-  trades?: number;
-};
-
 type PublicProfile = {
   username: string;
   profile_pic_url?: string | null;
-  best_asset?: PublicAsset | string | null;
+  best_asset?: string | null;
 };
 
 export default async function PublicProfilePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -32,9 +24,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const profileImageUrl = profile.profile_pic_url
     ? new URL(profile.profile_pic_url, `${publicApiBase}/`).toString()
     : null;
-  const asset = typeof profile.best_asset === "string" ? { symbol: profile.best_asset } : profile.best_asset;
-  const assetName = asset?.symbol ?? asset?.name;
-  const netPnl = asset?.net_pnl ?? asset?.netPnl;
+  const assetName = profile.best_asset;
 
   return (
     <main className={styles.page}>
@@ -50,8 +40,6 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         {assetName ? (
           <section className={styles.highlight} aria-label="Best asset">
             <span>Best asset</span><strong>{assetName}</strong>
-            {typeof netPnl === "number" ? <p>{new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(netPnl)} net P&amp;L</p> : null}
-            {typeof asset?.trades === "number" ? <p>{asset.trades.toLocaleString()} trades</p> : null}
           </section>
         ) : <p className={styles.muted}>This trader has chosen not to share a performance highlight.</p>}
         <footer>Shared by the account owner. Historical performance is not a forecast.</footer>

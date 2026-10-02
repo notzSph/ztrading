@@ -9,19 +9,21 @@ import styles from "./profileAvatar.module.scss";
 type ProfileAvatarProps = {
   name: string;
   profilePic?: string | null;
+  imageSrc?: string | null;
   size?: "small" | "medium" | "large";
 };
 
 export default function ProfileAvatar({
   name,
   profilePic,
+  imageSrc,
   size = "medium",
 }: ProfileAvatarProps) {
   const apiBase = useMemo(
     () => (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, ""),
     [],
   );
-  const imageUrl = getProfileImageUrl(apiBase, profilePic);
+  const imageUrl = imageSrc ?? getProfileImageUrl(apiBase, profilePic);
   const [brokenImageUrl, setBrokenImageUrl] = useState<string | null>(null);
 
   return (

@@ -1,10 +1,8 @@
-from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -28,7 +26,6 @@ from app.api.v1.routes_insider import router as insider_router
 
 
 app = FastAPI(title=settings.project_name)
-UPLOADS_DIR = Path(__file__).resolve().parents[1] / "uploads"
 
 app.add_middleware(
     CORSMiddleware,
@@ -65,9 +62,6 @@ async def enforce_cookie_csrf(request: Request, call_next):
         ):
             return JSONResponse(status_code=403, content={"detail": "CSRF origin check failed"})
     return await call_next(request)
-
-
-app.mount("/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
 
 
 @app.get("/health")

@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.deps import (
@@ -31,7 +32,22 @@ from app.schemas.organization import (
 )
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
-ORGANIZATION_LOGO_DIR = Path(__file__).resolve().parents[3] / "uploads" / "organization_logos"
+UPLOAD_ROOT = Path(__file__).resolve().parents[3] / "uploads"
+ORGANIZATION_LOGO_DIR = UPLOAD_ROOT / "organization_logos"
+PROFILE_IMAGE_DIR = UPLOAD_ROOT / "profile_pics"
+PRIVATE_MEDIA_HEADERS = {
+    "Cache-Control": "private, no-store, max-age=0",
+    "X-Content-Type-Options": "nosniff",
+}
+
+
+def _managed_png_path(directory: Path, filename: str | None, detail: str) -> Path:
+    if not filename or len(filename) != 36 or not filename.endswith(".png"):
+        raise HTTPException(status_code=404, detail=detail)
+    path = directory / filename
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail=detail)
+    return path
 
 
 @router.post("/me/users", response_model=OrganizationUserRead)
@@ -170,6 +186,48 @@ def read_current_organization(
             if membership.user is not None
         ],
         accounts=[AccountRead.model_validate(account) for account in accounts],
+    )
+
+
+@router.get("/me/logo", response_class=FileResponse)
+def read_current_organization_logo(
+    organization: Organization = Depends(get_current_organization),
+):
+    return FileResponse(
+        _managed_png_path(
+            ORGANIZATION_LOGO_DIR,
+            organization.logo_filename,
+            "Organization logo not found",
+        ),
+        media_type="image/png",
+        headers=PRIVATE_MEDIA_HEADERS,
+    )
+
+
+@router.get("/me/users/{user_id}/avatar", response_class=FileResponse)
+def read_current_organization_member_avatar(
+    user_id: int,
+    organization: Organization = Depends(get_current_organization),
+    db: Session = Depends(get_db),
+):
+    membership = (
+        db.query(OrganizationMembership)
+        .filter(
+            OrganizationMembership.organization_id == organization.id,
+            OrganizationMembership.user_id == user_id,
+        )
+        .first()
+    )
+    if membership is None or membership.user is None:
+        raise HTTPException(status_code=404, detail="Organization member not found")
+    return FileResponse(
+        _managed_png_path(
+            PROFILE_IMAGE_DIR,
+            membership.user.profile_pic,
+            "Profile image not found",
+        ),
+        media_type="image/png",
+        headers=PRIVATE_MEDIA_HEADERS,
     )
 
 

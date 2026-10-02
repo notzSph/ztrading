@@ -63,6 +63,30 @@ def update_personal_profile(
     return serialize_user_read(current_user)
 
 
+PRIVATE_MEDIA_HEADERS = {
+    "Cache-Control": "private, no-store, max-age=0",
+    "X-Content-Type-Options": "nosniff",
+}
+
+
+def _managed_png_path(directory: Path, filename: str | None) -> Path:
+    if not filename or len(filename) != 36 or not filename.endswith(".png"):
+        raise HTTPException(status_code=404, detail="Profile image not found")
+    path = directory / filename
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Profile image not found")
+    return path
+
+
+@router.get("/auth/me/avatar", response_class=FileResponse)
+def read_personal_avatar(current_user: User = Depends(get_current_user)):
+    return FileResponse(
+        _managed_png_path(PROFILE_IMAGE_DIR, current_user.profile_pic),
+        media_type="image/png",
+        headers=PRIVATE_MEDIA_HEADERS,
+    )
+
+
 @router.post("/auth/me/avatar", response_model=UserRead)
 async def replace_personal_avatar(
     file: UploadFile = File(...),
@@ -193,7 +217,10 @@ def _best_asset_symbol(db: Session, user_id: int) -> str | None:
     return row[0] if row else None
 
 
-PUBLIC_CACHE_HEADERS = {"Cache-Control": "private, no-store, max-age=0"}
+PUBLIC_CACHE_HEADERS = {
+    "Cache-Control": "private, no-store, max-age=0",
+    "X-Content-Type-Options": "nosniff",
+}
 
 
 def _get_public_user(db: Session, slug: str) -> User:
@@ -223,10 +250,12 @@ def read_public_profile(slug: str, response: Response, db: Session = Depends(get
 @router.get("/public/profiles/{slug}/avatar", response_class=FileResponse)
 def read_public_profile_avatar(slug: str, db: Session = Depends(get_db)):
     user = _get_public_user(db, slug)
-    filename = user.profile_pic
-    if not filename or len(filename) != 36 or not filename.endswith(".png"):
-        raise HTTPException(status_code=404, detail="Public profile image not found", headers=PUBLIC_CACHE_HEADERS)
-    path = PROFILE_IMAGE_DIR / filename
-    if not path.is_file():
-        raise HTTPException(status_code=404, detail="Public profile image not found", headers=PUBLIC_CACHE_HEADERS)
+    try:
+        path = _managed_png_path(PROFILE_IMAGE_DIR, user.profile_pic)
+    except HTTPException as exc:
+        raise HTTPException(
+            status_code=404,
+            detail="Public profile image not found",
+            headers=PUBLIC_CACHE_HEADERS,
+        ) from exc
     return FileResponse(path, media_type="image/png", headers=PUBLIC_CACHE_HEADERS)

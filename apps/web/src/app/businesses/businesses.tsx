@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 import { getBrokerLogoForAccountName } from "@/lib/utils/broker.utils";
-import { getInitials, getProfileImageUrl } from "@/lib/utils/profile-media.utils";
+import { getInitials, getOrganizationMemberImageUrl } from "@/lib/utils/profile-media.utils";
 
 import styles from "./businesses.module.scss";
 
@@ -510,11 +510,11 @@ export default function BusinessesClient() {
   const membershipCount = currentUser?.memberships?.length ?? 0;
   const organizationLogoValue = organization?.logo_filename;
   const organizationLogoSrc = organizationLogoValue
-    ? `${apiBase}/uploads/organization_logos/${encodeURIComponent(organizationLogoValue)}`
+    ? `${apiBase}/api/v1/organizations/me/logo`
     : null;
 
-  const getProfileImageSrc = (profilePic: string | null | undefined) =>
-    getProfileImageUrl(apiBase, profilePic);
+  const getProfileImageSrc = (userId: number, profilePic: string | null | undefined) =>
+    getOrganizationMemberImageUrl(apiBase, userId, profilePic);
 
   const getAccountScopeLabel = (account: AccountRead) =>
     account.organization_id == null
@@ -756,7 +756,7 @@ export default function BusinessesClient() {
             ) : (
               <ul className={styles.memberList} aria-label="Organization members">
                 {organizationUsers.map((user) => {
-                  const profileImageSrc = getProfileImageSrc(user.profile_pic);
+                  const profileImageSrc = getProfileImageSrc(user.id, user.profile_pic);
                   const visibleProfileImageSrc =
                     profileImageSrc !== null && !brokenMemberImages.has(user.id)
                       ? profileImageSrc

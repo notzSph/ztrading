@@ -56,8 +56,10 @@ class AccountSecurityApiTests(unittest.TestCase):
         cls.media_tmp = tempfile.TemporaryDirectory()
         cls.original_profile_dir = routes_account_security.PROFILE_IMAGE_DIR
         cls.original_logo_dir = routes_organizations.ORGANIZATION_LOGO_DIR
+        cls.original_org_profile_dir = routes_organizations.PROFILE_IMAGE_DIR
         cls.profile_dir = Path(cls.media_tmp.name) / "profile_pics"
         routes_account_security.PROFILE_IMAGE_DIR = cls.profile_dir
+        routes_organizations.PROFILE_IMAGE_DIR = cls.profile_dir
         routes_organizations.ORGANIZATION_LOGO_DIR = Path(cls.media_tmp.name) / "organization_logos"
         cls.previous_db_override = app.dependency_overrides.get(get_db)
 
@@ -78,6 +80,7 @@ class AccountSecurityApiTests(unittest.TestCase):
         else:
             app.dependency_overrides[get_db] = cls.previous_db_override
         routes_account_security.PROFILE_IMAGE_DIR = cls.original_profile_dir
+        routes_organizations.PROFILE_IMAGE_DIR = cls.original_org_profile_dir
         routes_organizations.ORGANIZATION_LOGO_DIR = cls.original_logo_dir
         Base.metadata.drop_all(cls.engine)
         cls.engine.dispose()
@@ -269,6 +272,23 @@ class AccountSecurityApiTests(unittest.TestCase):
         self.assertEqual(good.status_code, 200, good.text)
         filename = good.json()["profile_pic"]
         self.assertRegex(filename, r"^[a-f0-9]{32}\.png$")
+        private_image = self.client.get("/api/v1/auth/me/avatar")
+        self.assertEqual(private_image.status_code, 200)
+        self.assertEqual(private_image.headers["content-type"], "image/png")
+        self.assertIn("no-store", private_image.headers["cache-control"])
+        self.assertEqual(private_image.headers["x-content-type-options"], "nosniff")
+        member_image = self.client.get(
+            f"/api/v1/organizations/me/users/{self.owner_id}/avatar"
+        )
+        self.assertEqual(member_image.status_code, 200)
+        self.assertEqual(
+            self.client.get(f"/api/v1/organizations/me/users/{self.outsider_id}/avatar").status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.get(f"/uploads/profile_pics/{filename}").status_code,
+            404,
+        )
 
     def test_organization_response_includes_logo_contract(self) -> None:
         with self.Session() as db:
@@ -278,6 +298,7 @@ class AccountSecurityApiTests(unittest.TestCase):
         response = self.client.get("/api/v1/organizations/me")
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.json()["logo_filename"], "0" * 32 + ".png")
+        self.assertEqual(self.client.get("/api/v1/organizations/me/logo").status_code, 404)
 
     def test_member_authorization_and_lockout_guards(self) -> None:
         cross_tenant = self.client.patch(
