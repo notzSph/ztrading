@@ -16,7 +16,6 @@ Validation legend:
 | Route | `page.tsx` | Source / responsive review | Lint · typecheck · build | Desktop / mobile browser |
 |---|---|---|---|---|
 | `/performance` | `apps/web/src/app/(modules)/performance/page.tsx` | Reviewed | Pass · Pass · Pass | Browser pending |
-| `/daily` | `apps/web/src/app/(modules)/daily/page.tsx` | Reviewed; shared Performance route preserved | Pass · Pass · Pass | Browser pending |
 
 ## `feat/models-ui-refresh`
 
@@ -66,17 +65,17 @@ Validation legend:
 
 Approved follow-up coverage on 2026-10-02:
 
-- **Performance context:** `/performance` now separates Overview, Breakdown, and Daily while preserving the shared filters, scope selection, CSV flow, existing metric calculations, and `/daily` route behavior.
-- **Models workflow:** `/models`, `/correlations`, `/cot`, `/directional-bars`, `/key-level-flow`, `/seasonality`, `/sequence`, `/sessions`, and `/sweep-reclaim` use the shared Configuration → Execution → Results presentation. The `/directional-flow` redirect remains unchanged.
+- **Performance context:** `/performance` now uses Overview and Breakdown only. Overview contains the compact daily summary, calendar, and day drilldown; the standalone `/daily` route and navigation links are retired by explicit request. Shared filters, scope selection, CSV flow, and existing metric calculations remain unchanged.
+- **Models workflow:** `/models`, `/correlations`, `/cot`, `/directional-bars`, `/key-level-flow`, `/seasonality`, `/sequence`, `/sessions`, and `/sweep-reclaim` use compact configuration/run controls above first-class results. The `/directional-flow` redirect remains unchanged.
 - **Personal versus workspace:** `/profile` and `/settings` contain personal account information; `/businesses` and `/users` retain organization context, memberships, and roles. Sidebar routes are unchanged and grouped by responsibility.
-- **Integrated checks:** `npm run lint`, `npx tsc --noEmit`, the actual Turbopack `npm run build` (31/31 routes), and `git diff --check` passed after the final source edit.
+- **Integrated checks:** `npm run lint`, `npx tsc --noEmit`, the actual Turbopack `npm run build` (30/30 routes), and `git diff --check` passed after the final source edit.
 - **Visual status:** browser validation remains pending because no browser binary or Playwright package is available in the existing dependency tree.
 
 ## Reconciliation gate
 
 Before merging the four feature branches together:
 
-- [x] Re-run the route inventory and confirm every `page.tsx` appears exactly once above (31/31).
+- [x] Re-run the route inventory and confirm every current `page.tsx` appears exactly once above (30/30).
 - [x] Reconcile all four branches without conflicts while retaining route-specific work and the reviewed shared shell.
 - [x] Run `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `git diff --check` on the combined source tree.
 - [ ] Exercise every route at representative desktop and mobile widths in both light and night themes.
