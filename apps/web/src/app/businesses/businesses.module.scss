@@ -124,12 +124,22 @@
   background: var(--accent-soft);
 }
 
-.error {
+.error,
+.success {
   padding: 0.9rem 1rem;
   border-radius: var.$smallRadius;
+}
+
+.error {
   border: 1px solid rgba(255, 122, 162, 0.22);
   background: rgba(255, 122, 162, 0.08);
   color: var(--color-loss);
+}
+
+.success {
+  border: 1px solid rgba(83, 215, 193, 0.26);
+  background: rgba(83, 215, 193, 0.08);
+  color: var(--color-profit);
 }
 
 .section {

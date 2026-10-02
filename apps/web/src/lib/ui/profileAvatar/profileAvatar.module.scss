@@ -1,0 +1,55 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.avatar,
+.fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar {
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--panel-border-strong);
+  border-radius: var.$infiniteRadius;
+  background: var(--surface-3);
+}
+
+.small {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.medium {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.large {
+  width: 5.5rem;
+  height: 5.5rem;
+}
+
+.image,
+.fallback {
+  width: 100%;
+  height: 100%;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.fallback {
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.14), transparent 36%),
+    linear-gradient(135deg, var(--surface-3), var(--accent-soft));
+  color: var(--accent-strong);
+  font-size: 0.85em;
+  font-weight: 800;
+  letter-spacing: 0.08rem;
+}
+
+.large .fallback {
+  font-size: 1.35rem;
+}

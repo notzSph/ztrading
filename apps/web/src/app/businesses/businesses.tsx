@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 import { getBrokerLogoForAccountName } from "@/lib/utils/broker.utils";
+import { getInitials, getProfileImageUrl } from "@/lib/utils/profile-media.utils";
 
 import styles from "./businesses.module.scss";
 
@@ -62,16 +63,6 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
-function getInitials(value: string | undefined) {
-  const parts = (value ?? "User")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2);
-
-  return parts.map((part) => part.charAt(0).toUpperCase()).join("") || "U";
-}
-
 function formatDateValue(value: string) {
   const date = new Date(value);
 
@@ -109,6 +100,8 @@ export default function BusinessesClient() {
   const [accountName, setAccountName] = useState("");
   const [accountAssignedUserId, setAccountAssignedUserId] = useState<number | null>(null);
   const [accountDrafts, setAccountDrafts] = useState<Record<number, AccountDraft>>({});
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState("");
   const [brokenMemberImages, setBrokenMemberImages] = useState<Set<number>>(
     () => new Set<number>(),
   );
@@ -166,6 +159,7 @@ export default function BusinessesClient() {
 
     setLoading(true);
     setError("");
+    setSuccessMessage("");
 
     try {
       const [meRes, organizationRes] = await Promise.all([
@@ -242,6 +236,7 @@ export default function BusinessesClient() {
       return;
     }
 
+    setPendingAction("create-member");
     try {
       const res = await fetch(`${apiBase}/api/v1/organizations/me/users`, {
         method: "POST",
@@ -264,8 +259,11 @@ export default function BusinessesClient() {
       setMemberEmail("");
       setMemberPassword("");
       await refresh();
+      setSuccessMessage("Organization member created.");
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setPendingAction(null);
     }
   };
 
@@ -278,6 +276,7 @@ export default function BusinessesClient() {
       return;
     }
 
+    setPendingAction("attach-member");
     try {
       const res = await fetch(`${apiBase}/api/v1/organizations/me/users/attach`, {
         method: "POST",
@@ -296,8 +295,11 @@ export default function BusinessesClient() {
 
       setExistingMemberEmail("");
       await refresh();
+      setSuccessMessage("Existing user attached to this organization.");
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setPendingAction(null);
     }
   };
 
@@ -310,6 +312,7 @@ export default function BusinessesClient() {
       return;
     }
 
+    setPendingAction("create-account");
     try {
       const res = await fetch(`${apiBase}/api/v1/organizations/me/accounts`, {
         method: "POST",
@@ -330,8 +333,11 @@ export default function BusinessesClient() {
       setAccountName("");
       setAccountAssignedUserId(null);
       await refresh();
+      setSuccessMessage("Organization account created.");
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setPendingAction(null);
     }
   };
 
@@ -348,6 +354,7 @@ export default function BusinessesClient() {
       return;
     }
 
+    setPendingAction(`update-account-${accountId}`);
     try {
       const res = await fetch(`${apiBase}/api/v1/organizations/me/accounts/${accountId}`, {
         method: "PATCH",
@@ -366,16 +373,24 @@ export default function BusinessesClient() {
       }
 
       await refresh();
+      setSuccessMessage("Organization account updated.");
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setPendingAction(null);
     }
   };
 
-  const deleteOrganizationAccount = async (accountId: number) => {
+  const deleteOrganizationAccount = async (account: AccountRead) => {
     setError("");
 
+    if (!window.confirm(`Delete ${account.name}? This permanently removes the organization account.`)) {
+      return;
+    }
+
+    setPendingAction(`delete-account-${account.id}`);
     try {
-      const res = await fetch(`${apiBase}/api/v1/organizations/me/accounts/${accountId}`, {
+      const res = await fetch(`${apiBase}/api/v1/organizations/me/accounts/${account.id}`, {
         method: "DELETE",
         credentials: "include",
       });
@@ -387,8 +402,11 @@ export default function BusinessesClient() {
       }
 
       await refresh();
+      setSuccessMessage("Organization account deleted.");
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setPendingAction(null);
     }
   };
 
@@ -419,7 +437,7 @@ export default function BusinessesClient() {
   const membershipCount = currentUser?.memberships?.length ?? 0;
 
   const getProfileImageSrc = (profilePic: string | null | undefined) =>
-    apiBase && profilePic ? `${apiBase}/uploads/profile_pics/${profilePic}` : null;
+    getProfileImageUrl(apiBase, profilePic);
 
   const getAccountScopeLabel = (account: AccountRead) =>
     account.organization_id == null
@@ -494,12 +512,14 @@ export default function BusinessesClient() {
           <form
             className={styles.accountControls}
             onSubmit={(event) => updateOrganizationAccount(event, account.id)}
+            aria-busy={pendingAction === `update-account-${account.id}` || pendingAction === `delete-account-${account.id}`}
           >
             <input
               aria-label={`Account name for ${account.name}`}
               value={draft.name}
               onChange={(event) => updateAccountDraft(account.id, { name: event.target.value })}
               className={styles.compactInput}
+              disabled={pendingAction !== null}
             />
             <select
               aria-label={`Assigned operator for ${account.name}`}
@@ -509,6 +529,7 @@ export default function BusinessesClient() {
                   assigned_user_id: event.target.value ? Number(event.target.value) : null,
                 })}
               className={styles.compactInput}
+              disabled={pendingAction !== null}
             >
               <option value="">Unassigned</option>
               {organizationUsers.map((user) => (
@@ -517,17 +538,18 @@ export default function BusinessesClient() {
                 </option>
               ))}
             </select>
-            <button type="submit" className={styles.secondaryButton}>
-              Save
+            <button type="submit" className={styles.secondaryButton} disabled={pendingAction !== null}>
+              {pendingAction === `update-account-${account.id}` ? "Saving…" : "Save"}
               <span className={styles.srOnly}> changes to {account.name}</span>
             </button>
             <button
               type="button"
               className={styles.dangerButton}
               aria-label={`Delete ${account.name}`}
-              onClick={() => deleteOrganizationAccount(account.id)}
+              onClick={() => deleteOrganizationAccount(account)}
+              disabled={pendingAction !== null}
             >
-              Delete
+              {pendingAction === `delete-account-${account.id}` ? "Deleting…" : "Delete"}
             </button>
           </form>
         ) : null}
@@ -574,6 +596,7 @@ export default function BusinessesClient() {
       </header>
 
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
+      {successMessage ? <p className={styles.success} role="status">{successMessage}</p> : null}
 
       {!organization ? (
         <>
@@ -692,7 +715,7 @@ export default function BusinessesClient() {
               </div>
 
               <div className={styles.formGrid}>
-                <form onSubmit={attachExistingMember} className={styles.formCard}>
+                <form onSubmit={attachExistingMember} className={styles.formCard} aria-busy={pendingAction === "attach-member"}>
                   <div className={styles.formHeader}>
                     <span className={styles.formKicker}>Existing user</span>
                     <h3>Attach by Email</h3>
@@ -717,13 +740,13 @@ export default function BusinessesClient() {
                     </span>
                   </div>
                   <div className={styles.actionRow}>
-                    <button type="submit" className={styles.primaryButton}>
-                      Attach Existing User
+                    <button type="submit" className={styles.primaryButton} disabled={pendingAction !== null}>
+                      {pendingAction === "attach-member" ? "Attaching…" : "Attach Existing User"}
                     </button>
                   </div>
                 </form>
 
-                <form onSubmit={createMember} className={styles.formCard}>
+                <form onSubmit={createMember} className={styles.formCard} aria-busy={pendingAction === "create-member"}>
                   <div className={styles.formHeader}>
                     <span className={styles.formKicker}>New user</span>
                     <h3>Create Organization Member</h3>
@@ -770,8 +793,8 @@ export default function BusinessesClient() {
                     />
                   </div>
                   <div className={styles.actionRow}>
-                    <button type="submit" className={styles.primaryButton}>
-                      Add Member
+                    <button type="submit" className={styles.primaryButton} disabled={pendingAction !== null}>
+                      {pendingAction === "create-member" ? "Creating…" : "Add Member"}
                     </button>
                   </div>
                 </form>
@@ -797,7 +820,7 @@ export default function BusinessesClient() {
             </div>
 
             {currentUser?.is_organization_admin ? (
-              <form onSubmit={createOrganizationAccount} className={styles.formCard}>
+              <form onSubmit={createOrganizationAccount} className={styles.formCard} aria-busy={pendingAction === "create-account"}>
                 <div className={styles.formHeader}>
                   <span className={styles.formKicker}>Org-owned account</span>
                   <h3>Create and Assign Account</h3>
@@ -838,8 +861,8 @@ export default function BusinessesClient() {
                   </div>
                 </div>
                 <div className={styles.actionRow}>
-                  <button type="submit" className={styles.primaryButton}>
-                    Create Account
+                  <button type="submit" className={styles.primaryButton} disabled={pendingAction !== null}>
+                    {pendingAction === "create-account" ? "Creating…" : "Create Account"}
                   </button>
                 </div>
               </form>
