@@ -76,6 +76,9 @@ def test_dst_transition_wall_times_are_rejected(filename: str, message: str):
 
 
 def test_import_contract_requires_a_valid_explicit_iana_timezone():
+    with pytest.raises(ValueError, match="source_timezone is required"):
+        parse_trades_from_csv(fixture("tradovate_naive_times.csv"))
+
     with pytest.raises(ValidationError, match="Field required"):
         TradeCsvImport(csv_data="header", std_ticker=True)
 

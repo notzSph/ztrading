@@ -133,8 +133,9 @@ def _cmc_side(label: str):
 
 def parse_cmc_markets_csv(
     src: str,
-    source_timezone: str,
     std_ticker: bool = True,
+    *,
+    source_timezone: str | None = None,
 ) -> pd.DataFrame:
     """
     Parse CMC Markets event-log CSV into the platform standardized trade schema.
@@ -145,6 +146,8 @@ def parse_cmc_markets_csv(
     - Partial closes create multiple standardized rows.
     - Financing is prorated across partial closes by quantity.
     """
+    if source_timezone is None:
+        raise ValueError("source_timezone is required for broker CSV timestamps")
     get_iana_timezone(source_timezone)
     df = pd.read_csv(
         StringIO(src),
@@ -331,8 +334,9 @@ def parse_cmc_markets_csv(
 # PARSE TRADES FROM CSV
 def parse_trades_from_csv(
     src: str,
-    source_timezone: str,
     std_ticker: bool = True,
+    *,
+    source_timezone: str | None = None,
 ) -> pd.DataFrame:
     """
     Standardize broker-specific trade CSV (as text) into a common schema.
@@ -343,6 +347,8 @@ def parse_trades_from_csv(
      'exit_time', 'exit_price', 'type', 'quantity', 'fees', 'swap',
      'gross_pnl', 'net_pnl', 'cumulative_pnl']
     """
+    if source_timezone is None:
+        raise ValueError("source_timezone is required for broker CSV timestamps")
     get_iana_timezone(source_timezone)
     cols = [
         "id",
