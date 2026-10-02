@@ -1,12 +1,18 @@
 from __future__ import annotations
 
 from io import StringIO
+from numbers import Real
 
 import pandas as pd
 
 from app.libs.helpers.instruments import (
     get_asset_class as resolve_asset_class,
     normalize_trade_ticker,
+)
+from app.libs.helpers.timestamps import (
+    get_iana_timezone,
+    localize_trade_wall_time,
+    parse_ohlc_timestamp,
 )
 from app.models.trade import TradeType
 from app.libs.helpers.utils import (
@@ -50,7 +56,45 @@ def _parse_cmc_qty(x) -> float | pd.NA:
     return pd.to_numeric(s, errors="coerce")
 
 
-def _parse_cmc_datetime(series: pd.Series) -> pd.Series:
+def _parse_trade_datetime(value: object, source_timezone: str) -> pd.Timestamp:
+    """Parse a broker timestamp as one instant under the import timezone contract."""
+    if pd.isna(value):
+        return pd.NaT
+
+    if isinstance(value, Real) or (
+        isinstance(value, str)
+        and value.strip().lstrip("+-").replace(".", "", 1).isdigit()
+    ):
+        return pd.Timestamp(parse_ohlc_timestamp(value))
+
+    try:
+        parsed = pd.to_datetime(value, errors="raise")
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            f"CSV contains an invalid trade timestamp: {value!r}"
+        ) from exc
+
+    if isinstance(parsed, pd.DatetimeIndex):
+        raise ValueError(f"CSV contains an invalid trade timestamp: {value!r}")
+    timestamp = pd.Timestamp(parsed)
+    if timestamp.tzinfo is not None and timestamp.utcoffset() is not None:
+        return timestamp.tz_convert("UTC")
+    return pd.Timestamp(
+        localize_trade_wall_time(timestamp.to_pydatetime(), source_timezone)
+    )
+
+
+def _normalize_trade_datetimes(df: pd.DataFrame, source_timezone: str) -> None:
+    for column in ("entry_time", "exit_time"):
+        try:
+            df[column] = df[column].map(
+                lambda value: _parse_trade_datetime(value, source_timezone)
+            )
+        except ValueError as exc:
+            raise ValueError(f"Invalid {column}: {exc}") from exc
+
+
+def _parse_cmc_datetime(series: pd.Series, source_timezone: str) -> pd.Series:
     italian_months = {
         "Gen": "Jan",
         "Feb": "Feb",
@@ -73,17 +117,9 @@ def _parse_cmc_datetime(series: pd.Series) -> pd.Series:
             regex=False,
         )
 
-    dt = pd.to_datetime(
-        normalized,
-        format="%d %b %Y %H:%M:%S",
-        errors="coerce",
+    return normalized.map(
+        lambda value: _parse_trade_datetime(value, source_timezone)
     )
-    dt = dt.dt.tz_localize(
-        "Europe/Rome",
-        ambiguous="infer",
-        nonexistent="shift_forward",
-    )
-    return dt.dt.tz_convert("UTC")
 
 
 def _cmc_side(label: str):
@@ -95,7 +131,11 @@ def _cmc_side(label: str):
     return pd.NA
 
 
-def parse_cmc_markets_csv(src: str, std_ticker: bool = True) -> pd.DataFrame:
+def parse_cmc_markets_csv(
+    src: str,
+    source_timezone: str,
+    std_ticker: bool = True,
+) -> pd.DataFrame:
     """
     Parse CMC Markets event-log CSV into the platform standardized trade schema.
 
@@ -105,6 +145,7 @@ def parse_cmc_markets_csv(src: str, std_ticker: bool = True) -> pd.DataFrame:
     - Partial closes create multiple standardized rows.
     - Financing is prorated across partial closes by quantity.
     """
+    get_iana_timezone(source_timezone)
     df = pd.read_csv(
         StringIO(src),
         sep=";",
@@ -135,7 +176,7 @@ def parse_cmc_markets_csv(src: str, std_ticker: bool = True) -> pd.DataFrame:
     ]
 
     # Parse raw fields
-    df["event_time"] = _parse_cmc_datetime(df["DATA/ORA"])
+    df["event_time"] = _parse_cmc_datetime(df["DATA/ORA"], source_timezone)
     df["price_num"] = df["PREZZO"].map(_parse_cmc_number)
     df["qty_num"] = df["UNITÀ/IMPORTO"].map(_parse_cmc_qty)
     df["amount_eur_num"] = df["IMPORTO (EUR)"].map(_parse_cmc_number)
@@ -290,6 +331,7 @@ def parse_cmc_markets_csv(src: str, std_ticker: bool = True) -> pd.DataFrame:
 # PARSE TRADES FROM CSV
 def parse_trades_from_csv(
     src: str,
+    source_timezone: str,
     std_ticker: bool = True,
 ) -> pd.DataFrame:
     """
@@ -301,6 +343,7 @@ def parse_trades_from_csv(
      'exit_time', 'exit_price', 'type', 'quantity', 'fees', 'swap',
      'gross_pnl', 'net_pnl', 'cumulative_pnl']
     """
+    get_iana_timezone(source_timezone)
     cols = [
         "id",
         "account",
@@ -322,7 +365,11 @@ def parse_trades_from_csv(
     # CMC must be detected before generic pd.read_csv() because it uses ';'
     src_head = src[:1000]
     if "DATA/ORA" in src_head and "ORDINE #" in src_head and "PRODOTTO" in src_head:
-        return parse_cmc_markets_csv(src, std_ticker=std_ticker)[cols]
+        return parse_cmc_markets_csv(
+            src,
+            source_timezone=source_timezone,
+            std_ticker=std_ticker,
+        )[cols]
 
     df = pd.read_csv(StringIO(src))
 
@@ -335,23 +382,6 @@ def parse_trades_from_csv(
     # Detect broker format
     if "Ticket" in df.columns:
         # T4Trade
-        df["Open Time"] = pd.to_datetime(df["Open Time"], errors="coerce")
-        df["Close Time"] = pd.to_datetime(df["Close Time"], errors="coerce")
-
-        df["Open Time"] = df["Open Time"].dt.tz_localize(
-            "Europe/Rome",
-            ambiguous="infer",
-            nonexistent="shift_forward",
-        )
-        df["Close Time"] = df["Close Time"].dt.tz_localize(
-            "Europe/Rome",
-            ambiguous="infer",
-            nonexistent="shift_forward",
-        )
-
-        df["Open Time"] = df["Open Time"].dt.tz_convert("America/New_York")
-        df["Close Time"] = df["Close Time"].dt.tz_convert("America/New_York")
-
         df_std = df.rename(columns=t4trade_map)
         df_std["account"] = "T4Trade"
 
@@ -407,12 +437,7 @@ def parse_trades_from_csv(
             df_std[c] = 0.0 if c in ["fees", "swap", "cumulative_pnl"] else pd.NA
 
     # Datetimes
-    df_std["entry_time"] = pd.to_datetime(
-        df_std["entry_time"], utc=True, errors="coerce"
-    )
-    df_std["exit_time"] = pd.to_datetime(
-        df_std["exit_time"], utc=True, errors="coerce"
-    )
+    _normalize_trade_datetimes(df_std, source_timezone)
 
     # Numeric casting
     for num_col in [

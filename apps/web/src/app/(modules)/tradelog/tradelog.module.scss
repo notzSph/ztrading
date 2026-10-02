@@ -71,7 +71,8 @@
 }
 
 .filterSelect,
-.importContext select {
+.importContext select,
+.importContext input {
   min-width: 12rem;
   margin-bottom: 0;
 }
@@ -178,7 +179,8 @@
   .titleRow button,
   .filterField,
   .filterSelect,
-  .importContext select {
+  .importContext select,
+  .importContext input {
     width: 100%;
   }
 

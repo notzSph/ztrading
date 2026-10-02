@@ -1,0 +1,2 @@
+orderId,symbol,entryTime,entryPrice,exitTime,exitPrice,type,qty,fees,grossPnl,netPnl
+nonexistent,MES,2026-03-08 02:30:00,6100,2026-03-08 02:31:00,6101,BUY,1,0,5,5

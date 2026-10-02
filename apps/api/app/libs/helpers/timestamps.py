@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 import math
 from numbers import Real
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
 UTC = timezone.utc
@@ -15,6 +16,54 @@ def as_utc_datetime(value: datetime) -> datetime:
     if value.tzinfo is None or value.utcoffset() is None:
         return value.replace(tzinfo=UTC)
     return value.astimezone(UTC)
+
+
+def get_iana_timezone(name: str) -> ZoneInfo:
+    """Resolve a user-selected IANA timezone without applying a fallback."""
+    if not isinstance(name, str) or not name or name != name.strip():
+        raise ValueError(
+            "source_timezone must be a valid IANA timezone, "
+            "for example America/New_York"
+        )
+    try:
+        return ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError) as exc:
+        raise ValueError(
+            f"source_timezone '{name}' is not a valid IANA timezone"
+        ) from exc
+
+
+def localize_trade_wall_time(value: datetime, source_timezone: str) -> datetime:
+    """Interpret one naive broker wall time in an explicitly selected timezone.
+
+    Ambiguous and nonexistent DST wall times are rejected rather than guessed or
+    shifted. Aware datetimes are already instants and are only converted to UTC.
+    """
+    if value.tzinfo is not None and value.utcoffset() is not None:
+        return value.astimezone(UTC)
+
+    zone = get_iana_timezone(source_timezone)
+    candidates: list[datetime] = []
+    for fold in (0, 1):
+        candidate = value.replace(tzinfo=zone, fold=fold)
+        round_trip = candidate.astimezone(UTC).astimezone(zone)
+        if round_trip.replace(tzinfo=None) == value and round_trip.fold == fold:
+            candidates.append(candidate)
+
+    if not candidates:
+        raise ValueError(
+            f"timestamp '{value.isoformat(sep=' ')}' does not exist in "
+            f"{source_timezone} because of a DST transition"
+        )
+    if (
+        len(candidates) == 2
+        and candidates[0].utcoffset() != candidates[1].utcoffset()
+    ):
+        raise ValueError(
+            f"timestamp '{value.isoformat(sep=' ')}' is ambiguous in "
+            f"{source_timezone} because of a DST transition"
+        )
+    return candidates[0].astimezone(UTC)
 
 
 def parse_ohlc_timestamp(value: object) -> datetime:

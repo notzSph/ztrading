@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
-from app.libs.helpers.timestamps import as_utc_datetime
+from app.libs.helpers.timestamps import as_utc_datetime, get_iana_timezone
 from app.models.trade import TradeType  # reuse your enum
 
 
@@ -73,6 +73,13 @@ class TradeCsvImport(BaseModel):
     Payload for the CSV import endpoint.
     """
     csv_data: str
+    source_timezone: str
     std_ticker: bool = True
     target_user_id: int | None = None
     target_account_id: int | None = None
+
+    @field_validator("source_timezone")
+    @classmethod
+    def require_iana_source_timezone(cls, value: str) -> str:
+        get_iana_timezone(value)
+        return value

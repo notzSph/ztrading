@@ -113,6 +113,7 @@ export default function TradelogClient() {
   const [organizationAccounts, setOrganizationAccounts] = useState<AccountRead[]>([]);
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [importTargetAccountId, setImportTargetAccountId] = useState<number | null>(null);
+  const [sourceTimezone, setSourceTimezone] = useState("");
   const [contextReady, setContextReady] = useState(false);
 
   const uploadWrapperClass = `${styles.uploadPage} w-100 f-column`;
@@ -304,6 +305,7 @@ export default function TradelogClient() {
     setFileName("");
     setError("");
     setImportTargetAccountId(null);
+    setSourceTimezone("");
     setMode("upload");
   };
 
@@ -317,6 +319,10 @@ export default function TradelogClient() {
     }
     if (hasActiveOrganization && importTargetAccountId == null) {
       setError("Please select the organization account for this import.");
+      return;
+    }
+    if (!sourceTimezone.trim()) {
+      setError("Please enter the IANA timezone used by timezone-naive CSV timestamps.");
       return;
     }
     setError("");
@@ -333,6 +339,7 @@ export default function TradelogClient() {
         // matches TradeCsvImport schema
         body: JSON.stringify({
           csv_data: csvData,
+          source_timezone: sourceTimezone.trim(),
           std_ticker: true,
           target_account_id: hasActiveOrganization ? importTargetAccountId : null,
         }),
@@ -397,6 +404,7 @@ export default function TradelogClient() {
               setFileName("");
               setError("");
               setImportTargetAccountId(null);
+              setSourceTimezone("");
               setMode("list");
             }}
           >
@@ -431,6 +439,33 @@ export default function TradelogClient() {
             ) : null}
           </div>
         ) : null}
+        <div className={styles.importContext}>
+          <label htmlFor="tradelog-source-timezone">Source timezone</label>
+          <input
+            id="tradelog-source-timezone"
+            list="tradelog-timezone-options"
+            value={sourceTimezone}
+            onChange={(event) => {
+              setError("");
+              setSourceTimezone(event.target.value);
+            }}
+            placeholder="e.g. America/New_York"
+            autoComplete="off"
+          />
+          <datalist id="tradelog-timezone-options">
+            <option value="UTC" />
+            <option value="America/New_York" />
+            <option value="America/Chicago" />
+            <option value="Europe/London" />
+            <option value="Europe/Rome" />
+            <option value="Asia/Tokyo" />
+            <option value="Australia/Sydney" />
+          </datalist>
+          <p className={styles.helperText}>
+            Required for timestamps without an offset. Timestamps with Z or an explicit offset,
+            and Unix seconds or milliseconds, keep their represented instant.
+          </p>
+        </div>
         <UploadFileComponent
           src={fileName}
           onClick={() => fileInputRef.current?.click()}
