@@ -15,6 +15,10 @@ import {
   TickMarkType,
 } from "lightweight-charts";
 import { apiUrl } from "@/lib/utils/api.utils";
+import {
+  resolveTradeChartTheme,
+  type TradeChartThemeMode,
+} from "@/lib/utils/chart-theme.utils";
 import { resolveInstrumentIdentity } from "@/lib/utils/instrument-symbol.utils";
 import {
   buildOhlcQuery,
@@ -89,12 +93,9 @@ export default function GenericOhlcChart({
     const height = rect.height || container.clientHeight || 400;
 
     const readThemeColors = () => {
-      const rootStyles = getComputedStyle(document.documentElement);
-      return {
-        background: rootStyles.getPropertyValue("--surface-1").trim() || "#0d1724",
-        text: rootStyles.getPropertyValue("--text-secondary").trim() || "#9ba8bf",
-        grid: rootStyles.getPropertyValue("--chart-grid").trim() || "rgba(155, 168, 191, 0.18)",
-      };
+      const mode: TradeChartThemeMode =
+        document.documentElement.dataset.theme === "light" ? "light" : "night";
+      return resolveTradeChartTheme(mode);
     };
     const themeColors = readThemeColors();
 
@@ -109,8 +110,8 @@ export default function GenericOhlcChart({
       width,
       height,
       grid: {
-        vertLines: { visible: true, color: themeColors.grid },
-        horzLines: { visible: true, color: themeColors.grid },
+        vertLines: { visible: false },
+        horzLines: { visible: false },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
@@ -127,16 +128,7 @@ export default function GenericOhlcChart({
       },
     });
 
-    const candlestickSeries = chart.addSeries(CandlestickSeries, {
-      borderVisible: true,
-      priceLineVisible: false,
-      upColor: "#67b969",
-      downColor: "#434651",
-      wickUpColor: "#2a2e39",
-      wickDownColor: "#2a2e39",
-      borderColor: "#434651",
-      priceLineColor: "#b2ebf2",
-    });
+    const candlestickSeries = chart.addSeries(CandlestickSeries, themeColors.candles);
 
     (async () => {
       const params = buildOhlcQuery(
@@ -232,11 +224,8 @@ export default function GenericOhlcChart({
           textColor: colors.text,
           background: { type: ColorType.Solid, color: colors.background },
         },
-        grid: {
-          vertLines: { visible: true, color: colors.grid },
-          horzLines: { visible: true, color: colors.grid },
-        },
       });
+      candlestickSeries.applyOptions(colors.candles);
     };
     const themeObserver = new MutationObserver(applyTheme);
     themeObserver.observe(document.documentElement, {
