@@ -20,7 +20,7 @@ test("mobile Performance cards pair compact chart slots with compact renderers",
     readSource("../src/lib/ui/charts/barChart.tsx"),
   ]);
 
-  assert.match(statsStyles, /\.performanceOverviewChart\s*\{[\s\S]*?min-height:\s*12rem;[\s\S]*?max-height:\s*12rem;/);
+  assert.match(statsStyles, /\.performanceOverviewChart\s*\{[\s\S]*?min-height:\s*13rem;[\s\S]*?max-height:\s*13rem;/);
   assert.match(statsStyles, /@media only screen and \(max-width: 600px\)[\s\S]*?grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/);
   assert.match(statsComponent, /GenericLineChart data=\{lineData\} compact=\{isPerformanceOverview\}/);
   assert.match(statsComponent, /GenericBarChart data=\{barData\} compact=\{isPerformanceOverview\}/);
