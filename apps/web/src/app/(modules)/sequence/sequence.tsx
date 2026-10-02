@@ -79,7 +79,7 @@ export default function SequenceClient() {
         <label>To<input type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label>
         <label>Level type<select value={mode} onChange={(event) => setMode(event.target.value as "points" | "percent")}><option value="points">Fixed price points</option><option value="percent">Percentage bands</option></select></label>
         <details className={styles.help}><summary>Definitions</summary><p className={styles.reading}>Hit rate is the share of levels touched before the next sequence open. Time hit rate is the share reached within 1h, 4h, 8h or 16h. Descriptive research only.</p></details>
-        <button onClick={run} disabled={loading}>{loading ? "Running…" : "Run backtest"}</button>
+        <button type="button" onClick={run} disabled={loading}>{loading ? "Running…" : "Run backtest"}</button>
       </div>
       {error ? <AnalysisState tone="error">{error}</AnalysisState> : null}
     </AnalysisSection>

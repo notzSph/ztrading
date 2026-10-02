@@ -606,7 +606,7 @@ export default function TradelogClient() {
   return (
     <div className="p-4">
       <p>Unexpected state. Try reloading the page.</p>
-      {error && <p style={{ color: "red", marginTop: 12 }}>{error}</p>}
+      {error && <p className={styles.error} role="alert">{error}</p>}
     </div>
   );
 }

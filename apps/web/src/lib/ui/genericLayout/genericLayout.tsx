@@ -13,6 +13,9 @@ export default function GenericLayout({
 }: GenericLayoutProps) {
   return (
     <div className={styles.appShell}>
+      <a className={styles.skipLink} href="#workspace-content">
+        Skip to content
+      </a>
       <div className={styles.sidebar}>
         <Sidebar />
       </div>
@@ -21,7 +24,7 @@ export default function GenericLayout({
         <div className={styles.topbar}>
           <TradingHoursHeader />
         </div>
-        <div className={styles.contentWrapper}>
+        <div id="workspace-content" className={styles.contentWrapper} tabIndex={-1}>
           <ContentComponent />
         </div>
       </div>
