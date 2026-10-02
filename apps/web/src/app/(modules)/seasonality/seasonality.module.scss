@@ -49,10 +49,6 @@
 
 .controls {
   gap: calc(var.$smallMargin + var.$tinyMargin);
-  padding: calc(var.$smallMargin + var.$tinyMargin);
-  border: 1px solid var(--panel-border);
-  border-radius: calc(var.$smallRadius + var.$tinyRadius);
-  background: var(--surface-1);
 }
 
 .controls label {
@@ -236,6 +232,7 @@
   .controls {
     align-items: stretch;
     justify-content: flex-start;
+    width: 100%;
   }
 
   .filters,

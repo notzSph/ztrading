@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import { AnalysisHeader, AnalysisSection, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 import {
-  CartesianGrid,
   Legend,
   Line,
   LineChart,
@@ -156,82 +155,84 @@ export default function Seasonality() {
         eyebrow="Higher timeframe analysis"
         title="Seasonal tendencies"
         description={<>White is <b>Current Year</b>. Every other line is an average normalized historical return path.</>}
-      />
-      <AnalysisSection stage="configuration">
-      <div className={`${styles.controls} f-row j-center a-center f-wrap`}>
-        <div className={`${styles.mode} f-row`}>
-          <button
-            className={!comparison ? styles.active : ""}
-            onClick={() => setMode("single")}
-          >
-            Single
-          </button>
-          <button
-            className={comparison ? styles.active : ""}
-            onClick={() => setMode("compare")}
-          >
-            Compare
-          </button>
-        </div>
-        <details className={styles.filters}>
-          <summary className="uppercase">Filters</summary>
-          <div className={`${styles.filterBody} f-column a-center`}>
-        {comparison ? (
-          <div className={`${styles.checkGrid} f-row j-center f-wrap`}>
-            {assets.map((asset) => (
-              <label key={asset} className="uppercase f-row a-center">
-                <input
-                  type="checkbox"
-                  checked={symbols.includes(asset)}
-                  onChange={() =>
-                    setSymbols((x) =>
-                      x.includes(asset)
-                        ? x.filter((v) => v !== asset)
-                        : [...x, asset],
-                    )
-                  }
-                />
-                {asset}
-              </label>
-            ))}
+        meta={(
+          <div className={`${styles.controls} f-row a-center f-wrap`}>
+            <div className={`${styles.mode} f-row`} aria-label="Seasonality mode">
+              <button
+                type="button"
+                className={!comparison ? styles.active : ""}
+                aria-pressed={!comparison}
+                onClick={() => setMode("single")}
+              >
+                Single
+              </button>
+              <button
+                type="button"
+                className={comparison ? styles.active : ""}
+                aria-pressed={comparison}
+                onClick={() => setMode("compare")}
+              >
+                Compare
+              </button>
+            </div>
+            <details className={styles.filters}>
+              <summary className="uppercase">Filters</summary>
+              <div className={`${styles.filterBody} f-column a-center`}>
+                {comparison ? (
+                  <div className={`${styles.checkGrid} f-row j-center f-wrap`}>
+                    {assets.map((asset) => (
+                      <label key={asset} className="uppercase f-row a-center">
+                        <input
+                          type="checkbox"
+                          checked={symbols.includes(asset)}
+                          onChange={() =>
+                            setSymbols((current) =>
+                              current.includes(asset)
+                                ? current.filter((value) => value !== asset)
+                                : [...current, asset],
+                            )
+                          }
+                        />
+                        {asset}
+                      </label>
+                    ))}
+                  </div>
+                ) : (
+                  <label className="uppercase f-row a-center">
+                    Asset
+                    <select
+                      value={symbols[0]}
+                      onChange={(event) => setSymbols([event.target.value])}
+                    >
+                      {assets.map((asset) => <option key={asset}>{asset}</option>)}
+                    </select>
+                  </label>
+                )}
+                <div className={`${styles.checkGrid} f-row j-center f-wrap`}>
+                  {WINDOWS.map((key) => (
+                    <label key={key} className="uppercase f-row a-center">
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(key)}
+                        onChange={() => toggle(key)}
+                      />
+                      {key === "all" ? "All" : `${key}Y`}
+                    </label>
+                  ))}
+                  <label className="uppercase f-row a-center">
+                    <input
+                      type="checkbox"
+                      checked={showActual}
+                      onChange={(event) => setShowActual(event.target.checked)}
+                    />
+                    Current Year
+                  </label>
+                </div>
+              </div>
+            </details>
           </div>
-        ) : (
-          <label className="uppercase f-row a-center">
-            Asset
-            <select
-              value={symbols[0]}
-              onChange={(e) => setSymbols([e.target.value])}
-            >
-              {assets.map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
         )}
-        <div className={`${styles.checkGrid} f-row j-center f-wrap`}>
-          {WINDOWS.map((key) => (
-            <label key={key} className="uppercase f-row a-center">
-              <input
-                type="checkbox"
-                checked={selected.includes(key)}
-                onChange={() => toggle(key)}
-              />
-              {key === "all" ? "All" : `${key}Y`}
-            </label>
-          ))}
-          <label className="uppercase f-row a-center">
-            <input
-              type="checkbox"
-              checked={showActual}
-              onChange={(e) => setShowActual(e.target.checked)}
-            />
-            Current Year
-          </label>
-        </div>
-          </div>
-        </details>
-      </div>
-      </AnalysisSection>
+      />
       <AnalysisSection stage="results">
       {err ? (
         <AnalysisState tone="error">{err}</AnalysisState>
@@ -312,7 +313,6 @@ export default function Seasonality() {
                   data={rows}
                   margin={{ top: 12, right: 24, left: 6, bottom: 8 }}
                 >
-                  <CartesianGrid strokeDasharray="3 5" stroke="var(--chart-grid)" />
                   <XAxis
                     dataKey="slot"
                     ticks={[
@@ -361,7 +361,7 @@ export default function Seasonality() {
                           }
                           strokeDasharray={key === "all" ? "5 3" : undefined}
                           dot={false}
-                          strokeWidth={2}
+                          strokeWidth={1}
                         />
                       )),
                       ...(showActual
@@ -376,7 +376,7 @@ export default function Seasonality() {
                                 ]
                               }
                               dot={false}
-                              strokeWidth={3}
+                              strokeWidth={1.5}
                             />,
                           ]
                         : []),
@@ -392,7 +392,7 @@ export default function Seasonality() {
                           }
                           stroke={COLORS[key]}
                           dot={false}
-                          strokeWidth={2}
+                          strokeWidth={1}
                         />
                       )),
                       ...(showActual ? [
@@ -402,7 +402,7 @@ export default function Seasonality() {
                           name="Current Year (actual)"
                           stroke={COLORS.actual}
                           dot={false}
-                          strokeWidth={3}
+                          strokeWidth={1.5}
                         />
                       ] : []),
                     ]
