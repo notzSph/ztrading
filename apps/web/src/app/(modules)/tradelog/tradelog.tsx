@@ -13,6 +13,7 @@ import {
   buildInstrumentHref,
   buildMarketHref,
 } from "@/lib/utils/instrument.utils";
+import { parseApiInstant } from "@/lib/utils/chart-time.utils";
 
 type Mode = "loading" | "upload" | "list" | "chart";
 type OrganizationSummary = {
@@ -65,11 +66,8 @@ function normalizeSelectorLabel(value: string) {
 }
 
 const mapApiTradeToTradeProps = (r: TradeRead): TradeProps => {
-  const entryDate = new Date(r.entry_time);
-  const exitDate = new Date(r.exit_time);
-
-  const entryUnix = Math.floor(entryDate.getTime() / 1000);
-  const exitUnix = Math.floor(exitDate.getTime() / 1000);
+  const entry = parseApiInstant(r.entry_time, "entry_time");
+  const exit = parseApiInstant(r.exit_time, "exit_time");
 
   return {
     id: r.id,
@@ -81,10 +79,10 @@ const mapApiTradeToTradeProps = (r: TradeRead): TradeProps => {
     logoUrl: r.logo_url ?? null,
     type: r.type,
 
-    entryTime: entryDate,
-    exitTime: exitDate,
-    entryUnix,
-    exitUnix,
+    entryTime: entry.date,
+    exitTime: exit.date,
+    entryUnix: entry.unixSeconds,
+    exitUnix: exit.unixSeconds,
 
     entryPrice: Number(r.entry_price),
     exitPrice: Number(r.exit_price),
