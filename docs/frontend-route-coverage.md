@@ -15,7 +15,7 @@ Validation legend:
 
 | Route | `page.tsx` | Source / responsive review | Lint · typecheck · build | Desktop / mobile browser |
 |---|---|---|---|---|
-| `/performance` | `apps/web/src/app/(modules)/performance/page.tsx` | Reviewed | Pass · Pass · Pass | Browser pending |
+| `/performance` | `apps/web/src/app/(modules)/performance/page.tsx` | Reviewed; Daily calendar and drill-down consolidated here | Pass · Pass · Pass | Browser pending |
 
 ## `feat/models-ui-refresh`
 
@@ -67,7 +67,7 @@ Approved follow-up coverage on 2026-10-02:
 
 - **Performance context:** `/performance` now uses Overview and Breakdown only. Overview contains the compact daily summary, calendar, and day drilldown; the standalone `/daily` route and navigation links are retired by explicit request. Shared filters, scope selection, CSV flow, and existing metric calculations remain unchanged.
 - **Models workflow:** `/models`, `/correlations`, `/cot`, `/directional-bars`, `/key-level-flow`, `/seasonality`, `/sequence`, `/sessions`, and `/sweep-reclaim` use compact configuration/run controls above first-class results. The `/directional-flow` redirect remains unchanged.
-- **Personal versus workspace:** `/profile` and `/settings` contain personal account information; `/businesses` and `/users` retain organization context, memberships, and roles. Sidebar routes are unchanged and grouped by responsibility.
+- **Personal versus workspace:** `/profile` and `/settings` contain personal account information; `/businesses` and `/users` retain organization context, memberships, and roles. Sidebar routes remain grouped by responsibility with Daily consolidated into Performance.
 - **Integrated checks:** `npm run lint`, `npx tsc --noEmit`, the actual Turbopack `npm run build` (30/30 routes), and `git diff --check` passed after the final source edit.
 - **Visual status:** browser validation remains pending because no browser binary or Playwright package is available in the existing dependency tree.
 
