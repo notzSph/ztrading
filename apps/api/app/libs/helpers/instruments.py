@@ -18,7 +18,7 @@ _FUTURES_ROOTS = frozenset(
         for symbols in EXCHANGE_MAP.values()
         for symbol in symbols
     }
-    | {"MES", "MNQ", "MYM"}
+    | {"M2K", "MES", "MNQ", "MYM"}
 )
 _FUTURES_ROOTS_BY_LENGTH = tuple(sorted(_FUTURES_ROOTS, key=len, reverse=True))
 

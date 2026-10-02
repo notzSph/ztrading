@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { resolveInstrumentIdentity } from "@/lib/utils/instrument-symbol.utils";
 import styles from "./tickerLabel.module.scss";
 
 const DISPLAY_ALIASES: Record<string, string> = {
@@ -33,7 +34,8 @@ const TICKER_ICONS: Record<string, string> = {
 
 export function canonicalTicker(ticker: string | null | undefined) {
   const normalized = (ticker ?? "Unknown").trim().toUpperCase();
-  return DISPLAY_ALIASES[normalized] ?? normalized.replace(/=F$|=X$/i, "");
+  const logoSymbol = resolveInstrumentIdentity(normalized).logoSymbol;
+  return DISPLAY_ALIASES[logoSymbol] ?? logoSymbol.replace(/=F$|=X$/i, "");
 }
 
 export function displayTicker(ticker: string | null | undefined) {

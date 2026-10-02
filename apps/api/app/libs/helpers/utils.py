@@ -3,6 +3,7 @@ STD_TICKER_MAP = {
     "US500_M5": "ES",
     "/ES": "ES",
     "/MES": "MES",
+    "/M2K": "M2K",
     "US SPX 500 - GUI 2026": "ES",
 
     "/NQ": "NQ",
@@ -44,7 +45,7 @@ EXCHANGE_MAP = {
 }
 
 ASSET_CLASS_MAP = {
-    "Indices": ["ES", "MES", "NQ", "MNQ", "YM", "MYM", "RTY", "FDAX", "IT", "FESX"],
+    "Indices": ["ES", "MES", "NQ", "MNQ", "YM", "MYM", "RTY", "M2K", "FDAX", "IT", "FESX"],
     "Forex": [
         "DX", "6A", "6B", "6C", "6E", "6J", "6N", "EURUSD", "GBPUSD",
         "AUDUSD", "USDCHF", "USDCAD", "USDJPY", "EURGBP", "NZDUSD", "EURJPY", "GBPJPY"],
