@@ -405,6 +405,24 @@ export default function DashboardConsole({
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
 
       <section className={styles.section}>
+        <span className={`${styles.sectionLabel} uppercase`}>Quick Access</span>
+        <div className={styles.linksGrid}>
+          {quickLinks.map(({ title, href, description, Icon }) => (
+            <Link key={href} href={href} className={styles.linkCard}>
+              <div className={styles.linkHeader}>
+                <span className={styles.linkIcon}>
+                  <Icon size={18} />
+                </span>
+                <h3>{title}</h3>
+              </div>
+              <p className={styles.linkCopy}>{description}</p>
+              <span className={`${styles.linkCta} uppercase`}>Open {title}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles.section}>
         <span className={`${styles.sectionLabel} uppercase`}>At A Glance</span>
         <div className={styles.kpiGrid}>
           {kpis.map((kpi) => (
@@ -593,24 +611,6 @@ export default function DashboardConsole({
               )}
             </ul>
           </article>
-        </div>
-      </section>
-
-      <section className={styles.section}>
-        <span className={`${styles.sectionLabel} uppercase`}>Quick Access</span>
-        <div className={styles.linksGrid}>
-          {quickLinks.map(({ title, href, description, Icon }) => (
-            <Link key={href} href={href} className={styles.linkCard}>
-              <div className={styles.linkHeader}>
-                <span className={styles.linkIcon}>
-                  <Icon size={18} />
-                </span>
-                <h3>{title}</h3>
-              </div>
-              <p className={styles.linkCopy}>{description}</p>
-              <span className={`${styles.linkCta} uppercase`}>Open {title}</span>
-            </Link>
-          ))}
         </div>
       </section>
 
