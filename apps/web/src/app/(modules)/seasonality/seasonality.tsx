@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
-import { AnalysisHeader, AnalysisSection, AnalysisStages, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+import { AnalysisHeader, AnalysisSection, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 import {
   CartesianGrid,
   Legend,
@@ -157,8 +157,7 @@ export default function Seasonality() {
         title="Seasonal tendencies"
         description={<>White is <b>Current Year</b>. Every other line is an average normalized historical return path.</>}
       />
-      <AnalysisStages />
-      <AnalysisSection stage="configuration" title="Choose seasonal series" description="Set the viewing mode, assets, historical windows, and whether to include the current year.">
+      <AnalysisSection stage="configuration">
       <div className={`${styles.controls} f-row j-center a-center f-wrap`}>
         <div className={`${styles.mode} f-row`}>
           <button
@@ -233,10 +232,7 @@ export default function Seasonality() {
         </details>
       </div>
       </AnalysisSection>
-      <AnalysisSection stage="execution" title="Refresh the selected history" description="Seasonal data refreshes automatically whenever the selected symbol set changes; display-only window toggles update the current result locally.">
-        <div className={styles.executionNote}>The existing request timing and current symbol selection are preserved.</div>
-      </AnalysisSection>
-      <AnalysisSection stage="results" title="Seasonal evidence" description="Read the current gap, monthly tendency, and normalized annual path for the active configuration.">
+      <AnalysisSection stage="results">
       {err ? (
         <AnalysisState tone="error">{err}</AnalysisState>
       ) : !primary ? (

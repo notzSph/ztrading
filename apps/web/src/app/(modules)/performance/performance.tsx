@@ -39,12 +39,11 @@ type PerformanceMetrics = Record<string, unknown> & {
   equity_curve: EquityPoint[];
 };
 type PerformanceResponse = Record<string, PerformanceMetrics>;
-type PerformanceTab = "overview" | "breakdown" | "daily";
+type PerformanceTab = "overview" | "breakdown";
 
 const PERFORMANCE_TABS: Array<{ id: PerformanceTab; label: string }> = [
   { id: "overview", label: "Overview" },
   { id: "breakdown", label: "Breakdown" },
-  { id: "daily", label: "Daily" },
 ];
 const OVERVIEW_CARD_TITLES = new Set([
   "Trades Overview",
@@ -96,15 +95,6 @@ export default function PerformanceDashboard() {
     if (key === "compact") setCompact(Boolean(value));
     if (key === "userId") setUserId(typeof value === "number" ? value : null);
   };
-
-  const pageScopeLabel = isBusinessProfile
-    ? userId == null
-      ? organizationName
-      : scopeUsers.find((user) => user.id === userId)?.username ?? "Selected user"
-    : currentUser?.active_scope === "combined"
-      ? "Combined personal + business"
-      : "Personal workspace";
-  const groupingLabel = by === "All" ? "Overview" : `Grouped by ${by}`;
 
   const renderGroupLabel = (group: string) => {
     if (group === "All") {
@@ -317,6 +307,7 @@ export default function PerformanceDashboard() {
       filters={filters}
       filterDefinitions={filterDefinitions}
       onChangeFilter={onChangeFilter}
+      variant="toolbar"
       onRefresh={() => {
         if (csvData) handleFetch();
         else fetchFromDb();
@@ -401,7 +392,7 @@ export default function PerformanceDashboard() {
     if (!perf) return null;
 
     return (
-      <section className={`${styles.groups} ${mode === "overview" ? styles.overviewGroups : ""}`}>
+      <section className={`${styles.groups} ${mode === "overview" ? styles.overviewGroups : ""} f-column`}>
         {Object.entries(perf).map(([group, statsObj]) => {
           const sections = mode === "overview"
             ? [{ name: "Key performance", metrics: statsObj }]
@@ -416,7 +407,7 @@ export default function PerformanceDashboard() {
               ];
 
           return (
-            <section key={group} className={styles.groupSection}>
+            <section key={group} className={`${styles.groupSection} f-column`}>
               <header className={`${styles.groupHeader} f-column`}>
                 <h2 className={styles.groupTitle}>{renderGroupLabel(group)}</h2>
                 <p className={styles.groupCopy}>
@@ -487,8 +478,8 @@ export default function PerformanceDashboard() {
   };
 
   return (
-    <main className={styles.page}>
-      <header className={styles.hero}>
+    <main className={`${styles.page} f-column`}>
+      <header className={`${styles.hero} f-column`}>
         <span className={`${styles.eyebrow} uppercase`}>Performance</span>
         <div>
           <h1>Performance Analytics</h1>
@@ -497,40 +488,32 @@ export default function PerformanceDashboard() {
             grouped performance rows where they already exist.
           </p>
         </div>
-        <div className={styles.metaRow}>
-          <span className={styles.metaPill}>{pageScopeLabel}</span>
-          <span className={styles.metaPill}>{groupingLabel}</span>
-          <span className={styles.metaPill}>
-            {loading
-              ? "Loading groups"
-              : `${Object.keys(perf ?? {}).length} visible groups`}
-          </span>
-        </div>
       </header>
 
-      <section className={styles.controlsSection}>
-        <span className={`${styles.sectionLabel} uppercase`}>Controls</span>
+      <section className={`${styles.analysisToolbar} f-row a-end f-wrap`} aria-label="Performance controls">
+        <div>
+          <span className={`${styles.toolbarLabel} uppercase`}>View</span>
+          <div className={`${styles.tabs} f-row`} role="tablist" aria-label="Performance views">
+            {PERFORMANCE_TABS.map((tab, index) => (
+              <button
+                key={tab.id}
+                id={`performance-tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                aria-controls={`performance-panel-${tab.id}`}
+                tabIndex={activeTab === tab.id ? 0 : -1}
+                className={styles.tab}
+                onClick={() => setActiveTab(tab.id)}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
         {filterBar}
       </section>
-
-      <div className={`${styles.tabs} f-row f-wrap`} role="tablist" aria-label="Performance views">
-        {PERFORMANCE_TABS.map((tab, index) => (
-          <button
-            key={tab.id}
-            id={`performance-tab-${tab.id}`}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            aria-controls={`performance-panel-${tab.id}`}
-            tabIndex={activeTab === tab.id ? 0 : -1}
-            className={styles.tab}
-            onClick={() => setActiveTab(tab.id)}
-            onKeyDown={(event) => handleTabKeyDown(event, index)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
 
       <section
         id="performance-panel-overview"
@@ -545,6 +528,12 @@ export default function PerformanceDashboard() {
             {renderPerformanceState()}
             {!loading ? renderPerformanceGroups("overview") : null}
             {!loading && perf && error ? <p className={styles.error}>{error}</p> : null}
+            <DailyCalendar
+              presentation="embedded"
+              content="calendar"
+              userId={userId}
+              allowImport={canUploadForScope}
+            />
           </>
         ) : null}
       </section>
@@ -572,23 +561,6 @@ export default function PerformanceDashboard() {
         ) : null}
       </section>
 
-      <section
-        id="performance-panel-daily"
-        role="tabpanel"
-        aria-labelledby="performance-tab-daily"
-        tabIndex={0}
-        hidden={activeTab !== "daily"}
-        className={`${styles.tabPanel} f-column`}
-      >
-        {activeTab === "daily" ? (
-          <DailyCalendar
-            presentation="embedded"
-            content="calendar"
-            userId={userId}
-            allowImport={canUploadForScope}
-          />
-        ) : null}
-      </section>
     </main>
   );
 }

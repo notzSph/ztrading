@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AnalysisHeader, AnalysisSection, AnalysisStages, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+import { AnalysisHeader, AnalysisSection, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 import styles from "./keyLevelFlow.module.scss";
 
 type Row = { level:string; side:string; setup:string; samples:number; avg_directional_forward_return_percent:number; median_directional_forward_return_percent:number; follow_through_rate:number };
@@ -21,17 +21,12 @@ export default function KeyLevelFlowClient(){
   const rows=useMemo(()=>result?.rows.filter(r=>r.level===level)??[],[result,level]);
   return <main className={styles.page}>
     <AnalysisHeader eyebrow="Order-flow reference" title="Key-Level Order Flow" description="Use this before the M1 trigger. It tells you whether flow confirms a break or gives you permission to fade a failed one." />
-    <AnalysisStages />
-    <AnalysisSection stage="configuration" title="Set the reference sample" description="Choose the market and historical range used to evaluate prior hour, day, week, and month levels.">
-      <div className={styles.readFirst}><strong>Read this in order</strong><ol><li>Choose the level you are trading: prior hour, day, week or month.</li><li>Find what price did at that high or low.</li><li>Only take the action shown when it has enough samples and follow-through.</li></ol></div>
-      <div className={styles.panel} aria-label="Key-level study filters"><label>Market<input aria-label="Market symbol" value={symbol} onChange={e=>setSymbol(e.target.value.toUpperCase())}/></label><label>From<input aria-label="Start date" type="date" value={start} onChange={e=>setStart(e.target.value)}/></label><label>To<input aria-label="End date" type="date" value={end} onChange={e=>setEnd(e.target.value)}/></label></div>
-    </AnalysisSection>
-    <AnalysisSection stage="execution" title="Run the reference study" description="Keep the existing 5m feed, 12-bar lookback and forward window, and five-basis-point touch threshold.">
-      <div className={`${styles.runPanel} f-row j-between a-center f-wrap`}><span>Classify each key-level test with the existing order-flow rules.</span><button type="button" onClick={run} disabled={loading}>{loading?"Running…":"Run reference"}</button></div>
+    <AnalysisSection stage="configuration">
+      <div className={styles.panel} aria-label="Key-level study filters"><label>Market<input aria-label="Market symbol" value={symbol} onChange={e=>setSymbol(e.target.value.toUpperCase())}/></label><label>From<input aria-label="Start date" type="date" value={start} onChange={e=>setStart(e.target.value)}/></label><label>To<input aria-label="End date" type="date" value={end} onChange={e=>setEnd(e.target.value)}/></label><details className={styles.help}><summary>Study rules</summary><p>Choose the prior level, read how price behaved at its high or low, then weigh the action against sample size and one-hour follow-through. Uses the 5m feed, 12-bar lookback/forward windows and a five-basis-point touch threshold.</p></details><button type="button" onClick={run} disabled={loading}>{loading?"Running…":"Run reference"}</button></div>
       {error?<AnalysisState tone="error">{error}</AnalysisState>:null}
     </AnalysisSection>
-    <AnalysisSection stage="results" title="Key-level outcomes" description="Filter the completed study by reference level, then compare confirmation quality and one-hour follow-through.">
-      {result?<><nav className={styles.levels} aria-label="Reference level"><span className="d-none">Reference level</span>{Object.entries(levelName).map(([key,name])=><button type="button" aria-pressed={level===key} key={key} className={level===key?styles.active:""} onClick={()=>setLevel(key)}>{name}</button>)}</nav><p className={styles.context}>Showing <b>{levelName[level]}</b> only. Hit rate measures whether the expected move happened over the next hour.</p><div className={styles.grid}>{rows.map((r,i)=>{const c=setupCopy[r.setup];return <article key={i} className={r.follow_through_rate>=55&&r.samples>=30?styles.valid:styles.weak}><div className={styles.cardTop}><span>{r.side==="high"?"At a key high":"At a key low"}</span><b>{c.title}</b></div><div className={styles.metrics}><div><small>Hit rate</small><strong>{pct(r.follow_through_rate)}</strong></div><div><small>Expected move</small><strong>{r.avg_directional_forward_return_percent.toFixed(3)}%</strong></div></div><p>{c.action}</p></article>})}</div></>:<AnalysisState>Configure the sample and run the reference study to compare key-level outcomes.</AnalysisState>}
+    <AnalysisSection stage="results">
+      {result?<><nav className={styles.levels} aria-label="Reference level"><span className="d-none">Reference level</span>{Object.entries(levelName).map(([key,name])=><button type="button" aria-pressed={level===key} key={key} className={level===key?styles.active:""} onClick={()=>setLevel(key)}>{name}</button>)}</nav><p className={styles.context}>Showing <b>{levelName[level]}</b> only. Hit rate measures whether the expected move happened over the next hour.</p><div className={styles.grid}>{rows.map((r,i)=>{const c=setupCopy[r.setup];return <article key={i} className={r.follow_through_rate>=55&&r.samples>=30?styles.valid:styles.weak}><div className={styles.cardTop}><span>{r.side==="high"?"At a key high":"At a key low"}</span><b>{c.title}</b></div><div className={styles.metrics}><div><small>Samples</small><strong>{r.samples}</strong></div><div><small>Hit rate</small><strong>{pct(r.follow_through_rate)}</strong></div><div><small>Average move</small><strong>{r.avg_directional_forward_return_percent.toFixed(3)}%</strong></div><div><small>Median move</small><strong>{r.median_directional_forward_return_percent.toFixed(3)}%</strong></div></div><p>{c.action}</p></article>})}</div></>:<AnalysisState>Configure the sample and run the reference study to compare key-level outcomes.</AnalysisState>}
     </AnalysisSection>
   </main>;
 }

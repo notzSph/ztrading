@@ -4,7 +4,6 @@ import {
   FaCubes,
   FaDatabase,
   FaExchangeAlt,
-  FaFileAlt,
   FaHome,
   FaCog,
   FaUser,
@@ -53,7 +52,7 @@ export const METRIC_CATEGORIES: MetricCategory[] = [
     chartType: "gauge",
   },
   {
-    title: "Distributions Stats",
+    title: "Distribution Stats",
     keys: ["Mean", "Std", "25%", "Median", "75%"],
     chartType: "bar",
   },
@@ -85,11 +84,6 @@ export const SIDEBAR_ITEMS: SidebarTileProps[] = [
     label: "Performance",
     href: "/performance",
     Icon: FaChartLine,
-  },
-  {
-    label: "Daily",
-    href: "/daily",
-    Icon: FaFileAlt,
   },
   {
     label: "Datafeed",

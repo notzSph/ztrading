@@ -1,22 +1,26 @@
 @use "@/lib/styles/variables" as var;
 
 .donutShell {
-  position: relative;
   width: min(100%, 20rem);
   height: 17rem;
   min-width: 0;
+  gap: var.$smallMargin;
+}
+
+.donutChart {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
 }
 
 .donutCenter {
   position: absolute;
   top: 50%;
   left: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   gap: var.$tinyMargin;
   width: 7rem;
-  transform: translate(-50%, -58%);
+  transform: translate(-50%, -50%);
   text-align: center;
 }
 
@@ -33,14 +37,8 @@
 }
 
 .donutLegend {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
   gap: var.$mediumMargin;
+  flex: 0 0 auto;
 }
 
 .donutLegend span {

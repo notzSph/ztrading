@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 
-import { AnalysisHeader, AnalysisSection, AnalysisStages, AnalysisState, AnalysisTableFrame } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+import { AnalysisHeader, AnalysisSection, AnalysisState, AnalysisTableFrame } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import styles from "./sessions.module.scss";
 
@@ -555,9 +555,7 @@ export default function SessionsClient() {
           {selectedFeed ? <span className={styles.metaPill}>Feed <TickerLabel ticker={selectedFeed.symbol} /> / {selectedFeed.timeframe}</span> : null}
         </>}
       />
-      <AnalysisStages />
-
-      <AnalysisSection stage="configuration" title="Set the comparison windows" description="Pick a stored feed, choose the trading-date range, and define two New York session windows inside one 18:00-to-17:00 trading day.">
+      <AnalysisSection stage="configuration">
         {availableFeedsError ? <AnalysisState tone="error">{availableFeedsError}</AnalysisState> : null}
         <div className={styles.configPanel}>
           <div className={styles.controlsGrid}>
@@ -683,24 +681,20 @@ export default function SessionsClient() {
               End trading date must be on or after the start trading date.
             </div>
           ) : null}
-        </div>
-      </AnalysisSection>
-
-      <AnalysisSection stage="execution" title="Run the session study" description="The analysis uses trading dates rather than raw calendar dates; Sunday 18:00 New York rolls into Monday and DST follows America/New_York automatically.">
-        <div className={styles.configPanel}>
-          <div className={styles.actionRow}>
-            <p className={styles.actionMeta}>Compute the aligned window comparison for the configured feed and New York session windows.</p>
-            <div className={styles.buttonRow}>
-              <button type="button" onClick={run} disabled={loading || availableFeedsLoading || !canRun}>
-                {loading ? "Computing..." : "Run Sessions Study"}
-              </button>
-            </div>
+          <div className={`${styles.actionRow} f-row j-between a-center f-wrap`}>
+            <details className={styles.definitions}>
+              <summary>Session definitions</summary>
+              <p>Inputs use trading dates, not raw calendar dates: Sunday 18:00 New York belongs to Monday, and daylight saving time follows America/New_York. Delta is window close minus open; |Delta| is its magnitude.</p>
+            </details>
+            <button type="button" onClick={run} disabled={loading || availableFeedsLoading || !canRun}>
+              {loading ? "Computing..." : "Run session study"}
+            </button>
           </div>
         </div>
         {error ? <AnalysisState tone="error">{error}</AnalysisState> : null}
       </AnalysisSection>
 
-      <AnalysisSection stage="results" title="Session relationship stats" description="Summary hit rates come directly from the ported zQuant session-delta comparison math, with richer conditional breakdowns on the same aligned trading-day samples.">
+      <AnalysisSection stage="results">
 
         {data ? (
           <>

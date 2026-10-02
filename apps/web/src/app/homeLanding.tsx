@@ -5,7 +5,6 @@ import {
   FaBuilding,
   FaChartLine,
   FaExchangeAlt,
-  FaFileAlt,
 } from "react-icons/fa";
 
 import styles from "./homeLanding.module.scss";
@@ -42,13 +41,6 @@ const HUB_LINKS: HubLink[] = [
     Icon: FaChartLine,
   },
   {
-    title: "Daily",
-    href: "/daily",
-    description:
-      "Review daily PnL on the calendar and drill into the trades behind each session.",
-    Icon: FaFileAlt,
-  },
-  {
     title: "Correlations",
     href: "/correlations",
     description:
@@ -82,8 +74,8 @@ export default function HomeLanding({
         <p className={styles.eyebrow}>zTrading</p>
         <h1>Welcome back, {user.username}</h1>
         <p className={styles.heroCopy}>
-          Start with your journal, inspect performance, review daily results, or
-          manage the organization workspace from one place.
+          Start with your journal, inspect performance and daily results, or manage
+          the organization workspace from one place.
         </p>
         <div className={styles.metaRow}>
           <span className={styles.metaPill}>{scopeLabel}</span>
@@ -119,8 +111,8 @@ export default function HomeLanding({
       <section className={styles.note}>
         <h2>Need a starting point?</h2>
         <p>
-          Open Tradelog to import or review trades. Use Performance and Daily
-          when you are ready to inspect results in more detail.
+          Open Tradelog to import or review trades. Use Performance when you are
+          ready to inspect analytics, timing breakdowns, and the daily calendar.
         </p>
       </section>
     </main>

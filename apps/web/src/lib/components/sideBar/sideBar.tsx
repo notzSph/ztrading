@@ -15,7 +15,7 @@ import styles from "./sideBar.module.scss";
 const NAV_GROUPS: ReadonlyArray<{ label: string; hrefs: readonly string[] }> = [
   {
     label: "Analytics",
-    hrefs: ["/dashboard", "/tradelog", "/performance", "/daily"],
+    hrefs: ["/dashboard", "/tradelog", "/performance"],
   },
   { label: "Research", hrefs: ["/datafeed", "/models"] },
   {

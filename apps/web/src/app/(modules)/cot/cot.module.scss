@@ -1,7 +1,7 @@
 @use "@/lib/styles/variables.scss" as var;
 
 .page {
-  gap: var.$veryLargeMargin;
+  gap: var.$largeMargin;
 }
 
 .hero {
@@ -34,13 +34,12 @@
 
 .globalFilters {
   gap: calc(var.$smallMargin + var.$tinyMargin);
-  margin-top: var.$largeMargin;
 }
 
 .historyFilter {
-  min-height: 2.625rem;
+  min-height: 2.35rem;
   gap: var.$smallMargin;
-  padding: var.$smallMargin calc(var.$smallMargin + var.$tinyMargin);
+  padding: var.$tinyMargin calc(var.$smallMargin + var.$tinyMargin);
   border: 1px solid var(--panel-border);
   border-radius: calc(var.$smallRadius + var.$microMargin);
   background: var(--surface-1);
@@ -51,9 +50,9 @@
 }
 
 .historyFilter select {
-  min-height: 2.25rem;
+  min-height: 2rem;
   margin: 0;
-  padding: var.$smallMargin calc(var.$smallMargin + var.$microMargin);
+  padding: var.$tinyMargin calc(var.$smallMargin + var.$microMargin);
   border: 1px solid var(--panel-border);
   border-radius: var.$tinyRadius;
   background: var(--surface-2);
@@ -80,7 +79,7 @@
 
 .cardHeader {
   gap: var.$mediumMargin;
-  padding: var.$largeMargin var.$largeMargin 0;
+  padding: var.$mediumMargin var.$mediumMargin 0;
 }
 
 .cardHeader h2 {
@@ -102,9 +101,9 @@
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(var.$smallMargin + var.$tinyMargin);
-  padding: var.$largeMargin;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var.$smallMargin;
+  padding: var.$mediumMargin;
 }
 
 .metrics div {
@@ -118,7 +117,7 @@
 }
 
 .metrics strong {
-  font-size: var.$fsMid;
+  font-size: 0.92rem;
 }
 
 .chart {

@@ -22,6 +22,7 @@ export interface FilterBarProps<T extends string> {
   filterDefinitions: FilterDefinition<T>[];
   onChangeFilter: (key: T, value: unknown) => void;
   onRefresh?: () => void;
+  variant?: "panel" | "toolbar";
 }
 
 function getFilterValue<T extends string>(
@@ -47,10 +48,11 @@ export function FilterBar<T extends string>({
   filters,
   filterDefinitions,
   onChangeFilter,
-  onRefresh
+  onRefresh,
+  variant = "panel",
 }: FilterBarProps<T>) {
   return (
-    <div className={`${styles.filterBar} a-end j-between w-100`}>
+    <div className={`${styles.filterBar} ${variant === "toolbar" ? styles.toolbar : ""} a-end j-between w-100`}>
       <div className={`${styles.filters} a-end f-wrap`}>
         {filterDefinitions.map((def) => (
           <GenericFilter

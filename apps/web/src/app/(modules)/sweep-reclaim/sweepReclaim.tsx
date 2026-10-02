@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-import { AnalysisHeader, AnalysisSection, AnalysisStages, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+import { AnalysisHeader, AnalysisSection, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 
 import styles from "./sweepReclaim.module.scss";
 
@@ -72,28 +72,18 @@ export default function SweepReclaimClient() {
   return (
     <main className={styles.page}>
       <AnalysisHeader eyebrow="Event study" title="Liquidity Sweep / Reclaim" description="Measure what happens after the first breach of a prior completed day or week high/low. This is descriptive research, not a trade signal." />
-      <AnalysisStages />
-      <AnalysisSection stage="configuration" title="Set the sweep sample" description="Choose the market, prior day or week reference, and historical range for first-sweep events.">
-      <div className={styles.readFirst}>
-        <strong>Rules</strong>
-        <ol>
-          <li>Use only the first sweep of each prior completed level.</li>
-          <li>A close back inside the level is a reclaim; a close beyond it is continuation.</li>
-          <li>Forward return, MFE and MAE use the next 12 five-minute bars.</li>
-        </ol>
-      </div>
+      <AnalysisSection stage="configuration">
       <div className={styles.panel} aria-label="Sweep and reclaim study filters">
         <label>Market<input aria-label="Market symbol" value={symbol} onChange={(event) => setSymbol(event.target.value.toUpperCase())} /></label>
         <label>Reference<select aria-label="Reference period" value={period} onChange={(event) => setPeriod(event.target.value)}><option value="D">Prior day</option><option value="W">Prior week</option></select></label>
         <label>From<input aria-label="Start date" type="date" value={start} onChange={(event) => setStart(event.target.value)} /></label>
         <label>To<input aria-label="End date" type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label>
+        <details className={styles.help}><summary>Study rules</summary><p>Only the first sweep of a completed level counts. A close back inside is a reclaim; a close beyond is continuation. Return, MFE and MAE use the next 12 five-minute bars.</p></details>
+        <button type="button" onClick={run} disabled={loading}>{loading ? "Running…" : "Run event study"}</button>
       </div>
-      </AnalysisSection>
-      <AnalysisSection stage="execution" title="Run the event study" description="Use the existing 5m feed, first-sweep classification, and 12-bar forward window for the configured sample.">
-        <div className={`${styles.runPanel} f-row j-between a-center f-wrap`}><span>Measure reclaim and continuation outcomes for the selected reference period.</span><button type="button" onClick={run} disabled={loading}>{loading ? "Running…" : "Run event study"}</button></div>
         {error ? <AnalysisState tone="error">{error}</AnalysisState> : null}
       </AnalysisSection>
-      <AnalysisSection stage="results" title="Sweep and reclaim outcomes" description="Compare sample quality, win rate, aligned forward return, and excursion for each first-sweep setup.">
+      <AnalysisSection stage="results">
       {result ? (
         <>
           <p className={styles.context}>{result.events} first-sweep events. Returns are aligned to the observed setup direction.</p>
@@ -107,7 +97,8 @@ export default function SweepReclaimClient() {
                   <div className={styles.metrics}>
                     <div><small>Samples</small><strong>{row.samples}</strong></div>
                     <div><small>Win rate</small><strong>{percent(row.win_rate)}</strong></div>
-                    <div><small>Forward return</small><strong>{percent(row.avg_directional_forward_return_percent)}</strong></div>
+                    <div><small>Average return</small><strong>{percent(row.avg_directional_forward_return_percent)}</strong></div>
+                    <div><small>Median return</small><strong>{percent(row.median_directional_forward_return_percent)}</strong></div>
                     <div><small>Avg MFE</small><strong>{percent(row.avg_mfe_percent)}</strong></div>
                     <div><small>Avg MAE</small><strong>{percent(row.avg_mae_percent)}</strong></div>
                   </div>

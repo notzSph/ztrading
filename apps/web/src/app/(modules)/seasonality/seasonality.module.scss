@@ -2,13 +2,13 @@
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: calc(var.$smallMargin + var.$tinyMargin);
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var.$smallMargin;
 }
 
 .stats div {
-  gap: var.$tinyMargin;
-  padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
+  gap: var.$microMargin;
+  padding: calc(var.$smallMargin + var.$tinyMargin);
   border: 1px solid var(--panel-border);
   border-radius: calc(var.$smallRadius + var.$microMargin);
   background: var(--surface-1);
@@ -24,7 +24,7 @@
 }
 
 .page {
-  gap: var.$veryLargeMargin;
+  gap: var.$largeMargin;
 }
 
 .hero {
@@ -47,17 +47,9 @@
   color: var(--text-secondary);
 }
 
-.executionNote {
-  padding: var.$mediumMargin;
-  border-left: 3px solid var(--accent);
-  background: var(--accent-soft);
-  color: var(--text-secondary);
-  line-height: 1.6;
-}
-
 .controls {
-  gap: var.$mediumMargin;
-  padding: var.$mediumMargin;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
+  padding: calc(var.$smallMargin + var.$tinyMargin);
   border: 1px solid var(--panel-border);
   border-radius: calc(var.$smallRadius + var.$tinyRadius);
   background: var(--surface-1);
@@ -171,14 +163,15 @@
 
 .heatmap {
   overflow: auto;
-  padding: var.$mediumMargin;
+  padding: calc(var.$smallMargin + var.$tinyMargin);
   border: 1px solid var(--panel-border);
   border-radius: calc(var.$smallRadius + var.$tinyRadius);
   background: var(--surface-1);
 }
 
 .heatmap h2 {
-  margin: 0 0 var.$mediumMargin;
+  margin: 0 0 var.$smallMargin;
+  font-size: 0.95rem;
 }
 
 .heatHead,
@@ -201,7 +194,7 @@
 
 .heatRow b,
 .heatRow span {
-  padding: var.$smallMargin var.$tinyMargin;
+  padding: calc(var.$tinyMargin + var.$microMargin) var.$tinyMargin;
   border: 1px solid var(--panel-border);
   font-size: 0.75rem;
 }

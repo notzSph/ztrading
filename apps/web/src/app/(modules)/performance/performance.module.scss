@@ -1,16 +1,12 @@
 @use "@/lib/styles/variables.scss" as var;
 
 .page {
-  display: flex;
-  flex-direction: column;
   gap: var.$largeMargin;
   width: 100%;
   min-width: 0;
 }
 
 .hero {
-  display: flex;
-  flex-direction: column;
   gap: var.$mediumMargin;
   padding: 0 0 var.$largeMargin;
   border-bottom: 1px solid var(--panel-border);
@@ -28,54 +24,40 @@
   line-height: 1.6;
 }
 
-.metaRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var.$smallMargin + var.$tinyMargin);
-}
-
-.metaPill {
-  display: inline-flex;
-  align-items: center;
-  padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
-  border-radius: var.$infiniteRadius;
-  border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.035);
-  color: var(--text-secondary);
-}
-
-.controlsSection {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
+.analysisToolbar {
+  gap: var.$largeMargin;
   min-width: 0;
+  padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-soft);
+}
+
+.toolbarLabel {
+  display: block;
+  margin-bottom: var.$tinyMargin;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.12rem;
 }
 
 .tabs {
-  gap: var.$smallMargin;
-  padding-bottom: var.$smallMargin;
-  border-bottom: 1px solid var(--panel-border);
+  gap: var.$tinyMargin;
+  padding: var.$tinyMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background: var(--input-background);
 }
 
 .tab {
   position: relative;
-  min-height: 2.75rem;
-  padding: calc(var.$smallMargin + var.$tinyMargin) var.$largeMargin;
+  min-height: 2.5rem;
+  padding: var.$smallMargin var.$mediumMargin;
   border-color: transparent;
   background: transparent;
   color: var(--text-secondary);
   box-shadow: none;
-}
-
-.tab::after {
-  content: "";
-  position: absolute;
-  right: var.$mediumMargin;
-  bottom: calc(-1 * var.$smallMargin - 1px);
-  left: var.$mediumMargin;
-  height: 2px;
-  border-radius: var.$infiniteRadius;
-  background: transparent;
 }
 
 .tab:hover {
@@ -93,10 +75,6 @@
 .tab[aria-selected="true"] {
   color: var(--text-primary);
   background: var(--interactive-active);
-}
-
-.tab[aria-selected="true"]::after {
-  background: var(--accent);
 }
 
 .tabPanel {
@@ -141,15 +119,11 @@
 }
 
 .groups {
-  display: flex;
-  flex-direction: column;
   gap: var.$veryLargeMargin;
   min-width: 0;
 }
 
 .groupSection {
-  display: flex;
-  flex-direction: column;
   gap: var.$mediumMargin;
   min-width: 0;
   padding-top: var.$mediumMargin;
@@ -220,14 +194,20 @@
   }
 }
 
+@media only screen and (max-width: 900px) {
+  .analysisToolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
 @media only screen and (max-width: 600px) {
   .tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    width: 100%;
   }
 
   .tab {
-    flex: 1 0 auto;
+    flex: 1 1 50%;
     padding-inline: var.$mediumMargin;
   }
 }

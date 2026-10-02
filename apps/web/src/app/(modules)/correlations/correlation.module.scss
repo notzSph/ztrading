@@ -37,7 +37,7 @@
 .metaPill {
   display: inline-flex;
   align-items: center;
-  padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
+  padding: var.$tinyMargin calc(var.$smallMargin + var.$tinyMargin);
   border-radius: var.$infiniteRadius;
   border: 1px solid var(--panel-border);
   background: rgba(255, 255, 255, 0.035);
@@ -95,7 +95,7 @@
   flex-direction: column;
   gap: var.$mediumMargin;
   min-width: 0;
-  padding: var.$mediumMargin;
+  padding: calc(var.$smallMargin + var.$tinyMargin);
   border-radius: var.$largeRadius;
   border: 1px solid var(--panel-border);
   background: var(--surface-1);
@@ -104,8 +104,8 @@
 
 .controlsGrid {
   display: grid;
-  grid-template-columns: minmax(15rem, 1.3fr) repeat(4, minmax(0, 1fr));
-  gap: var.$largeMargin;
+  grid-template-columns: minmax(12rem, 1.35fr) repeat(4, minmax(8rem, 1fr));
+  gap: calc(var.$smallMargin + var.$tinyMargin);
   align-items: start;
   min-width: 0;
 }
@@ -131,10 +131,10 @@
 }
 
 .multiSelect {
-  min-height: 14rem;
-  padding-top: calc(var.$smallMargin + var.$tinyMargin);
-  padding-bottom: calc(var.$smallMargin + var.$tinyMargin);
-  border-radius: 1rem;
+  min-height: 6.5rem;
+  padding-top: var.$smallMargin;
+  padding-bottom: var.$smallMargin;
+  border-radius: var.$smallRadius;
 }
 
 .fieldHint {
@@ -146,10 +146,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var.$largeMargin;
+  gap: var.$mediumMargin;
   flex-wrap: wrap;
   min-width: 0;
-  padding-top: var.$largeMargin;
+  padding-top: calc(var.$smallMargin + var.$tinyMargin);
   border-top: 1px solid var(--panel-border);
 }
 
@@ -164,9 +164,24 @@
 }
 
 .buttonRow {
-  display: flex;
-  gap: calc(var.$smallMargin + var.$tinyMargin);
-  flex-wrap: wrap;
+  gap: var.$smallMargin;
+}
+
+.definitions {
+  flex: 1 1 28rem;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.definitions summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.definitions p {
+  max-width: 52rem;
+  margin: var.$smallMargin 0 0;
+  line-height: 1.45;
 }
 
 .secondaryButton {
@@ -186,7 +201,7 @@
 .resultsMetaItem {
   display: inline-flex;
   align-items: center;
-  padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
+  padding: var.$tinyMargin calc(var.$smallMargin + var.$tinyMargin);
   border-radius: var.$infiniteRadius;
   border: 1px solid var(--panel-border);
   background: rgba(255, 255, 255, 0.035);

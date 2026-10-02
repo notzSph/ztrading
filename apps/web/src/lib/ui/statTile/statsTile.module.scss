@@ -5,13 +5,11 @@
   min-width: 0;
   padding: 0.8rem 0;
   border: 0;
+  border-top: 1px solid var(--panel-border);
   border-radius: 0;
   background: transparent;
 }
 
-.card + .card {
-  border-top: 1px solid var(--panel-border);
-}
 
 .title {
   flex: 1 1 12rem;
