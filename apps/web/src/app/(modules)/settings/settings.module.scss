@@ -174,6 +174,106 @@
   font-size: var.$fsSmall;
 }
 
+.profileHero,
+.memberIdentity,
+.settingActions {
+  gap: var.$mediumMargin;
+}
+
+.profileHero {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.bestAsset {
+  gap: var.$smallMargin;
+  padding: var.$largeMargin;
+  border: 1px solid var(--panel-border-strong);
+  border-radius: var.$smallRadius;
+  background: var(--accent-soft);
+}
+
+.assetSymbol {
+  color: var(--accent-strong);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.bestAsset strong {
+  font-size: var.$fsLarge;
+}
+
+.bestAsset span:last-child,
+.criterion,
+.memberIdentity span,
+.memberRole span {
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+}
+
+.criterion {
+  margin-top: auto;
+  line-height: 1.55;
+}
+
+.widePanel {
+  grid-column: 1 / -1;
+}
+
+.memberRoster {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+  list-style: none;
+}
+
+.memberCard {
+  gap: var.$mediumMargin;
+  padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background: var(--surface-1);
+}
+
+.memberIdentity {
+  min-width: 0;
+}
+
+.memberIdentity > div {
+  gap: var.$tinyMargin;
+  min-width: 0;
+}
+
+.memberIdentity span {
+  overflow-wrap: anywhere;
+}
+
+.memberRole {
+  flex: 0 0 auto;
+  gap: var.$tinyMargin;
+  text-align: right;
+}
+
+.settingActions button {
+  min-width: 7rem;
+  border-radius: var.$smallRadius;
+}
+
+.secondaryButton {
+  border: 1px solid var(--panel-border);
+  background: var(--input-background);
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+.activeButton {
+  border-color: var(--panel-border-strong);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
 @media only screen and (max-width: bp.$mqTabletMax) {
   .grid {
     grid-template-columns: 1fr;
@@ -191,6 +291,11 @@
     padding: var.$largeMargin;
   }
 
+  .profileHero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .panel {
     padding: var.$mediumMargin;
   }
@@ -205,5 +310,18 @@
   .row strong {
     width: 100%;
     text-align: left;
+  }
+
+  .memberCard {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .memberRole {
+    text-align: left;
+  }
+
+  .settingActions button {
+    flex: 1 1 8rem;
   }
 }

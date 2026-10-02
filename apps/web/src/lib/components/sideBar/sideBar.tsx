@@ -9,6 +9,7 @@ import { useLayout } from "@/lib/hooks/useLayout";
 import { useTheme } from "@/lib/hooks/useTheme";
 import SidebarTile from "@/lib/ui/sideBarTile/sideBarTile";
 import { SIDEBAR_ITEMS } from "@/lib/utils/const.utils";
+import { getInitials, getProfileImageUrl } from "@/lib/utils/profile-media.utils";
 
 import styles from "./sideBar.module.scss";
 
@@ -45,16 +46,6 @@ type SidebarUser = {
     is_organization_admin: boolean;
   }>;
 };
-
-function getInitials(value: string | undefined) {
-  const parts = (value ?? "User")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2);
-
-  return parts.map((part) => part.charAt(0).toUpperCase()).join("") || "U";
-}
 
 export default function Sidebar() {
   const { isMobile } = useLayout();
@@ -134,10 +125,7 @@ export default function Sidebar() {
       : user?.organization?.name
         ? `${user.organization.name} context`
         : "Personal context";
-  const profileImageSrc =
-    apiBase && user?.profile_pic
-      ? `${apiBase}/uploads/profile_pics/${user.profile_pic}`
-      : null;
+  const profileImageSrc = getProfileImageUrl(apiBase, user?.profile_pic);
   const containerClass = `${styles.sidebar} w-100 h-100 f-column px-3 pt-4 pb-3 ${isMobile ? "d-none" : ""}`;
 
   const handleContextChange = async (nextValue: string) => {

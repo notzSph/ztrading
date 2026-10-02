@@ -71,6 +71,18 @@ export default function RegisterClient() {
     let profilePic = "";
 
     if (profilePicFile) {
+      const allowedProfileImageTypes = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
+      if (!allowedProfileImageTypes.has(profilePicFile.type)) {
+        setError("Choose a PNG, JPEG, WebP, or GIF profile image. SVG files are not supported.");
+        setSubmitting(false);
+        return;
+      }
+      if (profilePicFile.size > 5 * 1024 * 1024) {
+        setError("Profile images must be 5 MB or smaller.");
+        setSubmitting(false);
+        return;
+      }
+
       const uploadData = new FormData();
       uploadData.append("file", profilePicFile);
 
@@ -194,7 +206,7 @@ export default function RegisterClient() {
             id="profilePic"
             name="profilePic"
             type="file"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp,image/gif"
             onChange={(e) => setProfilePicFile(e.target.files?.[0] ?? null)}
           />
 
