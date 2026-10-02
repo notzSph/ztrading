@@ -82,6 +82,17 @@ export function AuthError({ children }: { children: React.ReactNode }) {
   return <p className={styles.error}>{children}</p>;
 }
 
+export function AuthLoading({ mode }: { mode: AuthMode }) {
+  return (
+    <AuthFrame mode={mode}>
+      <div className={styles.loadingState} role="status" aria-live="polite">
+        <span aria-hidden="true" />
+        Loading secure workspace…
+      </div>
+    </AuthFrame>
+  );
+}
+
 export { AuthFrame };
 
 export default function LoginClient() {

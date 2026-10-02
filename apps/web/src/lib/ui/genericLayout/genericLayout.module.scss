@@ -9,6 +9,26 @@
   background: var(--background-chrome);
 }
 
+.skipLink {
+  position: fixed;
+  z-index: 100;
+  top: var.$smallMargin;
+  left: var.$smallMargin;
+  padding: var.$smallMargin var.$mediumMargin;
+  border: 1px solid var(--panel-border-strong);
+  border-radius: var.$smallRadius;
+  background: var(--background-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-panel);
+  font-weight: 700;
+  transform: translateY(calc(-100% - var.$largeMargin));
+  transition: transform 0.18s ease;
+}
+
+.skipLink:focus {
+  transform: translateY(0);
+}
+
 .content {
   min-width: 0;
   min-height: 0;
@@ -27,6 +47,10 @@
   border-radius: var.$largeRadius 0 0 0;
   background: var(--background);
   scrollbar-gutter: stable;
+}
+
+.contentWrapper:focus {
+  outline: none;
 }
 
 .sidebar {

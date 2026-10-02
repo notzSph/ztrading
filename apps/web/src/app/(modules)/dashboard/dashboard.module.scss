@@ -35,6 +35,10 @@
   min-width: 0;
 }
 
+.page[data-loading="true"] .dataSection {
+  display: none;
+}
+
 .sectionLabel {
   color: var(--text-muted);
   font-size: 0.76rem;
@@ -142,9 +146,9 @@
   flex-direction: column;
   gap: var.$mediumMargin;
   padding: var.$mediumMargin;
-  border: 1px solid rgba(141, 124, 255, 0.18);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--panel-border));
   border-radius: 1rem;
-  background: linear-gradient(135deg, rgba(141, 124, 255, 0.10), rgba(255, 255, 255, 0.025));
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface-1));
 }
 
 .signalHeader {

@@ -37,9 +37,9 @@ async function getAccounts() {
 
 function AccountsContent({ accounts }: { accounts: AccountRead[] }) {
   return (
-    <main className={styles.page}>
-      <header className={styles.hero}>
-        <div className={styles.heroCopy}>
+    <main className={`${styles.page} f-column`}>
+      <header className={`${styles.hero} f-row j-between a-center`}>
+        <div className={`${styles.heroCopy} f-column`}>
           <p className={styles.eyebrow}>Accounts</p>
           <h1>Trading accounts</h1>
           <p>Review every visible account and open its focused performance drill-down.</p>
@@ -49,8 +49,8 @@ function AccountsContent({ accounts }: { accounts: AccountRead[] }) {
         </span>
       </header>
 
-      <section className={styles.panel} aria-labelledby="visible-accounts-title">
-        <div className={styles.panelHeader}>
+      <section className={`${styles.panel} f-column`} aria-labelledby="visible-accounts-title">
+        <div className={`${styles.panelHeader} f-row j-between a-center`}>
           <div>
             <p className={styles.panelKicker}>Available scope</p>
             <h2 id="visible-accounts-title">Visible accounts</h2>
@@ -60,7 +60,7 @@ function AccountsContent({ accounts }: { accounts: AccountRead[] }) {
         {accounts.length ? (
           <nav className={styles.list} aria-label="Trading account details">
             {accounts.map((account) => (
-              <Link className={styles.row} href={buildAccountHref(account.name)} key={account.id}>
+              <Link className={`${styles.row} f-row j-between a-center`} href={buildAccountHref(account.name)} key={account.id}>
                 <span>{account.name}</span>
                 <strong>View overview →</strong>
               </Link>

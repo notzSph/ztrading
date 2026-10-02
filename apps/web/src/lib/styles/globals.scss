@@ -301,7 +301,8 @@ button:disabled {
 }
 
 a:focus-visible,
-[role="button"]:focus-visible {
+[role="button"]:focus-visible,
+summary:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }

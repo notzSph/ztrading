@@ -141,7 +141,7 @@ export default function UsersClient({ user }: { user: AuthUser }) {
             <p className={styles.muted}>Select a business context in the sidebar to inspect its member roster.</p>
           ) : null}
           {rosterState === "loading" ? <p className={styles.muted} role="status">Loading members…</p> : null}
-          {rosterState === "error" ? <p className={styles.muted} role="status">The active roster is temporarily unavailable.</p> : null}
+          {rosterState === "error" ? <p className={styles.error} role="alert">The active roster is temporarily unavailable.</p> : null}
           {rosterState === "ready" && members.length === 0 ? <p className={styles.muted}>No members were returned for this workspace.</p> : null}
           {rosterState === "ready" && members.length ? (
             <ul className={styles.memberRoster}>
