@@ -1,72 +1,77 @@
+import Link from "next/link";
+
 import GenericLayout from "@/lib/ui/genericLayout/genericLayout";
 import { getAuthUser } from "@/lib/utils/auth.utils";
 
 import styles from "./settings.module.scss";
 
-function SettingsContent() {
+type AuthUser = {
+  username: string;
+  email: string;
+  profile_type: string;
+};
+
+function SettingsContent({ user }: { user: AuthUser }) {
   return (
-    <main className={styles.page}>
-      <header className={styles.hero}>
-        <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>Workspace settings</p>
-          <h1>Control center</h1>
+    <main className={`${styles.page} f-column w-100`}>
+      <header className={`${styles.hero} flex j-between a-end`}>
+        <div className={`${styles.heroCopy} f-column`}>
+          <p className={styles.eyebrow}>Personal settings</p>
+          <h1>Account preferences</h1>
           <p>
-            Review interface, security, data, and deployment configuration for this workspace.
-            These values are informational until matching controls become available.
+            Review the browser appearance and session controls connected to your personal
+            account. Business members, roles, and funded accounts remain in Workspace.
           </p>
         </div>
-        <span className={styles.statusBadge}>Read only</span>
+        <span className={styles.statusBadge}>Personal</span>
       </header>
 
-      <section className={styles.grid} aria-label="Workspace configuration">
-        <article className={styles.panel}>
-          <div className={styles.panelHeader}>
+      <section className={styles.grid} aria-label="Personal account settings">
+        <article className={`${styles.panel} f-column`}>
+          <div className={`${styles.panelHeader} flex j-between a-start`}>
             <div><p className={styles.panelKicker}>Appearance</p><h2>Interface</h2></div>
             <span className={styles.panelIndex}>01</span>
           </div>
           <p className={styles.muted}>
-            Theme mode is available from the sidebar and persists locally for each browser.
+            Switch between light and night themes from the sidebar. The preference is stored in
+            this browser and does not alter workspace data.
           </p>
-          <div className={styles.badgeRow} aria-label="Supported interface modes">
-            <span className={styles.badge}>Light mode</span>
-            <span className={styles.badge}>Night mode</span>
-            <span className={styles.badge}>Responsive shell</span>
+          <div className={`${styles.badgeRow} flex f-wrap`} aria-label="Supported interface modes">
+            <span className={styles.badge}>Light</span>
+            <span className={styles.badge}>Night</span>
+            <span className={styles.badge}>Responsive</span>
           </div>
         </article>
 
-        <article className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <div><p className={styles.panelKicker}>Session</p><h2>Security</h2></div>
+        <article className={`${styles.panel} f-column`}>
+          <div className={`${styles.panelHeader} flex j-between a-start`}>
+            <div><p className={styles.panelKicker}>Account</p><h2>Signed-in identity</h2></div>
             <span className={styles.panelIndex}>02</span>
           </div>
           <dl className={styles.list}>
-            <div className={styles.row}><dt>Session transport</dt><dd>HTTP-only cookie</dd></div>
-            <div className={styles.row}><dt>Cookie secure flag</dt><dd>Env controlled</dd></div>
-            <div className={styles.row}><dt>CORS origins</dt><dd>Env controlled</dd></div>
+            <div className={`${styles.row} flex j-between a-center`}><dt>Username</dt><dd>{user.username}</dd></div>
+            <div className={`${styles.row} flex j-between a-center`}><dt>Email</dt><dd>{user.email}</dd></div>
+            <div className={`${styles.row} flex j-between a-center`}><dt>Profile</dt><dd>{user.profile_type}</dd></div>
           </dl>
+          <Link className={`${styles.row} flex j-between a-center`} href="/profile">
+            <span>Open personal profile</span>
+            <strong>View →</strong>
+          </Link>
         </article>
 
-        <article className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <div><p className={styles.panelKicker}>Storage</p><h2>Data</h2></div>
+        <article className={`${styles.panel} f-column`}>
+          <div className={`${styles.panelHeader} flex j-between a-start`}>
+            <div><p className={styles.panelKicker}>Session</p><h2>Security</h2></div>
             <span className={styles.panelIndex}>03</span>
           </div>
-          <dl className={styles.list}>
-            <div className={styles.row}><dt>Database</dt><dd>PostgreSQL</dd></div>
-            <div className={styles.row}><dt>Migrations</dt><dd>Alembic</dd></div>
-            <div className={styles.row}><dt>Uploads</dt><dd>Persistent volume</dd></div>
-          </dl>
-        </article>
-
-        <article className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <div><p className={styles.panelKicker}>Runtime</p><h2>Deployment</h2></div>
-            <span className={styles.panelIndex}>04</span>
-          </div>
           <p className={styles.muted}>
-            The Docker stack runs web, API, and database separately while preserving the
-            existing `infra`, `apps/api`, and `apps/web` architecture.
+            Your current authenticated session protects private analytics and workspace data.
+            Sign out when you are finished on a shared device.
           </p>
+          <Link className={`${styles.row} flex j-between a-center`} href="/logout">
+            <span>End this session</span>
+            <strong>Sign out →</strong>
+          </Link>
         </article>
       </section>
     </main>
@@ -74,6 +79,6 @@ function SettingsContent() {
 }
 
 export default async function SettingsPage() {
-  await getAuthUser();
-  return <GenericLayout ContentComponent={SettingsContent} />;
+  const user = (await getAuthUser()) as AuthUser;
+  return <GenericLayout ContentComponent={() => <SettingsContent user={user} />} />;
 }

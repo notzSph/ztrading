@@ -9,73 +9,70 @@ type AuthUser = {
   email: string;
   profile_type: string;
   created_at: string;
-  is_organization_admin: boolean;
-  active_scope?: "personal" | "organization" | "combined";
-  organization?: {
-    name: string;
-  } | null;
 };
 
 function ProfileContent({ user }: { user: AuthUser }) {
-  const organization =
-    user.active_scope === "combined"
-      ? "Combined personal + business"
-      : user.organization?.name ?? "Personal workspace";
-
   return (
-    <main className={styles.page}>
-      <header className={styles.hero}>
-        <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>Profile</p>
+    <main className={`${styles.page} f-column w-100`}>
+      <header className={`${styles.hero} flex j-between a-end`}>
+        <div className={`${styles.heroCopy} f-column`}>
+          <p className={styles.eyebrow}>Personal account</p>
           <h1>{user.username}</h1>
-          <p>{user.email}</p>
+          <p>
+            Your sign-in identity and account record. Business memberships and workspace roles
+            are kept separate under Workspace access.
+          </p>
         </div>
         <span className={styles.statusBadge}>{user.profile_type}</span>
       </header>
 
-      <section className={styles.grid} aria-label="Profile details">
-        <article className={styles.panel}>
-          <div className={styles.panelHeader}>
+      <section className={styles.grid} aria-label="Personal profile details">
+        <article className={`${styles.panel} f-column`}>
+          <div className={`${styles.panelHeader} flex j-between a-start`}>
             <div>
               <p className={styles.panelKicker}>Identity</p>
-              <h2>Account</h2>
+              <h2>Account details</h2>
             </div>
             <span className={styles.panelIndex}>01</span>
           </div>
           <dl className={styles.list}>
-            <div className={styles.row}>
-              <dt>User ID</dt>
-              <dd>{user.id}</dd>
+            <div className={`${styles.row} flex j-between a-center`}>
+              <dt>Username</dt>
+              <dd>{user.username}</dd>
             </div>
-            <div className={styles.row}>
+            <div className={`${styles.row} flex j-between a-center`}>
+              <dt>Email</dt>
+              <dd>{user.email}</dd>
+            </div>
+            <div className={`${styles.row} flex j-between a-center`}>
               <dt>Profile type</dt>
               <dd>{user.profile_type}</dd>
-            </div>
-            <div className={styles.row}>
-              <dt>Created</dt>
-              <dd>{new Date(user.created_at).toLocaleDateString()}</dd>
             </div>
           </dl>
         </article>
 
-        <article className={styles.panel}>
-          <div className={styles.panelHeader}>
+        <article className={`${styles.panel} f-column`}>
+          <div className={`${styles.panelHeader} flex j-between a-start`}>
             <div>
-              <p className={styles.panelKicker}>Active scope</p>
-              <h2>Current context</h2>
+              <p className={styles.panelKicker}>Account record</p>
+              <h2>Membership</h2>
             </div>
             <span className={styles.panelIndex}>02</span>
           </div>
           <dl className={styles.list}>
-            <div className={styles.row}>
-              <dt>Workspace</dt>
-              <dd>{organization}</dd>
+            <div className={`${styles.row} flex j-between a-center`}>
+              <dt>User ID</dt>
+              <dd>{user.id}</dd>
             </div>
-            <div className={styles.row}>
-              <dt>Admin access</dt>
-              <dd>{user.is_organization_admin ? "Yes" : "No"}</dd>
+            <div className={`${styles.row} flex j-between a-center`}>
+              <dt>Member since</dt>
+              <dd>{new Date(user.created_at).toLocaleDateString()}</dd>
             </div>
           </dl>
+          <p className={styles.muted}>
+            Organization membership and admin permissions are shown on Workspace access, not in
+            this personal profile.
+          </p>
         </article>
       </section>
     </main>

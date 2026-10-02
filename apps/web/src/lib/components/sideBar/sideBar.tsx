@@ -20,7 +20,11 @@ const NAV_GROUPS: ReadonlyArray<{ label: string; hrefs: readonly string[] }> = [
   { label: "Research", hrefs: ["/datafeed", "/models"] },
   {
     label: "Workspace",
-    hrefs: ["/businesses", "/users", "/profile", "/settings"],
+    hrefs: ["/businesses", "/users"],
+  },
+  {
+    label: "Account",
+    hrefs: ["/profile", "/settings"],
   },
 ];
 

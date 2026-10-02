@@ -5,8 +5,7 @@ import styles from "../settings/settings.module.scss";
 
 type AuthUser = {
   username: string;
-  email: string;
-  profile_type: string;
+  active_scope?: "personal" | "organization" | "combined";
   memberships?: Array<{
     organization_id: number;
     organization: { name: string };
@@ -16,51 +15,66 @@ type AuthUser = {
 
 function UsersContent({ user }: { user: AuthUser }) {
   const memberships = user.memberships ?? [];
+  const activeScope =
+    user.active_scope === "combined"
+      ? "Combined"
+      : user.active_scope === "organization"
+        ? "Business"
+        : "Personal";
 
   return (
-    <main className={styles.page}>
-      <header className={styles.hero}>
-        <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>Users</p>
-          <h1>Workspace access</h1>
+    <main className={`${styles.page} f-column w-100`}>
+      <header className={`${styles.hero} flex j-between a-end`}>
+        <div className={`${styles.heroCopy} f-column`}>
+          <p className={styles.eyebrow}>Workspace access</p>
+          <h1>Business roles</h1>
           <p>
-            Review the signed-in identity and the business memberships currently attached to it.
+            Review the organizations available to {user.username} and the role granted in each
+            workspace. Personal identity details remain on Profile.
           </p>
         </div>
         <span className={styles.statusBadge}>
-          {memberships.length} {memberships.length === 1 ? "membership" : "memberships"}
+          {memberships.length} {memberships.length === 1 ? "workspace" : "workspaces"}
         </span>
       </header>
 
-      <section className={styles.grid} aria-label="User access summary">
-        <article className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <div><p className={styles.panelKicker}>Signed in</p><h2>Current user</h2></div>
+      <section className={styles.grid} aria-label="Business workspace access">
+        <article className={`${styles.panel} f-column`}>
+          <div className={`${styles.panelHeader} flex j-between a-start`}>
+            <div><p className={styles.panelKicker}>Context</p><h2>Current analytics scope</h2></div>
             <span className={styles.panelIndex}>01</span>
           </div>
           <dl className={styles.list}>
-            <div className={styles.row}><dt>Username</dt><dd>{user.username}</dd></div>
-            <div className={styles.row}><dt>Email</dt><dd>{user.email}</dd></div>
-            <div className={styles.row}><dt>Profile</dt><dd>{user.profile_type}</dd></div>
+            <div className={`${styles.row} flex j-between a-center`}>
+              <dt>Active context</dt>
+              <dd>{activeScope}</dd>
+            </div>
+            <div className={`${styles.row} flex j-between a-center`}>
+              <dt>Available businesses</dt>
+              <dd>{memberships.length}</dd>
+            </div>
           </dl>
+          <p className={styles.muted}>
+            Change the active personal, combined, or business context from the sidebar selector.
+          </p>
         </article>
 
-        <article className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <div><p className={styles.panelKicker}>Organizations</p><h2>Memberships</h2></div>
+        <article className={`${styles.panel} f-column`}>
+          <div className={`${styles.panelHeader} flex j-between a-start`}>
+            <div><p className={styles.panelKicker}>Organizations</p><h2>Assigned roles</h2></div>
             <span className={styles.panelIndex}>02</span>
           </div>
           {memberships.length ? (
             <dl className={styles.list}>
               {memberships.map((membership) => (
-                <div className={styles.row} key={membership.organization_id}>
+                <div className={`${styles.row} flex j-between a-center`} key={membership.organization_id}>
                   <dt>{membership.organization.name}</dt>
                   <dd>{membership.is_organization_admin ? "Admin" : "Member"}</dd>
                 </div>
               ))}
             </dl>
           ) : (
-            <p className={styles.muted}>No business memberships are linked to this profile.</p>
+            <p className={styles.muted}>No business workspace is linked to this account.</p>
           )}
         </article>
       </section>
