@@ -308,7 +308,7 @@ export default function Seasonality() {
                 : <><TickerLabel ticker={primary.symbol} /> · {primary.years_available} completed years</>}
             </div>
             <div className={styles.chart}>
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height="100%" minHeight={600}>
                 <LineChart
                   data={rows}
                   margin={{ top: 12, right: 24, left: 6, bottom: 8 }}

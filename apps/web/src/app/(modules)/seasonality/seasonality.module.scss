@@ -85,8 +85,15 @@
 }
 
 .chart {
-  height: clamp(20rem, 38vw, 28rem);
+  flex: 0 0 auto;
+  height: clamp(37.5rem, 50vw, 52rem);
+  min-height: 37.5rem;
   margin-top: var.$mediumMargin;
+}
+
+.chart > :global(.recharts-responsive-container) {
+  min-height: 37.5rem;
+  flex-shrink: 0;
 }
 
 .chart :global(.recharts-cartesian-axis-tick text),
@@ -159,10 +166,6 @@
 
 .heatmap {
   overflow: auto;
-  padding: calc(var.$smallMargin + var.$tinyMargin);
-  border: 1px solid var(--panel-border);
-  border-radius: calc(var.$smallRadius + var.$tinyRadius);
-  background: var(--surface-1);
 }
 
 .heatmap h2 {
@@ -204,7 +207,8 @@
 
 .heatRow > b {
   gap: var.$tinyMargin;
-  background: var(--surface-2);
+  border-color: transparent;
+  background: transparent;
   white-space: nowrap;
 }
 
@@ -251,7 +255,4 @@
     margin-top: var.$smallMargin;
   }
 
-  .chart {
-    height: 21rem;
-  }
 }
