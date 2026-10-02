@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 import { getBrokerLogoForAccountName } from "@/lib/utils/broker.utils";
-import { getInitials, getProfileImageUrl } from "@/lib/utils/profile-media.utils";
+import { getInitials, getOrganizationMemberImageUrl } from "@/lib/utils/profile-media.utils";
 
 import styles from "./businesses.module.scss";
 
@@ -33,6 +33,7 @@ type OrganizationUserRead = {
 type OrganizationRead = {
   id: number;
   name: string;
+  logo_filename?: string | null;
   created_at: string;
   users: OrganizationUserRead[];
   accounts: AccountRead[];
@@ -97,6 +98,9 @@ export default function BusinessesClient() {
   const [memberUsername, setMemberUsername] = useState("");
   const [memberPassword, setMemberPassword] = useState("");
   const [existingMemberEmail, setExistingMemberEmail] = useState("");
+  const [organizationName, setOrganizationName] = useState("");
+  const [organizationLogoFile, setOrganizationLogoFile] = useState<File | null>(null);
+  const [brokenOrganizationLogo, setBrokenOrganizationLogo] = useState(false);
   const [accountName, setAccountName] = useState("");
   const [accountAssignedUserId, setAccountAssignedUserId] = useState<number | null>(null);
   const [accountDrafts, setAccountDrafts] = useState<Record<number, AccountDraft>>({});
@@ -212,6 +216,8 @@ export default function BusinessesClient() {
       } else {
         const nextOrganization = (await organizationRes.json()) as OrganizationRead;
         setOrganization(nextOrganization);
+        setOrganizationName(nextOrganization.name);
+        setBrokenOrganizationLogo(false);
         setAccountDrafts(buildAccountDrafts(nextOrganization.accounts));
         setUserAccounts([]);
       }
@@ -301,6 +307,73 @@ export default function BusinessesClient() {
     } finally {
       setPendingAction(null);
     }
+  };
+
+  const updateOrganizationIdentity = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!organizationName.trim()) { setError("Organization name is required."); return; }
+    setPendingAction("update-organization"); setError("");
+    try {
+      const res = await fetch(`${apiBase}/api/v1/organizations/me`, {
+        method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: organizationName.trim() }),
+      });
+      if (handleAuthError(res.status)) return;
+      if (!res.ok) throw new Error((await res.text()) || "Could not update organization identity");
+      await refresh(); setSuccessMessage("Organization identity updated.");
+    } catch (err) { setError((err as Error).message); }
+    finally { setPendingAction(null); }
+  };
+
+  const uploadOrganizationLogo = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!organizationLogoFile) { setError("Choose a logo first."); return; }
+    setPendingAction("upload-logo"); setError("");
+    try {
+      const body = new FormData(); body.append("file", organizationLogoFile);
+      const res = await fetch(`${apiBase}/api/v1/organizations/me/logo`, { method: "POST", credentials: "include", body });
+      if (handleAuthError(res.status)) return;
+      if (!res.ok) throw new Error((await res.text()) || "Could not upload organization logo");
+      setOrganizationLogoFile(null); await refresh(); setSuccessMessage("Organization logo updated.");
+    } catch (err) { setError((err as Error).message); }
+    finally { setPendingAction(null); }
+  };
+
+  const deleteOrganizationLogo = async () => {
+    setPendingAction("delete-logo"); setError("");
+    try {
+      const res = await fetch(`${apiBase}/api/v1/organizations/me/logo`, { method: "DELETE", credentials: "include" });
+      if (handleAuthError(res.status)) return;
+      if (!res.ok) throw new Error((await res.text()) || "Could not remove organization logo");
+      await refresh(); setSuccessMessage("Organization logo removed.");
+    } catch (err) { setError((err as Error).message); }
+    finally { setPendingAction(null); }
+  };
+
+  const updateMemberRole = async (user: OrganizationUserRead) => {
+    setPendingAction(`role-${user.id}`); setError("");
+    try {
+      const res = await fetch(`${apiBase}/api/v1/organizations/me/users/${user.id}`, {
+        method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_admin: !user.is_organization_admin }),
+      });
+      if (handleAuthError(res.status)) return;
+      if (!res.ok) throw new Error((await res.text()) || "Could not update member role");
+      await refresh(); setSuccessMessage("Member role updated.");
+    } catch (err) { setError((err as Error).message); }
+    finally { setPendingAction(null); }
+  };
+
+  const removeMember = async (user: OrganizationUserRead) => {
+    if (!window.confirm(`Remove ${user.username} from this organization?`)) return;
+    setPendingAction(`remove-member-${user.id}`); setError("");
+    try {
+      const res = await fetch(`${apiBase}/api/v1/organizations/me/users/${user.id}`, { method: "DELETE", credentials: "include" });
+      if (handleAuthError(res.status)) return;
+      if (!res.ok) throw new Error((await res.text()) || "Could not remove organization member");
+      await refresh(); setSuccessMessage("Member removed from the organization.");
+    } catch (err) { setError((err as Error).message); }
+    finally { setPendingAction(null); }
   };
 
   const createOrganizationAccount = async (event: FormEvent<HTMLFormElement>) => {
@@ -435,9 +508,13 @@ export default function BusinessesClient() {
   const activeOrganizationName =
     organization?.name ?? currentUser?.organization?.name ?? "Organization";
   const membershipCount = currentUser?.memberships?.length ?? 0;
+  const organizationLogoValue = organization?.logo_filename;
+  const organizationLogoSrc = organizationLogoValue
+    ? `${apiBase}/api/v1/organizations/me/logo`
+    : null;
 
-  const getProfileImageSrc = (profilePic: string | null | undefined) =>
-    getProfileImageUrl(apiBase, profilePic);
+  const getProfileImageSrc = (userId: number, profilePic: string | null | undefined) =>
+    getOrganizationMemberImageUrl(apiBase, userId, profilePic);
 
   const getAccountScopeLabel = (account: AccountRead) =>
     account.organization_id == null
@@ -562,11 +639,17 @@ export default function BusinessesClient() {
       <header className={styles.hero}>
         <span className={styles.eyebrow}>Organization Workspace</span>
         <div className={styles.heroHeader}>
-          <div className={styles.heroCopyBlock}>
+          <div className={styles.heroIdentity}>
+            {organizationLogoSrc && !brokenOrganizationLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className={styles.organizationLogo} src={organizationLogoSrc} alt="" onError={() => setBrokenOrganizationLogo(true)} />
+            ) : organization ? <span className={styles.organizationLogoFallback}>{getInitials(activeOrganizationName)}</span> : null}
+            <div className={styles.heroCopyBlock}>
             <h1>{organization ? activeOrganizationName : "Organization"}</h1>
             <p className={styles.heroCopy}>
               Monitor members, trader performance, and organization-owned accounts from one oversight workspace.
             </p>
+            </div>
           </div>
           <span className={styles.heroBadge}>
             {organization ? "Oversight context" : "Personal context"}
@@ -640,6 +723,22 @@ export default function BusinessesClient() {
         </>
       ) : (
         <>
+          {currentUser?.is_organization_admin ? (
+            <section className={styles.section}>
+              <div className={styles.sectionHeader}><span className={styles.sectionLabel}>Organization Identity</span><h2>Name and Logo</h2><p className={styles.sectionCopy}>Keep the business identity recognizable across its workspace.</p></div>
+              <div className={styles.formGrid}>
+                <form className={styles.formCard} onSubmit={updateOrganizationIdentity} aria-busy={pendingAction === "update-organization"}>
+                  <div className={styles.field}><label htmlFor="organization-name">Organization name</label><input id="organization-name" className={styles.input} value={organizationName} onChange={(event) => setOrganizationName(event.target.value)} required /></div>
+                  <div className={styles.actionRow}><button className={styles.primaryButton} type="submit" disabled={pendingAction !== null}>{pendingAction === "update-organization" ? "Saving…" : "Save Name"}</button></div>
+                </form>
+                <form className={styles.formCard} onSubmit={uploadOrganizationLogo} aria-busy={pendingAction === "upload-logo"}>
+                  <div className={styles.field}><label htmlFor="organization-logo">Organization logo</label><input id="organization-logo" className={styles.input} type="file" accept="image/png" onChange={(event) => setOrganizationLogoFile(event.target.files?.[0] ?? null)} /></div>
+                  <div className={styles.actionRow}><button type="button" className={styles.dangerButton} onClick={deleteOrganizationLogo} disabled={pendingAction !== null || !organizationLogoValue}>Remove</button><button className={styles.primaryButton} type="submit" disabled={pendingAction !== null}>{pendingAction === "upload-logo" ? "Uploading…" : "Upload Logo"}</button></div>
+                </form>
+              </div>
+            </section>
+          ) : null}
+
           <section className={styles.section}>
             <div className={styles.sectionHeader}>
               <span className={styles.sectionLabel}>Members</span>
@@ -657,7 +756,7 @@ export default function BusinessesClient() {
             ) : (
               <ul className={styles.memberList} aria-label="Organization members">
                 {organizationUsers.map((user) => {
-                  const profileImageSrc = getProfileImageSrc(user.profile_pic);
+                  const profileImageSrc = getProfileImageSrc(user.id, user.profile_pic);
                   const visibleProfileImageSrc =
                     profileImageSrc !== null && !brokenMemberImages.has(user.id)
                       ? profileImageSrc
@@ -685,14 +784,14 @@ export default function BusinessesClient() {
                         </div>
                       </div>
                       <div className={styles.memberMeta}>
-                        <span
-                          className={`${styles.roleBadge} ${
-                            user.is_organization_admin ? styles.adminBadge : ""
-                          }`}
-                        >
-                          {user.is_organization_admin ? "Admin" : "Member"}
-                        </span>
+                        <span className={`${styles.roleBadge} ${user.is_organization_admin ? styles.adminBadge : ""}`}>{user.is_organization_admin ? "Admin" : "Member"}</span>
                         <span className={styles.memberDate}>{formatJoinedDate(user.created_at)}</span>
+                        {currentUser?.is_organization_admin && user.id !== currentUser.id ? (
+                          <div className={styles.memberActions}>
+                            <button type="button" className={styles.secondaryButton} disabled={pendingAction !== null} onClick={() => updateMemberRole(user)}>{pendingAction === `role-${user.id}` ? "Saving…" : user.is_organization_admin ? "Make Member" : "Make Admin"}</button>
+                            <button type="button" className={styles.dangerButton} disabled={pendingAction !== null} onClick={() => removeMember(user)}>{pendingAction === `remove-member-${user.id}` ? "Removing…" : "Remove"}</button>
+                          </div>
+                        ) : null}
                       </div>
                     </li>
                   );
@@ -789,6 +888,7 @@ export default function BusinessesClient() {
                       className={styles.input}
                       placeholder="Set a temporary password"
                       autoComplete="new-password"
+                      minLength={10}
                       required
                     />
                   </div>

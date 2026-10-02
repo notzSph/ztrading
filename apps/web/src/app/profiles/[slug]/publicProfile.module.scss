@@ -1,0 +1,87 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.page {
+  display: grid;
+  min-height: 100vh;
+  padding: clamp(1.25rem, 5vw, 4rem);
+  place-items: center;
+  background:
+    radial-gradient(circle at 20% 10%, var(--accent-soft), transparent 32rem),
+    var(--background);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  width: min(100%, 42rem);
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+  box-shadow: var(--shadow-soft);
+}
+
+.eyebrow {
+  color: var(--accent-strong);
+  font-size: var.$fsSmall;
+  font-weight: 700;
+  letter-spacing: 0.14rem;
+  text-transform: uppercase;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var.$largeMargin;
+}
+
+.identity h1 {
+  margin: 0 0 var.$tinyMargin;
+  font-size: clamp(2rem, 8vw, 3.75rem);
+}
+
+.identity p,
+.muted,
+.card footer,
+.highlight p {
+  color: var(--text-secondary);
+}
+
+.avatar,
+.avatarFallback {
+  width: clamp(5rem, 16vw, 7.5rem);
+  height: clamp(5rem, 16vw, 7.5rem);
+  flex: 0 0 auto;
+  border: 1px solid var(--panel-border-strong);
+  border-radius: 50%;
+}
+
+.avatar { object-fit: cover; }
+
+.avatarFallback {
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 1.65rem;
+  font-weight: 800;
+}
+
+.highlight {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+  padding: var.$largeMargin;
+  border: 1px solid var(--panel-border-strong);
+  border-radius: var.$smallRadius;
+  background: var(--accent-soft);
+}
+
+.highlight span { color: var(--text-secondary); font-size: var.$fsSmall; text-transform: uppercase; letter-spacing: 0.1rem; }
+.highlight strong { color: var(--accent-strong); font-size: clamp(2rem, 8vw, 3.5rem); }
+.card footer { padding-top: var.$mediumMargin; border-top: 1px solid var(--panel-border); font-size: var.$fsSmall; line-height: 1.5; }
+
+@media only screen and (max-width: 520px) {
+  .identity { align-items: flex-start; flex-direction: column; }
+}

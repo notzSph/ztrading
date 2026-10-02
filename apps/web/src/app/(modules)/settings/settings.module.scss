@@ -274,6 +274,71 @@
   color: var(--accent-strong);
 }
 
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.form label {
+  color: var(--text-primary);
+  font-weight: 650;
+}
+
+.form input {
+  width: 100%;
+  margin-bottom: 0.35rem;
+}
+
+.form button {
+  width: fit-content;
+  margin-top: 0.35rem;
+  border-radius: var.$smallRadius;
+}
+
+.toggleRow {
+  gap: var.$mediumMargin;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background: var(--surface-1);
+}
+
+.toggleRow span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.toggleRow small {
+  color: var(--text-secondary);
+}
+
+.toggleRow input {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+}
+
+.error,
+.success {
+  padding: 0.9rem 1rem;
+  border-radius: var.$smallRadius;
+}
+
+.error {
+  border: 1px solid rgba(255, 122, 162, 0.22);
+  background: rgba(255, 122, 162, 0.08);
+  color: var(--color-loss);
+}
+
+.success {
+  border: 1px solid rgba(83, 215, 193, 0.26);
+  background: rgba(83, 215, 193, 0.08);
+  color: var(--color-profit);
+}
+
 @media only screen and (max-width: bp.$mqTabletMax) {
   .grid {
     grid-template-columns: 1fr;

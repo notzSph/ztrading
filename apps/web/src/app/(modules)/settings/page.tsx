@@ -10,6 +10,7 @@ type AuthUser = {
   active_scope?: "personal" | "organization" | "combined";
   organization?: { name: string } | null;
   memberships?: Array<{ organization_id: number }>;
+  preference_theme?: "light" | "night";
 };
 
 export default async function SettingsPage() {

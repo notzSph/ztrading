@@ -31,6 +31,24 @@ export function useThemeListener(): void {
       window.localStorage.setItem(STORAGE_KEY, theme);
     });
 
+    const apiBase = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+    if (apiBase) {
+      void fetch(`${apiBase}/api/v1/auth/me`, {
+        credentials: "include",
+        cache: "no-store",
+      })
+        .then(async (response) => response.ok ? response.json() as Promise<{ preference_theme?: string }> : null)
+        .then((user) => {
+          const preference = user?.preference_theme ?? null;
+          if (isThemeMode(preference)) {
+            themeStore.next(preference);
+          }
+        })
+        .catch(() => {
+          // Keep the local fallback when the account preference is unavailable.
+        });
+    }
+
     return () => sub.unsubscribe();
   }, []);
 }

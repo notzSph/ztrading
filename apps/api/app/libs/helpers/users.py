@@ -142,6 +142,10 @@ def serialize_user_read(user: User) -> UserRead:
         email=user.email,
         profile_pic=user.profile_pic,
         profile_type=user.profile_type,
+        preference_theme=user.preference_theme,
+        public_profile_enabled=user.public_profile_enabled,
+        public_profile_show_best_asset=user.public_profile_show_best_asset,
+        public_profile_token=user.public_profile_token if user.public_profile_enabled else None,
         organization_id=active_organization.id if active_organization is not None else None,
         organization=(
             OrganizationSummary.model_validate(active_organization)

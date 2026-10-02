@@ -25,6 +25,7 @@ from app.libs.helpers.users import (
     set_active_context,
 )
 from app.models.organization import Organization
+from app.models.session import UserSession
 from app.models.user import User
 from app.schemas.user import UserCreate, UserRead
 from app.schemas.auth import (
@@ -228,6 +229,7 @@ def reset_password(
     user.reset_token = None
     user.reset_token_expires_at = None
 
+    db.query(UserSession).filter(UserSession.user_id == user.id).delete(synchronize_session=False)
     db.add(user)
     db.commit()
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import ProfileAvatar from "@/lib/ui/profileAvatar/profileAvatar";
+import { getOrganizationMemberImageUrl } from "@/lib/utils/profile-media.utils";
 
 import styles from "../settings/settings.module.scss";
 
@@ -147,7 +148,12 @@ export default function UsersClient({ user }: { user: AuthUser }) {
               {members.map((member) => (
                 <li className={`${styles.memberCard} flex j-between a-center`} key={member.id}>
                   <div className={`${styles.memberIdentity} flex a-center`}>
-                    <ProfileAvatar name={member.username} profilePic={member.profile_pic} size="small" />
+                    <ProfileAvatar
+                      name={member.username}
+                      profilePic={member.profile_pic}
+                      imageSrc={getOrganizationMemberImageUrl(apiBase, member.id, member.profile_pic)}
+                      size="small"
+                    />
                     <div className="f-column">
                       <strong>{member.username}</strong>
                       <span>{member.email}</span>
