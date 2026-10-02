@@ -88,7 +88,7 @@
   border-radius: var.$largeRadius;
 }
 
-.controlsGrid,
+.controlGroups,
 .summaryGrid,
 .analysisGrid {
   display: grid;
@@ -96,8 +96,36 @@
   min-width: 0;
 }
 
-.controlsGrid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.controlGroups {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.controlGroup {
+  min-width: 0;
+  margin: 0;
+  padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$mediumRadius;
+  background: var(--input-background);
+}
+
+.controlGroup legend {
+  padding: 0 var.$smallMargin;
+  color: var(--text-primary);
+  font-weight: var.$fw700;
+}
+
+.controlGroup > p {
+  margin: 0 0 var.$mediumMargin;
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+  line-height: 1.45;
+}
+
+.controlPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var.$mediumMargin;
 }
 
 .summaryGrid {
@@ -297,6 +325,49 @@
   line-height: 1.45;
 }
 
+.resultDisclosures {
+  display: flex;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+}
+
+.resultDisclosure {
+  min-width: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-soft);
+}
+
+.resultDisclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var.$mediumMargin;
+  padding: var.$mediumMargin;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.resultDisclosure > summary span {
+  color: var(--text-primary);
+  font-weight: var.$fw700;
+}
+
+.resultDisclosure > summary small {
+  color: var(--text-secondary);
+  font-weight: var.$fw400;
+  text-align: right;
+}
+
+.resultDisclosure[open] > summary {
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.resultDisclosure > :not(summary) {
+  margin: var.$mediumMargin;
+}
+
 .page :is(input, select, button, summary):focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
@@ -315,28 +386,33 @@
 }
 
 @media (max-width: 1200px) {
-  .controlsGrid,
   .summaryGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 900px) {
+  .controlGroups,
   .analysisGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 720px) {
-  .controlsGrid,
+  .controlPair,
   .summaryGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .actionRow,
-  .statRow {
+  .statRow,
+  .resultDisclosure > summary {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .resultDisclosure > summary small {
+    text-align: left;
   }
 
   .statRow strong {
