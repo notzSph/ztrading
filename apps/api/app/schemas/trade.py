@@ -2,8 +2,9 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
+from app.libs.helpers.timestamps import as_utc_datetime
 from app.models.trade import TradeType  # reuse your enum
 
 
@@ -40,7 +41,12 @@ class TradeCreate(TradeBase):
     For future manual creation endpoints if you want them.
     We don't expose user_id here; the route sets it from current_user.
     """
-    pass
+    @field_validator("entry_time", "exit_time", mode="after")
+    @classmethod
+    def require_explicit_trade_timezone(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("trade timestamps must include a timezone offset")
+        return as_utc_datetime(value)
 
 
 class TradeRead(TradeBase):
@@ -50,6 +56,13 @@ class TradeRead(TradeBase):
     symbol: str | None = None
     name: str | None = None
     logo_url: str | None = None
+
+    @field_validator("entry_time", "exit_time", mode="after")
+    @classmethod
+    def normalize_stored_trade_instants(cls, value: datetime) -> datetime:
+        # SQL databases may return timezone columns as naive values. Trade imports
+        # store UTC, so restore that contract before serializing the API response.
+        return as_utc_datetime(value)
 
     # model_config inherited from TradeBase is enough,
     # but you could override here if you want different behaviour.
