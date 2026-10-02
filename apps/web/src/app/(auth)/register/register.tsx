@@ -18,7 +18,6 @@ export default function RegisterClient() {
     password: "",
     profileType: "individual",
   });
-  const [profilePicFile, setProfilePicFile] = useState<File | null>(null);
   const [username, setUsername] = useState("");
   const [organizationName, setOrganizationName] = useState("");
 
@@ -68,46 +67,6 @@ export default function RegisterClient() {
       return;
     }
 
-    let profilePic = "";
-
-    if (profilePicFile) {
-      const allowedProfileImageTypes = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
-      if (!allowedProfileImageTypes.has(profilePicFile.type)) {
-        setError("Choose a PNG, JPEG, WebP, or GIF profile image. SVG files are not supported.");
-        setSubmitting(false);
-        return;
-      }
-      if (profilePicFile.size > 5 * 1024 * 1024) {
-        setError("Profile images must be 5 MB or smaller.");
-        setSubmitting(false);
-        return;
-      }
-
-      const uploadData = new FormData();
-      uploadData.append("file", profilePicFile);
-
-      try {
-        const uploadRes = await fetch(apiUrl("/api/v1/upload/profile-pic"), {
-          method: "POST",
-          body: uploadData,
-        });
-        const uploadJson = await uploadRes.json();
-
-        if (uploadRes.ok && uploadJson.success) {
-          profilePic = uploadJson.filename;
-        } else {
-          setError(uploadJson.detail || "File upload failed.");
-          setSubmitting(false);
-          return;
-        }
-      } catch (err) {
-        console.error(err);
-        setError("Profile image upload failed.");
-        setSubmitting(false);
-        return;
-      }
-    }
-
     try {
       const res = await fetch(apiUrl("/api/v1/auth/register"), {
         method: "POST",
@@ -116,7 +75,6 @@ export default function RegisterClient() {
           email: mandatory.email,
           username: username.trim(),
           password: mandatory.password,
-          profile_pic: profilePic || null,
           profile_type: mandatory.profileType,
           organization_name:
             mandatory.profileType === "business" ? organizationName.trim() : null,
@@ -201,14 +159,9 @@ export default function RegisterClient() {
             required
           />
 
-          <label htmlFor="profilePic">Profile picture</label>
-          <input
-            id="profilePic"
-            name="profilePic"
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif"
-            onChange={(e) => setProfilePicFile(e.target.files?.[0] ?? null)}
-          />
+          <AuthNotice>
+            You can add a profile picture securely from your Profile page after signing in.
+          </AuthNotice>
 
           <div className={styles.buttonRow}>
             <button type="button" className={styles.secondaryButton} onClick={() => setStep(1)}>

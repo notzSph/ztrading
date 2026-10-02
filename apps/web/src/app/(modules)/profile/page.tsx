@@ -10,6 +10,9 @@ type AuthUser = {
   profile_pic?: string | null;
   profile_type: string;
   created_at: string;
+  public_profile_enabled?: boolean;
+  public_profile_show_best_asset?: boolean;
+  public_profile_token?: string | null;
 };
 
 export default async function ProfilePage() {

@@ -29,12 +29,14 @@
 }
 
 .heroHeader,
+.heroIdentity,
 .titleRow,
 .memberRow,
 .accountRow,
 .accountIdentity,
 .memberIdentity,
-.actionRow {
+.actionRow,
+.memberActions {
   display: flex;
   align-items: center;
 }
@@ -49,6 +51,34 @@
 .heroHeader,
 .titleRow {
   gap: var.$mediumMargin;
+}
+
+.heroIdentity {
+  gap: var.$mediumMargin;
+  min-width: 0;
+}
+
+.organizationLogo,
+.organizationLogoFallback {
+  width: 4.25rem;
+  height: 4.25rem;
+  flex: 0 0 auto;
+  border: 1px solid var(--panel-border-strong);
+  border-radius: var.$smallRadius;
+}
+
+.organizationLogo {
+  object-fit: contain;
+  background: var(--surface-1);
+}
+
+.organizationLogoFallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 800;
 }
 
 .heroCopyBlock {
@@ -302,6 +332,16 @@
   text-align: right;
 }
 
+.memberActions {
+  gap: 0.45rem;
+  justify-content: flex-end;
+}
+
+.memberActions button {
+  padding: 0.5rem 0.7rem;
+  font-size: 0.76rem;
+}
+
 .roleBadge {
   padding: 0.45rem 0.7rem;
   border-radius: var.$smallRadius;
@@ -457,6 +497,7 @@
   }
 
   .heroHeader,
+  .heroIdentity,
   .titleRow,
   .memberRow,
   .accountRow {
@@ -485,6 +526,12 @@
     align-items: flex-start;
     text-align: left;
     width: 100%;
+  }
+
+  .memberActions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
   }
 
   .heroBadge,
