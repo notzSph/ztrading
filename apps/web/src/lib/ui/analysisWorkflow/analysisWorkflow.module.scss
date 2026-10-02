@@ -1,26 +1,26 @@
 @use "@/lib/styles/variables.scss" as var;
 
 .header {
-  gap: var.$mediumMargin;
-  padding-bottom: var.$largeMargin;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
+  padding-bottom: var.$mediumMargin;
   border-bottom: 1px solid var(--panel-border);
 }
 
-.headerTop {
+.headerTop,
+.titleRow {
   gap: var.$mediumMargin;
 }
 
-.eyebrow,
-.sectionLabel {
+.eyebrow {
   color: var(--accent-strong);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.14em;
 }
 
 .backLink {
   color: var(--text-secondary);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 650;
 }
 
@@ -34,98 +34,49 @@
 }
 
 .titleGroup {
-  gap: calc(var.$smallMargin + var.$microMargin);
+  gap: var.$tinyMargin;
+  flex: 1 1 34rem;
   max-width: 62rem;
 }
 
 .titleGroup h1,
-.sectionCopy h2,
 .titleGroup p,
-.sectionCopy p {
+.sectionHeader h2,
+.sectionHeader p {
   margin: 0;
 }
 
 .titleGroup p,
-.sectionCopy p {
+.sectionHeader p {
   color: var(--text-secondary);
-  line-height: 1.6;
+  line-height: 1.5;
+}
+
+.titleGroup p {
+  font-size: 0.9rem;
 }
 
 .meta {
-  gap: calc(var.$smallMargin + var.$tinyMargin);
+  gap: var.$smallMargin;
   min-width: 0;
 }
 
-.stages {
-  gap: var.$smallMargin;
-  padding: var.$smallMargin;
-  border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
-  background: color-mix(in srgb, var(--surface-1) 84%, transparent);
-  box-shadow: var(--shadow-soft);
-}
-
-.stage {
-  flex: 1 1 12rem;
-  gap: calc(var.$smallMargin + var.$tinyMargin);
-  min-height: 2.9rem;
-  padding: var.$smallMargin calc(var.$smallMargin + var.$tinyMargin);
-  border: 1px solid transparent;
-  border-radius: var.$smallRadius;
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.stage:hover,
-.activeStage {
-  border-color: var(--panel-border);
-  background: var(--interactive-hover);
-  color: var(--text-primary);
-}
-
-.stageNumber,
-.sectionNumber {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  border-radius: var.$infiniteRadius;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: 0.7rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.stageNumber {
-  width: 1.7rem;
-  height: 1.7rem;
-}
-
 .section {
-  gap: var.$largeMargin;
+  gap: var.$mediumMargin;
   min-width: 0;
   scroll-margin-top: var.$largeMargin;
 }
 
 .sectionHeader {
-  gap: calc(var.$smallMargin + var.$tinyMargin);
-}
-
-.sectionNumber {
-  width: 2rem;
-  height: 2rem;
-  margin-top: var.$microMargin;
-}
-
-.sectionCopy {
   gap: var.$tinyMargin;
-  min-width: 0;
 }
 
-.sectionLabel {
-  color: var(--text-muted);
+.sectionHeader h2 {
+  font-size: 1rem;
+}
+
+.sectionHeader p {
+  font-size: 0.84rem;
 }
 
 .state,
@@ -138,15 +89,16 @@
 }
 
 .state {
-  padding: var.$mediumMargin;
+  padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
   color: var(--text-secondary);
-  line-height: 1.6;
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 .loading::before {
   display: inline-block;
-  width: 0.8rem;
-  height: 0.8rem;
+  width: 0.75rem;
+  height: 0.75rem;
   margin-right: calc(var.$smallMargin + var.$microMargin);
   border: 2px solid var(--panel-border-strong);
   border-top-color: var(--accent);
@@ -170,26 +122,11 @@
 
 .tableFrame {
   overflow-x: auto;
-  padding: var.$mediumMargin;
+  padding: var.$smallMargin;
   scrollbar-width: thin;
   scrollbar-color: var(--panel-border-strong) transparent;
 }
 
 @keyframes analysis-spin {
   to { transform: rotate(360deg); }
-}
-
-@media (max-width: 640px) {
-  .stages {
-    flex-direction: column;
-  }
-
-  .stage {
-    flex-basis: auto;
-    width: 100%;
-  }
-
-  .sectionHeader {
-    align-items: flex-start;
-  }
 }

@@ -41,7 +41,7 @@
 .metaPill {
   display: inline-flex;
   align-items: center;
-  padding: 0.7rem 1rem;
+  padding: var.$tinyMargin calc(var.$smallMargin + var.$tinyMargin);
   border-radius: var.$infiniteRadius;
   border: 1px solid var(--panel-border);
   background: rgba(255, 255, 255, 0.035);
@@ -83,16 +83,16 @@
 .configPanel {
   display: flex;
   flex-direction: column;
-  gap: var.$largeMargin;
-  padding: var.$largeMargin;
-  border-radius: calc(var.$largeRadius + 0.1rem);
+  gap: calc(var.$smallMargin + var.$tinyMargin);
+  padding: calc(var.$smallMargin + var.$tinyMargin);
+  border-radius: var.$largeRadius;
 }
 
 .controlsGrid,
 .summaryGrid,
 .analysisGrid {
   display: grid;
-  gap: var.$largeMargin;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
   min-width: 0;
 }
 
@@ -111,7 +111,7 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: var.$tinyMargin;
   min-width: 0;
 }
 
@@ -132,9 +132,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var.$largeMargin;
+  gap: var.$mediumMargin;
   flex-wrap: wrap;
-  padding-top: var.$largeMargin;
+  padding-top: calc(var.$smallMargin + var.$tinyMargin);
   border-top: 1px solid var(--panel-border);
 }
 
@@ -151,7 +151,8 @@
 }
 
 .callout {
-  padding: 0.95rem 1rem;
+  padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
+  font-size: 0.8rem;
   border-radius: 1rem;
   border: 1px solid var(--panel-border);
   background: rgba(255, 255, 255, 0.03);
@@ -174,8 +175,8 @@
 .windowCard {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem 1.05rem;
+  gap: var.$smallMargin;
+  padding: calc(var.$smallMargin + var.$tinyMargin);
   border-radius: var.$largeRadius;
   min-width: 0;
 }
@@ -202,7 +203,7 @@
 .statList {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var.$smallMargin;
 }
 
 .statRow {
@@ -222,7 +223,7 @@
 .tableWrap {
   overflow-x: auto;
   min-width: 0;
-  padding: var.$mediumMargin;
+  padding: var.$smallMargin;
   border-radius: var.$largeRadius;
 }
 
@@ -233,7 +234,7 @@
 
   th,
   td {
-    padding: 0.9rem 0.85rem;
+    padding: calc(var.$smallMargin + var.$tinyMargin);
     white-space: nowrap;
   }
 
@@ -280,7 +281,23 @@
   border: 1px solid rgba(255, 112, 139, 0.2);
 }
 
-.page :is(input, select, button):focus-visible {
+.definitions {
+  flex: 1 1 32rem;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.definitions summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.definitions p {
+  margin: var.$smallMargin 0 0;
+  line-height: 1.45;
+}
+
+.page :is(input, select, button, summary):focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }

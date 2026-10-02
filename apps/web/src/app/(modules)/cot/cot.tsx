@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import GenericLineChart from "@/lib/ui/charts/lineChart";
-import { AnalysisHeader, AnalysisSection, AnalysisStages, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+import { AnalysisHeader, AnalysisSection, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import { DataPoints } from "@/lib/utils/types.utils";
 
@@ -119,9 +119,7 @@ export default function COTClient() {
         description="CFTC Legacy Futures-Only data. Net position is commercial longs less commercial shorts; the report date is Tuesday and the CFTC releases it Friday at 3:30pm ET."
         meta={<span className={styles.updated}>Last database refresh: {overview?.updated_at ? new Date(overview.updated_at).toLocaleString() : "awaiting first sync"}</span>}
       />
-      <AnalysisStages />
-
-      <AnalysisSection stage="configuration" title="Set the positioning view" description="Apply a shared history period and participant group, then refine either setting on an individual market chart when needed.">
+      <AnalysisSection stage="configuration">
         <div className={`${styles.globalFilters} f-row f-wrap`}>
           <label className={`${styles.historyFilter} uppercase a-center`}>
             <span>All periods</span>
@@ -136,13 +134,10 @@ export default function COTClient() {
             </select>
           </label>
         </div>
+        {loading ? <AnalysisState tone="loading">Loading COT data...</AnalysisState> : error ? <AnalysisState tone="error">{error}</AnalysisState> : null}
       </AnalysisSection>
 
-      <AnalysisSection stage="execution" title="Load the latest COT history" description="The current CFTC snapshot and market histories load automatically once, using the existing no-store request.">
-        {loading ? <AnalysisState tone="loading">Loading COT data...</AnalysisState> : error ? <AnalysisState tone="error">{error}</AnalysisState> : <AnalysisState>Latest available positioning history is ready for review.</AnalysisState>}
-      </AnalysisSection>
-
-      <AnalysisSection stage="results" title="Positioning by market" description="Compare net exposure, weekly change, historical extremes, and the selected participant history for each market.">
+      <AnalysisSection stage="results">
       {loading ? (
         <AnalysisState tone="loading">Preparing positioning results...</AnalysisState>
       ) : error ? (

@@ -32,7 +32,6 @@
   line-height: 1.6;
 }
 
-.readFirst,
 .panel,
 .grid article {
   border: 1px solid var(--panel-border);
@@ -41,23 +40,12 @@
   box-shadow: var(--shadow-soft);
 }
 
-.readFirst {
-  padding: var.$largeMargin;
-}
-
-.readFirst ol {
-  margin: var.$smallMargin 0 0;
-  padding-left: var.$largeMargin;
-  color: var(--text-secondary);
-  line-height: 1.8;
-}
-
 .panel {
   display: grid;
-  grid-template-columns: minmax(8rem, 0.8fr) minmax(10rem, 1fr) repeat(2, minmax(10rem, 1fr));
-  gap: var.$mediumMargin;
+  grid-template-columns: minmax(7rem, 0.7fr) minmax(9rem, 0.8fr) repeat(2, minmax(9rem, 1fr)) minmax(14rem, 1.5fr) auto;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
   align-items: end;
-  padding: var.$largeMargin;
+  padding: calc(var.$smallMargin + var.$tinyMargin);
 }
 
 .panel label {
@@ -79,23 +67,31 @@
   margin: 0;
 }
 
-.runPanel {
-  gap: var.$mediumMargin;
-  padding: var.$largeMargin;
-  border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
-  background: linear-gradient(145deg, var(--surface-2), var(--surface-1) 68%);
-  color: var(--text-secondary);
-  box-shadow: var(--shadow-soft);
+.panel button {
+  min-height: 2.5rem;
+  white-space: nowrap;
 }
 
-.runPanel button {
-  white-space: nowrap;
+.help {
+  align-self: center;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.help summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.help p {
+  margin: var.$smallMargin 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
 }
 
 .context {
   margin: 0;
-  padding: var.$mediumMargin;
+  padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
   border-left: 3px solid var(--accent);
   background: var(--accent-soft);
 }
@@ -103,12 +99,12 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var.$largeMargin;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
 }
 
 .grid article {
   min-width: 0;
-  padding: var.$largeMargin;
+  padding: var.$mediumMargin;
 }
 
 .cardTop {
@@ -124,7 +120,7 @@
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var.$smallMargin;
   margin-top: var.$mediumMargin;
   padding-top: var.$mediumMargin;
@@ -170,7 +166,7 @@
   color: var(--color-loss) !important;
 }
 
-.page :is(input, select, button):focus-visible {
+.page :is(input, select, button, summary):focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }

@@ -3,14 +3,8 @@ import type { ReactNode } from "react";
 
 import styles from "./analysisWorkflow.module.scss";
 
-type Stage = "configuration" | "execution" | "results";
+type Stage = "configuration" | "results";
 type StateTone = "neutral" | "loading" | "error" | "warning";
-
-const STAGES: Array<{ id: Stage; number: string; label: string }> = [
-  { id: "configuration", number: "01", label: "Configuration" },
-  { id: "execution", number: "02", label: "Execution" },
-  { id: "results", number: "03", label: "Results" },
-];
 
 export function AnalysisHeader({
   eyebrow,
@@ -31,30 +25,14 @@ export function AnalysisHeader({
         <span className={`${styles.eyebrow} uppercase`}>{eyebrow}</span>
         {showModelsLink ? <Link href="/models" className={styles.backLink}>All models</Link> : null}
       </div>
-      <div className={`${styles.titleGroup} f-column`}>
-        <h1>{title}</h1>
-        <p>{description}</p>
+      <div className={`${styles.titleRow} f-row j-between a-end f-wrap`}>
+        <div className={`${styles.titleGroup} f-column`}>
+          <h1>{title}</h1>
+          <p>{description}</p>
+        </div>
+        {meta ? <div className={`${styles.meta} f-row f-wrap`}>{meta}</div> : null}
       </div>
-      {meta ? <div className={`${styles.meta} f-row f-wrap`}>{meta}</div> : null}
     </header>
-  );
-}
-
-export function AnalysisStages({ active }: { active?: Stage }) {
-  return (
-    <nav className={`${styles.stages} f-row f-wrap`} aria-label="Analysis workflow">
-      {STAGES.map((stage) => (
-        <a
-          key={stage.id}
-          href={`#${stage.id}`}
-          className={`${styles.stage} f-row a-center ${active === stage.id ? styles.activeStage : ""}`}
-          aria-current={active === stage.id ? "step" : undefined}
-        >
-          <span className={styles.stageNumber}>{stage.number}</span>
-          <span>{stage.label}</span>
-        </a>
-      ))}
-    </nav>
   );
 }
 
@@ -66,22 +44,25 @@ export function AnalysisSection({
   className = "",
 }: {
   stage: Stage;
-  title: string;
+  title?: string;
   description?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
-  const stageNumber = STAGES.find((item) => item.id === stage)?.number;
+  const labelledBy = title ? `${stage}-title` : undefined;
   return (
-    <section id={stage} className={`${styles.section} f-column ${className}`} aria-labelledby={`${stage}-title`}>
-      <div className={`${styles.sectionHeader} f-row a-start`}>
-        <span className={styles.sectionNumber}>{stageNumber}</span>
-        <div className={`${styles.sectionCopy} f-column`}>
-          <span className={`${styles.sectionLabel} uppercase`}>{stage}</span>
-          <h2 id={`${stage}-title`}>{title}</h2>
+    <section
+      id={stage}
+      className={`${styles.section} f-column ${className}`}
+      aria-labelledby={labelledBy}
+      aria-label={title ? undefined : stage === "configuration" ? "Analysis controls" : "Analysis results"}
+    >
+      {title || description ? (
+        <div className={`${styles.sectionHeader} f-column`}>
+          {title ? <h2 id={labelledBy}>{title}</h2> : null}
           {description ? <p>{description}</p> : null}
         </div>
-      </div>
+      ) : null}
       {children}
     </section>
   );

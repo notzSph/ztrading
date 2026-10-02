@@ -39,7 +39,7 @@
 .metaPill {
   display: inline-flex;
   align-items: center;
-  padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
+  padding: var.$tinyMargin calc(var.$smallMargin + var.$tinyMargin);
   border-radius: var.$infiniteRadius;
   border: 1px solid var(--panel-border);
   background: rgba(255, 255, 255, 0.035);
@@ -78,8 +78,8 @@
 .configPanel {
   display: flex;
   flex-direction: column;
-  gap: var.$mediumMargin;
-  padding: var.$mediumMargin;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
+  padding: calc(var.$smallMargin + var.$tinyMargin);
   border-radius: var.$largeRadius;
 }
 
@@ -87,7 +87,7 @@
 .summaryGrid,
 .cardGrid {
   display: grid;
-  gap: var.$largeMargin;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
   min-width: 0;
 }
 
@@ -126,9 +126,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var.$largeMargin;
+  gap: var.$mediumMargin;
   flex-wrap: wrap;
-  padding-top: var.$largeMargin;
+  padding-top: calc(var.$smallMargin + var.$tinyMargin);
   border-top: 1px solid var(--panel-border);
 }
 
@@ -145,8 +145,8 @@
 }
 
 .callout {
-  padding: var.$mediumMargin var.$mediumMargin;
-  border-radius: 1rem;
+  padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
+  border-radius: var.$largeRadius;
   color: var(--text-secondary);
 }
 
@@ -166,8 +166,8 @@
 .statsCard {
   display: flex;
   flex-direction: column;
-  gap: calc(var.$smallMargin + var.$tinyMargin);
-  padding: var.$mediumMargin var.$mediumMargin;
+  gap: var.$smallMargin;
+  padding: calc(var.$smallMargin + var.$tinyMargin);
   border-radius: var.$largeRadius;
   min-width: 0;
 }
@@ -250,7 +250,7 @@
 
   th,
   td {
-    padding: calc(var.$smallMargin + var.$tinyMargin) calc(var.$tinyMargin + var.$microMargin);
+    padding: var.$smallMargin calc(var.$tinyMargin + var.$microMargin);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
@@ -278,7 +278,7 @@
   }
 }
 
-.page :is(input, select, button):focus-visible {
+.page :is(input, select, button, summary):focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -286,6 +286,33 @@
 .metricTableWrap {
   scrollbar-width: thin;
   scrollbar-color: var(--panel-border-strong) transparent;
+}
+
+.definitions {
+  flex: 1 1 32rem;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.definitions summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.definitions p {
+  margin: var.$smallMargin 0 0;
+  line-height: 1.45;
+}
+
+.volumeHeader {
+  gap: var.$smallMargin var.$mediumMargin;
+  padding-bottom: var.$smallMargin;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.volumeHeader span {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
 }
 
 @media (max-width: 1440px) {

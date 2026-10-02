@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 
-import { AnalysisHeader, AnalysisSection, AnalysisStages, AnalysisState, AnalysisTableFrame } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+import { AnalysisHeader, AnalysisSection, AnalysisState, AnalysisTableFrame } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 
 import styles from "./correlation.module.scss";
 
@@ -151,15 +151,13 @@ export default function Correlation() {
           <span className={styles.metaPill}>Method {method}</span>
         </>}
       />
-      <AnalysisStages />
-
       {universeErr ? (
         <div className={`${styles.callout} ${styles.warning}`}>
           Universe load failed, so only the default symbol set is guaranteed to be available: {universeErr}
         </div>
       ) : null}
 
-      <AnalysisSection stage="configuration" title="Choose the comparison set" description="Select the symbol universe, timeframe, series, method, and sample lookback for the matrix.">
+      <AnalysisSection stage="configuration">
         <div className={styles.configPanel}>
           <div className={styles.controlsGrid}>
             <label className={styles.field} htmlFor="correlation-symbols">
@@ -243,28 +241,16 @@ export default function Correlation() {
               />
             </label>
           </div>
-        </div>
-      </AnalysisSection>
-
-      <AnalysisSection stage="execution" title="Compute the matrix" description="Run the existing correlation request for the active configuration, or restore the default majors before running again.">
-        <div className={styles.configPanel}>
-          <div className={styles.actionRow}>
-            <div className={styles.actionText}>
-              <span className={`${styles.sectionLabel} uppercase`}>Run</span>
-              <p className={styles.actionMeta}>
-                At least two symbols are required to compute a matrix.
-              </p>
-            </div>
-            <div className={styles.buttonRow}>
+          <div className={`${styles.actionRow} f-row j-between a-center f-wrap`}>
+            <details className={styles.definitions}>
+              <summary>Definitions</summary>
+              <p>Pearson measures linear correlation; Spearman and Kendall measure rank relationships. Returns compare changes, while Close compares price levels. At least two symbols are required.</p>
+            </details>
+            <div className={`${styles.buttonRow} f-row f-wrap`}>
               <button onClick={run} disabled={!canRun || loading}>
-                {loading ? "Computing..." : "Run"}
+                {loading ? "Computing..." : "Run matrix"}
               </button>
-              <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() => setPairs(DEFAULT)}
-                disabled={loading}
-              >
+              <button type="button" className={styles.secondaryButton} onClick={() => setPairs(DEFAULT)} disabled={loading}>
                 Reset majors
               </button>
             </div>
@@ -273,7 +259,7 @@ export default function Correlation() {
         {err ? <AnalysisState tone="error">{err}</AnalysisState> : null}
       </AnalysisSection>
 
-      <AnalysisSection stage="results" title="Correlation results" description="Compare pair relationships while preserving the selected timeframe, series, method, and sample window.">
+      <AnalysisSection stage="results">
         {loading && !data ? (
           <AnalysisState tone="loading">Computing the current correlation matrix.</AnalysisState>
         ) : null}

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 
-import { AnalysisHeader, AnalysisSection, AnalysisStages, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+import { AnalysisHeader, AnalysisSection, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import styles from "./directionalBars.module.scss";
 
@@ -460,9 +460,7 @@ export default function DirectionalBarsClient() {
           ) : null}
         </>}
       />
-      <AnalysisStages />
-
-      <AnalysisSection stage="configuration" title="Set the PO3 sample" description="Choose the stored source feed, resample it into a higher analysis timeframe, and set the optional UTC bar-start and date filters.">
+      <AnalysisSection stage="configuration">
         {availableFeedsError ? <AnalysisState tone="error">{availableFeedsError}</AnalysisState> : null}
         <div className={styles.configPanel}>
           <div className={styles.controlsGrid}>
@@ -570,43 +568,27 @@ export default function DirectionalBarsClient() {
               End date must be on or after the start date.
             </div>
           ) : null}
-
-        </div>
-      </AnalysisSection>
-
-      <AnalysisSection stage="execution" title="Run the PO3 analysis" description="Resample the configured source range and classify each completed analysis bar using the existing UTC timing and extreme-order rules.">
-        <div className={styles.configPanel}>
-          <div className={styles.actionRow}>
-            <div className={styles.actionText}>
-              <strong>Current feed range</strong>
-              <span className={styles.actionMeta}>
-                {selectedFeed ? <>{formatCount(selectedFeed.bars)} source bars from {formatUtcDateTime(selectedFeed.first_bar)} to {formatUtcDateTime(selectedFeed.last_bar)}.</> : "Select a stored feed to inspect the available range."}
-              </span>
-              <span className={styles.actionMeta}>Bar-start filtering uses UTC bar open time on the resampled analysis timeframe.</span>
-            </div>
-            <div className={styles.buttonRow}>
-              <button type="button" onClick={() => void run()} disabled={loading || availableFeedsLoading || !canRun}>
-                {loading ? "Running..." : "Run Analysis"}
-              </button>
-            </div>
+          <div className={`${styles.actionRow} f-row j-between a-center f-wrap`}>
+            <details className={styles.definitions}>
+              <summary>Sample details</summary>
+              <p>{selectedFeed ? <>{formatCount(selectedFeed.bars)} source bars from {formatUtcDateTime(selectedFeed.first_bar)} to {formatUtcDateTime(selectedFeed.last_bar)}. </> : "Select a stored feed. "}Bar-start filtering uses the UTC open time of each resampled analysis bar.</p>
+            </details>
+            <button type="button" onClick={() => void run()} disabled={loading || availableFeedsLoading || !canRun}>
+              {loading ? "Running..." : "Run analysis"}
+            </button>
           </div>
         </div>
         {error ? <AnalysisState tone="error">{error}</AnalysisState> : null}
       </AnalysisSection>
 
-      <AnalysisSection stage="results" title="PO3 timing and flow results" description="Review directional-bar timing first, then the separate +PO3 and -PO3 flow context for the same configured sample.">
+      <AnalysisSection stage="results">
 
       {data ? (
         <div className={styles.resultsSection}>
-          <div className={styles.sectionHeader}>
-            <span className={`${styles.sectionLabel} uppercase`}>Time</span>
-            <h2>Directional-bar timing</h2>
-            <p className={styles.sectionCopy}>
-              Overall stats summarize all classified bars. Each bucket below uses the same metrics:
-              optimal entry time, entry-to-exit span, time ratio, entry excursion, opportunity move,
-              and move ratio.
-            </p>
-          </div>
+          <details className={styles.definitions}>
+            <summary>Timing metric definitions</summary>
+            <p>Each bucket reports optimal-entry time, entry-to-exit span, time ratio, entry excursion, opportunity move and move ratio. Overall includes every classified bar.</p>
+          </details>
 
           <div className={styles.metaRow}>
             <span className={styles.metaPill}>Clock {data.timezone}</span>
@@ -652,13 +634,9 @@ export default function DirectionalBarsClient() {
 
       {data ? (
         <div className={styles.resultsSection}>
-          <div className={styles.sectionHeader}>
-            <span className={`${styles.sectionLabel} uppercase`}>Volume · PO3</span>
-            <h2>+PO3 and -PO3 flow filters</h2>
-            <p className={styles.sectionCopy}>
-              +PO3 is an early low; -PO3 is an early high. This layer will evaluate delta/CVD at the live event,
-              then measure forward return. It does not use the completed hourly close to define the setup.
-            </p>
+          <div className={`${styles.volumeHeader} f-row j-between a-baseline f-wrap`}>
+            <strong>+PO3 / −PO3 flow</strong>
+            <span>+PO3 is an early low; −PO3 is an early high. Delta/CVD is evaluated at the live event, before the completed hourly close.</span>
           </div>
           <div className={styles.configPanel}>
             <label className={styles.field}>
