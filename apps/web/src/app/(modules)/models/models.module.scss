@@ -1,34 +1,12 @@
 @use "@/lib/styles/variables.scss" as var;
 
 .page {
-  display: flex;
-  flex-direction: column;
   gap: calc(var.$mediumMargin * 2);
   width: min(100%, 92rem);
   min-width: 0;
   margin: 0 auto;
 }
 
-.hero {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var.$smallMargin + var.$microMargin);
-  max-width: 52rem;
-  padding: var.$mediumMargin 0 calc(var.$largeMargin + var.$smallMargin);
-  border-bottom: 1px solid var(--panel-border);
-
-  h1 {
-    margin: 0;
-  }
-
-  p {
-    margin: 0;
-    color: var(--text-secondary);
-    line-height: 1.65;
-  }
-}
-
-.eyebrow,
 .label {
   color: var(--accent-strong);
   font-size: 0.72rem;
@@ -84,14 +62,7 @@
   border-color: var(--panel-border-strong);
 }
 
-.cardHeader,
-.cardAction {
-  display: flex;
-  align-items: center;
-}
-
 .cardHeader {
-  justify-content: space-between;
   gap: var.$mediumMargin;
 }
 
@@ -110,7 +81,7 @@
 .cardContent {
   margin-top: var.$mediumMargin;
 
-  h2 {
+  h3 {
     margin: 0;
     font-size: 1.25rem;
   }
@@ -131,6 +102,26 @@
   font-weight: 700;
 }
 
+.workflowTail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var.$mediumMargin * 2);
+}
+
+.workflowTail > section {
+  padding: var.$largeMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-soft);
+}
+
+.workflowNote {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
 @media (max-width: 1100px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -142,11 +133,8 @@
     gap: var.$largeMargin;
   }
 
-  .hero {
-    padding-top: 0;
-  }
-
-  .grid {
+  .grid,
+  .workflowTail {
     grid-template-columns: 1fr;
   }
 
