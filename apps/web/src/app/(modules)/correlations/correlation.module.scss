@@ -94,7 +94,7 @@
 
 .controlsGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(8rem, 1fr));
+  grid-template-columns: minmax(16rem, 1fr) 7.5rem 10rem 9rem 9rem max-content;
   gap: var.$mediumMargin;
   align-items: start;
   min-width: 0;
@@ -105,6 +105,7 @@
   flex-direction: column;
   gap: var.$smallMargin;
   min-width: 0;
+  margin-bottom: 0;
 }
 
 .fieldLabel {
@@ -119,9 +120,16 @@
   min-width: 0;
 }
 
+.timeframeField,
+.seriesField,
+.methodField,
+.lookbackField {
+  width: auto;
+  justify-self: stretch;
+}
+
 .symbolField {
   position: relative;
-  grid-column: span 2;
 }
 
 .searchField {
@@ -158,7 +166,7 @@
   display: flex;
   flex-direction: column;
   gap: var.$smallMargin;
-  width: min(32rem, 90vw);
+  width: min(32rem, 100%);
   padding: var.$mediumMargin;
   border: 1px solid var(--panel-border-strong);
   border-radius: var.$mediumRadius;
@@ -217,11 +225,6 @@
 }
 
 .actionRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var.$mediumMargin;
-  flex-wrap: wrap;
   min-width: 0;
   padding-top: calc(var.$smallMargin + var.$tinyMargin);
   border-top: 1px solid var(--panel-border);
@@ -239,10 +242,18 @@
 
 .buttonRow {
   gap: var.$smallMargin;
+  align-self: start;
+  flex: 0 0 auto;
+  margin-bottom: 0;
+  padding-top: calc(1.08rem + var.$smallMargin);
+}
+
+.buttonRow button {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .definitions {
-  flex: 1 1 28rem;
   color: var(--text-secondary);
   font-size: 0.78rem;
 }
@@ -364,25 +375,40 @@
 
 @media only screen and (max-width: 1400px) {
   .controlsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(16rem, 1fr) repeat(4, minmax(7.5rem, auto));
+  }
+
+  .buttonRow {
+    grid-column: 1 / -1;
+    justify-self: end;
+    padding-top: 0;
   }
 }
 
 @media only screen and (max-width: 900px) {
   .controlsGrid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .symbolField {
-    grid-column: auto;
+    grid-column: 1 / -1;
   }
 }
 
 @media only screen and (max-width: 640px) {
-  .actionRow,
+  .controlsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .symbolField,
+  .buttonRow {
+    grid-column: auto;
+  }
+
   .buttonRow {
     align-items: stretch;
     flex-direction: column;
+    justify-self: stretch;
   }
 
   .buttonRow,

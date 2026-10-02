@@ -257,7 +257,7 @@ export default function Correlation() {
               ) : null}
             </div>
 
-            <label className={styles.field} htmlFor="correlation-timeframe">
+            <label className={`${styles.field} ${styles.timeframeField}`} htmlFor="correlation-timeframe">
               <span className={`${styles.fieldLabel} uppercase`}>Timeframe</span>
               <select
                 id="correlation-timeframe"
@@ -273,7 +273,7 @@ export default function Correlation() {
               </select>
             </label>
 
-            <label className={styles.field} htmlFor="correlation-series">
+            <label className={`${styles.field} ${styles.seriesField}`} htmlFor="correlation-series">
               <span className={`${styles.fieldLabel} uppercase`}>Series</span>
               <select
                 id="correlation-series"
@@ -289,7 +289,7 @@ export default function Correlation() {
               </select>
             </label>
 
-            <label className={styles.field} htmlFor="correlation-method">
+            <label className={`${styles.field} ${styles.methodField}`} htmlFor="correlation-method">
               <span className={`${styles.fieldLabel} uppercase`}>Method</span>
               <select
                 id="correlation-method"
@@ -305,8 +305,8 @@ export default function Correlation() {
               </select>
             </label>
 
-            <label className={styles.field} htmlFor="correlation-lookback">
-              <span className={`${styles.fieldLabel} uppercase`}>Lookback Bars</span>
+            <label className={`${styles.field} ${styles.lookbackField}`} htmlFor="correlation-lookback">
+              <span className={`${styles.fieldLabel} uppercase`}>Lookback</span>
               <input
                 id="correlation-lookback"
                 type="number"
@@ -317,13 +317,8 @@ export default function Correlation() {
                 className={styles.fieldInput}
               />
             </label>
-          </div>
-          <div className={`${styles.actionRow} f-row j-between a-center f-wrap`}>
-            <details className={styles.definitions}>
-              <summary>Definitions</summary>
-              <p>Pearson measures linear correlation; Spearman and Kendall measure rank relationships. Returns compare changes, while Close compares price levels. At least two symbols are required.</p>
-            </details>
-            <div className={`${styles.buttonRow} f-row f-wrap`}>
+
+            <div className={`${styles.buttonRow} f-row`}>
               <button onClick={run} disabled={!canRun || loading}>
                 {loading ? "Computing..." : "Run matrix"}
               </button>
@@ -331,6 +326,12 @@ export default function Correlation() {
                 Reset majors
               </button>
             </div>
+          </div>
+          <div className={styles.actionRow}>
+            <details className={styles.definitions}>
+              <summary>Definitions</summary>
+              <p>Pearson measures linear correlation; Spearman and Kendall measure rank relationships. Returns compare changes, while Close compares price levels. At least two symbols are required.</p>
+            </details>
           </div>
         </div>
         {err ? <AnalysisState tone="error">{err}</AnalysisState> : null}
