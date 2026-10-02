@@ -239,6 +239,7 @@ export default function DashboardConsole({
   const [accountPerformance, setAccountPerformance] = useState<Record<string, PerformanceMetrics>>({});
   const [instrumentPerformance, setInstrumentPerformance] = useState<Record<string, PerformanceMetrics>>({});
   const [insiderOverview, setInsiderOverview] = useState<InsiderOverview | null>(null);
+  const [insiderError, setInsiderError] = useState("");
 
   const subtitle = dashboardSubtitle(initialUser);
   const quickLinks = useMemo<QuickLink[]>(() => {
@@ -332,20 +333,31 @@ export default function DashboardConsole({
 
         setLoading(true);
         setError("");
+        setInsiderError("");
 
-        const [overallPayload, marketPayload, accountPayload, instrumentPayload, nextInsiderOverview] = await Promise.all([
+        const performancePromise = Promise.all([
           fetchPerformance(null),
           fetchPerformance("market"),
           fetchPerformance("account"),
           fetchPerformance("symbol"),
-          fetchInsiderOverview(),
+        ]);
+        const insiderPromise = fetchInsiderOverview()
+          .then((value) => ({ value, error: "" }))
+          .catch((nextError: Error) => ({
+            value: null,
+            error: nextError.message === "Unauthorized" ? "" : nextError.message,
+          }));
+        const [[overallPayload, marketPayload, accountPayload, instrumentPayload], insiderResult] = await Promise.all([
+          performancePromise,
+          insiderPromise,
         ]);
 
         setOverall(overallPayload.performance.All ?? null);
         setMarketPerformance(marketPayload.performance ?? {});
         setAccountPerformance(accountPayload.performance ?? {});
         setInstrumentPerformance(instrumentPayload.performance ?? {});
-        setInsiderOverview(nextInsiderOverview);
+        setInsiderOverview(insiderResult.value);
+        setInsiderError(insiderResult.error);
       } catch (nextError) {
         if ((nextError as Error).message !== "Unauthorized") {
           setError((nextError as Error).message);
@@ -393,7 +405,7 @@ export default function DashboardConsole({
   );
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-loading={loading ? "true" : "false"}>
       <header className={styles.hero}>
         <span className={`${styles.eyebrow} uppercase`}>Dashboard</span>
         <div>
@@ -422,7 +434,7 @@ export default function DashboardConsole({
         </div>
       </section>
 
-      <section className={styles.section}>
+      <section className={`${styles.section} ${styles.dataSection}`}>
         <span className={`${styles.sectionLabel} uppercase`}>At A Glance</span>
         <div className={styles.kpiGrid}>
           {kpis.map((kpi) => (
@@ -434,15 +446,16 @@ export default function DashboardConsole({
         </div>
       </section>
 
-      <section className={styles.section}>
+      <section className={`${styles.section} ${styles.dataSection}`}>
         <span className={`${styles.sectionLabel} uppercase`}>zInsider</span>
+        {insiderError ? <p className={styles.error} role="alert">zInsider is unavailable: {insiderError}</p> : null}
         <div className={styles.insiderGrid}>
           <article className={`${styles.module} ${!insiderOverview?.latest_daily ? styles.compactEmptyModule : ""}`}>
             <div className={styles.moduleHeader}>
               <h2>Research Feed</h2>
               <p className={styles.moduleCopy}>Daily and weekly zInsider scans stored against your account.</p>
             </div>
-            {insiderOverview?.latest_daily ? (
+            {insiderError ? null : insiderOverview?.latest_daily ? (
               <>
                 <div className={styles.insiderSummary}>
                   <div>
@@ -488,7 +501,7 @@ export default function DashboardConsole({
         </div>
       </section>
 
-      <section className={styles.section}>
+      <section className={`${styles.section} ${styles.dataSection}`}>
         <span className={`${styles.sectionLabel} uppercase`}>Analytics</span>
         <div className={styles.analyticsGrid}>
           <article className={`${styles.module} ${styles.primaryModule}`}>
@@ -540,7 +553,7 @@ export default function DashboardConsole({
         </div>
       </section>
 
-      <section className={styles.section}>
+      <section className={`${styles.section} ${styles.dataSection}`}>
         <span className={`${styles.sectionLabel} uppercase`}>Top Entities</span>
         <div className={styles.entityGrid}>
           <article className={styles.module}>
