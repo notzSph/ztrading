@@ -83,6 +83,7 @@
 .comparisonStack {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: calc(var.$smallMargin + var.$tinyMargin);
   min-width: 0;
 }
@@ -105,12 +106,12 @@
 
 .comparisonTable {
   width: 100%;
-  min-width: 42rem;
+  min-width: 36rem;
   border-collapse: collapse;
 
   th,
   td {
-    padding: var.$mediumMargin;
+    padding: calc(var.$smallMargin + var.$tinyMargin);
     border-bottom: 1px solid var(--panel-border);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -122,9 +123,46 @@
   tbody tr:last-child > * { border-bottom: 0; }
 }
 
-.rowDetails summary { color: var(--text-primary); cursor: pointer; font-weight: var.$fw700; }
-.rowDetails p { margin: var.$smallMargin 0; white-space: normal; font-size: var.$fsSmall; }
-.rowDetails strong { display: block; max-width: 26rem; white-space: normal; color: var(--text-primary); font-size: var.$fsSmall; line-height: 1.45; }
+.setupDefinitions {
+  padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+  color: var(--text-secondary);
+}
+
+.setupDefinitions summary {
+  cursor: pointer;
+  color: var(--text-primary);
+  font-weight: var.$fw700;
+}
+
+.setupDefinitions dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var.$mediumMargin;
+  margin: var.$mediumMargin 0 0;
+}
+
+.setupDefinitions div {
+  min-width: 0;
+  padding-top: var.$smallMargin;
+  border-top: 1px solid var(--panel-border);
+}
+
+.setupDefinitions dt {
+  color: var(--text-primary);
+  font-weight: var.$fw700;
+}
+
+.setupDefinitions dd {
+  margin: var.$smallMargin 0 0;
+  line-height: 1.5;
+}
+
+.setupDefinitions strong {
+  color: var(--text-primary);
+}
 
 .valid { box-shadow: inset 3px 0 color-mix(in srgb, var(--color-profit) 70%, transparent); }
 .weak { box-shadow: inset 3px 0 var(--panel-border-strong); }
@@ -141,6 +179,7 @@
 }
 
 @media (max-width: 560px) {
-  .panel { grid-template-columns: 1fr; }
+  .panel,
+  .setupDefinitions dl { grid-template-columns: 1fr; }
   .comparisonHeader { align-items: flex-start; flex-direction: column; }
 }

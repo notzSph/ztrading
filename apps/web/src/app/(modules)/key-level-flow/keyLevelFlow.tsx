@@ -72,12 +72,23 @@ export default function KeyLevelFlowClient() {
             <div className={styles.tableWrap}><table className={styles.comparisonTable}>
               <thead><tr><th scope="col">Flow setup</th><th scope="col">Samples</th><th scope="col">Hit rate</th><th scope="col">Average move</th><th scope="col">Median move</th></tr></thead>
               <tbody>{rowsBySide[side].map((row, index) => { const copy = setupCopy[row.setup]; const toneClass = row.follow_through_rate >= 55 && row.samples >= 30 ? styles.valid : styles.weak; return <tr key={`${row.setup}-${index}`} className={toneClass}>
-                <th scope="row"><details className={styles.rowDetails}><summary>{copy.title}</summary><p>{copy.flow}</p><strong>{copy.action}</strong></details></th>
+                <th scope="row">{copy.title}</th>
                 <td>{row.samples}</td><td>{pct(row.follow_through_rate)}</td><td>{row.avg_directional_forward_return_percent.toFixed(3)}%</td><td>{row.median_directional_forward_return_percent.toFixed(3)}%</td>
               </tr>; })}</tbody>
             </table></div>
           </section>)}
         </div>
+        <details className={styles.setupDefinitions}>
+          <summary>Flow setup definitions</summary>
+          <dl>
+            {Object.entries(setupCopy).map(([key, copy]) => (
+              <div key={key}>
+                <dt>{copy.title}</dt>
+                <dd>{copy.flow} <strong>{copy.action}</strong></dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       </> : <AnalysisState>Configure the sample and run the reference study to compare key-level outcomes.</AnalysisState>}
     </AnalysisSection>
   </main>;
