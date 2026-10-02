@@ -102,6 +102,7 @@ export default function GenericStatsComponent({
   const isPerformance = presentation !== "default";
   const isPerformanceOverview = presentation === "performance-overview";
   const isTradesOverview = title === "Trades Overview";
+  const isDistributionStats = title === "Distributions Stats";
   const wonTrades = statsList.find((stat) => stat.title === "Won Trades")?.value;
   const lostTrades = statsList.find((stat) => stat.title === "Lost Trades")?.value;
   const winRate = statsList.find((stat) => stat.title === "Win Rate (%)")?.value;
@@ -111,7 +112,13 @@ export default function GenericStatsComponent({
       <div className={`${styles.header} a-center j-between`}>
         <h2 className={styles.title}>{title}</h2>
       </div>
-      <div className={`${styles.body} ${isPerformance ? styles.performanceBody : ""} flex w-100`}>
+      {isDistributionStats ? (
+        <p className={styles.cardHelp}>
+          Descriptive statistics for per-trade net PnL, shown in the native PnL units returned by the selected data source.
+        </p>
+      ) : null}
+      <div className={`${styles.body} ${isPerformance ? styles.performanceBody : ""} ${isDistributionStats ? styles.distributionBody : ""} flex w-100`}>
+        {!isDistributionStats ? (
         <div className={`${styles.chartArea} ${isPerformance ? styles.performanceChartArea : ""} ${isPerformanceOverview ? styles.performanceOverviewChart : ""} flex-center-all`}>
           {isPerformance && isTradesOverview ? (
             <TradesDonut wonTrades={wonTrades} lostTrades={lostTrades} winRate={winRate} />
@@ -131,8 +138,9 @@ export default function GenericStatsComponent({
             <RadialChart maxValue={maxDD} currentValue={avgDD} />
           ) : null}
         </div>
+        ) : null}
         <div
-          className={`${styles.statsColumn} ${isPerformance ? styles.performanceStats : "f-column"} ${isPerformanceOverview ? styles.performanceOverviewStats : ""} ${
+          className={`${styles.statsColumn} ${isPerformance ? styles.performanceStats : "f-column"} ${isPerformanceOverview ? styles.performanceOverviewStats : ""} ${isDistributionStats ? styles.distributionStats : ""} ${
             balanceStats ? styles.statsColumnBalanced : ""
           }`}
         >

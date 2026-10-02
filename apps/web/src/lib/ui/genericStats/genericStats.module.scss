@@ -97,6 +97,23 @@
   gap: 0 var.$mediumMargin;
 }
 
+.cardHelp {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.distributionBody {
+  flex: 0 0 auto;
+}
+
+.distributionStats {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0 var.$mediumMargin;
+  padding-top: 0;
+  border-top: 0;
+}
+
 @media only screen and (max-width: 1200px) {
   .body {
     flex-direction: column;
@@ -118,10 +135,15 @@
   .performanceChartArea {
     min-height: 16rem;
   }
+
+  .distributionStats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media only screen and (max-width: 600px) {
-  .performanceStats {
+  .performanceStats,
+  .distributionStats {
     grid-template-columns: minmax(0, 1fr);
   }
 }

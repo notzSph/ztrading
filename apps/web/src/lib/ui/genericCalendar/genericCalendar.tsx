@@ -30,6 +30,7 @@ type DrilldownSelection = {
 type DailyBarDatum = GenericBarChartDatum & {
   drilldown: DrilldownSelection;
 };
+type TimingDimension = "hour" | "dayofweek" | "month" | "duration_bucket";
 
 // Matches your TradeRead API response shape (at least the fields we use)
 type TradeRead = {
@@ -316,6 +317,7 @@ export default function DailyCalendar({
   const [dayPerformance, setDayPerformance] = useState<PerformanceResponse>({});
   const [monthPerformance, setMonthPerformance] = useState<PerformanceResponse>({});
   const [durationPerformance, setDurationPerformance] = useState<PerformanceResponse>({});
+  const [timingDimension, setTimingDimension] = useState<TimingDimension>("hour");
 
   const [activeStart, setActiveStart] = useState<Date>(new Date());
 
@@ -733,6 +735,44 @@ export default function DailyCalendar({
     [sortedDurationEntries],
   );
 
+  const timingView = useMemo(() => {
+    const views: Record<TimingDimension, {
+      title: string;
+      description: string;
+      empty: string;
+      data: DailyBarDatum[];
+      horizontal?: boolean;
+    }> = {
+      hour: {
+        title: "Profitability By Hour",
+        description: "Net PnL grouped by entry hour for the current visible scope.",
+        empty: "No hourly timing analytics are available for the current scope.",
+        data: hourlyPnlData,
+      },
+      dayofweek: {
+        title: "Profitability By Weekday",
+        description: "Net PnL grouped by entry weekday for the current visible scope.",
+        empty: "No weekday timing analytics are available for the current scope.",
+        data: weekdayPnlData,
+      },
+      month: {
+        title: "Profitability By Month",
+        description: "Net PnL grouped by entry month for the current visible scope.",
+        empty: "No monthly analytics are available for the current scope.",
+        data: monthlyPnlData,
+      },
+      duration_bucket: {
+        title: "Profitability By Trade Duration",
+        description: "Net PnL grouped by the existing canonical holding-time buckets.",
+        empty: "No duration-bucket analytics are available for the current scope.",
+        data: durationPnlData,
+        horizontal: true,
+      },
+    };
+
+    return views[timingDimension];
+  }, [durationPnlData, hourlyPnlData, monthlyPnlData, timingDimension, weekdayPnlData]);
+
   const tileContent = ({ date, view }: TileProps) => {
     if (view !== "month") return null;
 
@@ -790,11 +830,13 @@ export default function DailyCalendar({
                 : "Review daily trade distribution, timing performance, and drill into each session without leaving Performance."}
           </p>
         </div>
-        <div className={styles.metaRow}>
-          <span className={styles.metaPill}>{activeMonthLabel}</span>
-          <span className={styles.metaPill}>{trades.length} trades loaded</span>
-          <span className={styles.metaPill}>{tradeDaysCount} active sessions</span>
-        </div>
+        {!isEmbedded ? (
+          <div className={`${styles.metaRow} f-row f-wrap`}>
+            <span className={styles.metaPill}>{activeMonthLabel}</span>
+            <span className={styles.metaPill}>{trades.length} trades loaded</span>
+            <span className={styles.metaPill}>{tradeDaysCount} active sessions</span>
+          </div>
+        ) : null}
       </header>
 
       {!hasTrades ? (
@@ -845,89 +887,54 @@ export default function DailyCalendar({
             </section>
           ) : null}
 
-          <div className={`${styles.workspaceGrid} ${!showCalendar ? styles.timingOnly : ""}`}>
+          <div className={`${styles.workspaceGrid} ${!showCalendar ? styles.timingOnly : ""} ${!showTiming ? styles.calendarOnly : ""}`}>
             {showTiming ? (
               <section className={`${styles.section} ${styles.timingSection}`}>
-                <span className={styles.sectionLabel}>Timing Analytics</span>
+                <div className={`${styles.timingToolbar} f-row j-between a-end f-wrap`}>
+                  <label className={`${styles.timingField} f-column`} htmlFor="timing-dimension">
+                    <span className={styles.sectionLabel}>Profitability By</span>
+                    <select
+                      id="timing-dimension"
+                      value={timingDimension}
+                      onChange={(event) => setTimingDimension(event.target.value as TimingDimension)}
+                    >
+                      <option value="hour">Hour</option>
+                      <option value="dayofweek">Weekday</option>
+                      <option value="month">Month</option>
+                      <option value="duration_bucket">Trade Duration</option>
+                    </select>
+                  </label>
+                  <p className={styles.timingHelp}>
+                    Bars show existing grouped net PnL; select a bar to inspect the matching trades.
+                  </p>
+                </div>
                 {timingError ? <p className={styles.error}>{timingError}</p> : null}
                 {timingLoading ? (
                   <div className={styles.statePanel}>
                     <h2>Loading timing analytics</h2>
                     <p className={styles.stateMessage}>
-                      Reusing the existing grouped performance endpoint for daily and hourly timing views.
+                      Loading the existing grouped performance datasets once for local view switching.
                     </p>
                   </div>
                 ) : (
-                  <div className={styles.analyticsGrid}>
-                    <article className={styles.analyticsModule}>
-                      <div className={styles.moduleHeader}>
-                        <h2>Profitability By Hour</h2>
-                        <p className={styles.moduleCopy}>
-                          Hour-of-day net PnL using the existing grouped performance response.
-                        </p>
-                      </div>
-                      <div className={styles.analyticsChartShell}>
-                        {hourlyPnlData.length ? (
-                          <GenericBarChart data={hourlyPnlData} onBarClick={openDrilldown} />
-                        ) : (
-                          <p className={styles.emptyState}>No hourly timing analytics are available for the current scope.</p>
-                        )}
-                      </div>
-                    </article>
-
                   <article className={styles.analyticsModule}>
-                    <div className={styles.moduleHeader}>
-                      <h2>Profitability By Weekday</h2>
-                      <p className={styles.moduleCopy}>
-                        Day-of-week timing performance for the same visible trade scope.
-                      </p>
+                    <div className={`${styles.moduleHeader} f-column`}>
+                      <h2>{timingView.title}</h2>
+                      <p className={styles.moduleCopy}>{timingView.description}</p>
                     </div>
                     <div className={styles.analyticsChartShell}>
-                      {weekdayPnlData.length ? (
-                        <GenericBarChart data={weekdayPnlData} onBarClick={openDrilldown} />
-                      ) : (
-                        <p className={styles.emptyState}>No weekday timing analytics are available for the current scope.</p>
-                      )}
-                    </div>
-                  </article>
-
-                  <article className={styles.analyticsModule}>
-                    <div className={styles.moduleHeader}>
-                      <h2>Profitability By Trade Duration</h2>
-                      <p className={styles.moduleCopy}>
-                        Net PnL grouped by canonical holding-time buckets.
-                      </p>
-                    </div>
-                    <div className={styles.analyticsChartShell}>
-                      {durationPnlData.length ? (
+                      {timingView.data.length ? (
                         <GenericBarChart
-                          data={durationPnlData}
+                          data={timingView.data}
                           onBarClick={openDrilldown}
-                          orientation="horizontal"
-                          yAxisWidth={78}
+                          orientation={timingView.horizontal ? "horizontal" : undefined}
+                          yAxisWidth={timingView.horizontal ? 78 : undefined}
                         />
                       ) : (
-                        <p className={styles.emptyState}>No duration-bucket analytics are available for the current scope.</p>
+                        <p className={styles.emptyState}>{timingView.empty}</p>
                       )}
                     </div>
                   </article>
-
-                  <article className={styles.analyticsModule}>
-                    <div className={styles.moduleHeader}>
-                      <h2>Monthly Profitability</h2>
-                      <p className={styles.moduleCopy}>
-                        Net PnL grouped by entry month for the current visible scope.
-                      </p>
-                    </div>
-                    <div className={styles.analyticsChartShell}>
-                      {monthlyPnlData.length ? (
-                        <GenericBarChart data={monthlyPnlData} onBarClick={openDrilldown} />
-                      ) : (
-                        <p className={styles.emptyState}>No monthly analytics are available for the current scope.</p>
-                      )}
-                    </div>
-                  </article>
-                  </div>
                 )}
               </section>
             ) : null}
