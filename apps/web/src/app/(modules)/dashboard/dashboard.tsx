@@ -10,8 +10,8 @@ import {
   FaFileAlt,
 } from "react-icons/fa";
 
-import GenericBarChart from "@/lib/ui/charts/barChart";
 import GenericLineChart from "@/lib/ui/charts/lineChart";
+import TradesDonut from "@/lib/ui/charts/tradesDonut";
 import TickerLabel, { canonicalTicker } from "@/lib/ui/tickerLabel/tickerLabel";
 import { buildAccountHref, buildInstrumentHref, buildMarketHref } from "@/lib/utils/instrument.utils";
 import { DataPoints } from "@/lib/utils/types.utils";
@@ -98,8 +98,13 @@ const KPI_KEYS = [
   { key: "Total Trades", label: "Total Trades", format: "integer" },
   { key: "Win Rate (%)", label: "Win Rate", format: "percent" },
   { key: "Net PnL", label: "Net PnL", format: "pnl" },
-  { key: "Avg Win", label: "Avg Win", format: "pnl" },
-  { key: "Avg Loss", label: "Avg Loss", format: "pnl" },
+] as const;
+
+const TRADE_STAT_KEYS = [
+  { key: "Avg Win", label: "Avg Win" },
+  { key: "Avg Loss", label: "Avg Loss" },
+  { key: "Max Win", label: "Max Win" },
+  { key: "Max Loss", label: "Max Loss" },
 ] as const;
 
 function asNumber(value: unknown): number | null {
@@ -178,39 +183,22 @@ function signalLevels(signal: InsiderSignal) {
   return levels.filter(([, value]) => value !== null) as Array<readonly [string, string]>;
 }
 
-function scopeLabels(user: DashboardUser) {
+function dashboardSubtitle(user: DashboardUser) {
   if (user.active_scope === "combined") {
-    return {
-      scope: "Combined personal + business scope",
-      subtitle:
-        "This dashboard combines your personal accounts with business trades attributed to you.",
-    };
+    return "This dashboard combines your personal accounts with business trades attributed to you.";
   }
 
   const isBusinessProfile = Boolean(user.organization_id && user.is_organization_admin);
-  const organizationName = user.organization?.name ?? null;
 
   if (isBusinessProfile) {
-    return {
-      scope: organizationName ? `${organizationName} member aggregate` : "Organization member aggregate",
-      subtitle:
-        "This dashboard reflects the same aggregate member scope used by the current analytics pages.",
-    };
+    return "This dashboard reflects the same aggregate member scope used by the current analytics pages.";
   }
 
   if (user.organization_id) {
-    return {
-      scope: organizationName ? `${organizationName} member self scope` : "Organization member self scope",
-      subtitle:
-        "This dashboard remains self-scoped and does not widen beyond the current member-level visibility rules.",
-    };
+    return "This dashboard remains self-scoped and does not widen beyond the current member-level visibility rules.";
   }
 
-  return {
-    scope: "Personal trading scope",
-    subtitle:
-      "This dashboard summarizes your currently visible personal analytics and links into the deeper platform flows.",
-  };
+  return "This dashboard summarizes your currently visible personal analytics and links into the deeper platform flows.";
 }
 
 function buildEntityRows(
@@ -252,7 +240,7 @@ export default function DashboardConsole({
   const [instrumentPerformance, setInstrumentPerformance] = useState<Record<string, PerformanceMetrics>>({});
   const [insiderOverview, setInsiderOverview] = useState<InsiderOverview | null>(null);
 
-  const { scope, subtitle } = scopeLabels(initialUser);
+  const subtitle = dashboardSubtitle(initialUser);
   const quickLinks = useMemo<QuickLink[]>(() => {
     const links: QuickLink[] = [
       {
@@ -391,15 +379,6 @@ export default function DashboardConsole({
     }));
   }, [overall]);
 
-  const outcomeData = useMemo(
-    () => [
-      { name: "Won", value: asNumber(overall?.["Won Trades"]) ?? 0, color: "#53d7c1" },
-      { name: "Lost", value: asNumber(overall?.["Lost Trades"]) ?? 0, color: "#ff7da8" },
-      { name: "Total", value: asNumber(overall?.["Total Trades"]) ?? 0, color: "#8d7cff" },
-    ],
-    [overall],
-  );
-
   const topInstruments = useMemo(
     () => buildEntityRows(instrumentPerformance, (identifier) => buildInstrumentHref(identifier)),
     [instrumentPerformance],
@@ -420,11 +399,6 @@ export default function DashboardConsole({
         <div>
           <h1>Trading Console</h1>
           <p className={styles.heroCopy}>{subtitle}</p>
-        </div>
-        <div className={styles.metaRow}>
-          <span className={styles.metaPill}>{scope}</span>
-          <span className={styles.metaPill}>{initialUser.username}</span>
-          <span className={styles.metaPill}>{initialUser.profile_type} profile</span>
         </div>
       </header>
 
@@ -513,18 +487,37 @@ export default function DashboardConsole({
             </div>
           </article>
 
-          <article className={styles.module}>
+          <article className={`${styles.module} ${styles.outcomesModule}`}>
             <div className={styles.moduleHeader}>
               <h2>Trade Outcomes</h2>
-              <p className={styles.moduleCopy}>Quick count-based snapshot of won, lost, and total trades.</p>
+              <p className={styles.moduleCopy}>Won and lost trades for the current visible scope.</p>
             </div>
-            <div className={styles.chartShell}>
+            <div className={`${styles.outcomesChart} flex-center-all`}>
               {overall ? (
-                <GenericBarChart data={outcomeData} />
+                <TradesDonut
+                  wonTrades={overall["Won Trades"]}
+                  lostTrades={overall["Lost Trades"]}
+                  winRate={overall["Win Rate (%)"]}
+                />
               ) : (
                 <p className={styles.emptyState}>No outcome summary is available yet for the current scope.</p>
               )}
             </div>
+          </article>
+
+          <article className={`${styles.module} ${styles.tradeStatsModule}`}>
+            <div className={styles.moduleHeader}>
+              <h2>Per-Trade Stats</h2>
+              <p className={styles.moduleCopy}>Average and maximum results from the existing performance metrics.</p>
+            </div>
+            <dl className={styles.tradeStatsGrid}>
+              {TRADE_STAT_KEYS.map(({ key, label }) => (
+                <div key={key} className={`${styles.tradeStat} f-column`}>
+                  <dt>{label}</dt>
+                  <dd>{formatMetric(asNumber(overall?.[key]), "pnl")}</dd>
+                </div>
+              ))}
+            </dl>
           </article>
         </div>
       </section>

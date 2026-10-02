@@ -31,18 +31,13 @@
   gap: var.$smallMargin;
   min-width: 0;
   padding: var.$smallMargin calc(var.$smallMargin + var.$microMargin);
-  border-radius: 0.6rem;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  background: rgba(255, 255, 255, 0.025);
 }
 
 .clockIcon {
   width: 1.7rem;
   height: 1.7rem;
   min-width: 1.7rem;
-  border-radius: 0.5rem;
   color: var(--accent-strong);
-  background: var(--accent-soft);
 }
 
 .clockInfo {
