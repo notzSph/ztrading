@@ -60,9 +60,9 @@ export default function TradeTile({
 
   const wrapperClass = `${styles.tile} ${expanded ? styles.tileExpanded : ""} w-100`;
   const summaryClass = `${styles.summaryRow} w-100 f-row j-between a-center py-4`;
-  const infoWrapper = `w-30`;
-  const statsWrapper = `${styles.summaryStats} w-60 f-row a-center j-between pr-5`;
-  const statsClass = `${styles.summaryStat} w-20 px-3 j-start`;
+  const infoWrapper = styles.summaryIdentity;
+  const statsWrapper = styles.summaryStats;
+  const statsClass = styles.summaryStat;
 
   const typeClass = `${
     trade.type === "Long" ? styles.profit : styles.loss
@@ -148,7 +148,7 @@ export default function TradeTile({
             <p className={statsClass}>{fmt(trade.cumulativePnl)}</p>
           </div>
 
-          <span className="w-10 j-end">
+          <span className={styles.summaryAction}>
             <span className={styles.expandIndicator} aria-hidden="true">
               {expanded ? "-" : "+"}
             </span>

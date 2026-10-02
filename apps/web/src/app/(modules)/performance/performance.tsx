@@ -9,6 +9,7 @@ import { groupMetricsIntoCategories } from "@/lib/utils/functions.utils";
 import { FilterBar } from "@/lib/components/filterBar/filterBar";
 import { DataPoints, Keys } from "@/lib/utils/types.utils";
 import { FILTERS_DEFINITION } from "@/lib/utils/const.utils";
+import DailyCalendar from "@/lib/ui/genericCalendar/genericCalendar";
 import {
   buildAccountHref,
   buildInstrumentHref,
@@ -38,6 +39,18 @@ type PerformanceMetrics = Record<string, unknown> & {
   equity_curve: EquityPoint[];
 };
 type PerformanceResponse = Record<string, PerformanceMetrics>;
+type PerformanceTab = "overview" | "breakdown" | "daily";
+
+const PERFORMANCE_TABS: Array<{ id: PerformanceTab; label: string }> = [
+  { id: "overview", label: "Overview" },
+  { id: "breakdown", label: "Breakdown" },
+  { id: "daily", label: "Daily" },
+];
+const OVERVIEW_CARD_TITLES = new Set([
+  "Trades Overview",
+  "P&L Stats",
+  "Drawdown Stats",
+]);
 
 function normalizeSelectorLabel(value: string) {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
@@ -56,6 +69,7 @@ export default function PerformanceDashboard() {
   const [contextReady, setContextReady] = useState(false);
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [organizationUsers, setOrganizationUsers] = useState<OrganizationUserRead[]>([]);
+  const [activeTab, setActiveTab] = useState<PerformanceTab>("overview");
 
   const filters: Partial<Record<Keys, unknown>> = { by, compact, userId };
 
@@ -310,95 +324,167 @@ export default function PerformanceDashboard() {
     />
   );
 
-  if (loading) {
-    return (
-      <main className={styles.page}>
-        <header className={styles.hero}>
-          <span className={`${styles.eyebrow} uppercase`}>Performance</span>
-          <div>
-            <h1>Performance Analytics</h1>
-            <p className={styles.heroCopy}>
-              Review grouped trade analytics, compare visible scopes, and use the existing drill-down links
-              to open instrument, market, and account detail pages.
-            </p>
-          </div>
-          <div className={styles.metaRow}>
-            <span className={styles.metaPill}>{pageScopeLabel}</span>
-            <span className={styles.metaPill}>{groupingLabel}</span>
-            <span className={styles.metaPill}>{compact ? "Compact metrics" : "Expanded metrics"}</span>
-          </div>
-        </header>
+  const activateTab = (tab: PerformanceTab) => {
+    setActiveTab(tab);
+    requestAnimationFrame(() => {
+      document.getElementById(`performance-tab-${tab}`)?.focus();
+    });
+  };
 
-        <section className={styles.controlsSection}>
-          <span className={`${styles.sectionLabel} uppercase`}>Controls</span>
-          {filterBar}
-        </section>
+  const handleTabKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number,
+  ) => {
+    let nextIndex: number | null = null;
 
+    if (event.key === "ArrowRight") {
+      nextIndex = (currentIndex + 1) % PERFORMANCE_TABS.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (currentIndex - 1 + PERFORMANCE_TABS.length) % PERFORMANCE_TABS.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = PERFORMANCE_TABS.length - 1;
+    }
+
+    if (nextIndex == null) return;
+    event.preventDefault();
+    activateTab(PERFORMANCE_TABS[nextIndex].id);
+  };
+
+  const renderPerformanceState = () => {
+    if (loading) {
+      return (
         <section className={styles.statePanel}>
           <h2>Loading analytics</h2>
           <p className={styles.stateMessage}>Fetching the current performance view for the selected scope.</p>
         </section>
-      </main>
-    );
-  }
+      );
+    }
 
-  if (!perf) {
+    if (perf) return null;
+
     return (
-      <main className={styles.page}>
-        <header className={styles.hero}>
-          <span className={`${styles.eyebrow} uppercase`}>Performance</span>
-          <div>
-            <h1>Performance Analytics</h1>
-            <p className={styles.heroCopy}>
-              Review grouped trade analytics, compare visible scopes, and use the existing drill-down links
-              to open instrument, market, and account detail pages.
-            </p>
-          </div>
-          <div className={styles.metaRow}>
-            <span className={styles.metaPill}>{pageScopeLabel}</span>
-            <span className={styles.metaPill}>{groupingLabel}</span>
-            <span className={styles.metaPill}>{compact ? "Compact metrics" : "Expanded metrics"}</span>
-          </div>
-        </header>
+      <section className={styles.statePanel}>
+        <div>
+          <h2>Performance Data</h2>
+          <p className={styles.stateMessage}>
+            {canUploadForScope
+              ? "No performance dataset is currently available for this selection. You can upload a CSV to compute a view without changing the existing analytics contracts."
+              : "No performance data was found for the selected business user."}
+          </p>
+        </div>
 
-        <section className={styles.controlsSection}>
-          <span className={`${styles.sectionLabel} uppercase`}>Controls</span>
-          {filterBar}
-        </section>
+        {error ? <p className={styles.error}>{error}</p> : null}
 
-        <section className={styles.statePanel}>
-          <div>
-            <h2>Performance Data</h2>
-            <p className={styles.stateMessage}>
-              {canUploadForScope
-                ? "No performance dataset is currently available for this selection. You can upload a CSV to compute a view without changing the existing analytics contracts."
-                : "No performance data was found for the selected business user."}
-            </p>
-          </div>
-
-          {error ? <p className={styles.error}>{error}</p> : null}
-
-          {!canUploadForScope ? null : (
-            <>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".csv"
-                onChange={handleFile}
-                style={{ display: "none" }}
-              />
-
-              <UploadFileComponent
-                src={fileName}
-                onClick={() => fileInputRef.current?.click()}
-                onUpdate={handleFetch}
-              />
-            </>
-          )}
-        </section>
-      </main>
+        {!canUploadForScope ? null : (
+          <>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".csv"
+              onChange={handleFile}
+              style={{ display: "none" }}
+            />
+            <UploadFileComponent
+              src={fileName}
+              onClick={() => fileInputRef.current?.click()}
+              onUpdate={handleFetch}
+            />
+          </>
+        )}
+      </section>
     );
-  }
+  };
+
+  const renderPerformanceGroups = (mode: "overview" | "breakdown") => {
+    if (!perf) return null;
+
+    return (
+      <section className={`${styles.groups} ${mode === "overview" ? styles.overviewGroups : ""}`}>
+        {Object.entries(perf).map(([group, statsObj]) => {
+          const sections = mode === "overview"
+            ? [{ name: "Key performance", metrics: statsObj }]
+            : [
+                { name: "Overall Stats", metrics: statsObj },
+                ...Object.entries(statsObj)
+                  .filter(([k, v]) => k !== "equity_curve" && typeof v === "object")
+                  .map(([sub, data]) => ({
+                    name: sub.replace(/_/g, " "),
+                    metrics: data as Record<string, unknown>,
+                  })),
+              ];
+
+          return (
+            <section key={group} className={styles.groupSection}>
+              <header className={`${styles.groupHeader} f-column`}>
+                <h2 className={styles.groupTitle}>{renderGroupLabel(group)}</h2>
+                <p className={styles.groupCopy}>
+                  {mode === "overview"
+                    ? "A focused read of core results, equity, drawdown, and win/loss balance."
+                    : group === "All"
+                      ? "This section contains every metric available for the current performance scope."
+                      : "This grouped section preserves the existing drill-down path and metric behavior."}
+                </p>
+              </header>
+
+              <div className={`${styles.sectionStack} f-column`}>
+                {sections.map(({ name, metrics }) => {
+                  const cards = groupMetricsIntoCategories(metrics)
+                    .filter(({ title }) => mode === "breakdown" || OVERVIEW_CARD_TITLES.has(title))
+                    .map(({ title, data, chartType }) => {
+                      const statsArray = Object.entries(data).map(([k, v]) => ({
+                        title: k,
+                        value: v,
+                      }));
+                      if (!statsArray.length) return null;
+
+                      let lineData: DataPoints | undefined;
+                      if (chartType === "line") {
+                        const maybeCurve = metrics["equity_curve"];
+                        const curve: EquityPoint[] = Array.isArray(maybeCurve)
+                          ? (maybeCurve as EquityPoint[])
+                          : statsObj.equity_curve;
+
+                        lineData = curve.map((d) => ({
+                          idx: d.trade,
+                          time: d.time,
+                          value: d.value,
+                        }));
+                      }
+
+                      return (
+                        <GenericStatsComponent
+                          key={`${group}-${name}-${title}`}
+                          title={title}
+                          stats={statsArray}
+                          chartType={chartType}
+                          lineData={lineData}
+                          balanceStats
+                          presentation={mode === "breakdown" ? "performance" : "performance-overview"}
+                        />
+                      );
+                    })
+                    .filter(Boolean);
+
+                  if (!cards.length) return null;
+
+                  return (
+                    <div key={name} className={`${styles.metricSection} f-column`}>
+                      <h3 className={styles.metricSectionTitle}>{name}</h3>
+                      <div className={mode === "overview" ? `${styles.overviewCards} flex f-wrap` : styles.cards}>
+                        {cards}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+      </section>
+    );
+  };
 
   return (
     <main className={styles.page}>
@@ -414,7 +500,11 @@ export default function PerformanceDashboard() {
         <div className={styles.metaRow}>
           <span className={styles.metaPill}>{pageScopeLabel}</span>
           <span className={styles.metaPill}>{groupingLabel}</span>
-          <span className={styles.metaPill}>{Object.keys(perf).length} visible groups</span>
+          <span className={styles.metaPill}>
+            {loading
+              ? "Loading groups"
+              : `${Object.keys(perf ?? {}).length} visible groups`}
+          </span>
         </div>
       </header>
 
@@ -423,81 +513,81 @@ export default function PerformanceDashboard() {
         {filterBar}
       </section>
 
-      {error ? <p className={styles.error}>{error}</p> : null}
+      <div className={`${styles.tabs} f-row f-wrap`} role="tablist" aria-label="Performance views">
+        {PERFORMANCE_TABS.map((tab, index) => (
+          <button
+            key={tab.id}
+            id={`performance-tab-${tab.id}`}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            aria-controls={`performance-panel-${tab.id}`}
+            tabIndex={activeTab === tab.id ? 0 : -1}
+            className={styles.tab}
+            onClick={() => setActiveTab(tab.id)}
+            onKeyDown={(event) => handleTabKeyDown(event, index)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-      <section className={styles.groups}>
-        {Object.entries(perf).map(([group, statsObj]) => {
-        const sections = [
-          { name: "Overall Stats", metrics: statsObj },
-          ...Object.entries(statsObj)
-            .filter(([k, v]) => k !== "equity_curve" && typeof v === "object")
-            .map(([sub, data]) => ({
-              name: sub.replace(/_/g, " "),
-              metrics: data as Record<string, unknown>,
-            })),
-        ];
+      <section
+        id="performance-panel-overview"
+        role="tabpanel"
+        aria-labelledby="performance-tab-overview"
+        tabIndex={0}
+        hidden={activeTab !== "overview"}
+        className={`${styles.tabPanel} f-column`}
+      >
+        {activeTab === "overview" ? (
+          <>
+            {renderPerformanceState()}
+            {!loading ? renderPerformanceGroups("overview") : null}
+            {!loading && perf && error ? <p className={styles.error}>{error}</p> : null}
+          </>
+        ) : null}
+      </section>
 
-        return (
-          <section key={group} className={styles.groupSection}>
-            <header className={styles.groupHeader}>
-              <h2 className={styles.groupTitle}>{renderGroupLabel(group)}</h2>
-              <p className={styles.groupCopy}>
-                {group === "All"
-                  ? "This section summarizes the current visible performance scope."
-                  : "This grouped section preserves the existing drill-down path and metric behavior."}
-              </p>
-            </header>
+      <section
+        id="performance-panel-breakdown"
+        role="tabpanel"
+        aria-labelledby="performance-tab-breakdown"
+        tabIndex={0}
+        hidden={activeTab !== "breakdown"}
+        className={`${styles.tabPanel} f-column`}
+      >
+        {activeTab === "breakdown" ? (
+          <>
+            {renderPerformanceState()}
+            {!loading ? renderPerformanceGroups("breakdown") : null}
+            {!loading && perf && error ? <p className={styles.error}>{error}</p> : null}
+            <DailyCalendar
+              presentation="embedded"
+              content="timing"
+              userId={userId}
+              allowImport={canUploadForScope}
+            />
+          </>
+        ) : null}
+      </section>
 
-            <div className={styles.sectionStack}>
-            {sections.map(({ name, metrics }) => {
-              const cards = groupMetricsIntoCategories(metrics)
-                .map(({ title, data, chartType }) => {
-                  const statsArray = Object.entries(data).map(([k, v]) => ({
-                    title: k,
-                    value: v,
-                  }));
-                  if (!statsArray.length) return null;
-
-                  let lineData: DataPoints | undefined;
-                  if (chartType === "line") {
-                    const maybeCurve = metrics["equity_curve"];
-                    const curve: EquityPoint[] = Array.isArray(maybeCurve)
-                      ? (maybeCurve as EquityPoint[])
-                      : statsObj.equity_curve;
-
-                    lineData = curve.map((d) => ({
-                      idx: d.trade,
-                      time: d.time,
-                      value: d.value,
-                    }));
-                  }
-
-                  return (
-                    <GenericStatsComponent
-                      key={`${group}-${name}-${title}`}
-                      title={title}
-                      stats={statsArray}
-                      chartType={chartType}
-                      lineData={lineData}
-                      balanceStats
-                    />
-                  );
-                })
-                .filter(Boolean);
-
-              if (!cards.length) return null;
-
-              return (
-                <div key={name} className={styles.metricSection}>
-                  <h3 className={styles.metricSectionTitle}>{name}</h3>
-                  <div className={styles.cards}>{cards}</div>
-                </div>
-              );
-            })}
-            </div>
-          </section>
-        );
-      })}
+      <section
+        id="performance-panel-daily"
+        role="tabpanel"
+        aria-labelledby="performance-tab-daily"
+        tabIndex={0}
+        hidden={activeTab !== "daily"}
+        className={`${styles.tabPanel} f-column`}
+      >
+        {activeTab === "daily" ? (
+          <DailyCalendar
+            presentation="embedded"
+            content="calendar"
+            userId={userId}
+            allowImport={canUploadForScope}
+          />
+        ) : null}
       </section>
     </main>
   );

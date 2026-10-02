@@ -1,0 +1,195 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.header {
+  gap: var.$mediumMargin;
+  padding-bottom: var.$largeMargin;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.headerTop {
+  gap: var.$mediumMargin;
+}
+
+.eyebrow,
+.sectionLabel {
+  color: var(--accent-strong);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.backLink {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.backLink::before {
+  margin-right: var.$smallMargin;
+  content: "←";
+}
+
+.backLink:hover {
+  color: var(--text-primary);
+}
+
+.titleGroup {
+  gap: calc(var.$smallMargin + var.$microMargin);
+  max-width: 62rem;
+}
+
+.titleGroup h1,
+.sectionCopy h2,
+.titleGroup p,
+.sectionCopy p {
+  margin: 0;
+}
+
+.titleGroup p,
+.sectionCopy p {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.meta {
+  gap: calc(var.$smallMargin + var.$tinyMargin);
+  min-width: 0;
+}
+
+.stages {
+  gap: var.$smallMargin;
+  padding: var.$smallMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: color-mix(in srgb, var(--surface-1) 84%, transparent);
+  box-shadow: var(--shadow-soft);
+}
+
+.stage {
+  flex: 1 1 12rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
+  min-height: 2.9rem;
+  padding: var.$smallMargin calc(var.$smallMargin + var.$tinyMargin);
+  border: 1px solid transparent;
+  border-radius: var.$smallRadius;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.stage:hover,
+.activeStage {
+  border-color: var(--panel-border);
+  background: var(--interactive-hover);
+  color: var(--text-primary);
+}
+
+.stageNumber,
+.sectionNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border-radius: var.$infiniteRadius;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.7rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.stageNumber {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.section {
+  gap: var.$largeMargin;
+  min-width: 0;
+  scroll-margin-top: var.$largeMargin;
+}
+
+.sectionHeader {
+  gap: calc(var.$smallMargin + var.$tinyMargin);
+}
+
+.sectionNumber {
+  width: 2rem;
+  height: 2rem;
+  margin-top: var.$microMargin;
+}
+
+.sectionCopy {
+  gap: var.$tinyMargin;
+  min-width: 0;
+}
+
+.sectionLabel {
+  color: var(--text-muted);
+}
+
+.state,
+.tableFrame {
+  min-width: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-soft);
+}
+
+.state {
+  padding: var.$mediumMargin;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.loading::before {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: calc(var.$smallMargin + var.$microMargin);
+  border: 2px solid var(--panel-border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  content: "";
+  vertical-align: -0.1rem;
+  animation: analysis-spin 0.8s linear infinite;
+}
+
+.error {
+  border-color: color-mix(in srgb, var(--color-loss) 35%, transparent);
+  background: color-mix(in srgb, var(--color-loss) 8%, var(--surface-1));
+  color: var(--color-loss);
+}
+
+.warning {
+  border-color: color-mix(in srgb, var(--color-warning) 35%, transparent);
+  background: color-mix(in srgb, var(--color-warning) 8%, var(--surface-1));
+  color: var(--color-warning);
+}
+
+.tableFrame {
+  overflow-x: auto;
+  padding: var.$mediumMargin;
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-border-strong) transparent;
+}
+
+@keyframes analysis-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 640px) {
+  .stages {
+    flex-direction: column;
+  }
+
+  .stage {
+    flex-basis: auto;
+    width: 100%;
+  }
+
+  .sectionHeader {
+    align-items: flex-start;
+  }
+}

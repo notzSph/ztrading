@@ -135,3 +135,23 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+@media only screen and (max-width: 640px) {
+  .page {
+    gap: var.$largeMargin;
+  }
+
+  .hero,
+  .card,
+  .note {
+    padding: var.$mediumMargin;
+  }
+
+  .hero {
+    border-radius: var.$largeRadius;
+  }
+
+  .metaPill {
+    width: 100%;
+  }
+}

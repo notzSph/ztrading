@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { FaArrowRight, FaBalanceScale, FaClock, FaSignal, FaCrosshairs, FaStream, FaChartLine } from "react-icons/fa";
 
+import { AnalysisHeader, AnalysisSection, AnalysisStages } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+
 import styles from "./models.module.scss";
 
 const MODELS = [
@@ -58,28 +60,53 @@ const MODELS = [
 
 export default function ModelsClient() {
   return (
-    <main className={styles.page}>
-      <header className={styles.hero}>
-        <span className={`${styles.eyebrow} uppercase`}>Research Workspace</span>
-        <h1>Models</h1>
-        <p>Focused analysis tools for validating market behaviour before it turns into a trading decision.</p>
-      </header>
+    <main className={`${styles.page} f-column`}>
+      <AnalysisHeader
+        eyebrow="Research workspace"
+        title="Models"
+        description="Focused analysis tools for validating market behaviour before it turns into a trading decision. Every model follows the same configuration, execution, and results path."
+        showModelsLink={false}
+      />
+      <AnalysisStages />
 
-      <section className={styles.grid} aria-label="Available models">
-        {MODELS.map(({ title, description, href, Icon, label }) => (
-          <Link key={href} href={href} className={styles.card}>
-            <div className={styles.cardHeader}>
-              <span className={styles.iconWrap}><Icon size={20} /></span>
-              <span className={`${styles.label} uppercase`}>{label}</span>
-            </div>
-            <div className={styles.cardContent}>
-              <h2>{title}</h2>
-              <p>{description}</p>
-            </div>
-            <span className={styles.cardAction}>Open model <FaArrowRight size={13} /></span>
-          </Link>
-        ))}
-      </section>
+      <AnalysisSection
+        stage="configuration"
+        title="Choose a research model"
+        description="Start with the question you want to test. Each workspace keeps its existing market, date, timeframe, and method defaults."
+      >
+        <div className={styles.grid} aria-label="Available models">
+          {MODELS.map(({ title, description, href, Icon, label }) => (
+            <Link key={href} href={href} className={styles.card}>
+              <div className={`${styles.cardHeader} f-row j-between a-center`}>
+                <span className={`${styles.iconWrap} flex-center-all`}><Icon size={20} /></span>
+                <span className={`${styles.label} uppercase`}>{label}</span>
+              </div>
+              <div className={styles.cardContent}>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </div>
+              <span className={`${styles.cardAction} f-row a-center`}>Configure model <FaArrowRight size={13} /></span>
+            </Link>
+          ))}
+        </div>
+      </AnalysisSection>
+
+      <div className={styles.workflowTail}>
+        <AnalysisSection
+          stage="execution"
+          title="Run the configured study"
+          description="Each model makes its existing request only when its workflow calls for it—on demand or automatically for live reference data."
+        >
+          <p className={styles.workflowNote}>Loading, validation, and API errors stay visible beside the run context so the result is never separated from how it was produced.</p>
+        </AnalysisSection>
+        <AnalysisSection
+          stage="results"
+          title="Review evidence in context"
+          description="Tables, charts, metrics, and interactive breakdowns remain tied to the active configuration for a traceable research read."
+        >
+          <p className={styles.workflowNote}>Use the result as descriptive evidence, then return to Configuration when you want to test another market or assumption.</p>
+        </AnalysisSection>
+      </div>
     </main>
   );
 }

@@ -20,7 +20,11 @@ const NAV_GROUPS: ReadonlyArray<{ label: string; hrefs: readonly string[] }> = [
   { label: "Research", hrefs: ["/datafeed", "/models"] },
   {
     label: "Workspace",
-    hrefs: ["/businesses", "/users", "/profile", "/settings"],
+    hrefs: ["/businesses", "/users"],
+  },
+  {
+    label: "Account",
+    hrefs: ["/profile", "/settings"],
   },
 ];
 
@@ -234,6 +238,8 @@ export default function Sidebar() {
           </div>
           <select
             className={styles.contextSelect}
+            aria-label="Active workspace context"
+            aria-describedby="workspace-context-hint"
             value={activeContextValue}
             disabled={switchingContext}
             onChange={(event) => handleContextChange(event.target.value)}
@@ -244,7 +250,7 @@ export default function Sidebar() {
               </option>
             ))}
           </select>
-          <span className={styles.contextHint}>
+          <span id="workspace-context-hint" className={styles.contextHint}>
             Combined adds your personal trades to business trades attributed to you.
           </span>
         </section>

@@ -169,7 +169,9 @@
 }
 
 .accountRow:hover,
-.memberRow:hover {
+.memberRow:hover,
+.accountRow:focus-within,
+.memberRow:focus-within {
   border-color: var(--panel-border-strong);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0) 22%),
@@ -390,13 +392,60 @@
   gap: var.$smallMargin;
 }
 
+.loadingRow {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.loadingDot {
+  width: 0.65rem;
+  height: 0.65rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  box-shadow: 0 0 0 0.35rem var(--accent-soft);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 @media only screen and (max-width: 1200px) {
   .formGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media only screen and (max-width: 720px) {
+@media only screen and (max-width: 1023px) {
+  .accountRow {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .accountControls {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media only screen and (max-width: 767px) {
+  .page {
+    gap: var.$largeMargin;
+  }
+
+  .hero,
+  .formCard,
+  .statePanel {
+    padding: var.$mediumMargin;
+  }
+
   .heroHeader,
   .titleRow,
   .memberRow,
@@ -408,6 +457,17 @@
   .accountControls,
   .accountCreateGrid {
     grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .accountMeta,
+  .memberEmail {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .secondaryButton,
+  .dangerButton {
     width: 100%;
   }
 

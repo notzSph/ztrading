@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import GenericLineChart from "@/lib/ui/charts/lineChart";
+import { AnalysisHeader, AnalysisSection, AnalysisStages, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import { DataPoints } from "@/lib/utils/types.utils";
 
@@ -110,22 +111,18 @@ export default function COTClient() {
     load();
   }, [apiBase]);
 
-  if (loading) return <div>Loading COT data...</div>;
-  if (error) return <div className={styles.page}><h1>COT</h1><p>{error}</p></div>;
-
   return (
     <main className={`${styles.page} f-column w-100`}>
-      <header className={styles.hero}>
-        <span className={`${styles.eyebrow} uppercase`}>Commitments of Traders</span>
-        <h1>Commercial positioning</h1>
-        <p>
-          CFTC Legacy Futures-Only data. Net position is commercial longs less commercial shorts;
-          the report date is Tuesday and the CFTC releases it Friday at 3:30pm ET.
-        </p>
-        <span className={styles.updated}>
-          Last database refresh: {overview?.updated_at ? new Date(overview.updated_at).toLocaleString() : "awaiting first sync"}
-        </span>
-        <div className={`${styles.globalFilters} f-row j-center f-wrap`}>
+      <AnalysisHeader
+        eyebrow="Commitments of Traders"
+        title="Commercial positioning"
+        description="CFTC Legacy Futures-Only data. Net position is commercial longs less commercial shorts; the report date is Tuesday and the CFTC releases it Friday at 3:30pm ET."
+        meta={<span className={styles.updated}>Last database refresh: {overview?.updated_at ? new Date(overview.updated_at).toLocaleString() : "awaiting first sync"}</span>}
+      />
+      <AnalysisStages />
+
+      <AnalysisSection stage="configuration" title="Set the positioning view" description="Apply a shared history period and participant group, then refine either setting on an individual market chart when needed.">
+        <div className={`${styles.globalFilters} f-row f-wrap`}>
           <label className={`${styles.historyFilter} uppercase a-center`}>
             <span>All periods</span>
             <select value={historyWindow} onChange={(event) => { setHistoryWindow(event.target.value as HistoryWindow); setChartWindows({}); }}>
@@ -139,12 +136,21 @@ export default function COTClient() {
             </select>
           </label>
         </div>
-      </header>
+      </AnalysisSection>
 
-      {!overview?.markets.length ? (
-        <p>No COT data yet. The initial ten-year import is running.</p>
+      <AnalysisSection stage="execution" title="Load the latest COT history" description="The current CFTC snapshot and market histories load automatically once, using the existing no-store request.">
+        {loading ? <AnalysisState tone="loading">Loading COT data...</AnalysisState> : error ? <AnalysisState tone="error">{error}</AnalysisState> : <AnalysisState>Latest available positioning history is ready for review.</AnalysisState>}
+      </AnalysisSection>
+
+      <AnalysisSection stage="results" title="Positioning by market" description="Compare net exposure, weekly change, historical extremes, and the selected participant history for each market.">
+      {loading ? (
+        <AnalysisState tone="loading">Preparing positioning results...</AnalysisState>
+      ) : error ? (
+        <AnalysisState tone="error">COT results are unavailable: {error}</AnalysisState>
+      ) : !overview?.markets.length ? (
+        <AnalysisState>No COT data yet. The initial ten-year import is running.</AnalysisState>
       ) : (
-        <section className={styles.grid} aria-label="Commercial positioning by market">
+        <div className={styles.grid} aria-label="Commercial positioning by market">
           {overview.markets.map((market) => {
             const selectedGroup = chartGroups[market.symbol] ?? globalGroup;
             const selectedWindow = chartWindows[market.symbol] ?? historyWindow;
@@ -196,8 +202,9 @@ export default function COTClient() {
               </article>
             );
           })}
-        </section>
+        </div>
       )}
+      </AnalysisSection>
     </main>
   );
 }

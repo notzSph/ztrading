@@ -1,32 +1,12 @@
 @use "@/lib/styles/variables.scss" as var;
 
 .page {
-  display: flex;
-  flex-direction: column;
   gap: calc(var.$mediumMargin * 2);
-  width: 100%;
+  width: min(100%, 92rem);
+  min-width: 0;
+  margin: 0 auto;
 }
 
-.hero {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var.$smallMargin + var.$microMargin);
-  max-width: 46rem;
-  padding-bottom: calc(var.$largeMargin + var.$smallMargin);
-  border-bottom: 1px solid var(--panel-border);
-
-  h1 {
-    margin: 0;
-  }
-
-  p {
-    margin: 0;
-    color: var(--text-secondary);
-    line-height: 1.65;
-  }
-}
-
-.eyebrow,
 .label {
   color: var(--accent-strong);
   font-size: 0.72rem;
@@ -41,16 +21,28 @@
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 13.5rem;
+  overflow: hidden;
   padding: var.$largeMargin;
   border: 1px solid var(--panel-border);
   border-radius: calc(var.$largeRadius + 0.15rem);
-  background: var(--surface-1);
+  background: linear-gradient(145deg, var(--surface-2), var(--surface-1) 62%);
   box-shadow: var(--shadow-soft);
   color: var(--text-primary);
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0;
+  content: "";
+  transition: opacity 0.18s ease;
 }
 
 .card:hover {
@@ -59,14 +51,18 @@
   box-shadow: var(--shadow-panel);
 }
 
-.cardHeader,
-.cardAction {
-  display: flex;
-  align-items: center;
+.card:hover::before,
+.card:focus-visible::before {
+  opacity: 1;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-color: var(--panel-border-strong);
 }
 
 .cardHeader {
-  justify-content: space-between;
   gap: var.$mediumMargin;
 }
 
@@ -85,7 +81,7 @@
 .cardContent {
   margin-top: var.$mediumMargin;
 
-  h2 {
+  h3 {
     margin: 0;
     font-size: 1.25rem;
   }
@@ -106,8 +102,49 @@
   font-weight: 700;
 }
 
+.workflowTail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var.$mediumMargin * 2);
+}
+
+.workflowTail > section {
+  padding: var.$largeMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-soft);
+}
+
+.workflowNote {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
 @media (max-width: 1100px) {
   .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .page {
+    gap: var.$largeMargin;
+  }
+
+  .grid,
+  .workflowTail {
     grid-template-columns: 1fr;
+  }
+
+  .card {
+    min-height: 12rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
   }
 }

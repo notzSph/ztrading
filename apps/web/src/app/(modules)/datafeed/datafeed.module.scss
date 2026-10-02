@@ -66,6 +66,8 @@
 .moduleCopy,
 .fieldHint,
 .fileName {
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--text-secondary);
   line-height: 1.6;
 }
@@ -157,5 +159,22 @@
 @media only screen and (max-width: 900px) {
   .fieldGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media only screen and (max-width: 560px) {
+  .module {
+    padding: var.$smallMargin;
+  }
+
+  .fileRow,
+  .actionRow {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .fileRow button,
+  .actionRow button {
+    width: 100%;
   }
 }

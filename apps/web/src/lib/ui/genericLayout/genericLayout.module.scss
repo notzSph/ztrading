@@ -3,11 +3,10 @@
 .appShell {
   display: grid;
   grid-template-columns: clamp(14rem, 17vw, 17.5rem) minmax(0, 1fr);
-  gap: 0;
   width: 100%;
-  height: 100vh;
-  padding: 0;
+  height: 100dvh;
   overflow: hidden;
+  background: var(--background-chrome);
 }
 
 .content {
@@ -18,10 +17,13 @@
 
 .contentWrapper {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: var.$veryLargeMargin;
   background: var(--background);
+  scrollbar-gutter: stable;
 }
 
 .sidebar {
@@ -35,19 +37,21 @@
   padding: calc(var.$smallMargin + var.$tinyMargin) var.$veryLargeMargin 0;
 }
 
-.mobileNav { display: none; }
+.mobileNav {
+  display: none;
+}
 
 @media only screen and (max-width: 980px) {
   .appShell {
     grid-template-columns: 1fr;
     height: auto;
     min-height: 100dvh;
-    padding: calc(var.$smallMargin + var.$tinyMargin);
-    gap: calc(var.$smallMargin + var.$tinyMargin);
+    padding: max(var.$smallMargin, env(safe-area-inset-top)) var.$smallMargin 0;
     overflow: visible;
   }
 
-  .sidebar {
+  .sidebar,
+  .topbar {
     display: none;
   }
 
@@ -57,30 +61,24 @@
   }
 
   .contentWrapper {
-    padding: var.$mediumMargin 0 calc(var.$maxMargin - var.$smallMargin - var.$tinyMargin);
-  }
-
-  .topbar {
-    min-height: 0;
-    margin-bottom: 0;
-    display: none;
-    overflow: visible;
+    padding: var.$mediumMargin 0 calc(6rem + env(safe-area-inset-bottom));
+    scrollbar-gutter: auto;
   }
 
   .mobileNav {
     position: fixed;
-    z-index: 20;
-    right: 0.75rem;
-    bottom: 0.75rem;
-    left: 0.75rem;
+    z-index: 30;
+    right: max(var.$smallMargin, env(safe-area-inset-right));
+    bottom: max(var.$smallMargin, env(safe-area-inset-bottom));
+    left: max(var.$smallMargin, env(safe-area-inset-left));
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var.$tinyMargin;
     padding: var.$smallMargin;
-    border: 1px solid var(--panel-border);
-    border-radius: 1rem;
-    background: color-mix(in srgb, var(--surface-1) 90%, transparent);
-    backdrop-filter: blur(16px);
+    border: 1px solid var(--panel-border-strong);
+    border-radius: var.$largeRadius;
+    background: color-mix(in srgb, var(--surface-1) 92%, transparent);
+    backdrop-filter: blur(18px);
     box-shadow: var(--shadow-panel);
   }
 
@@ -88,8 +86,36 @@
     min-width: 0;
     gap: var.$tinyMargin;
     padding: var.$smallMargin var.$microMargin;
+    border: 1px solid transparent;
+    border-radius: var.$smallRadius;
     color: var(--text-secondary);
     font-size: 0.62rem;
+    line-height: 1.2;
+    text-align: center;
     text-decoration: none;
+  }
+
+  .mobileNavLink span {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobileNavLinkActive {
+    border-color: var(--panel-border);
+    background: var(--interactive-active);
+    color: var(--text-primary);
+  }
+}
+
+@media only screen and (max-width: 420px) {
+  .mobileNav {
+    gap: 0;
+    padding-inline: var.$tinyMargin;
+  }
+
+  .mobileNavLink {
+    font-size: 0.58rem;
   }
 }

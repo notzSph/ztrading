@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 
+import { AnalysisHeader, AnalysisSection, AnalysisStages, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import styles from "./directionalBars.module.scss";
 
@@ -445,18 +446,11 @@ export default function DirectionalBarsClient() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.hero}>
-        <span className={`${styles.eyebrow} uppercase`}>PO3</span>
-        <div>
-          <h1>PO3</h1>
-          <p className={styles.heroCopy}>
-            Review close direction, event timing, and volume context in one focused workflow.
-            Each analyzed bar is classified as Aligned Up, Misaligned Up, Aligned Down, or
-            Misaligned Down based on the intrabar order of the high and low. Optional bar-start
-            filtering uses the same UTC resample clock as the rest of this feature.
-          </p>
-        </div>
-        <div className={styles.metaRow}>
+      <AnalysisHeader
+        eyebrow="PO3"
+        title="PO3"
+        description="Review close direction, event timing, and volume context in one focused workflow. Each analyzed bar is classified by close direction and intrabar extreme order; optional bar-start filtering uses the same UTC resample clock."
+        meta={<>
           <span className={styles.metaPill}>Stored OHLC feed</span>
           <span className={styles.metaPill}>UTC resample boundaries</span>
           {selectedFeed ? (
@@ -464,25 +458,12 @@ export default function DirectionalBarsClient() {
               Source <TickerLabel ticker={selectedFeed.symbol} /> / {selectedFeed.timeframe}
             </span>
           ) : null}
-        </div>
-      </header>
+        </>}
+      />
+      <AnalysisStages />
 
-      {availableFeedsError ? (
-        <div className={`${styles.callout} ${styles.error}`}>{availableFeedsError}</div>
-      ) : null}
-
-      {error ? <div className={`${styles.callout} ${styles.error}`}>{error}</div> : null}
-
-      <section className={styles.configSection}>
-        <div className={styles.sectionHeader}>
-          <span className={`${styles.sectionLabel} uppercase`}>Configuration</span>
-          <h2>Inputs</h2>
-          <p className={styles.sectionCopy}>
-            Choose the stored source feed, then resample it into a higher analysis timeframe so the
-            app can infer intrabar extreme order before classifying the resulting bar.
-          </p>
-        </div>
-
+      <AnalysisSection stage="configuration" title="Set the PO3 sample" description="Choose the stored source feed, resample it into a higher analysis timeframe, and set the optional UTC bar-start and date filters.">
+        {availableFeedsError ? <AnalysisState tone="error">{availableFeedsError}</AnalysisState> : null}
         <div className={styles.configPanel}>
           <div className={styles.controlsGrid}>
             <label className={styles.field} htmlFor="directional-bars-symbol">
@@ -590,39 +571,33 @@ export default function DirectionalBarsClient() {
             </div>
           ) : null}
 
+        </div>
+      </AnalysisSection>
+
+      <AnalysisSection stage="execution" title="Run the PO3 analysis" description="Resample the configured source range and classify each completed analysis bar using the existing UTC timing and extreme-order rules.">
+        <div className={styles.configPanel}>
           <div className={styles.actionRow}>
             <div className={styles.actionText}>
               <strong>Current feed range</strong>
               <span className={styles.actionMeta}>
-                {selectedFeed ? (
-                  <>
-                    {formatCount(selectedFeed.bars)} source bars from {formatUtcDateTime(selectedFeed.first_bar)} to{" "}
-                    {formatUtcDateTime(selectedFeed.last_bar)}.
-                  </>
-                ) : (
-                  "Select a stored feed to inspect the available range."
-                )}
+                {selectedFeed ? <>{formatCount(selectedFeed.bars)} source bars from {formatUtcDateTime(selectedFeed.first_bar)} to {formatUtcDateTime(selectedFeed.last_bar)}.</> : "Select a stored feed to inspect the available range."}
               </span>
-              <span className={styles.actionMeta}>
-                Bar-start filtering uses UTC bar open time on the resampled analysis timeframe.
-              </span>
+              <span className={styles.actionMeta}>Bar-start filtering uses UTC bar open time on the resampled analysis timeframe.</span>
             </div>
-
             <div className={styles.buttonRow}>
-              <button
-                type="button"
-                onClick={() => void run()}
-                disabled={loading || availableFeedsLoading || !canRun}
-              >
+              <button type="button" onClick={() => void run()} disabled={loading || availableFeedsLoading || !canRun}>
                 {loading ? "Running..." : "Run Analysis"}
               </button>
             </div>
           </div>
         </div>
-      </section>
+        {error ? <AnalysisState tone="error">{error}</AnalysisState> : null}
+      </AnalysisSection>
+
+      <AnalysisSection stage="results" title="PO3 timing and flow results" description="Review directional-bar timing first, then the separate +PO3 and -PO3 flow context for the same configured sample.">
 
       {data ? (
-        <section className={styles.resultsSection}>
+        <div className={styles.resultsSection}>
           <div className={styles.sectionHeader}>
             <span className={`${styles.sectionLabel} uppercase`}>Time</span>
             <h2>Directional-bar timing</h2>
@@ -672,11 +647,11 @@ export default function DirectionalBarsClient() {
               <StatsCard key={summary.key} summary={summary} />
             ))}
           </div>
-        </section>
-      ) : null}
+        </div>
+      ) : <AnalysisState>Configure the source sample and run the analysis to populate PO3 timing and flow results.</AnalysisState>}
 
       {data ? (
-        <section className={styles.resultsSection}>
+        <div className={styles.resultsSection}>
           <div className={styles.sectionHeader}>
             <span className={`${styles.sectionLabel} uppercase`}>Volume · PO3</span>
             <h2>+PO3 and -PO3 flow filters</h2>
@@ -699,8 +674,9 @@ export default function DirectionalBarsClient() {
                 : "Combined PO3 is off by default. Separate +PO3 and -PO3 statistics are the primary read."}
             </div>
           </div>
-        </section>
+        </div>
       ) : null}
+      </AnalysisSection>
     </main>
   );
 }

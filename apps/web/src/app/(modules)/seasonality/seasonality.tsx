@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
+import { AnalysisHeader, AnalysisSection, AnalysisStages, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 import {
   CartesianGrid,
   Legend,
@@ -151,15 +152,14 @@ export default function Seasonality() {
   ];
   return (
     <main className={`${styles.page} f-column`}>
-      <header className={styles.hero}>
-        <span className="uppercase">Higher timeframe analysis</span>
-        <h1>Seasonal tendencies</h1>
-        <p>
-          White is <b>Current Year</b>. Every other line is an average
-          normalized historical return path.
-        </p>
-      </header>
-      <section className={`${styles.controls} f-row j-center a-center f-wrap`}>
+      <AnalysisHeader
+        eyebrow="Higher timeframe analysis"
+        title="Seasonal tendencies"
+        description={<>White is <b>Current Year</b>. Every other line is an average normalized historical return path.</>}
+      />
+      <AnalysisStages />
+      <AnalysisSection stage="configuration" title="Choose seasonal series" description="Set the viewing mode, assets, historical windows, and whether to include the current year.">
+      <div className={`${styles.controls} f-row j-center a-center f-wrap`}>
         <div className={`${styles.mode} f-row`}>
           <button
             className={!comparison ? styles.active : ""}
@@ -231,11 +231,16 @@ export default function Seasonality() {
         </div>
           </div>
         </details>
-      </section>
+      </div>
+      </AnalysisSection>
+      <AnalysisSection stage="execution" title="Refresh the selected history" description="Seasonal data refreshes automatically whenever the selected symbol set changes; display-only window toggles update the current result locally.">
+        <div className={styles.executionNote}>The existing request timing and current symbol selection are preserved.</div>
+      </AnalysisSection>
+      <AnalysisSection stage="results" title="Seasonal evidence" description="Read the current gap, monthly tendency, and normalized annual path for the active configuration.">
       {err ? (
-        <p>{err}</p>
+        <AnalysisState tone="error">{err}</AnalysisState>
       ) : !primary ? (
-        <p>Loading seasonal history...</p>
+        <AnalysisState tone="loading">Loading seasonal history...</AnalysisState>
       ) : (
         <>
           <section className={styles.stats}>
@@ -412,6 +417,7 @@ export default function Seasonality() {
           </section>
         </>
       )}
+      </AnalysisSection>
     </main>
   );
 }

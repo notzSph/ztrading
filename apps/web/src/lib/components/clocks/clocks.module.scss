@@ -3,7 +3,7 @@
 .header {
   gap: var.$mediumMargin;
   height: 100%;
-  padding: calc(var.$smallMargin + var.$microMargin) calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
+  padding: var.$smallMargin var.$mediumMargin;
   border-radius: 0.75rem;
   border: 1px solid var(--panel-border);
   background: var(--topbar-surface);
@@ -12,12 +12,6 @@
 .labelBlock {
   gap: var.$tinyMargin;
   min-width: 8rem;
-}
-
-.eyebrow {
-  color: var(--text-muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.16rem;
 }
 
 .heading {

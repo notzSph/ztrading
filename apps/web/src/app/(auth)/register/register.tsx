@@ -138,8 +138,10 @@ export default function RegisterClient() {
         </p>
       </div>
 
-      {error && <AuthError>{error}</AuthError>}
-      {step === 2 && <AuthNotice>{mandatory.email}</AuthNotice>}
+      <div aria-live="polite" aria-atomic="true">
+        {error && <AuthError>{error}</AuthError>}
+        {step === 2 && <AuthNotice>{mandatory.email}</AuthNotice>}
+      </div>
 
       {step === 1 ? (
         <form className={styles.form} onSubmit={handleMandatorySubmit}>
@@ -161,7 +163,7 @@ export default function RegisterClient() {
           <button type="submit">Continue</button>
         </form>
       ) : (
-        <form className={styles.form} onSubmit={handleOptionalSubmit}>
+        <form className={styles.form} onSubmit={handleOptionalSubmit} aria-busy={submitting}>
           {mandatory.profileType === "business" && (
             <>
               <label htmlFor="organizationName">Business name</label>
@@ -201,7 +203,7 @@ export default function RegisterClient() {
               Back
             </button>
             <button type="submit" disabled={submitting}>
-              {submitting ? "Creating..." : "Create account"}
+              {submitting ? "Creating…" : "Create account"}
             </button>
           </div>
         </form>

@@ -428,7 +428,7 @@ export default function DashboardConsole({
         </div>
       </header>
 
-      {error ? <p className={styles.error}>{error}</p> : null}
+      {error ? <p className={styles.error} role="alert">{error}</p> : null}
 
       <section className={styles.section}>
         <span className={`${styles.sectionLabel} uppercase`}>At A Glance</span>
@@ -519,7 +519,11 @@ export default function DashboardConsole({
               <p className={styles.moduleCopy}>Quick count-based snapshot of won, lost, and total trades.</p>
             </div>
             <div className={styles.chartShell}>
-              <GenericBarChart data={outcomeData} />
+              {overall ? (
+                <GenericBarChart data={outcomeData} />
+              ) : (
+                <p className={styles.emptyState}>No outcome summary is available yet for the current scope.</p>
+              )}
             </div>
           </article>
         </div>
@@ -618,7 +622,7 @@ export default function DashboardConsole({
       </section>
 
       {loading ? (
-        <section className={styles.statePanel}>
+        <section className={styles.statePanel} aria-live="polite" aria-busy="true">
           <h2>Loading dashboard</h2>
           <p className={styles.stateMessage}>Collecting the current summary view from the existing analytics endpoints.</p>
         </section>

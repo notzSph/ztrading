@@ -2,6 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 
+import { AnalysisHeader, AnalysisSection, AnalysisStages, AnalysisState, AnalysisTableFrame } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+
 import styles from "./correlation.module.scss";
 
 type Universe = {
@@ -139,20 +141,17 @@ export default function Correlation() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.hero}>
-        <span className={`${styles.eyebrow} uppercase`}>Correlations</span>
-        <div>
-          <h1>TA Correlation Matrix</h1>
-          <p className={styles.heroCopy}>
-            Configure a symbol set and statistical method, then review cross-market relationships in a focused matrix.
-          </p>
-        </div>
-        <div className={styles.metaRow}>
+      <AnalysisHeader
+        eyebrow="Correlations"
+        title="TA Correlation Matrix"
+        description="Configure a symbol set and statistical method, then review cross-market relationships in a focused matrix."
+        meta={<>
           <span className={styles.metaPill}>{pairs.length} selected symbols</span>
           <span className={styles.metaPill}>Timeframe {timeframe}</span>
           <span className={styles.metaPill}>Method {method}</span>
-        </div>
-      </header>
+        </>}
+      />
+      <AnalysisStages />
 
       {universeErr ? (
         <div className={`${styles.callout} ${styles.warning}`}>
@@ -160,15 +159,7 @@ export default function Correlation() {
         </div>
       ) : null}
 
-      <section className={styles.configSection}>
-        <div className={styles.sectionHeader}>
-          <span className={`${styles.sectionLabel} uppercase`}>Configuration</span>
-          <h2>Configuration</h2>
-          <p className={styles.sectionCopy}>
-            Choose the symbol universe and statistical settings, then run the existing correlation workflow.
-          </p>
-        </div>
-
+      <AnalysisSection stage="configuration" title="Choose the comparison set" description="Select the symbol universe, timeframe, series, method, and sample lookback for the matrix.">
         <div className={styles.configPanel}>
           <div className={styles.controlsGrid}>
             <label className={styles.field} htmlFor="correlation-symbols">
@@ -252,7 +243,11 @@ export default function Correlation() {
               />
             </label>
           </div>
+        </div>
+      </AnalysisSection>
 
+      <AnalysisSection stage="execution" title="Compute the matrix" description="Run the existing correlation request for the active configuration, or restore the default majors before running again.">
+        <div className={styles.configPanel}>
           <div className={styles.actionRow}>
             <div className={styles.actionText}>
               <span className={`${styles.sectionLabel} uppercase`}>Run</span>
@@ -275,21 +270,12 @@ export default function Correlation() {
             </div>
           </div>
         </div>
-      </section>
+        {err ? <AnalysisState tone="error">{err}</AnalysisState> : null}
+      </AnalysisSection>
 
-      {err ? <div className={`${styles.callout} ${styles.error}`}>{err}</div> : null}
-
-      <section className={styles.resultsSection}>
-        <div className={styles.sectionHeader}>
-          <span className={`${styles.sectionLabel} uppercase`}>Results</span>
-          <h2>Results</h2>
-          <p className={styles.sectionCopy}>
-            Compare pair relationships while preserving the selected timeframe, series, method, and sample window.
-          </p>
-        </div>
-
+      <AnalysisSection stage="results" title="Correlation results" description="Compare pair relationships while preserving the selected timeframe, series, method, and sample window.">
         {loading && !data ? (
-          <p className={styles.loadingState}>Computing the current correlation matrix.</p>
+          <AnalysisState tone="loading">Computing the current correlation matrix.</AnalysisState>
         ) : null}
 
         {!loading && data ? (
@@ -304,7 +290,7 @@ export default function Correlation() {
               </span>
             </div>
 
-            <div className={styles.tableWrap}>
+            <AnalysisTableFrame className={styles.tableWrap}>
               <table className={styles.table}>
                 <thead>
                   <tr>
@@ -336,14 +322,14 @@ export default function Correlation() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </AnalysisTableFrame>
           </>
         ) : null}
 
         {!loading && !data && !err ? (
-          <p className={styles.emptyState}>No correlation matrix is available for the current selection yet.</p>
+          <AnalysisState>No correlation matrix is available for the current selection yet.</AnalysisState>
         ) : null}
-      </section>
+      </AnalysisSection>
     </main>
   );
 }

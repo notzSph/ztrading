@@ -1,21 +1,211 @@
 @use "@/lib/styles/variables.scss" as var;
 
-.page { display: flex; flex-direction: column; gap: var.$largeMargin; }
-.page header { border-bottom: 1px solid var(--panel-border); padding-bottom: var.$largeMargin; }
-.page header span, .cardTop { color: #9dc8ff; font-size: .72rem; letter-spacing: .1rem; text-transform: uppercase; }
-.page p { color: var(--text-secondary); line-height: 1.6; }
-.readFirst, .panel, .grid article { border: 1px solid var(--panel-border); border-radius: 1rem; background: var(--surface-1); }
-.readFirst, .panel, .grid article { padding: var.$largeMargin; }
-.readFirst ol { margin: .55rem 0 0; padding-left: 1.25rem; color: var(--text-secondary); line-height: 1.8; }
-.panel { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
-.panel label { display: flex; flex-direction: column; gap: .35rem; color: var(--text-muted); font-size: .75rem; letter-spacing: .08rem; text-transform: uppercase; }
-.panel input, .panel select { min-width: 10rem; }
-.context { margin: 0; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var.$largeMargin; }
-.cardTop { display: flex; justify-content: space-between; gap: 1rem; }
-.metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--panel-border); }
-.metrics small { display: block; color: var(--text-muted); font-size: .68rem; letter-spacing: .06rem; text-transform: uppercase; }
-.metrics strong { display: block; margin-top: .2rem; }
-.valid { border-color: rgba(65, 201, 132, .45) !important; }
-.weak { opacity: .78; }
-.error { color: #ff9e9e; }
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  width: 100%;
+  min-width: 0;
+}
+
+.page header {
+  max-width: 62rem;
+  padding-bottom: var.$largeMargin;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.page header span,
+.cardTop {
+  color: var(--accent-strong);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
+}
+
+.page header h1 {
+  margin: var.$smallMargin 0;
+}
+
+.page p {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.readFirst,
+.panel,
+.grid article {
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: linear-gradient(145deg, var(--surface-2), var(--surface-1) 68%);
+  box-shadow: var(--shadow-soft);
+}
+
+.readFirst {
+  padding: var.$largeMargin;
+}
+
+.readFirst ol {
+  margin: var.$smallMargin 0 0;
+  padding-left: var.$largeMargin;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.8fr) minmax(10rem, 1fr) repeat(2, minmax(10rem, 1fr));
+  gap: var.$mediumMargin;
+  align-items: end;
+  padding: var.$largeMargin;
+}
+
+.panel label {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08rem;
+  text-transform: uppercase;
+}
+
+.panel input,
+.panel select {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.runPanel {
+  gap: var.$mediumMargin;
+  padding: var.$largeMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: linear-gradient(145deg, var(--surface-2), var(--surface-1) 68%);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-soft);
+}
+
+.runPanel button {
+  white-space: nowrap;
+}
+
+.context {
+  margin: 0;
+  padding: var.$mediumMargin;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var.$largeMargin;
+}
+
+.grid article {
+  min-width: 0;
+  padding: var.$largeMargin;
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  gap: var.$mediumMargin;
+}
+
+.cardTop b {
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var.$smallMargin;
+  margin-top: var.$mediumMargin;
+  padding-top: var.$mediumMargin;
+  border-top: 1px solid var(--panel-border);
+}
+
+.metrics div {
+  min-width: 0;
+  padding: var.$smallMargin;
+  border-radius: var.$smallRadius;
+  background: var(--interactive-hover);
+}
+
+.metrics small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.04rem;
+  text-transform: uppercase;
+}
+
+.metrics strong {
+  display: block;
+  margin-top: var.$tinyMargin;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.valid {
+  border-color: color-mix(in srgb, var(--color-profit) 42%, var(--panel-border)) !important;
+}
+
+.weak {
+  border-style: dashed !important;
+}
+
+.error {
+  margin: 0;
+  padding: var.$mediumMargin;
+  border: 1px solid color-mix(in srgb, var(--color-loss) 35%, transparent);
+  border-radius: var.$largeRadius;
+  background: color-mix(in srgb, var(--color-loss) 8%, transparent);
+  color: var(--color-loss) !important;
+}
+
+.page :is(input, select, button):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+  .panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel button {
+    width: 100%;
+  }
+
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .panel,
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .cardTop {
+    flex-direction: column;
+  }
+
+  .cardTop b {
+    text-align: left;
+  }
+}

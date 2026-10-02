@@ -280,6 +280,16 @@
   border: 1px solid rgba(255, 112, 139, 0.2);
 }
 
+.page :is(input, select, button):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.tableWrap {
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-border-strong) transparent;
+}
+
 .emptyState {
   padding: 1.5rem;
   border-radius: var.$largeRadius;
@@ -314,5 +324,10 @@
 
   .statRow strong {
     text-align: left;
+  }
+
+  .buttonRow,
+  .buttonRow button {
+    width: 100%;
   }
 }

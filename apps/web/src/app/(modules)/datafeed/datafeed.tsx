@@ -14,6 +14,7 @@ export default function DatafeedClient() {
   const [csvText, setCsvText] = useState<string | null>(null);
   const [status, setStatus] = useState<string>("");
   const [error, setError] = useState<string>("");
+  const [uploading, setUploading] = useState(false);
   const [clearStatus, setClearStatus] = useState<string>("");
   const [clearError, setClearError] = useState<string>("");
   const [confirmingClear, setConfirmingClear] = useState(false);
@@ -52,6 +53,7 @@ export default function DatafeedClient() {
     }
 
     setStatus("Uploading…");
+    setUploading(true);
 
     try {
       const res = await fetch(`${apiBase}/api/v1/ohlc/import-csv`, {
@@ -75,6 +77,8 @@ export default function DatafeedClient() {
     } catch (err) {
       setError(`Upload error: ${(err as Error).message}`);
       setStatus("");
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -191,13 +195,15 @@ export default function DatafeedClient() {
         <button
           type="button"
           onClick={handleUpload}
+          disabled={uploading}
+          aria-busy={uploading}
         >
-          Upload to DB
+          {uploading ? "Uploading…" : "Upload to DB"}
         </button>
 
-        <div className={styles.statusStack}>
+        <div className={styles.statusStack} aria-live="polite" aria-atomic="true">
           {status && <p className={styles.success}>{status}</p>}
-          {error && <p className={styles.error}>{error}</p>}
+          {error && <p className={styles.error} role="alert">{error}</p>}
         </div>
       </section>
 
@@ -250,9 +256,9 @@ export default function DatafeedClient() {
           </div>
         )}
 
-        <div className={styles.statusStack}>
+        <div className={styles.statusStack} aria-live="polite" aria-atomic="true">
           {clearStatus && <p className={styles.success}>{clearStatus}</p>}
-          {clearError && <p className={styles.error}>{clearError}</p>}
+          {clearError && <p className={styles.error} role="alert">{clearError}</p>}
         </div>
       </section>
     </main>

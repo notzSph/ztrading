@@ -1,8 +1,128 @@
 @use "@/lib/styles/variables.scss" as var;
 
-.tablePage {
+.tablePage,
+.uploadPage {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
   min-width: 0;
-  padding-inline: 0 !important;
+}
+
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+  padding-bottom: var.$largeMargin;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.pageHeader p,
+.helperText,
+.statePanel p,
+.scopeLabel {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.eyebrow {
+  color: var(--accent-strong);
+  font-size: 0.74rem;
+  letter-spacing: 0.16rem;
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var.$largeMargin;
+}
+
+.titleRow > div {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+  max-width: 52rem;
+}
+
+.toolbar,
+.importContext {
+  display: flex;
+  align-items: center;
+  gap: var.$mediumMargin;
+  min-width: 0;
+  padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-soft);
+}
+
+.filterField {
+  display: flex;
+  align-items: center;
+  gap: var.$smallMargin;
+  min-width: 0;
+}
+
+.filterField label,
+.importContext label {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.filterSelect,
+.importContext select {
+  min-width: 12rem;
+  margin-bottom: 0;
+}
+
+.tradeCount {
+  margin-left: auto;
+  padding: var.$smallMargin calc(var.$smallMargin + var.$tinyMargin);
+  border-radius: var.$infiniteRadius;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: var.$fsSmall;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.importContext {
+  align-items: flex-start;
+  flex-direction: column;
+  max-width: 42rem;
+}
+
+.secondaryButton {
+  align-self: flex-start;
+  border-color: var(--panel-border);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.error,
+.emptyState,
+.statePanel {
+  padding: var.$largeMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+}
+
+.error {
+  border-color: color-mix(in srgb, var(--color-loss), transparent 72%);
+  background: color-mix(in srgb, var(--color-loss), transparent 92%);
+  color: var(--color-loss);
+}
+
+.emptyState,
+.statePanel {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+  box-shadow: var(--shadow-soft);
 }
 
 .tableHeader {
@@ -31,7 +151,8 @@
   box-shadow: none;
 }
 
-.backButton:hover {
+.backButton:hover,
+.secondaryButton:hover {
   color: var(--text-primary);
   border-color: var(--panel-border-strong);
   box-shadow: none;
@@ -44,5 +165,30 @@
 
   .chartView {
     min-height: 32rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .titleRow,
+  .toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .titleRow button,
+  .filterField,
+  .filterSelect,
+  .importContext select {
+    width: 100%;
+  }
+
+  .filterField {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tradeCount {
+    align-self: flex-start;
+    margin-left: 0;
   }
 }

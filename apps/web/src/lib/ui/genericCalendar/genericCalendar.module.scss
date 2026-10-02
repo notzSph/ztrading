@@ -8,12 +8,22 @@
   min-width: 0;
 }
 
-.hero {
+.hero,
+.embeddedHeader {
   display: flex;
   flex-direction: column;
   gap: var.$mediumMargin;
   padding: 0 0 var.$largeMargin;
   border-bottom: 1px solid var(--panel-border);
+}
+
+.embedded {
+  padding-top: var.$veryLargeMargin;
+  border-top: 1px solid var(--panel-border);
+}
+
+.embeddedHeader h2 {
+  margin: 0;
 }
 
 .eyebrow {
@@ -32,13 +42,13 @@
 .metaRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
 }
 
 .metaPill {
   display: inline-flex;
   align-items: center;
-  padding: 0.7rem 1rem;
+  padding: calc(var.$smallMargin + var.$microMargin) var.$mediumMargin;
   border-radius: var.$infiniteRadius;
   border: 1px solid var(--panel-border);
   background: rgba(255, 255, 255, 0.035);
@@ -105,9 +115,13 @@
 .summaryCard {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var.$smallMargin;
   min-width: 0;
   padding: var.$largeMargin;
+}
+
+.embedded .summaryCard {
+  padding: var.$mediumMargin;
 }
 
 .summaryLabel {
@@ -137,6 +151,10 @@
 .calendarSection,
 .timingSection {
   min-width: 0;
+}
+
+.timingOnly {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .calendarFrame {
@@ -413,6 +431,14 @@
 @media only screen and (max-width: 1200px) {
   .analyticsGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .embedded .workspaceGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .embedded .calendarSection {
+    order: -1;
   }
 }
 

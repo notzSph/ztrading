@@ -148,10 +148,12 @@ export default function LoginClient() {
         <p>Use your username or email. The session is stored as an HTTP-only cookie.</p>
       </div>
 
-      {statusMessage && <AuthNotice>{statusMessage}</AuthNotice>}
-      {error && <AuthError>{error}</AuthError>}
+      <div aria-live="polite" aria-atomic="true">
+        {statusMessage && <AuthNotice>{statusMessage}</AuthNotice>}
+        {error && <AuthError>{error}</AuthError>}
+      </div>
 
-      <form className={styles.form} onSubmit={handleSubmit}>
+      <form className={styles.form} onSubmit={handleSubmit} aria-busy={submitting}>
         <label htmlFor="identity">Username or email</label>
         <input id="identity" name="identity" type="text" autoComplete="username" required />
 
@@ -159,7 +161,7 @@ export default function LoginClient() {
         <input id="password" name="password" type="password" autoComplete="current-password" required />
 
         <button type="submit" disabled={submitting}>
-          {submitting ? "Signing in..." : "Sign in"}
+          {submitting ? "Signing in…" : "Sign in"}
         </button>
       </form>
 
