@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 
+import { AnalysisHeader, AnalysisSection, AnalysisStages, AnalysisState, AnalysisTableFrame } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import styles from "./sessions.module.scss";
 
@@ -544,39 +545,20 @@ export default function SessionsClient() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.hero}>
-        <span className={styles.eyebrow}>Sessions</span>
-        <div>
-          <h1>Window-vs-window session comparison</h1>
-          <p className={styles.heroCopy}>
-            Compare two intraday windows on the stored OHLC feed using the canonical
-            America/New_York 18:00-to-17:00 trading-day model. All window inputs and all
-            resulting stats are interpreted on that trading-session clock.
-          </p>
-        </div>
-        <div className={styles.metaRow}>
+      <AnalysisHeader
+        eyebrow="Sessions"
+        title="Window-vs-window session comparison"
+        description="Compare two intraday windows on the stored OHLC feed using the canonical America/New_York 18:00-to-17:00 trading-day model. All window inputs and resulting stats use that trading-session clock."
+        meta={<>
           <span className={styles.metaPill}>Timezone America/New_York</span>
           <span className={styles.metaPill}>Trading day 18:00 to 17:00</span>
           {selectedFeed ? <span className={styles.metaPill}>Feed <TickerLabel ticker={selectedFeed.symbol} /> / {selectedFeed.timeframe}</span> : null}
-        </div>
-      </header>
+        </>}
+      />
+      <AnalysisStages />
 
-      {availableFeedsError ? (
-        <div className={`${styles.callout} ${styles.error}`} role="alert">{availableFeedsError}</div>
-      ) : null}
-
-      {error ? <div className={`${styles.callout} ${styles.error}`} role="alert">{error}</div> : null}
-
-      <section className={styles.configSection}>
-        <div className={styles.sectionHeader}>
-          <span className={styles.sectionLabel}>Configuration</span>
-          <h2>Inputs</h2>
-          <p className={styles.sectionCopy}>
-            Pick a stored feed, choose the trading-date range, and define two New York session windows.
-            Windows must stay inside one 18:00-to-17:00 trading day on the session clock.
-          </p>
-        </div>
-
+      <AnalysisSection stage="configuration" title="Set the comparison windows" description="Pick a stored feed, choose the trading-date range, and define two New York session windows inside one 18:00-to-17:00 trading day.">
+        {availableFeedsError ? <AnalysisState tone="error">{availableFeedsError}</AnalysisState> : null}
         <div className={styles.configPanel}>
           <div className={styles.controlsGrid}>
             <label className={styles.field} htmlFor="sessions-symbol">
@@ -680,26 +662,6 @@ export default function SessionsClient() {
             </label>
           </div>
 
-          <div className={styles.actionRow}>
-            <div className={styles.actionText}>
-              <span className={styles.sectionLabel}>Run</span>
-              <p className={styles.actionMeta}>
-                The page analyzes trading days, not raw calendar dates. Sunday 18:00 New York rolls into Monday,
-                and DST follows `America/New_York` automatically.
-              </p>
-            </div>
-
-            <div className={styles.buttonRow}>
-              <button
-                type="button"
-                onClick={run}
-                disabled={loading || availableFeedsLoading || !canRun}
-              >
-                {loading ? "Computing..." : "Run Sessions Study"}
-              </button>
-            </div>
-          </div>
-
           {selectedFeed ? (
             <div className={styles.callout}>
               Loaded feed <strong><TickerLabel ticker={selectedFeed.symbol} /></strong> / <strong>{selectedFeed.timeframe}</strong> with{" "}
@@ -722,17 +684,23 @@ export default function SessionsClient() {
             </div>
           ) : null}
         </div>
-      </section>
+      </AnalysisSection>
 
-      <section className={styles.resultsSection}>
-        <div className={styles.sectionHeader}>
-          <span className={styles.sectionLabel}>Results</span>
-          <h2>Session relationship stats</h2>
-          <p className={styles.sectionCopy}>
-            Summary hit rates come directly from the ported `zQuant` session-delta comparison math, with the
-            richer conditional breakdowns computed on the same aligned trading-day samples.
-          </p>
+      <AnalysisSection stage="execution" title="Run the session study" description="The analysis uses trading dates rather than raw calendar dates; Sunday 18:00 New York rolls into Monday and DST follows America/New_York automatically.">
+        <div className={styles.configPanel}>
+          <div className={styles.actionRow}>
+            <p className={styles.actionMeta}>Compute the aligned window comparison for the configured feed and New York session windows.</p>
+            <div className={styles.buttonRow}>
+              <button type="button" onClick={run} disabled={loading || availableFeedsLoading || !canRun}>
+                {loading ? "Computing..." : "Run Sessions Study"}
+              </button>
+            </div>
+          </div>
         </div>
+        {error ? <AnalysisState tone="error">{error}</AnalysisState> : null}
+      </AnalysisSection>
+
+      <AnalysisSection stage="results" title="Session relationship stats" description="Summary hit rates come directly from the ported zQuant session-delta comparison math, with richer conditional breakdowns on the same aligned trading-day samples.">
 
         {data ? (
           <>
@@ -764,7 +732,7 @@ export default function SessionsClient() {
               <MagnitudeCard title="Opposite Direction" comparison={data.opposite_direction_comparison} />
             </div>
 
-            <div className={styles.tableWrap}>
+            <AnalysisTableFrame className={styles.tableWrap}>
               <table className={styles.table}>
                 <thead>
                   <tr>
@@ -789,7 +757,7 @@ export default function SessionsClient() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </AnalysisTableFrame>
 
             <div className={styles.analysisGrid}>
               <ConditionalCard title="When Window 1 Is Bullish" breakdown={data.conditionals.first_bullish} />
@@ -797,12 +765,12 @@ export default function SessionsClient() {
             </div>
           </>
         ) : (
-          <div className={styles.emptyState} role="status">
+          <AnalysisState>
             Pick two New York session windows and run the study to populate the comparison cards, matrix, and
             conditional breakdowns.
-          </div>
+          </AnalysisState>
         )}
-      </section>
+      </AnalysisSection>
     </main>
   );
 }

@@ -54,7 +54,7 @@
 
 .panel {
   display: grid;
-  grid-template-columns: minmax(8rem, 0.8fr) minmax(10rem, 1fr) repeat(2, minmax(10rem, 1fr)) auto;
+  grid-template-columns: minmax(8rem, 0.8fr) minmax(10rem, 1fr) repeat(2, minmax(10rem, 1fr));
   gap: var.$mediumMargin;
   align-items: end;
   padding: var.$largeMargin;
@@ -79,7 +79,17 @@
   margin: 0;
 }
 
-.panel button {
+.runPanel {
+  gap: var.$mediumMargin;
+  padding: var.$largeMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: linear-gradient(145deg, var(--surface-2), var(--surface-1) 68%);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-soft);
+}
+
+.runPanel button {
   white-space: nowrap;
 }
 

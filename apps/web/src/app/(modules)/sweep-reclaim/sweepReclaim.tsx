@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 
+import { AnalysisHeader, AnalysisSection, AnalysisStages, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+
 import styles from "./sweepReclaim.module.scss";
 
 type Row = {
@@ -69,34 +71,33 @@ export default function SweepReclaimClient() {
 
   return (
     <main className={styles.page}>
-      <header>
-        <span>Event study</span>
-        <h1>Liquidity Sweep / Reclaim</h1>
-        <p>
-          Measure what happens after the first breach of a prior completed day or week high/low.
-          This is descriptive research, not a trade signal.
-        </p>
-      </header>
-      <section className={styles.readFirst}>
+      <AnalysisHeader eyebrow="Event study" title="Liquidity Sweep / Reclaim" description="Measure what happens after the first breach of a prior completed day or week high/low. This is descriptive research, not a trade signal." />
+      <AnalysisStages />
+      <AnalysisSection stage="configuration" title="Set the sweep sample" description="Choose the market, prior day or week reference, and historical range for first-sweep events.">
+      <div className={styles.readFirst}>
         <strong>Rules</strong>
         <ol>
           <li>Use only the first sweep of each prior completed level.</li>
           <li>A close back inside the level is a reclaim; a close beyond it is continuation.</li>
           <li>Forward return, MFE and MAE use the next 12 five-minute bars.</li>
         </ol>
-      </section>
-      <section className={styles.panel} aria-label="Sweep and reclaim study filters">
+      </div>
+      <div className={styles.panel} aria-label="Sweep and reclaim study filters">
         <label>Market<input aria-label="Market symbol" value={symbol} onChange={(event) => setSymbol(event.target.value.toUpperCase())} /></label>
         <label>Reference<select aria-label="Reference period" value={period} onChange={(event) => setPeriod(event.target.value)}><option value="D">Prior day</option><option value="W">Prior week</option></select></label>
         <label>From<input aria-label="Start date" type="date" value={start} onChange={(event) => setStart(event.target.value)} /></label>
         <label>To<input aria-label="End date" type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label>
-        <button type="button" onClick={run} disabled={loading}>{loading ? "Running…" : "Run event study"}</button>
-      </section>
-      {error && <p className={styles.error} role="alert">{error}</p>}
-      {result && (
+      </div>
+      </AnalysisSection>
+      <AnalysisSection stage="execution" title="Run the event study" description="Use the existing 5m feed, first-sweep classification, and 12-bar forward window for the configured sample.">
+        <div className={`${styles.runPanel} f-row j-between a-center f-wrap`}><span>Measure reclaim and continuation outcomes for the selected reference period.</span><button type="button" onClick={run} disabled={loading}>{loading ? "Running…" : "Run event study"}</button></div>
+        {error ? <AnalysisState tone="error">{error}</AnalysisState> : null}
+      </AnalysisSection>
+      <AnalysisSection stage="results" title="Sweep and reclaim outcomes" description="Compare sample quality, win rate, aligned forward return, and excursion for each first-sweep setup.">
+      {result ? (
         <>
           <p className={styles.context}>{result.events} first-sweep events. Returns are aligned to the observed setup direction.</p>
-          <section className={styles.grid}>
+          <div className={styles.grid}>
             {rows.map((row) => {
               const setup = copy[row.setup];
               return (
@@ -113,9 +114,10 @@ export default function SweepReclaimClient() {
                 </article>
               );
             })}
-          </section>
+          </div>
         </>
-      )}
+      ) : <AnalysisState>Configure the sample and run the event study to populate first-sweep outcomes.</AnalysisState>}
+      </AnalysisSection>
     </main>
   );
 }
