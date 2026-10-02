@@ -558,7 +558,11 @@ export default function SessionsClient() {
       <AnalysisSection stage="configuration">
         {availableFeedsError ? <AnalysisState tone="error">{availableFeedsError}</AnalysisState> : null}
         <div className={styles.configPanel}>
-          <div className={styles.controlsGrid}>
+          <div className={styles.controlGroups}>
+            <fieldset className={styles.controlGroup}>
+              <legend>Feed</legend>
+              <p>Choose the stored symbol and bar timeframe used by both windows.</p>
+              <div className={styles.controlPair}>
             <label className={styles.field} htmlFor="sessions-symbol">
               <span className={styles.fieldLabel}>Symbol</span>
               <select
@@ -592,7 +596,13 @@ export default function SessionsClient() {
                 ))}
               </select>
             </label>
+              </div>
+            </fieldset>
 
+            <fieldset className={styles.controlGroup}>
+              <legend>Trading-date range</legend>
+              <p>Dates follow the New York 18:00–17:00 trading day, including daylight saving time.</p>
+              <div className={styles.controlPair}>
             <label className={styles.field} htmlFor="sessions-start-date">
               <span className={styles.fieldLabel}>Start Trading Date</span>
               <input
@@ -614,9 +624,15 @@ export default function SessionsClient() {
                 onChange={(event) => setEndDate(event.target.value)}
               />
             </label>
+              </div>
+            </fieldset>
 
+            <fieldset className={styles.controlGroup}>
+              <legend>Window 1</legend>
+              <p>Inclusive start and end in the shifted New York trading-day clock.</p>
+              <div className={styles.controlPair}>
             <label className={styles.field} htmlFor="sessions-first-start">
-              <span className={styles.fieldLabel}>Window 1 Start</span>
+              <span className={styles.fieldLabel}>Start</span>
               <input
                 id="sessions-first-start"
                 className={styles.fieldInput}
@@ -627,7 +643,7 @@ export default function SessionsClient() {
             </label>
 
             <label className={styles.field} htmlFor="sessions-first-end">
-              <span className={styles.fieldLabel}>Window 1 End</span>
+              <span className={styles.fieldLabel}>End</span>
               <input
                 id="sessions-first-end"
                 className={styles.fieldInput}
@@ -636,9 +652,15 @@ export default function SessionsClient() {
                 onChange={(event) => setFirstWindowEnd(event.target.value)}
               />
             </label>
+              </div>
+            </fieldset>
 
+            <fieldset className={styles.controlGroup}>
+              <legend>Window 2</legend>
+              <p>Compared with Window 1 using the same feed, date range, and time semantics.</p>
+              <div className={styles.controlPair}>
             <label className={styles.field} htmlFor="sessions-second-start">
-              <span className={styles.fieldLabel}>Window 2 Start</span>
+              <span className={styles.fieldLabel}>Start</span>
               <input
                 id="sessions-second-start"
                 className={styles.fieldInput}
@@ -649,7 +671,7 @@ export default function SessionsClient() {
             </label>
 
             <label className={styles.field} htmlFor="sessions-second-end">
-              <span className={styles.fieldLabel}>Window 2 End</span>
+              <span className={styles.fieldLabel}>End</span>
               <input
                 id="sessions-second-end"
                 className={styles.fieldInput}
@@ -658,6 +680,8 @@ export default function SessionsClient() {
                 onChange={(event) => setSecondWindowEnd(event.target.value)}
               />
             </label>
+              </div>
+            </fieldset>
           </div>
 
           {selectedFeed ? (
@@ -716,17 +740,35 @@ export default function SessionsClient() {
               <span className={styles.metaPill}>Window 2 {data.second_window.label}</span>
             </div>
 
-            <div className={styles.analysisGrid}>
-              <WindowStatCard title="Window 1" window={data.first_window_stats} />
-              <WindowStatCard title="Window 2" window={data.second_window_stats} />
-            </div>
+            <div className={styles.resultDisclosures}>
+              <details className={styles.resultDisclosure}>
+                <summary>
+                  <span>Window statistics</span>
+                  <small>Samples, direction rates, delta, and magnitude for both windows</small>
+                </summary>
+                <div className={styles.analysisGrid}>
+                  <WindowStatCard title="Window 1" window={data.first_window_stats} />
+                  <WindowStatCard title="Window 2" window={data.second_window_stats} />
+                </div>
+              </details>
 
-            <div className={styles.analysisGrid}>
-              <MagnitudeCard title="Same Direction" comparison={data.same_direction_comparison} />
-              <MagnitudeCard title="Opposite Direction" comparison={data.opposite_direction_comparison} />
-            </div>
+              <details className={styles.resultDisclosure}>
+                <summary>
+                  <span>Magnitude comparison</span>
+                  <small>Same-direction and opposite-direction size comparisons</small>
+                </summary>
+                <div className={styles.analysisGrid}>
+                  <MagnitudeCard title="Same Direction" comparison={data.same_direction_comparison} />
+                  <MagnitudeCard title="Opposite Direction" comparison={data.opposite_direction_comparison} />
+                </div>
+              </details>
 
-            <AnalysisTableFrame className={styles.tableWrap}>
+              <details className={styles.resultDisclosure}>
+                <summary>
+                  <span>Directional combinations</span>
+                  <small>All bullish and bearish window pairings</small>
+                </summary>
+                <AnalysisTableFrame className={styles.tableWrap}>
               <table className={styles.table}>
                 <thead>
                   <tr>
@@ -750,12 +792,20 @@ export default function SessionsClient() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </AnalysisTableFrame>
+                  </table>
+                </AnalysisTableFrame>
+              </details>
 
-            <div className={styles.analysisGrid}>
-              <ConditionalCard title="When Window 1 Is Bullish" breakdown={data.conditionals.first_bullish} />
-              <ConditionalCard title="When Window 1 Is Bearish" breakdown={data.conditionals.first_bearish} />
+              <details className={styles.resultDisclosure}>
+                <summary>
+                  <span>Conditional statistics</span>
+                  <small>Window 2 outcomes conditioned on Window 1 direction</small>
+                </summary>
+                <div className={styles.analysisGrid}>
+                  <ConditionalCard title="When Window 1 Is Bullish" breakdown={data.conditionals.first_bullish} />
+                  <ConditionalCard title="When Window 1 Is Bearish" breakdown={data.conditionals.first_bearish} />
+                </div>
+              </details>
             </div>
           </>
         ) : (

@@ -98,6 +98,18 @@
   color: var(--color-loss);
 }
 
+.calendarOverview {
+  display: grid;
+  grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: var.$largeMargin;
+  min-width: 0;
+}
+
+.calendarOverview .summaryGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .summaryGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -454,7 +466,8 @@
 }
 
 @media only screen and (max-width: 1200px) {
-  .analyticsGrid {
+  .analyticsGrid,
+  .calendarOverview {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -483,6 +496,7 @@
   }
 
   .summaryGrid,
+  .calendarOverview .summaryGrid,
   .workspaceGrid,
   .analyticsGrid {
     grid-template-columns: minmax(0, 1fr);

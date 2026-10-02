@@ -56,6 +56,7 @@ export default function Correlation() {
   const [series, setSeries] = useState("log_return");
   const [method, setMethod] = useState("pearson");
   const [lookbackBars, setLookbackBars] = useState(1500);
+  const [symbolQuery, setSymbolQuery] = useState("");
 
   const [universe, setUniverse] = useState<Universe | null>(null);
   const [universeErr, setUniverseErr] = useState<string | null>(null);
@@ -101,6 +102,20 @@ export default function Correlation() {
     const selected = new Set(pairs);
     return [...pairs, ...available.filter((x) => !selected.has(x))];
   }, [pairs, available]);
+
+  const filteredOptions = useMemo(() => {
+    const query = symbolQuery.trim().toLowerCase();
+    return query
+      ? sortedOptions.filter((symbol) => symbol.toLowerCase().includes(query))
+      : sortedOptions;
+  }, [sortedOptions, symbolQuery]);
+
+  const togglePair = (pair: string, selected: boolean) => {
+    setPairs((current) => {
+      if (selected) return current.includes(pair) ? current : [...current, pair];
+      return current.filter((entry) => entry !== pair);
+    });
+  };
 
   async function run() {
     if (!canRun) return;
@@ -160,25 +175,64 @@ export default function Correlation() {
       <AnalysisSection stage="configuration">
         <div className={styles.configPanel}>
           <div className={styles.controlsGrid}>
-            <label className={styles.field} htmlFor="correlation-symbols">
-              <span className={`${styles.fieldLabel} uppercase`}>Symbols</span>
-              <select
-                id="correlation-symbols"
-                multiple
-                value={pairs}
-                onChange={(event) =>
-                  setPairs(Array.from(event.target.selectedOptions).map((option) => option.value))
-                }
-                className={styles.multiSelect}
-              >
-                {sortedOptions.map((pair) => (
-                  <option key={pair} value={pair}>
-                    {pair}
-                  </option>
-                ))}
-              </select>
-              <span className={styles.fieldHint}>Use Ctrl/Cmd to select multiple symbols.</span>
-            </label>
+            <fieldset className={`${styles.field} ${styles.symbolField}`}>
+              <legend className={`${styles.fieldLabel} uppercase`}>Symbols</legend>
+              <div className={styles.symbolSelector}>
+                <div className={`${styles.selectorHeader} f-row j-between a-center f-wrap`}>
+                  <strong>{pairs.length} selected</strong>
+                  <span id="correlation-symbol-help" className={styles.fieldHint}>
+                    Choose at least two symbols. Selection order is preserved.
+                  </span>
+                </div>
+
+                {pairs.length ? (
+                  <ul className={`${styles.selectedSymbols} f-row f-wrap`} aria-label="Selected symbols">
+                    {pairs.map((pair) => (
+                      <li key={pair}>
+                        <button
+                          type="button"
+                          className={styles.symbolChip}
+                          onClick={() => togglePair(pair, false)}
+                          aria-label={`Remove ${pair}`}
+                        >
+                          <span>{pair}</span>
+                          <span aria-hidden="true">×</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className={styles.emptySelection}>No symbols selected.</p>
+                )}
+
+                <label className={styles.searchField} htmlFor="correlation-symbol-search">
+                  <span className={styles.fieldLabel}>Search available symbols</span>
+                  <input
+                    id="correlation-symbol-search"
+                    type="search"
+                    value={symbolQuery}
+                    onChange={(event) => setSymbolQuery(event.target.value)}
+                    placeholder="Search symbols"
+                    aria-describedby="correlation-symbol-help"
+                  />
+                </label>
+
+                <div className={styles.symbolChecklist} role="group" aria-label="Available symbols">
+                  {filteredOptions.length ? filteredOptions.map((pair) => (
+                    <label key={pair} className={styles.symbolOption}>
+                      <input
+                        type="checkbox"
+                        checked={pairs.includes(pair)}
+                        onChange={(event) => togglePair(pair, event.target.checked)}
+                      />
+                      <span>{pair}</span>
+                    </label>
+                  )) : (
+                    <p className={styles.noMatches}>No symbols match “{symbolQuery}”.</p>
+                  )}
+                </div>
+              </div>
+            </fieldset>
 
             <label className={styles.field} htmlFor="correlation-timeframe">
               <span className={`${styles.fieldLabel} uppercase`}>Timeframe</span>

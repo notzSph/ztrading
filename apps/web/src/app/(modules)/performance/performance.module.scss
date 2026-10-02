@@ -25,13 +25,10 @@
 }
 
 .analysisToolbar {
-  gap: var.$largeMargin;
+  gap: var.$mediumMargin;
   min-width: 0;
-  padding: var.$mediumMargin;
-  border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
-  background: var(--surface-1);
-  box-shadow: var(--shadow-soft);
+  padding-bottom: var.$mediumMargin;
+  border-bottom: 1px solid var(--panel-border);
 }
 
 .toolbarLabel {
@@ -52,8 +49,8 @@
 
 .tab {
   position: relative;
-  min-height: 2.5rem;
-  padding: var.$smallMargin var.$mediumMargin;
+  min-height: 2.25rem;
+  padding: calc(var.$smallMargin + var.$microMargin) var.$mediumMargin;
   border-color: transparent;
   background: transparent;
   color: var(--text-secondary);
