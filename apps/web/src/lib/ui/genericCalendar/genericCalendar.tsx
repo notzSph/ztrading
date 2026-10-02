@@ -886,7 +886,7 @@ export default function DailyCalendar({
         </section>
       ) : (
         <>
-          <div className={showCalendar && !showTiming ? styles.calendarOverview : undefined}>
+          <div className={showCalendar ? styles.calendarOverview : undefined}>
             {showCalendar ? (
               <section className={styles.section} aria-label="Performance highlights">
               {isCompact ? null : <span className={styles.sectionLabel}>Highlights</span>}

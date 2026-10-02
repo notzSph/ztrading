@@ -526,7 +526,7 @@ export default function PerformanceDashboard() {
             <DailyCalendar
               presentation="embedded"
               density="compact"
-              content="calendar"
+              content="all"
               userId={userId}
               allowImport={canUploadForScope}
             />
