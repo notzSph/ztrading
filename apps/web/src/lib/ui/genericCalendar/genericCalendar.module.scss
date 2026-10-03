@@ -116,7 +116,7 @@
 }
 
 .compact .calendarOverview {
-  grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+  grid-template-columns: minmax(22rem, 2fr) minmax(0, 3fr);
 }
 
 .compact .calendarOverview > .section {
@@ -202,32 +202,6 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.timingToolbar {
-  gap: var.$mediumMargin;
-  padding: var.$mediumMargin;
-  border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
-  background: var(--surface-1);
-}
-
-.timingField {
-  flex: 0 1 15rem;
-  gap: var.$tinyMargin;
-  margin: 0;
-}
-
-.timingField select {
-  min-width: 12rem;
-  margin: 0;
-}
-
-.timingHelp {
-  flex: 1 1 24rem;
-  margin: 0 0 calc(var.$smallMargin + var.$microMargin);
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
 .calendarFrame {
   width: 100%;
   min-width: 0;
@@ -286,10 +260,27 @@
 }
 
 .moduleHeader {
-  gap: calc(var.$smallMargin + var.$microMargin);
+  gap: var.$mediumMargin;
 }
 
-.moduleCopy,
+.moduleHeader > h2 {
+  margin: 0;
+}
+
+.timingChip {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: var.$smallMargin calc(var.$veryLargeMargin + var.$smallMargin) var.$smallMargin var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$infiniteRadius;
+  background-color: var(--surface-1);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+}
+
 .emptyState {
   color: var(--text-secondary);
   line-height: 1.6;
@@ -305,10 +296,24 @@
   min-height: 14rem;
 }
 
-.compact .timingToolbar,
 .compact .analyticsModule {
   gap: var.$mediumMargin;
   padding: var.$mediumMargin;
+}
+
+.timingCard,
+.timingCard .timingSection,
+.timingCard .analyticsModule {
+  height: 100%;
+}
+
+.timingCard .analyticsModule {
+  border-radius: var.$mediumRadius;
+  background: var(--surface-1);
+}
+
+.compact .moduleHeader > h2 {
+  font-size: 1rem;
 }
 
 .modalOverlay {
@@ -574,11 +579,5 @@
 
   .compact .calendarOverview .summaryGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media only screen and (max-width: 600px) {
-  .compact .calendarOverview .summaryGrid {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

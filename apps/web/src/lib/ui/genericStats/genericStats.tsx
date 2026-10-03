@@ -102,8 +102,6 @@ export default function GenericStatsComponent({
   const isPerformance = presentation !== "default";
   const isPerformanceOverview = presentation === "performance-overview";
   const isTradesOverview = title === "Trades Overview";
-  const isPnlOverview = isPerformanceOverview && title === "P&L Stats";
-  const isDrawdownOverview = isPerformanceOverview && title === "Drawdown Stats";
   const isDistributionStats = title === "Distribution Stats";
   const displayTitle = isPerformanceOverview
     ? title.replace("Trades Overview", "Trades").replace("P&L Stats", "P&L").replace("Drawdown Stats", "Drawdown")
@@ -113,7 +111,7 @@ export default function GenericStatsComponent({
   const winRate = statsList.find((stat) => stat.title === "Win Rate (%)")?.value;
 
   return (
-    <div className={`${styles.card} ${isPerformance ? styles.performanceCard : ""} ${isPerformanceOverview ? styles.performanceOverviewCard : ""} ${isTradesOverview && isPerformanceOverview ? styles.tradesOverviewCard : ""} ${isPnlOverview ? styles.pnlOverviewCard : ""} ${isDrawdownOverview ? styles.drawdownOverviewCard : ""} w-100 f-column j-start relative`}>
+    <div className={`${styles.card} ${isPerformance ? styles.performanceCard : ""} ${isPerformanceOverview ? styles.performanceOverviewCard : ""} ${isTradesOverview && isPerformanceOverview ? styles.tradesOverviewCard : ""} w-100 f-column j-start relative`}>
       <div className={`${styles.header} a-center j-between`}>
         <h2 className={styles.title}>{displayTitle}</h2>
       </div>
