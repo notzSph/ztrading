@@ -157,6 +157,42 @@ class TradeImportApiTests(unittest.TestCase):
             self.assertEqual(db.query(Trade).count(), 0)
             self.assertEqual(db.query(TradeImportBatch).one().status, "pending")
 
+    def test_other_user_cannot_confirm_an_import_preview(self) -> None:
+        body = self.preview().json()
+        with self.Session() as db:
+            db.add(
+                User(
+                    username="outsider",
+                    email="outsider@example.com",
+                    hashed_password=hash_password("outsider-password-123"),
+                )
+            )
+            db.commit()
+
+        with TestClient(app) as outsider:
+            login = outsider.post(
+                "/api/v1/auth/login",
+                headers=ORIGIN,
+                json={
+                    "email": "outsider@example.com",
+                    "password": "outsider-password-123",
+                },
+            )
+            self.assertEqual(login.status_code, 200, login.text)
+            denied = outsider.post(
+                "/api/v1/trades/import/confirm",
+                headers=ORIGIN,
+                json={
+                    "preview_id": body["preview_id"],
+                    "confirmation_token": body["confirmation_token"],
+                },
+            )
+
+        self.assertEqual(denied.status_code, 404)
+        with self.Session() as db:
+            self.assertEqual(db.query(Trade).count(), 0)
+            self.assertEqual(db.query(TradeImportBatch).one().status, "pending")
+
     def test_preview_reports_existing_duplicates_and_confirm_skips_them(self) -> None:
         first_preview = self.preview().json()
         first_confirm = self.client.post(
