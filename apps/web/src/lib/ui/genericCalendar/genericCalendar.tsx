@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import Calendar from "react-calendar";
-import UploadFileComponent from "@/lib/components/uploadFile/uploadFile";
 import GenericBarChart, { type GenericBarChartDatum } from "@/lib/ui/charts/barChart";
 import GenericOhlcChart, { TradeProps } from "@/lib/ui/charts/ohlcChart";
 import TradeTile from "@/lib/ui/tradeTile/tradeTile";
@@ -302,16 +302,6 @@ export default function DailyCalendar({
     }
     return url.toString();
   }, [apiBase, userId]);
-  const IMPORT_ENDPOINT = useMemo(
-    () => (apiBase ? `${apiBase}/api/v1/trades/import` : ""),
-    [apiBase]
-  );
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const [fileName, setFileName] = useState("");
-  const [csvData, setCsvData] = useState<string | null>(null);
-
   const [trades, setTrades] = useState<TradeRead[]>([]);
   const [summary, setSummary] = useState<SummaryMap>({});
   const [error, setError] = useState("");
@@ -498,61 +488,6 @@ export default function DailyCalendar({
     } finally {
       setLoading(false);
       setTimingLoading(false);
-    }
-  };
-
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setError("");
-
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setFileName(file.name);
-
-    const reader = new FileReader();
-    reader.onload = () => setCsvData(reader.result as string);
-    reader.onerror = () => setError("Failed to read file.");
-    reader.readAsText(file);
-  };
-
-  const importCsvToDb = async () => {
-    setError("");
-
-    if (!csvData) {
-      setError("Please select a CSV file first.");
-      return;
-    }
-    if (!IMPORT_ENDPOINT) {
-      setError("NEXT_PUBLIC_API_URL is not set");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const res = await fetch(IMPORT_ENDPOINT, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ csv_data: csvData, std_ticker: true }),
-      });
-
-      if (res.status === 401) {
-        window.location.href = "/login";
-        return;
-      }
-
-      if (!res.ok) {
-        const txt = await res.text();
-        throw new Error(txt || res.statusText);
-      }
-
-      // after import, refresh from DB
-      await loadDailyWorkspace();
-    } catch (e) {
-      setError(`Import error: ${(e as Error).message}`);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -855,7 +790,7 @@ export default function DailyCalendar({
             <h2>Daily Performance Data</h2>
             <p className={styles.stateMessage}>
               {allowImport
-                ? "Import a trade file to populate the calendar with daily PnL summaries and drill into each session."
+                ? "Import trades through the Tradelog preview flow, then return here for daily PnL summaries and session drilldowns."
                 : "No daily performance data was found for the selected business user."}
             </p>
           </div>
@@ -863,21 +798,9 @@ export default function DailyCalendar({
           {error && <p className={styles.error}>{error}</p>}
 
           {allowImport ? (
-            <>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".csv"
-                onChange={handleFile}
-                style={{ display: "none" }}
-              />
-
-              <UploadFileComponent
-                src={fileName}
-                onClick={() => fileInputRef.current?.click()}
-                onUpdate={importCsvToDb}
-              />
-            </>
+            <Link href="/tradelog" className={styles.importLink}>
+              Open Tradelog import
+            </Link>
           ) : null}
         </section>
       ) : (

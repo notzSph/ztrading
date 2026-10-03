@@ -14,6 +14,13 @@ import {
   buildMarketHref,
 } from "@/lib/utils/instrument.utils";
 import { parseApiInstant } from "@/lib/utils/chart-time.utils";
+import {
+  apiErrorMessage,
+  buildTradeImportConfirmRequest,
+  buildTradeImportPreviewRequest,
+  parseTradeImportPreview,
+  type TradeImportPreview,
+} from "@/lib/utils/trade-import.utils";
 
 type Mode = "loading" | "upload" | "list" | "chart";
 type OrganizationSummary = {
@@ -114,6 +121,8 @@ export default function TradelogClient() {
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [importTargetAccountId, setImportTargetAccountId] = useState<number | null>(null);
   const [sourceTimezone, setSourceTimezone] = useState("");
+  const [importPreview, setImportPreview] = useState<TradeImportPreview | null>(null);
+  const [importBusy, setImportBusy] = useState(false);
   const [contextReady, setContextReady] = useState(false);
 
   const uploadWrapperClass = `${styles.uploadPage} w-100 f-column`;
@@ -294,6 +303,7 @@ export default function TradelogClient() {
     if (!file) return;
 
     setFileName(file.name);
+    setImportPreview(null);
     const reader = new FileReader();
     reader.onload = () => setCsvData(reader.result as string);
     reader.onerror = () => setError("Failed to read file.");
@@ -306,61 +316,92 @@ export default function TradelogClient() {
     setError("");
     setImportTargetAccountId(null);
     setSourceTimezone("");
+    setImportPreview(null);
     setMode("upload");
   };
 
-  // -----------------------
-  // 3) POST csvData → /api/v1/trades/import
-  // -----------------------
-  const handleFetchTrades = async () => {
-    if (!csvData) {
-      setError("Please select a CSV file first.");
-      return;
+  const readResponseBody = async (response: Response): Promise<unknown> => {
+    const text = await response.text();
+    if (!text) return null;
+    try {
+      return JSON.parse(text);
+    } catch {
+      return text;
     }
-    if (hasActiveOrganization && importTargetAccountId == null) {
-      setError("Please select the organization account for this import.");
-      return;
-    }
-    if (!sourceTimezone.trim()) {
-      setError("Please enter the IANA timezone used by timezone-naive CSV timestamps.");
-      return;
-    }
+  };
+
+  const handlePreviewImport = async () => {
     setError("");
+    setImportPreview(null);
 
     try {
-      if (!apiBase) {
-        throw new Error("NEXT_PUBLIC_API_URL is not set");
+      if (!apiBase) throw new Error("NEXT_PUBLIC_API_URL is not set");
+      if (hasActiveOrganization && importTargetAccountId == null) {
+        throw new Error("Select the organization account for this import.");
       }
+      const request = buildTradeImportPreviewRequest({
+        csvData: csvData ?? "",
+        sourceTimezone,
+        sourceFilename: fileName,
+        targetAccountId: hasActiveOrganization ? importTargetAccountId : null,
+      });
 
-      const res = await fetch(`${apiBase}/api/v1/trades/import`, {
+      setImportBusy(true);
+      const response = await fetch(`${apiBase}/api/v1/trades/import/preview`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        // matches TradeCsvImport schema
-        body: JSON.stringify({
-          csv_data: csvData,
-          source_timezone: sourceTimezone.trim(),
-          std_ticker: true,
-          target_account_id: hasActiveOrganization ? importTargetAccountId : null,
-        }),
+        body: JSON.stringify(request),
       });
-
-      if (res.status === 401) {
+      if (response.status === 401) {
         window.location.href = "/login";
         return;
       }
+      const body = await readResponseBody(response);
+      if (!response.ok) {
+        throw new Error(apiErrorMessage(body, response.statusText || "Preview failed"));
+      }
+      setImportPreview(parseTradeImportPreview(body));
+    } catch (e) {
+      console.error(e);
+      setError(`Preview failed: ${(e as Error).message}`);
+    } finally {
+      setImportBusy(false);
+    }
+  };
 
-      if (!res.ok) {
-        const txt = await res.text();
-        throw new Error(txt || res.statusText);
+  const handleConfirmImport = async () => {
+    if (!importPreview) return;
+    setError("");
+    setImportBusy(true);
+
+    try {
+      if (!apiBase) throw new Error("NEXT_PUBLIC_API_URL is not set");
+      const response = await fetch(`${apiBase}/api/v1/trades/import/confirm`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(buildTradeImportConfirmRequest(importPreview)),
+      });
+      if (response.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+      const body = await readResponseBody(response);
+      if (!response.ok) {
+        throw new Error(apiErrorMessage(body, response.statusText || "Import failed"));
       }
 
-      await res.json();
+      setImportPreview(null);
+      setCsvData(null);
+      setFileName("");
       await fetchExistingTrades();
       setMode("list");
     } catch (e) {
       console.error(e);
-      setError(`Fetch error: ${(e as Error).message}`);
+      setError(`Import failed: ${(e as Error).message}`);
+    } finally {
+      setImportBusy(false);
     }
   };
 
@@ -405,6 +446,7 @@ export default function TradelogClient() {
               setError("");
               setImportTargetAccountId(null);
               setSourceTimezone("");
+              setImportPreview(null);
               setMode("list");
             }}
           >
@@ -421,6 +463,7 @@ export default function TradelogClient() {
               value={importTargetAccountId ?? ""}
               onChange={(event) => {
                 setError("");
+                setImportPreview(null);
                 setImportTargetAccountId(
                   event.target.value ? Number(event.target.value) : null
                 );
@@ -447,6 +490,7 @@ export default function TradelogClient() {
             value={sourceTimezone}
             onChange={(event) => {
               setError("");
+              setImportPreview(null);
               setSourceTimezone(event.target.value);
             }}
             placeholder="e.g. America/New_York"
@@ -466,11 +510,97 @@ export default function TradelogClient() {
             and Unix seconds or milliseconds, keep their represented instant.
           </p>
         </div>
-        <UploadFileComponent
-          src={fileName}
-          onClick={() => fileInputRef.current?.click()}
-          onUpdate={handleFetchTrades}
-        />
+        {importPreview ? (
+          <section className={styles.importPreview} aria-label="Trade import preview">
+            <div className={styles.previewHeader}>
+              <div>
+                <span className={`${styles.eyebrow} uppercase`}>Non-writing preview</span>
+                <h2>Confirm this normalized import</h2>
+                <p className={styles.helperText}>
+                  Review the reconciliation and UTC timestamps. Confirmation uses this exact stored snapshot;
+                  the CSV is not parsed again.
+                </p>
+              </div>
+              <span className={styles.previewExpiry}>
+                Expires {new Date(importPreview.expires_at).toLocaleString()}
+              </span>
+            </div>
+
+            <dl className={styles.reconciliationGrid}>
+              <div><dt>Parsed</dt><dd>{importPreview.reconciliation.parsed}</dd></div>
+              <div><dt>Eligible</dt><dd>{importPreview.reconciliation.eligible}</dd></div>
+              <div><dt>Already imported</dt><dd>{importPreview.reconciliation.duplicates_existing}</dd></div>
+              <div><dt>File duplicates</dt><dd>{importPreview.reconciliation.duplicates_in_file}</dd></div>
+              <div><dt>Gross PnL</dt><dd>{importPreview.reconciliation.totals.gross_pnl}</dd></div>
+              <div><dt>Fees</dt><dd>{importPreview.reconciliation.totals.fees}</dd></div>
+              <div><dt>Net PnL</dt><dd>{importPreview.reconciliation.totals.net_pnl}</dd></div>
+            </dl>
+
+            <div className={styles.previewMeta}>
+              <span>{importPreview.provenance.source_filename ?? "Unnamed CSV"}</span>
+              <span>{importPreview.provenance.source_timezone}</span>
+              <span>{importPreview.provenance.parser_version}</span>
+              <span title={importPreview.provenance.source_sha256}>
+                SHA-256 {importPreview.provenance.source_sha256.slice(0, 12)}…
+              </span>
+            </div>
+
+            <div className={styles.previewTableFrame}>
+              <table className={styles.previewTable}>
+                <thead>
+                  <tr>
+                    <th>Trade</th>
+                    <th>Instrument</th>
+                    <th>Side</th>
+                    <th>Entry (UTC)</th>
+                    <th>Exit (UTC)</th>
+                    <th>Qty</th>
+                    <th>Net PnL</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {importPreview.sample.map((row) => (
+                    <tr key={`${row.id}-${row.exit_time}`}>
+                      <td>{row.id}</td>
+                      <td>{row.ticker}</td>
+                      <td>{row.type}</td>
+                      <td>{row.entry_time}</td>
+                      <td>{row.exit_time}</td>
+                      <td>{row.quantity}</td>
+                      <td>{row.net_pnl ?? "0"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className={styles.previewActions}>
+              <button
+                type="button"
+                onClick={handleConfirmImport}
+                disabled={importBusy || importPreview.reconciliation.eligible === 0}
+              >
+                {importBusy ? "Importing…" : `Confirm ${importPreview.reconciliation.eligible} trades`}
+              </button>
+              <button
+                type="button"
+                className={styles.secondaryButton}
+                onClick={() => setImportPreview(null)}
+                disabled={importBusy}
+              >
+                Change file or settings
+              </button>
+            </div>
+          </section>
+        ) : (
+          <UploadFileComponent
+            src={fileName}
+            onClick={() => fileInputRef.current?.click()}
+            onUpdate={handlePreviewImport}
+            actionLabel={importBusy ? "Previewing" : "Preview"}
+            disabled={importBusy}
+          />
+        )}
       </main>
     );
   }

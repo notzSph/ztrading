@@ -92,6 +92,109 @@
   max-width: 42rem;
 }
 
+.importPreview {
+  display: flex;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  min-width: 0;
+  padding-block: var.$largeMargin;
+  border-block: 1px solid var(--panel-border);
+}
+
+.previewHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var.$largeMargin;
+}
+
+.previewHeader > div {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+  max-width: 54rem;
+}
+
+.previewExpiry {
+  color: var(--text-muted);
+  font-size: var.$fsSmall;
+  white-space: nowrap;
+}
+
+.reconciliationGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 var.$largeMargin;
+  margin: 0;
+}
+
+.reconciliationGrid > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var.$smallMargin;
+  padding-block: var.$smallMargin;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.reconciliationGrid dt {
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+}
+
+.reconciliationGrid dd {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.previewMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var.$smallMargin var.$largeMargin;
+  color: var(--text-muted);
+  font-size: var.$fsSmall;
+}
+
+.previewTableFrame {
+  min-width: 0;
+  overflow-x: auto;
+  border-block: 1px solid var(--panel-border);
+}
+
+.previewTable {
+  width: 100%;
+  min-width: 58rem;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.previewTable th,
+.previewTable td {
+  padding: calc(var.$smallMargin + var.$tinyMargin) var.$smallMargin;
+  border-bottom: 1px solid var(--panel-border);
+  white-space: nowrap;
+}
+
+.previewTable th {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.previewTable td {
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+}
+
+.previewActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var.$smallMargin;
+}
+
 .secondaryButton {
   align-self: flex-start;
   border-color: var(--panel-border);
@@ -167,7 +270,8 @@
 
 @media (max-width: 640px) {
   .titleRow,
-  .toolbar {
+  .toolbar,
+  .previewHeader {
     align-items: stretch;
     flex-direction: column;
   }
@@ -188,6 +292,14 @@
   .tradeCount {
     align-self: flex-start;
     margin-left: 0;
+  }
+
+  .previewExpiry {
+    white-space: normal;
+  }
+
+  .reconciliationGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

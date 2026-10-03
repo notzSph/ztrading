@@ -95,6 +95,21 @@
   line-height: 1.6;
 }
 
+.importLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 2.625rem;
+  padding: calc(var.$smallMargin + var.$microMargin) var.$mediumMargin;
+  border: 1px solid transparent;
+  border-radius: var.$smallRadius;
+  background: var(--button-background);
+  color: var(--button-foreground);
+  box-shadow: var(--button-shadow);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
 .error {
   padding: 0.9rem 1rem;
   border-radius: 1rem;
