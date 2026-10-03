@@ -106,6 +106,8 @@ class AccountSecurityApiTests(unittest.TestCase):
         cls.media_tmp.cleanup()
 
     def setUp(self) -> None:
+        # Keep sensitive-auth rate-limit state isolated between API tests.
+        app.middleware_stack = None
         with self.Session() as db:
             for table in reversed(Base.metadata.sorted_tables):
                 db.execute(table.delete())

@@ -88,3 +88,25 @@ def test_import_contract_requires_a_valid_explicit_iana_timezone():
             source_timezone="New_York",
             std_ticker=True,
         )
+
+
+def test_import_contract_bounds_bytes_ids_and_unknown_fields():
+    with pytest.raises(ValidationError, match="maximum byte size"):
+        TradeCsvImport(
+            csv_data="é" * 2_500_001,
+            source_timezone="UTC",
+        )
+
+    with pytest.raises(ValidationError):
+        TradeCsvImport(
+            csv_data="header",
+            source_timezone="UTC",
+            target_account_id=0,
+        )
+
+    with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
+        TradeCsvImport(
+            csv_data="header",
+            source_timezone="UTC",
+            unexpected=True,
+        )

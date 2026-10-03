@@ -102,12 +102,21 @@ class TradeJournalUpdate(BaseModel):
 class TradeCsvImport(BaseModel):
     """CSV and interpretation settings used only to create an immutable preview."""
 
+    model_config = ConfigDict(extra="forbid")
+
     csv_data: str = Field(min_length=1, max_length=5_000_000)
-    source_timezone: str
-    source_filename: str | None = Field(default=None, max_length=255)
+    source_timezone: str = Field(min_length=1, max_length=255)
+    source_filename: str | None = Field(default=None, min_length=1, max_length=255)
     std_ticker: bool = True
-    target_user_id: int | None = None
-    target_account_id: int | None = None
+    target_user_id: int | None = Field(default=None, gt=0)
+    target_account_id: int | None = Field(default=None, gt=0)
+
+    @field_validator("csv_data")
+    @classmethod
+    def bound_csv_bytes(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 5_000_000:
+            raise ValueError("CSV data exceeds the maximum byte size")
+        return value
 
     @field_validator("source_timezone")
     @classmethod

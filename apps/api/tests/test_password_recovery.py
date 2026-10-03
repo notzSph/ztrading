@@ -66,6 +66,9 @@ class PasswordRecoveryApiTests(unittest.TestCase):
         cls.engine.dispose()
 
     def setUp(self) -> None:
+        # Rebuild stateful middleware so each behavior test has an independent
+        # rate-limit window while still exercising the production stack.
+        app.middleware_stack = None
         with self.Session() as db:
             for table in reversed(Base.metadata.sorted_tables):
                 db.execute(table.delete())
