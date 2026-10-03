@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 
 import { AnalysisHeader, AnalysisSection, AnalysisState, AnalysisTableFrame } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+import { Chip } from "@/lib/ui/chip/chip";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import styles from "./sessions.module.scss";
 
@@ -565,9 +566,9 @@ export default function SessionsClient() {
         title="Window-vs-window session comparison"
         description="Compare two intraday windows on the stored OHLC feed using the canonical America/New_York 18:00-to-17:00 trading-day model. All window inputs and resulting stats use that trading-session clock."
         meta={<>
-          <span className={styles.metaPill}>Timezone America/New_York</span>
-          <span className={styles.metaPill}>Trading day 18:00 to 17:00</span>
-          {selectedFeed ? <span className={styles.metaPill}>Feed <TickerLabel ticker={selectedFeed.symbol} /> / {selectedFeed.timeframe}</span> : null}
+          <Chip tone="violet">Timezone America/New_York</Chip>
+          <Chip tone="amber">Trading day 18:00 to 17:00</Chip>
+          {selectedFeed ? <Chip tone="cyan">Feed <TickerLabel ticker={selectedFeed.symbol} /> / {selectedFeed.timeframe}</Chip> : null}
         </>}
       />
       <AnalysisSection stage="configuration">
@@ -747,12 +748,12 @@ export default function SessionsClient() {
             </div>
 
             <div className={styles.metaRow}>
-              <span className={styles.metaPill}>
+              <Chip tone="violet">
                 Requested {formatTradingDate(data.requested_start_date)} to {formatTradingDate(data.requested_end_date)}
-              </span>
-              <span className={styles.metaPill}>Analyzed Bars {formatCount(data.total_bars)}</span>
-              <span className={styles.metaPill}>Window 1 {data.first_window.label}</span>
-              <span className={styles.metaPill}>Window 2 {data.second_window.label}</span>
+              </Chip>
+              <Chip tone="cyan">Analyzed Bars {formatCount(data.total_bars)}</Chip>
+              <Chip tone="teal">Window 1 {data.first_window.label}</Chip>
+              <Chip tone="amber">Window 2 {data.second_window.label}</Chip>
             </div>
 
             <div className={styles.resultDisclosures}>

@@ -10,19 +10,22 @@
 
 .tile {
   overflow: hidden;
-  border-bottom: 1px solid var(--panel-border);
+  border: 1px solid color-mix(in srgb, var(--signal-cyan), transparent 68%);
+  border-radius: var.$smallRadius;
+  background: color-mix(in srgb, var(--surface-1), transparent 34%);
   transition:
     border-color 0.18s ease,
     background-color 0.18s ease;
 }
 
 .tile:hover {
-  background: var(--table-row-hover);
+  border-color: color-mix(in srgb, var(--signal-cyan), transparent 42%);
+  background: color-mix(in srgb, var(--surface-1), var(--signal-cyan) 3%);
 }
 
 .tileExpanded {
-  border-color: var(--panel-border);
-  background: var(--surface-1);
+  border-color: color-mix(in srgb, var(--signal-cyan), transparent 25%);
+  background: color-mix(in srgb, var(--surface-1), var(--signal-cyan) 2%);
 }
 
 .tile > .summaryRow {
@@ -71,13 +74,6 @@
   justify-content: flex-end;
 }
 
-.divider {
-  height: 1px;
-  background: var(--panel-border);
-  opacity: 0.5;
-  margin: var.$smallMargin 0;
-}
-
 .tickerRow {
   display: flex;
   flex-wrap: wrap;
@@ -122,15 +118,26 @@
   color: var(--accent-strong);
 }
 
+.typeChip {
+  width: fit-content;
+  padding: var.$microMargin calc(var.$smallMargin + var.$microMargin);
+  border: 1px solid currentColor;
+  border-radius: var.$infiniteRadius;
+  background: color-mix(in srgb, currentColor, transparent 91%);
+  font-size: var.$fsXS;
+  font-weight: var.$fw700;
+  letter-spacing: 0.04em;
+}
+
 .expandIndicator {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid var(--panel-border);
-  border-radius: var.$smallRadius;
-  color: var(--text-secondary);
+  width: 1.55rem;
+  height: 1.55rem;
+  border: 1px solid color-mix(in srgb, var(--signal-cyan), transparent 48%);
+  border-radius: var.$infiniteRadius;
+  color: var(--signal-cyan);
   font-weight: 800;
 }
 
@@ -138,20 +145,14 @@
   display: flex;
   flex-direction: column;
   gap: var.$mediumMargin;
-  padding: 0 calc(var.$smallMargin + var.$tinyMargin) calc(var.$smallMargin + var.$tinyMargin);
-}
-
-.detailHeader,
-.detailRows {
-  background: var(--surface-1);
+  padding: var.$mediumMargin calc(var.$smallMargin + var.$tinyMargin);
+  border-top: 1px solid color-mix(in srgb, var(--signal-cyan), transparent 70%);
 }
 
 .detailHeader {
   display: flex;
   flex-direction: column;
   gap: calc(var.$tinyMargin + var.$microMargin);
-  padding: var.$mediumMargin var.$mediumMargin 0;
-  border-top: 1px solid var(--panel-border);
 }
 
 .detailTitle {
@@ -162,7 +163,6 @@
   display: flex;
   flex-direction: column;
   gap: calc(var.$smallMargin + var.$tinyMargin);
-  padding: var.$mediumMargin;
 }
 
 .detailRow {

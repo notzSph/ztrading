@@ -6,6 +6,7 @@ import Calendar from "react-calendar";
 import GenericBarChart, { type GenericBarChartDatum } from "@/lib/ui/charts/barChart";
 import GenericOhlcChart, { TradeProps } from "@/lib/ui/charts/ohlcChart";
 import TradeTile from "@/lib/ui/tradeTile/tradeTile";
+import { Chip } from "@/lib/ui/chip/chip";
 import styles from "./genericCalendar.module.scss";
 import { parseApiInstant } from "@/lib/utils/chart-time.utils";
 import "react-calendar/dist/Calendar.css";
@@ -776,9 +777,9 @@ export default function DailyCalendar({
         </div>
         {!isEmbedded ? (
           <div className={`${styles.metaRow} f-row f-wrap`}>
-            <span className={styles.metaPill}>{activeMonthLabel}</span>
-            <span className={styles.metaPill}>{trades.length} trades loaded</span>
-            <span className={styles.metaPill}>{tradeDaysCount} active sessions</span>
+            <Chip tone="violet">{activeMonthLabel}</Chip>
+            <Chip tone="cyan">{trades.length} trades loaded</Chip>
+            <Chip tone="teal">{tradeDaysCount} active sessions</Chip>
           </div>
         ) : null}
       </header>

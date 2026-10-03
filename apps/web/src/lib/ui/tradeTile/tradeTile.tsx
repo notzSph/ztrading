@@ -59,7 +59,7 @@ export default function TradeTile({
   const [expanded, setExpanded] = useState(false);
 
   const wrapperClass = `${styles.tile} ${expanded ? styles.tileExpanded : ""} w-100`;
-  const summaryClass = `${styles.summaryRow} w-100 f-row j-between a-center py-4`;
+  const summaryClass = `${styles.summaryRow} w-100 f-row j-between a-center`;
   const infoWrapper = styles.summaryIdentity;
   const statsWrapper = styles.summaryStats;
   const statsClass = styles.summaryStat;
@@ -142,7 +142,7 @@ export default function TradeTile({
                 {trade.account}
               </Link>
             </p>
-            <p className={`${typeClass} ${statsClass}`}>{direction}</p>
+            <p className={`${typeClass} ${styles.typeChip} ${statsClass}`}>{direction}</p>
             <p className={statsClass}>{fmt(trade.qty)}</p>
             <p className={`${statsClass} ${pnlClass}`}>{fmt(trade.netPnl)}</p>
             <p className={statsClass}>{fmt(trade.cumulativePnl)}</p>
@@ -264,7 +264,6 @@ export default function TradeTile({
           </div>
         ) : null}
       </article>
-      <div className={styles.divider} />
     </>
   );
 }

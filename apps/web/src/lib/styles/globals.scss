@@ -178,7 +178,13 @@ select {
 }
 
 select:not([multiple]) {
+  appearance: none;
   padding-right: calc(var.$mediumMargin * 2 + var.$tinyMargin);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2373819b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right calc(var.$smallMargin + var.$tinyMargin) center;
+  background-size: 0.75rem 0.5rem;
+  cursor: pointer;
 }
 
 textarea {
@@ -231,6 +237,41 @@ textarea:focus {
   outline: none;
   border-color: var(--panel-border-strong);
   box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+select:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--signal-cyan), transparent 58%);
+  background-color: color-mix(in srgb, var(--input-background), var(--signal-cyan) 4%);
+}
+
+.ui-chip {
+  --chip-tone: var(--signal-cyan);
+
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 1.45rem;
+  padding: var.$microMargin calc(var.$smallMargin + var.$microMargin);
+  border: 1px solid color-mix(in srgb, var(--chip-tone), transparent 58%);
+  border-radius: var.$infiniteRadius;
+  background: color-mix(in srgb, var(--chip-tone), transparent 90%);
+  color: var(--chip-tone);
+  font-size: var.$fsXS;
+  font-weight: var.$fw700;
+  letter-spacing: 0.055em;
+  line-height: 1.2;
+}
+
+.ui-chip--teal {
+  --chip-tone: var(--signal-emerald);
+}
+
+.ui-chip--amber {
+  --chip-tone: var(--signal-amber);
+}
+
+.ui-chip--violet {
+  --chip-tone: var(--signal-violet);
 }
 
 option {

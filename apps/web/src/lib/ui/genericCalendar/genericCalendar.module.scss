@@ -50,16 +50,6 @@
   gap: calc(var.$smallMargin + var.$tinyMargin);
 }
 
-.metaPill {
-  display: inline-flex;
-  align-items: center;
-  padding: calc(var.$smallMargin + var.$microMargin) var.$mediumMargin;
-  border-radius: var.$infiniteRadius;
-  border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.035);
-  color: var(--text-secondary);
-}
-
 .statePanel,
 .calendarPanel {
   display: flex;

@@ -15,16 +15,6 @@
   min-width: 0;
 }
 
-.metaPill {
-  display: inline-flex;
-  align-items: center;
-  padding: var.$tinyMargin calc(var.$smallMargin + var.$tinyMargin);
-  border-radius: var.$infiniteRadius;
-  border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.035);
-  color: var(--text-secondary);
-}
-
 .sectionLabel {
   color: var(--text-muted);
   font-size: 0.76rem;
