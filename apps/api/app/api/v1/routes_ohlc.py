@@ -47,7 +47,11 @@ class OhlcClearResponse(BaseModel):
 
 
 @router.post("/import-csv")
-def import_ohlc_csv(payload: OhlcCsvImport, db: Session = Depends(get_db)):
+def import_ohlc_csv(
+    payload: OhlcCsvImport,
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(get_current_user),
+):
     try:
         inserted = parse_ohlc_from_csv(
             db=db,
