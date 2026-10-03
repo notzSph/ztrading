@@ -6,12 +6,16 @@ import {
   DEFAULT_TRADE_REVIEW_FILTERS,
   filterAndOrderTrades,
   getTradeNavigation,
+  materializeTradeReviewQueue,
   shouldBlockTradeNavigation,
 } from "../src/lib/utils/trade-review.utils.ts";
 import {
   buildPresetCollectionUrl,
   buildPresetCreateRequest,
+  buildPresetItemUrl,
   buildPresetUpdateRequest,
+  decodeTradeReviewFilters,
+  encodeTradeReviewFilters,
   normalizePresetName,
   removePreset,
   replacePreset,
@@ -46,6 +50,14 @@ test("navigation follows the currently filtered and ordered list", () => {
   assert.equal(navigation.next?.pk, 2);
 });
 
+test("review queue retains its opening order after a reviewed filter changes", () => {
+  const opened = filterAndOrderTrades(trades, { ...DEFAULT_TRADE_REVIEW_FILTERS, reviewed: "unreviewed" });
+  const updated = trades.map((trade) => trade.pk === 3 ? { ...trade, reviewed: true } : trade);
+  const queue = materializeTradeReviewQueue(updated, opened.map((trade) => trade.pk));
+  assert.deepEqual(queue.map((trade) => trade.pk), [2, 3]);
+  assert.equal(getTradeNavigation(queue, 3).previous?.pk, 2);
+});
+
 test("unsaved navigation blocks only when discard is rejected", () => {
   assert.equal(shouldBlockTradeNavigation(false, () => false), false);
   assert.equal(shouldBlockTradeNavigation(true, () => false), true);
@@ -57,23 +69,26 @@ test("tag options are case-insensitive, unique, and sorted", () => {
   assert.deepEqual(collectTradeTags(trades, "mistakeTags"), ["Late entry", "Oversized"]);
 });
 
-test("preset contract uses scoped collection URL and normalized immutable payloads", () => {
-  assert.equal(buildPresetCollectionUrl("https://api.example.test/", "combined:42"), "https://api.example.test/api/v1/trade-filter-presets?scope_key=combined%3A42");
+test("preset contract matches the server-owned scope and normalized config", () => {
+  assert.equal(buildPresetCollectionUrl("https://api.example.test/"), "https://api.example.test/api/v1/trades/filter-presets");
+  assert.equal(buildPresetItemUrl("https://api.example.test/", "preset/id"), "https://api.example.test/api/v1/trades/filter-presets/preset%2Fid");
   assert.equal(normalizePresetName("  Morning   review "), "Morning review");
   const filters = { ...DEFAULT_TRADE_REVIEW_FILTERS, setup: "Breakout" };
-  const request = buildPresetCreateRequest(" Morning  review ", "personal:7", filters);
-  assert.deepEqual(request, { name: "Morning review", scope_key: "personal:7", filters });
+  const config = encodeTradeReviewFilters(filters);
+  const request = buildPresetCreateRequest(" Morning  review ", filters);
+  assert.deepEqual(request, { name: "Morning review", config });
+  assert.deepEqual(decodeTradeReviewFilters(config), filters);
   filters.setup = "changed later";
-  assert.equal(request.filters.setup, "Breakout");
-  assert.deepEqual(buildPresetUpdateRequest({ name: " Renamed ", filters: request.filters }), { name: "Renamed", filters: request.filters });
-  assert.throws(() => buildPresetCreateRequest("  ", null, DEFAULT_TRADE_REVIEW_FILTERS), /required/);
+  assert.deepEqual(request.config.setup_tags, ["Breakout"]);
+  assert.deepEqual(buildPresetUpdateRequest({ name: " Renamed ", config: request.config }), { name: "Renamed", config: request.config });
+  assert.throws(() => buildPresetCreateRequest("  ", DEFAULT_TRADE_REVIEW_FILTERS), /required/);
 });
 
 test("preset lifecycle replaces, inserts, sorts, and deletes by server id", () => {
-  const first = { id: 1, name: "Zeta", scope_key: "personal:7", filters: DEFAULT_TRADE_REVIEW_FILTERS, created_at: "a", updated_at: "a" };
-  const second = { ...first, id: 2, name: "Alpha" };
+  const first = { id: "one", name: "Zeta", config: encodeTradeReviewFilters(DEFAULT_TRADE_REVIEW_FILTERS), created_at: "a", updated_at: "a" };
+  const second = { ...first, id: "two", name: "Alpha" };
   const renamed = { ...first, name: "Beta", updated_at: "b" };
-  assert.deepEqual(replacePreset([first], second).map((preset) => preset.id), [2, 1]);
+  assert.deepEqual(replacePreset([first], second).map((preset) => preset.id), ["two", "one"]);
   assert.deepEqual(replacePreset([first, second], renamed).map((preset) => preset.name), ["Alpha", "Beta"]);
-  assert.deepEqual(removePreset([first, second], 1).map((preset) => preset.id), [2]);
+  assert.deepEqual(removePreset([first, second], "one").map((preset) => preset.id), ["two"]);
 });

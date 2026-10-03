@@ -180,7 +180,7 @@ class TradeJournalApiTests(unittest.TestCase):
             "setup_tags": ["Breakout", "breakout"],
             "mistake_tags": ["Late entry"],
             "reviewed": False,
-            "ordering": "entry_time_asc",
+            "ordering": "net_pnl_desc",
         }
         with self.client_for("owner@example.com", "owner-password-123") as owner:
             created = owner.post(
@@ -193,13 +193,14 @@ class TradeJournalApiTests(unittest.TestCase):
             self.assertEqual(body["name"], "Morning review")
             self.assertEqual(body["config"]["search"], "MES")
             self.assertEqual(body["config"]["setup_tags"], ["Breakout"])
+            self.assertEqual(body["config"]["ordering"], "net_pnl_desc")
 
             renamed = owner.patch(
                 f"/api/v1/trades/filter-presets/{preset_id}", headers=ORIGIN,
                 json={"name": "Close review", "config": {"reviewed": True}},
             )
             self.assertEqual(renamed.status_code, 200, renamed.text)
-            self.assertEqual(renamed.json()["config"]["ordering"], "entry_time_asc")
+            self.assertEqual(renamed.json()["config"]["ordering"], "entry_time_desc")
             self.assertTrue(renamed.json()["config"]["reviewed"])
 
             invalid = owner.post(
@@ -207,6 +208,11 @@ class TradeJournalApiTests(unittest.TestCase):
                 json={"name": "bad", "config": {"journal_note": "sensitive"}},
             )
             self.assertEqual(invalid.status_code, 422)
+            invalid_order = owner.post(
+                "/api/v1/trades/filter-presets", headers=ORIGIN,
+                json={"name": "bad order", "config": {"ordering": "random"}},
+            )
+            self.assertEqual(invalid_order.status_code, 422)
             null_update = owner.patch(
                 f"/api/v1/trades/filter-presets/{preset_id}", headers=ORIGIN,
                 json={"name": None},

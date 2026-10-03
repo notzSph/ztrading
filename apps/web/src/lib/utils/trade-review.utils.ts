@@ -85,6 +85,11 @@ export function getTradeNavigation<T extends { pk: number }>(trades: T[], select
   };
 }
 
+export function materializeTradeReviewQueue<T extends { pk: number }>(trades: T[], orderedPks: number[]) {
+  const byPk = new Map(trades.map((trade) => [trade.pk, trade]));
+  return orderedPks.map((pk) => byPk.get(pk)).filter((trade): trade is T => Boolean(trade));
+}
+
 export function shouldBlockTradeNavigation(isDirty: boolean, confirmDiscard: () => boolean) {
   return isDirty && !confirmDiscard();
 }

@@ -15,20 +15,23 @@ import {
   parseTradeImportPreview,
   type TradeImportPreview,
 } from "@/lib/utils/trade-import.utils";
-import { buildTradeJournalRequest, type PlanAdherenceValue } from "@/lib/utils/trade-journal.utils";
+import { buildTradeJournalRequest, buildTradeReviewRequest, type PlanAdherenceValue } from "@/lib/utils/trade-journal.utils";
 import {
   collectTradeTags,
   DEFAULT_TRADE_REVIEW_FILTERS,
   equalTradeReviewFilters,
   filterAndOrderTrades,
   getTradeNavigation,
+  materializeTradeReviewQueue,
   shouldBlockTradeNavigation,
   type TradeReviewFilters,
 } from "@/lib/utils/trade-review.utils";
 import {
   buildPresetCollectionUrl,
   buildPresetCreateRequest,
+  buildPresetItemUrl,
   buildPresetUpdateRequest,
+  decodeTradeReviewFilters,
   removePreset,
   replacePreset,
   type TradeFilterPreset,
@@ -189,6 +192,11 @@ function TradeJournalEditor({
     || mistakeTags !== trade.mistakeTags.join(", ")
     || planAdherence !== (trade.planAdherence ?? "")
     || reviewed !== trade.reviewed;
+  const journalDirty = note !== trade.journalNote
+    || setupTags !== trade.setupTags.join(", ")
+    || mistakeTags !== trade.mistakeTags.join(", ")
+    || planAdherence !== (trade.planAdherence ?? "");
+  const reviewDirty = reviewed !== trade.reviewed;
 
   useEffect(() => { onDirtyChange(dirty); }, [dirty, onDirtyChange]);
 
@@ -197,16 +205,33 @@ function TradeJournalEditor({
     setFeedback(null);
     try {
       if (!apiBase) throw new Error("NEXT_PUBLIC_API_URL is not set");
-      const response = await fetch(`${apiBase}/api/v1/trades/${trade.pk}/journal`, {
-        method: "PATCH",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(buildTradeJournalRequest({ note, setupTags, mistakeTags, planAdherence, reviewed })),
-      });
-      if (response.status === 401) { window.location.href = "/login"; return; }
-      const body = await readResponseBody(response);
-      if (!response.ok) throw new Error(apiErrorMessage(body, response.statusText || "Journal update failed"));
-      const updated = mapApiTradeToTradeProps(body as TradeRead);
+      let updatedBody: TradeRead | null = null;
+      if (journalDirty) {
+        const response = await fetch(`${apiBase}/api/v1/trades/${trade.pk}/journal`, {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildTradeJournalRequest({ note, setupTags, mistakeTags, planAdherence })),
+        });
+        if (response.status === 401) { window.location.href = "/login"; return; }
+        const body = await readResponseBody(response);
+        if (!response.ok) throw new Error(apiErrorMessage(body, response.statusText || "Journal update failed"));
+        updatedBody = body as TradeRead;
+      }
+      if (reviewDirty) {
+        const response = await fetch(`${apiBase}/api/v1/trades/${trade.pk}/review`, {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildTradeReviewRequest(reviewed)),
+        });
+        if (response.status === 401) { window.location.href = "/login"; return; }
+        const body = await readResponseBody(response);
+        if (!response.ok) throw new Error(apiErrorMessage(body, response.statusText || "Review status update failed"));
+        updatedBody = body as TradeRead;
+      }
+      if (!updatedBody) return;
+      const updated = mapApiTradeToTradeProps(updatedBody);
       onSaved(updated);
       setFeedback({ kind: "saved", text: "Review saved" });
     } catch (error) {
@@ -261,11 +286,12 @@ export default function TradelogClient() {
   const [contextReady, setContextReady] = useState(false);
   const [filters, setFilters] = useState<TradeReviewFilters>(DEFAULT_TRADE_REVIEW_FILTERS);
   const [presets, setPresets] = useState<TradeFilterPreset[]>([]);
-  const [selectedPresetId, setSelectedPresetId] = useState<number | null>(null);
+  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
   const [presetName, setPresetName] = useState("");
   const [presetBusy, setPresetBusy] = useState(false);
   const [presetFeedback, setPresetFeedback] = useState("");
   const [isDirty, setIsDirty] = useState(false);
+  const [reviewOrderPks, setReviewOrderPks] = useState<number[]>([]);
 
   const isBusinessProfile = Boolean(currentUser?.organization_id && currentUser?.is_organization_admin);
   const hasActiveOrganization = Boolean(currentUser?.organization_id);
@@ -275,11 +301,14 @@ export default function TradelogClient() {
     const organization = normalizeSelectorLabel(organizationName);
     return organizationUsers.filter((user) => normalizeSelectorLabel(user.username) !== organization);
   }, [organizationName, organizationUsers]);
-  const scopeKey = currentUser ? `${currentUser.active_scope ?? "personal"}:${selectedUserId ?? currentUser.id}` : null;
   const visibleTrades = useMemo(() => filterAndOrderTrades(trades ?? [], filters), [trades, filters]);
   const setupOptions = useMemo(() => collectTradeTags(trades ?? [], "setupTags"), [trades]);
   const mistakeOptions = useMemo(() => collectTradeTags(trades ?? [], "mistakeTags"), [trades]);
-  const navigation = useMemo(() => selected ? getTradeNavigation(visibleTrades, selected.pk) : null, [selected, visibleTrades]);
+  const reviewTrades = useMemo(
+    () => materializeTradeReviewQueue(trades ?? [], reviewOrderPks),
+    [reviewOrderPks, trades],
+  );
+  const navigation = useMemo(() => selected ? getTradeNavigation(reviewTrades, selected.pk) : null, [selected, reviewTrades]);
 
   const confirmNavigation = () => !shouldBlockTradeNavigation(isDirty, () => window.confirm("Discard unsaved trade review changes?"));
   const updateFilter = <K extends keyof TradeReviewFilters>(key: K, value: TradeReviewFilters[K]) => {
@@ -353,24 +382,30 @@ export default function TradelogClient() {
   useEffect(() => { if (isBusinessProfile && selectedUserId != null && !scopeUsers.some((user) => user.id === selectedUserId)) setSelectedUserId(null); }, [isBusinessProfile, scopeUsers, selectedUserId]);
 
   useEffect(() => {
-    if (!contextReady || !apiBase || !scopeKey) return;
+    if (!contextReady || !apiBase) return;
     const controller = new AbortController();
     setPresetFeedback("");
-    fetch(buildPresetCollectionUrl(apiBase, scopeKey), { credentials: "include", cache: "no-store", signal: controller.signal })
+    fetch(buildPresetCollectionUrl(apiBase), { credentials: "include", cache: "no-store", signal: controller.signal })
       .then(async (response) => { if (!response.ok) throw new Error(apiErrorMessage(await readResponseBody(response), "Could not load saved filters")); return response.json() as Promise<TradeFilterPreset[]>; })
       .then((items) => { setPresets([...items].sort((a, b) => a.name.localeCompare(b.name))); setSelectedPresetId(null); })
       .catch((cause) => { if (!controller.signal.aborted) setPresetFeedback(`Saved filters unavailable: ${(cause as Error).message}`); });
     return () => controller.abort();
-  }, [apiBase, contextReady, scopeKey]);
+  }, [apiBase, contextReady, currentUser?.active_scope, currentUser?.organization_id]);
 
   const leaveReview = (target: JournalTrade | null) => {
     if (!confirmNavigation()) return;
     setIsDirty(false);
     if (target) { setSelected(target); setMode("chart"); return; }
+    setReviewOrderPks([]);
     setSelected(null); setMode("list");
     requestAnimationFrame(() => window.scrollTo({ top: listScrollRef.current }));
   };
-  const openTrade = (trade: JournalTrade) => { listScrollRef.current = window.scrollY; setSelected(trade); setMode("chart"); };
+  const openTrade = (trade: JournalTrade) => {
+    listScrollRef.current = window.scrollY;
+    setReviewOrderPks(visibleTrades.map((item) => item.pk));
+    setSelected(trade);
+    setMode("chart");
+  };
 
   const presetRequest = async (url: string, init: RequestInit) => {
     const response = await fetch(url, { ...init, credentials: "include", headers: { "Content-Type": "application/json", ...(init.headers ?? {}) } });
@@ -380,9 +415,9 @@ export default function TradelogClient() {
   };
   const createPreset = async () => {
     try {
-      if (!apiBase || !scopeKey) throw new Error("The active scope is not ready.");
+      if (!apiBase) throw new Error("The active scope is not ready.");
       setPresetBusy(true); setPresetFeedback("");
-      const created = await presetRequest(buildPresetCollectionUrl(apiBase), { method: "POST", body: JSON.stringify(buildPresetCreateRequest(presetName, scopeKey, filters)) }) as TradeFilterPreset;
+      const created = await presetRequest(buildPresetCollectionUrl(apiBase), { method: "POST", body: JSON.stringify(buildPresetCreateRequest(presetName, filters)) }) as TradeFilterPreset;
       setPresets((current) => replacePreset(current, created)); setSelectedPresetId(created.id); setPresetName(created.name); setPresetFeedback("Filter saved.");
     } catch (cause) { setPresetFeedback(`Could not save filter: ${(cause as Error).message}`); } finally { setPresetBusy(false); }
   };
@@ -391,7 +426,7 @@ export default function TradelogClient() {
     try {
       setPresetBusy(true); setPresetFeedback("");
       const name = window.prompt("Rename saved filter", preset.name); if (name == null) return;
-      const updated = await presetRequest(`${apiBase}/api/v1/trade-filter-presets/${preset.id}`, { method: "PATCH", body: JSON.stringify(buildPresetUpdateRequest({ name })) }) as TradeFilterPreset;
+      const updated = await presetRequest(buildPresetItemUrl(apiBase, preset.id), { method: "PATCH", body: JSON.stringify(buildPresetUpdateRequest({ name })) }) as TradeFilterPreset;
       setPresets((current) => replacePreset(current, updated)); setPresetName(updated.name); setPresetFeedback("Filter renamed.");
     } catch (cause) { setPresetFeedback(`Could not rename filter: ${(cause as Error).message}`); } finally { setPresetBusy(false); }
   };
@@ -399,7 +434,7 @@ export default function TradelogClient() {
     const preset = presets.find((item) => item.id === selectedPresetId); if (!preset || !window.confirm(`Delete saved filter “${preset.name}”?`)) return;
     try {
       setPresetBusy(true); setPresetFeedback("");
-      await presetRequest(`${apiBase}/api/v1/trade-filter-presets/${preset.id}`, { method: "DELETE" });
+      await presetRequest(buildPresetItemUrl(apiBase, preset.id), { method: "DELETE" });
       setPresets((current) => removePreset(current, preset.id)); setSelectedPresetId(null); setPresetName(""); setPresetFeedback("Filter deleted.");
     } catch (cause) { setPresetFeedback(`Could not delete filter: ${(cause as Error).message}`); } finally { setPresetBusy(false); }
   };
@@ -456,7 +491,7 @@ export default function TradelogClient() {
           <button type="button" className={styles.resetButton} disabled={equalTradeReviewFilters(filters, DEFAULT_TRADE_REVIEW_FILTERS)} onClick={() => { setFilters(DEFAULT_TRADE_REVIEW_FILTERS); setSelectedPresetId(null); }}>Reset</button>
         </div>
         <div className={styles.presetBar}>
-          <label><span>Saved filter</span><select value={selectedPresetId ?? ""} onChange={(event) => { const preset = presets.find((item) => item.id === Number(event.target.value)); setSelectedPresetId(preset?.id ?? null); if (preset) { setFilters(preset.filters); setPresetName(preset.name); setPresetFeedback(`Applied “${preset.name}”.`); } }}><option value="">Choose saved filter</option>{presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select></label>
+          <label><span>Saved filter</span><select value={selectedPresetId ?? ""} onChange={(event) => { const preset = presets.find((item) => item.id === event.target.value); setSelectedPresetId(preset?.id ?? null); if (preset) { setFilters(decodeTradeReviewFilters(preset.config)); setPresetName(preset.name); setPresetFeedback(`Applied “${preset.name}”.`); } }}><option value="">Choose saved filter</option>{presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select></label>
           <label className={styles.presetName}><span>Filter name</span><input value={presetName} onChange={(event) => setPresetName(event.target.value)} placeholder="Morning review" /></label>
           <button type="button" onClick={createPreset} disabled={presetBusy || !presetName.trim()}>Save new</button>
           <button type="button" className={styles.secondaryButton} onClick={renamePreset} disabled={presetBusy || selectedPresetId == null}>Rename</button>
@@ -464,9 +499,9 @@ export default function TradelogClient() {
           <span className={styles.presetFeedback} role="status">{presetFeedback}</span>
         </div>
       </section>
-      <div className={styles.resultBar}><strong>{visibleTrades.length}</strong><span>of {trades?.length ?? 0} trades</span>{visibleTrades.length ? <span>· select a row, then Analyze</span> : null}</div>
+      <div className={styles.resultBar}><strong>{visibleTrades.length}</strong><span>of {trades?.length ?? 0} trades</span>{visibleTrades.length ? <span>· select a trade to review</span> : null}</div>
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
-      {!trades?.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No trade history</span><h2>Import your first executions</h2><p>No trades are available in this scope yet.</p><button type="button" onClick={openImportScreen}>Import CSV</button></section> : !visibleTrades.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No matches</span><h2>Try a broader review</h2><p>No trades match the current search and tag filters. Your data is unchanged.</p><button type="button" onClick={() => { setFilters(DEFAULT_TRADE_REVIEW_FILTERS); setSelectedPresetId(null); }}>Clear filters</button></section> : <div className={styles.tradeList}>{visibleTrades.map((trade) => <div className={styles.tradeListItem} key={trade.pk}><span className={`${styles.reviewStatus} ${trade.reviewed ? styles.isReviewed : ""}`}>{trade.reviewed ? "Reviewed" : "Needs review"}</span><TradeTile key={trade.pk} trade={trade} label="Analyze" instrumentHref={buildInstrumentHref(trade.ticker, selectedUserId)} marketHref={trade.market ? buildMarketHref(trade.market, selectedUserId) : undefined} accountHref={buildAccountHref(trade.account, selectedUserId)} onClick={() => openTrade(trade)} /></div>)}</div>}
+      {!trades?.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No trade history</span><h2>Import your first executions</h2><p>No trades are available in this scope yet.</p><button type="button" onClick={openImportScreen}>Import CSV</button></section> : !visibleTrades.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No matches</span><h2>Try a broader review</h2><p>No trades match the current search and tag filters. Your data is unchanged.</p><button type="button" onClick={() => { setFilters(DEFAULT_TRADE_REVIEW_FILTERS); setSelectedPresetId(null); }}>Clear filters</button></section> : <div className={styles.tradeList}>{visibleTrades.map((trade) => <div className={styles.tradeListItem} key={trade.pk}><span className={`${styles.reviewStatus} ${trade.reviewed ? styles.isReviewed : ""}`}>{trade.reviewed ? "Reviewed" : "Needs review"}</span><TradeTile key={trade.pk} trade={trade} label="Analyze" instrumentHref={buildInstrumentHref(trade.ticker, selectedUserId)} marketHref={trade.market ? buildMarketHref(trade.market, selectedUserId) : undefined} accountHref={buildAccountHref(trade.account, selectedUserId)} onClick={() => openTrade(trade)} openOnSummary /></div>)}</div>}
     </main>
   );
 

@@ -189,7 +189,10 @@ class TradeFilterConfig(BaseModel):
     setup_tags: list[str] = Field(default_factory=list, max_length=12)
     mistake_tags: list[str] = Field(default_factory=list, max_length=12)
     reviewed: StrictBool | None = None
-    ordering: str = Field(default="entry_time_asc", pattern="^entry_time_asc$")
+    ordering: str = Field(
+        default="entry_time_desc",
+        pattern="^(entry_time_desc|entry_time_asc|net_pnl_desc|net_pnl_asc)$",
+    )
 
     @field_validator("search")
     @classmethod
