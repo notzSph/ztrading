@@ -112,8 +112,13 @@
   flex: 0 0 auto;
 }
 
+.distributionCard {
+  align-self: start;
+  height: auto;
+}
+
 .distributionStats {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 var.$mediumMargin;
   padding-top: 0;
   border-top: 0;
@@ -137,9 +142,6 @@
     min-height: 0;
   }
 
-  .distributionStats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 @media only screen and (max-width: 600px) {
@@ -158,15 +160,8 @@
     padding: 0;
   }
 
-  .performanceStats,
-  .distributionStats {
+  .performanceStats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 var.$mediumMargin;
-  }
-}
-
-@media only screen and (max-width: 360px) {
-  .distributionStats {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

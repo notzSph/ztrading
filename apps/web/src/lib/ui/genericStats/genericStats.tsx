@@ -111,7 +111,7 @@ export default function GenericStatsComponent({
   const winRate = statsList.find((stat) => stat.title === "Win Rate (%)")?.value;
 
   return (
-    <div className={`${styles.card} ${isPerformance ? styles.performanceCard : ""} ${isPerformanceOverview ? styles.performanceOverviewCard : ""} ${isTradesOverview && isPerformanceOverview ? styles.tradesOverviewCard : ""} w-100 f-column j-start relative`}>
+    <div className={`${styles.card} ${isPerformance ? styles.performanceCard : ""} ${isPerformanceOverview ? styles.performanceOverviewCard : ""} ${isTradesOverview && isPerformanceOverview ? styles.tradesOverviewCard : ""} ${isDistributionStats ? styles.distributionCard : ""} w-100 f-column j-start relative`}>
       <div className={`${styles.header} a-center j-between`}>
         <h2 className={styles.title}>{displayTitle}</h2>
       </div>
