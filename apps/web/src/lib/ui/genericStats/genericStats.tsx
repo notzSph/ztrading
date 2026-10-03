@@ -92,10 +92,10 @@ export default function GenericStatsComponent({
             value: typeof s.value === "number" ? s.value : 0,
             color:
               s.title === "Won Trades"
-                ? "#00d5b8"
+                ? "var(--color-profit)"
                 : s.title === "Lost Trades"
-                ? "#ff00a3"
-                : "#c3c3c3",
+                ? "var(--color-loss)"
+                : "var(--text-secondary)",
           }))
       : [];
 
@@ -105,6 +105,15 @@ export default function GenericStatsComponent({
   const isPnlOverview = isPerformanceOverview && title === "P&L Stats";
   const isDrawdownOverview = isPerformanceOverview && title === "Drawdown Stats";
   const isDistributionStats = title === "Distribution Stats";
+  const cardToneClass = isTradesOverview
+    ? styles.toneCyan
+    : isPnlOverview
+      ? styles.toneProfit
+      : isDrawdownOverview
+        ? styles.toneLoss
+        : title.includes("Returns") || title.includes("Strategy")
+          ? styles.toneAmber
+          : styles.toneViolet;
   const displayTitle = isPerformanceOverview
     ? title.replace("Trades Overview", "Trades").replace("P&L Stats", "P&L").replace("Drawdown Stats", "Drawdown")
     : title;
@@ -113,7 +122,7 @@ export default function GenericStatsComponent({
   const winRate = statsList.find((stat) => stat.title === "Win Rate (%)")?.value;
 
   return (
-    <div className={`${styles.card} ${isPerformance ? styles.performanceCard : ""} ${isPerformanceOverview ? styles.performanceOverviewCard : ""} ${isTradesOverview && isPerformanceOverview ? styles.tradesOverviewCard : ""} ${isPnlOverview ? styles.pnlOverviewCard : ""} ${isDrawdownOverview ? styles.drawdownOverviewCard : ""} w-100 f-column j-start relative`}>
+    <div className={`${styles.card} ${isPerformance ? styles.performanceCard : ""} ${isPerformanceOverview ? styles.performanceOverviewCard : ""} ${isTradesOverview && isPerformanceOverview ? styles.tradesOverviewCard : ""} ${isPnlOverview ? styles.pnlOverviewCard : ""} ${isDrawdownOverview ? styles.drawdownOverviewCard : ""} ${isPerformance ? cardToneClass : ""} w-100 f-column j-start relative`}>
       <div className={`${styles.header} a-center j-between`}>
         <h2 className={styles.title}>{displayTitle}</h2>
       </div>
@@ -128,16 +137,16 @@ export default function GenericStatsComponent({
             {isPerformance && isTradesOverview ? (
               <TradesDonut wonTrades={wonTrades} lostTrades={lostTrades} winRate={winRate} />
             ) : chartType === "line" && lineData ? (
-              <GenericLineChart data={lineData} />
+              <GenericLineChart data={lineData} compact={isPerformanceOverview} />
             ) : chartType === "bar" ? (
-              <GenericBarChart data={barData} />
+              <GenericBarChart data={barData} compact={isPerformanceOverview} />
             ) : chartType === "gauge" ? (
               <Gauge
                 value={gaugeValue}
                 title={chartTitle}
                 min={gaugeMin}
                 max={gaugeMax}
-                size={250}
+                size={isPerformanceOverview ? 170 : 250}
               />
             ) : chartType === "radial" ? (
               <RadialChart maxValue={maxDD} currentValue={avgDD} />

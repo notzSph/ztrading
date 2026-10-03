@@ -60,6 +60,7 @@
 
   .toolbar {
     align-items: flex-end;
+    flex: 0 1 auto;
     flex-direction: row;
   }
 
@@ -75,12 +76,38 @@
     align-items: stretch;
   }
 
-  .filters {
+  .toolbar {
     flex-direction: column;
+    gap: var.$smallMargin;
   }
 
-  .refreshButton {
+  .toolbar .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var.$smallMargin;
+  }
+
+  .toolbar .filters > * {
+    width: auto;
+    min-width: 0;
+  }
+
+  .toolbar :is(select, input:not([type="checkbox"])),
+  .toolbar .refreshButton {
+    min-height: 2.75rem;
+  }
+
+  .toolbar .refreshButton {
     align-self: stretch;
     width: 100%;
+    border-color: color-mix(in srgb, var(--accent-strong) 58%, transparent);
+    background: var(--accent);
+    color: #ffffff;
+  }
+}
+
+@media only screen and (max-width: 360px) {
+  .toolbar .filters {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

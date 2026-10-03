@@ -2,7 +2,8 @@
 
 .donutShell {
   width: min(100%, 20rem);
-  height: 16rem;
+  height: 100%;
+  max-height: 16rem;
   min-width: 0;
   margin-inline: auto;
   gap: var.$smallMargin;
@@ -60,4 +61,23 @@
 
 .lossDot {
   background: var(--color-loss);
+}
+
+@media (max-width: 600px) {
+  .donutShell {
+    height: 11.875rem;
+  }
+
+  .donutCenter {
+    width: 5.5rem;
+  }
+
+  .donutCenter strong {
+    font-size: var.$fsLarge;
+  }
+
+  .donutLegend {
+    gap: var.$smallMargin;
+    font-size: var.$fsXS;
+  }
 }

@@ -24,6 +24,7 @@ export interface GenericBarChartProps {
   onBarClick?: (datum: GenericBarChartDatum, index: number) => void;
   valueFormatter?: (value: number) => string;
   yAxisWidth?: number;
+  compact?: boolean;
 }
 
 export default function GenericBarChart({
@@ -32,6 +33,7 @@ export default function GenericBarChart({
   orientation = "vertical",
   valueFormatter,
   yAxisWidth = 72,
+  compact = false,
 }: GenericBarChartProps) {
   const isHorizontal = orientation === "horizontal";
   const formatTooltipValue = (value: number) =>
@@ -39,12 +41,12 @@ export default function GenericBarChart({
 
   if (!isHorizontal) {
     return (
-      <div className={`${styles.chartWrapper} w-100 h-100 flex-center-all p-5`}>
+      <div className={`${styles.chartWrapper} ${compact ? styles.compactChart : ""} w-100 h-100 flex-center-all p-5`}>
         <ResponsiveContainer
           width="100%"
           height="100%"
-          minWidth={300}
-          minHeight={250}
+          minWidth={compact ? 0 : 300}
+          minHeight={compact ? 190 : 250}
         >
           <BarChart
             data={data}
@@ -83,12 +85,12 @@ export default function GenericBarChart({
   }
 
   return (
-    <div className={`${styles.chartWrapper} w-100 h-100 flex-center-all p-5`}>
+    <div className={`${styles.chartWrapper} ${compact ? styles.compactChart : ""} w-100 h-100 flex-center-all p-5`}>
       <ResponsiveContainer
         width="100%"
         height="100%"
-        minWidth={300}
-        minHeight={250}
+        minWidth={compact ? 0 : 300}
+        minHeight={compact ? 190 : 250}
       >
         <BarChart
           data={data}
