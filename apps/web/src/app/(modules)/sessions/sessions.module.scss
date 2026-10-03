@@ -8,29 +8,6 @@
   min-width: 0;
 }
 
-.hero {
-  display: flex;
-  flex-direction: column;
-  gap: var.$mediumMargin;
-  padding: 0 0 var.$largeMargin;
-  border-bottom: 1px solid var(--panel-border);
-}
-
-.eyebrow {
-  color: #9dc8ff;
-  font-size: 0.74rem;
-  letter-spacing: 0.16rem;
-  text-transform: uppercase;
-}
-
-.heroCopy,
-.sectionCopy,
-.actionMeta,
-.emptyState {
-  color: var(--text-secondary);
-  line-height: 1.6;
-}
-
 .metaRow {
   display: flex;
   flex-wrap: wrap;
@@ -48,20 +25,6 @@
   color: var(--text-secondary);
 }
 
-.configSection,
-.resultsSection {
-  display: flex;
-  flex-direction: column;
-  gap: var.$largeMargin;
-  min-width: 0;
-}
-
-.sectionHeader {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
 .sectionLabel {
   color: var(--text-muted);
   font-size: 0.76rem;
@@ -69,7 +32,6 @@
   text-transform: uppercase;
 }
 
-.configPanel,
 .tableWrap,
 .summaryCard,
 .windowCard {
@@ -80,15 +42,6 @@
   box-shadow: var(--shadow-soft);
 }
 
-.configPanel {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var.$smallMargin + var.$tinyMargin);
-  padding: calc(var.$smallMargin + var.$tinyMargin);
-  border-radius: var.$largeRadius;
-}
-
-.controlGroups,
 .summaryGrid,
 .analysisGrid {
   display: grid;
@@ -96,17 +49,26 @@
   min-width: 0;
 }
 
-.controlGroups {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.configurationRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
+  min-width: 0;
 }
 
 .controlGroup {
-  min-width: 0;
+  flex: 1 1 11rem;
+  min-width: 10.5rem;
   margin: 0;
-  padding: var.$mediumMargin;
+  padding: calc(var.$smallMargin + var.$tinyMargin);
   border: 1px solid var(--panel-border);
   border-radius: var.$mediumRadius;
   background: var(--input-background);
+}
+
+.dateGroup {
+  flex-basis: 14.5rem;
 }
 
 .controlGroup legend {
@@ -116,16 +78,17 @@
 }
 
 .controlGroup > p {
-  margin: 0 0 var.$mediumMargin;
+  margin: 0 0 calc(var.$smallMargin + var.$tinyMargin);
   color: var(--text-secondary);
   font-size: var.$fsSmall;
-  line-height: 1.45;
+  line-height: 1.35;
 }
 
 .controlPair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var.$mediumMargin;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
+  min-width: 0;
 }
 
 .summaryGrid {
@@ -140,7 +103,8 @@
   display: flex;
   flex-direction: column;
   gap: var.$tinyMargin;
-  min-width: 0;
+  min-width: 4.5rem;
+  margin-bottom: 0;
 }
 
 .fieldLabel {
@@ -151,52 +115,52 @@
 }
 
 .fieldInput {
-  width: 100%;
-  min-width: 0;
+  width: auto;
+  min-width: 4.5rem;
+  max-width: 100%;
   margin-bottom: 0;
 }
 
-.actionRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var.$mediumMargin;
-  flex-wrap: wrap;
-  padding-top: calc(var.$smallMargin + var.$tinyMargin);
-  border-top: 1px solid var(--panel-border);
+.fieldInput[type="date"] {
+  width: 9.25rem;
 }
 
-.actionText,
+.fieldInput[type="time"] {
+  width: 7.25rem;
+}
+
+.statusActions {
+  display: flex;
+  flex: 1 1 13rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
+  min-width: 12rem;
+}
+
 .buttonRow {
   display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+  flex: 0 0 auto;
+  gap: var.$smallMargin;
 }
 
-.actionText {
-  flex-direction: column;
-  max-width: 48rem;
-}
-
-.callout {
-  padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
+.feedStatus,
+.warning {
+  flex: 1 1 10rem;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
   font-size: 0.8rem;
-  border-radius: 1rem;
-  border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.03);
+  line-height: 1.4;
+}
+
+.feedStatus {
   color: var(--text-secondary);
 }
 
 .warning {
-  border-color: rgba(255, 210, 123, 0.24);
-  background: rgba(255, 210, 123, 0.08);
   color: #ffd79d;
-}
-
-.error {
-  border-color: rgba(255, 122, 162, 0.22);
-  background: rgba(255, 122, 162, 0.08);
-  color: var(--color-loss);
 }
 
 .summaryCard,
@@ -310,7 +274,6 @@
 }
 
 .definitions {
-  flex: 1 1 32rem;
   color: var(--text-secondary);
   font-size: 0.78rem;
 }
@@ -378,13 +341,6 @@
   scrollbar-color: var(--panel-border-strong) transparent;
 }
 
-.emptyState {
-  padding: 1.5rem;
-  border-radius: var.$largeRadius;
-  border: 1px dashed var(--panel-border);
-  background: rgba(255, 255, 255, 0.02);
-}
-
 @media (max-width: 1200px) {
   .summaryGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -392,19 +348,16 @@
 }
 
 @media (max-width: 900px) {
-  .controlGroups,
   .analysisGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 720px) {
-  .controlPair,
   .summaryGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .actionRow,
   .statRow,
   .resultDisclosure > summary {
     align-items: flex-start;
@@ -422,5 +375,32 @@
   .buttonRow,
   .buttonRow button {
     width: 100%;
+  }
+
+  .configurationRow,
+  .controlPair,
+  .statusActions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .controlGroup,
+  .dateGroup,
+  .statusActions {
+    flex: 0 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .field,
+  .fieldInput,
+  .fieldInput[type="date"],
+  .fieldInput[type="time"] {
+    width: 100%;
+  }
+
+  .fieldInput,
+  .buttonRow button {
+    min-height: 2.75rem;
   }
 }
