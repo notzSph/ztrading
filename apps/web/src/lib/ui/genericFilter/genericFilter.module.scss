@@ -38,11 +38,36 @@
   width: 1rem;
   height: 1rem;
   margin: 0;
+  padding: 0;
   accent-color: var(--accent);
+  box-shadow: none;
 }
 
 .checkboxLabel {
   font-size: 0.9rem;
+}
+
+.chipField .select {
+  border-color: color-mix(in srgb, var(--signal-cyan), transparent 55%);
+  border-radius: var.$infiniteRadius;
+  background-color: color-mix(in srgb, var(--signal-cyan), var(--input-background) 92%);
+  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--signal-cyan), transparent 88%);
+}
+
+.chipCheckboxField {
+  min-height: 2.25rem;
+  padding: var.$smallMargin var.$mediumMargin;
+  border: 1px solid color-mix(in srgb, var(--signal-violet), transparent 55%);
+  border-radius: var.$infiniteRadius;
+  background: color-mix(in srgb, var(--signal-violet), transparent 90%);
+  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--signal-violet), transparent 88%);
+  color: var(--text-primary);
+}
+
+.chipField .select:focus-visible,
+.chipCheckboxField:has(.checkbox:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 @media (max-width: 560px) {

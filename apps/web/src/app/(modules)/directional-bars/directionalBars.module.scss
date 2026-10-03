@@ -512,3 +512,49 @@
     width: 100%;
   }
 }
+
+/* Compact configuration controls without changing result-card styling. */
+.configPanel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.controlsGrid {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var.$smallMargin;
+}
+
+.field {
+  flex: 0 1 auto;
+  gap: var.$tinyMargin;
+  margin: 0;
+}
+
+.fieldInput {
+  width: auto;
+  min-width: 0;
+  min-height: 2.4rem;
+  margin: 0;
+  box-shadow: none;
+}
+
+select.fieldInput { max-width: 12rem; }
+input.fieldInput[type="date"] { width: 9.5rem; }
+
+.actionRow {
+  padding-top: var.$smallMargin;
+}
+
+@media (max-width: 960px) {
+  .controlsGrid { align-items: flex-end; }
+}
+
+@media (max-width: 480px) {
+  .field { flex: 1 1 9rem; }
+  input.fieldInput[type="date"] { width: 100%; }
+}

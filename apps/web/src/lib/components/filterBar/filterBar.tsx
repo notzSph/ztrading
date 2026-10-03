@@ -66,6 +66,7 @@ export function FilterBar<T extends string>({
             accept={def.type === "file" ? def.accept : undefined}
             options={def.type === "select" ? def.options : []}
             parseValue={def.type === "select" ? def.parseValue : undefined}
+            appearance={variant === "toolbar" ? "chip" : "default"}
             value={getFilterValue(def, filters[def.key])}
             onChange={(val) => onChangeFilter(def.key, val)}
           />

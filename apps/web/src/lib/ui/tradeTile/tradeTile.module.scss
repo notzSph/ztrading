@@ -10,22 +10,21 @@
 
 .tile {
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--signal-cyan), transparent 68%);
-  border-radius: var.$smallRadius;
-  background: color-mix(in srgb, var(--surface-1), transparent 34%);
+  border: 0;
+  border-bottom: 1px solid var(--panel-border);
+  border-radius: 0;
+  background: transparent;
   transition:
     border-color 0.18s ease,
     background-color 0.18s ease;
 }
 
 .tile:hover {
-  border-color: color-mix(in srgb, var(--signal-cyan), transparent 42%);
-  background: color-mix(in srgb, var(--surface-1), var(--signal-cyan) 3%);
+  background: var(--table-row-hover);
 }
 
 .tileExpanded {
-  border-color: color-mix(in srgb, var(--signal-cyan), transparent 25%);
-  background: color-mix(in srgb, var(--surface-1), var(--signal-cyan) 2%);
+  background: var(--surface-1);
 }
 
 .tile > .summaryRow {
@@ -146,7 +145,7 @@
   flex-direction: column;
   gap: var.$mediumMargin;
   padding: var.$mediumMargin calc(var.$smallMargin + var.$tinyMargin);
-  border-top: 1px solid color-mix(in srgb, var(--signal-cyan), transparent 70%);
+  border-top: 1px solid var(--panel-border);
 }
 
 .detailHeader {

@@ -13,6 +13,7 @@ export type GenericSelectProps = {
   value: string | number | boolean | File | null;
   onChange: (value: unknown) => void;
   parseValue?: (raw: string) => unknown;    // only used for <select>
+  appearance?: "default" | "chip";
 };
 
 export function GenericFilter({
@@ -25,7 +26,10 @@ export function GenericFilter({
   value,
   onChange,
   parseValue,
+  appearance = "default",
 }: GenericSelectProps) {
+  const isChip = appearance === "chip";
+
   if (type === "file") {
     return (
       <label htmlFor={id} className={styles.field}>
@@ -43,7 +47,7 @@ export function GenericFilter({
 
   if (type === "checkbox") {
     return (
-      <label htmlFor={id} className={styles.checkboxField}>
+      <label htmlFor={id} className={`${styles.checkboxField} ${isChip ? styles.chipCheckboxField : ""}`}>
         <input
           id={id}
           type="checkbox"
@@ -73,7 +77,7 @@ export function GenericFilter({
   }
 
   return (
-    <label htmlFor={id} className={styles.field}>
+    <label htmlFor={id} className={`${styles.field} ${isChip ? styles.chipField : ""}`}>
       <span className={styles.fieldLabel}>{placeholder}</span>
       <select
         id={id}

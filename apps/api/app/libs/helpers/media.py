@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import binascii
+from io import BytesIO
 import struct
 import zlib
 from pathlib import Path
@@ -12,6 +13,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+JPEG_SIGNATURE = b"\xff\xd8\xff"
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_UPLOAD_REQUEST_BYTES = MAX_IMAGE_BYTES + (128 * 1024)
 MAX_IMAGE_PIXELS = 4_000_000
@@ -30,17 +32,24 @@ class UploadBodyLimitMiddleware:
         app: ASGIApp,
         *,
         upload_paths: set[str] | frozenset[str],
+        upload_path_affixes: tuple[tuple[str, str], ...] = (),
         max_body_bytes: int = MAX_UPLOAD_REQUEST_BYTES,
     ) -> None:
         self.app = app
         self.upload_paths = frozenset(upload_paths)
+        self.upload_path_affixes = upload_path_affixes
         self.max_body_bytes = max_body_bytes
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        path = scope.get("path", "")
+        is_upload_path = path in self.upload_paths or any(
+            path.startswith(prefix) and path.endswith(suffix)
+            for prefix, suffix in self.upload_path_affixes
+        )
         if (
             scope["type"] != "http"
             or scope.get("method") != "POST"
-            or scope.get("path") not in self.upload_paths
+            or not is_upload_path
         ):
             await self.app(scope, receive, send)
             return
@@ -219,6 +228,60 @@ def sanitize_png(contents: bytes) -> bytes:
     return bytes(output)
 
 
+def sanitize_jpeg_to_png(contents: bytes) -> bytes:
+    """Decode a JPEG and re-encode its pixels as metadata-free PNG."""
+    if len(contents) > MAX_IMAGE_BYTES:
+        raise ValueError("Image must be 5 MB or smaller")
+    if not contents.startswith(JPEG_SIGNATURE):
+        raise ValueError("The uploaded file is not a valid JPEG image")
+
+    try:
+        from PIL import Image, UnidentifiedImageError
+    except ImportError as exc:  # Pillow is supplied by the existing matplotlib dependency.
+        raise ValueError("JPEG processing is unavailable") from exc
+
+    try:
+        with Image.open(BytesIO(contents)) as candidate:
+            if candidate.format != "JPEG":
+                raise ValueError("The uploaded file is not a valid JPEG image")
+            width, height = candidate.size
+            if (
+                width < 1
+                or height < 1
+                or width > MAX_IMAGE_SIDE
+                or height > MAX_IMAGE_SIDE
+                or width * height > MAX_IMAGE_PIXELS
+            ):
+                raise ValueError("Unsupported JPEG dimensions")
+            candidate.verify()
+
+        with Image.open(BytesIO(contents)) as decoded:
+            if decoded.format != "JPEG" or getattr(decoded, "n_frames", 1) != 1:
+                raise ValueError("The uploaded file is not a valid JPEG image")
+            decoded.load()
+            pixels = decoded.convert("RGB")
+            output = BytesIO()
+            pixels.save(output, format="PNG", optimize=True)
+            return output.getvalue()
+    except ValueError:
+        raise
+    except (UnidentifiedImageError, OSError, SyntaxError) as exc:
+        raise ValueError("The uploaded file is not a valid JPEG image") from exc
+
+
+def sanitize_journal_image(contents: bytes, content_type: str | None) -> bytes:
+    """Validate the declared format and normalize journal screenshots to PNG."""
+    if content_type == "image/png":
+        if not contents.startswith(PNG_SIGNATURE):
+            raise ValueError("The uploaded file does not match its PNG content type")
+        return sanitize_png(contents)
+    if content_type == "image/jpeg":
+        if not contents.startswith(JPEG_SIGNATURE):
+            raise ValueError("The uploaded file does not match its JPEG content type")
+        return sanitize_jpeg_to_png(contents)
+    raise ValueError("Only PNG and JPEG images are supported")
+
+
 async def store_safe_png(upload: UploadFile, directory: Path) -> str:
     contents = await upload.read(MAX_IMAGE_BYTES + 1)
     if len(contents) > MAX_IMAGE_BYTES:
@@ -228,6 +291,26 @@ async def store_safe_png(upload: UploadFile, directory: Path) -> str:
         )
     try:
         sanitized = sanitize_png(contents)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    directory.mkdir(parents=True, exist_ok=True)
+    filename = f"{uuid4().hex}.png"
+    destination = directory / filename
+    destination.write_bytes(sanitized)
+    return filename
+
+
+async def store_safe_journal_image(upload: UploadFile, directory: Path) -> str:
+    """Store a validated PNG or JPEG screenshot as a metadata-free PNG."""
+    contents = await upload.read(MAX_IMAGE_BYTES + 1)
+    if len(contents) > MAX_IMAGE_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Image must be 5 MB or smaller",
+        )
+    try:
+        sanitized = sanitize_journal_image(contents, upload.content_type)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 

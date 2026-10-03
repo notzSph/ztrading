@@ -9,9 +9,11 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from io import StringIO
+from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -21,12 +23,14 @@ from app.libs.helpers.accounts import (
     get_or_create_personal_account,
 )
 from app.libs.helpers.instruments import get_or_create_trade_instrument
+from app.libs.helpers.media import remove_managed_file, store_safe_journal_image
 from app.libs.helpers.tradelog import parse_trades_from_csv
 from app.libs.helpers.users import apply_trade_scope
 from app.models.account import Account
 from app.models.trade import Trade, TradeType
 from app.models.trade_filter_preset import TradeFilterPreset
 from app.models.trade_import import TradeImportBatch, TradeImportItem
+from app.models.trade_journal import TradeJournalAttachment, TradeJournalComment
 from app.models.user import User
 from app.schemas.trade import (
     TradeCsvImport,
@@ -36,6 +40,10 @@ from app.schemas.trade import (
     TradeImportReconciliation,
     TradeImportResult,
     TradeImportTotals,
+    TradeJournalAttachmentRead,
+    TradeJournalCommentCreate,
+    TradeJournalCommentRead,
+    TradeJournalEntriesRead,
     TradeJournalUpdate,
     TradeReviewUpdate,
     TradeFilterPresetCreate,
@@ -45,6 +53,9 @@ from app.schemas.trade import (
 )
 
 router = APIRouter(tags=["trades"])
+TRADE_JOURNAL_IMAGE_DIR = Path(__file__).resolve().parents[3] / "uploads" / "trade_journal"
+MAX_COMMENTS_PER_TRADE = 100
+MAX_ATTACHMENTS_PER_TRADE = 6
 
 IMPORT_PREVIEW_LIFETIME = timedelta(minutes=30)
 IMPORT_PARSER_VERSION = "trade-csv-v1"
@@ -70,6 +81,39 @@ _DECIMAL_FIELDS = (
     "cumulative_pnl",
 )
 _TOTAL_FIELDS = ("quantity", "gross_pnl", "fees", "swap", "net_pnl")
+
+
+def _authorized_trade(db: Session, *, trade_pk: int, current_user: User) -> Trade:
+    query = db.query(Trade).options(
+        selectinload(Trade.instrument),
+        selectinload(Trade.account_ref),
+    ).filter(Trade.pk == trade_pk)
+    query, _ = apply_trade_scope(db, query, current_user=current_user)
+    trade = query.first()
+    if trade is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trade not found")
+    return trade
+
+
+def _attachment_read(trade_pk: int, attachment: TradeJournalAttachment) -> TradeJournalAttachmentRead:
+    return TradeJournalAttachmentRead(
+        id=attachment.id,
+        original_filename=attachment.original_filename,
+        content_type=attachment.content_type,
+        byte_size=attachment.byte_size,
+        created_at=attachment.created_at,
+        content_url=f"/api/v1/trades/{trade_pk}/attachments/{attachment.id}/content",
+    )
+
+
+def _journal_image_path(filename: str) -> Path:
+    if (
+        len(filename) != 36
+        or not filename.endswith(".png")
+        or any(character not in "0123456789abcdef" for character in filename[:-4])
+    ):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Screenshot not found")
+    return TRADE_JOURNAL_IMAGE_DIR / filename
 
 
 def _import_error(code: str, message: str) -> HTTPException:
@@ -698,3 +742,167 @@ def list_trades(
         selected_user_id=user_id,
     )
     return trades_query.order_by(Trade.entry_time.asc()).all()
+
+
+@router.get("/trades/{trade_pk}/journal-entries", response_model=TradeJournalEntriesRead)
+def list_trade_journal_entries(
+    trade_pk: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TradeJournalEntriesRead:
+    _authorized_trade(db, trade_pk=trade_pk, current_user=current_user)
+    comments = db.query(TradeJournalComment).filter(
+        TradeJournalComment.trade_pk == trade_pk,
+        TradeJournalComment.author_user_id == current_user.id,
+    ).order_by(TradeJournalComment.created_at.desc(), TradeJournalComment.id.desc()).all()
+    attachments = db.query(TradeJournalAttachment).filter(
+        TradeJournalAttachment.trade_pk == trade_pk,
+        TradeJournalAttachment.uploaded_by_user_id == current_user.id,
+    ).order_by(TradeJournalAttachment.created_at.desc(), TradeJournalAttachment.id.desc()).all()
+    return TradeJournalEntriesRead(
+        comments=[TradeJournalCommentRead.model_validate(comment) for comment in comments],
+        attachments=[_attachment_read(trade_pk, attachment) for attachment in attachments],
+    )
+
+
+@router.post(
+    "/trades/{trade_pk}/comments",
+    response_model=TradeJournalCommentRead,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_trade_journal_comment(
+    trade_pk: int,
+    payload: TradeJournalCommentCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TradeJournalComment:
+    _authorized_trade(db, trade_pk=trade_pk, current_user=current_user)
+    count = db.query(TradeJournalComment.id).filter(
+        TradeJournalComment.trade_pk == trade_pk,
+        TradeJournalComment.author_user_id == current_user.id,
+    ).count()
+    if count >= MAX_COMMENTS_PER_TRADE:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Comment limit reached for this trade")
+    comment = TradeJournalComment(
+        trade_pk=trade_pk,
+        author_user_id=current_user.id,
+        body=payload.body,
+    )
+    db.add(comment)
+    db.commit()
+    db.refresh(comment)
+    return comment
+
+
+@router.delete("/trades/{trade_pk}/comments/{comment_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_trade_journal_comment(
+    trade_pk: int,
+    comment_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> None:
+    _authorized_trade(db, trade_pk=trade_pk, current_user=current_user)
+    comment = db.query(TradeJournalComment).filter(
+        TradeJournalComment.id == comment_id,
+        TradeJournalComment.trade_pk == trade_pk,
+        TradeJournalComment.author_user_id == current_user.id,
+    ).first()
+    if comment is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Comment not found")
+    db.delete(comment)
+    db.commit()
+
+
+@router.post(
+    "/trades/{trade_pk}/attachments",
+    response_model=TradeJournalAttachmentRead,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_trade_journal_attachment(
+    trade_pk: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TradeJournalAttachmentRead:
+    _authorized_trade(db, trade_pk=trade_pk, current_user=current_user)
+    count = db.query(TradeJournalAttachment.id).filter(
+        TradeJournalAttachment.trade_pk == trade_pk,
+        TradeJournalAttachment.uploaded_by_user_id == current_user.id,
+    ).count()
+    if count >= MAX_ATTACHMENTS_PER_TRADE:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Screenshot limit reached for this trade")
+
+    original_filename = Path(file.filename or "screenshot.png").name.strip()[:120] or "screenshot.png"
+    storage_filename = await store_safe_journal_image(file, TRADE_JOURNAL_IMAGE_DIR)
+    byte_size = _journal_image_path(storage_filename).stat().st_size
+    attachment = TradeJournalAttachment(
+        trade_pk=trade_pk,
+        uploaded_by_user_id=current_user.id,
+        storage_filename=storage_filename,
+        original_filename=original_filename,
+        content_type="image/png",
+        byte_size=byte_size,
+    )
+    try:
+        db.add(attachment)
+        db.commit()
+        db.refresh(attachment)
+    except Exception:
+        db.rollback()
+        remove_managed_file(TRADE_JOURNAL_IMAGE_DIR, storage_filename)
+        raise
+    return _attachment_read(trade_pk, attachment)
+
+
+def _owned_attachment(
+    db: Session,
+    *,
+    trade_pk: int,
+    attachment_id: int,
+    current_user: User,
+) -> TradeJournalAttachment:
+    _authorized_trade(db, trade_pk=trade_pk, current_user=current_user)
+    attachment = db.query(TradeJournalAttachment).filter(
+        TradeJournalAttachment.id == attachment_id,
+        TradeJournalAttachment.trade_pk == trade_pk,
+        TradeJournalAttachment.uploaded_by_user_id == current_user.id,
+    ).first()
+    if attachment is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Screenshot not found")
+    return attachment
+
+
+@router.get("/trades/{trade_pk}/attachments/{attachment_id}/content")
+def get_trade_journal_attachment(
+    trade_pk: int,
+    attachment_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> FileResponse:
+    attachment = _owned_attachment(
+        db, trade_pk=trade_pk, attachment_id=attachment_id, current_user=current_user,
+    )
+    path = _journal_image_path(attachment.storage_filename)
+    if not path.is_file():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Screenshot not found")
+    return FileResponse(
+        path,
+        media_type="image/png",
+        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@router.delete("/trades/{trade_pk}/attachments/{attachment_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_trade_journal_attachment(
+    trade_pk: int,
+    attachment_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> None:
+    attachment = _owned_attachment(
+        db, trade_pk=trade_pk, attachment_id=attachment_id, current_user=current_user,
+    )
+    storage_filename = attachment.storage_filename
+    db.delete(attachment)
+    db.commit()
+    remove_managed_file(TRADE_JOURNAL_IMAGE_DIR, storage_filename)

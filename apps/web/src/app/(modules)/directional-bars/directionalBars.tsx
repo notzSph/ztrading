@@ -490,9 +490,9 @@ export default function DirectionalBarsClient() {
         <div className={styles.configPanel}>
           <div className={styles.controlsGrid}>
             <label className={styles.field} htmlFor="directional-bars-symbol">
-              <span className={`${styles.fieldLabel} uppercase`}>Symbol</span>
               <select
                 id="directional-bars-symbol"
+                aria-label="Symbol"
                 className={styles.fieldInput}
                 value={symbol}
                 onChange={(event) => setSymbol(event.target.value)}
@@ -507,9 +507,9 @@ export default function DirectionalBarsClient() {
             </label>
 
             <label className={styles.field} htmlFor="directional-bars-source-timeframe">
-              <span className={`${styles.fieldLabel} uppercase`}>Source Feed</span>
               <select
                 id="directional-bars-source-timeframe"
+                aria-label="Source feed timeframe"
                 className={styles.fieldInput}
                 value={sourceTimeframe}
                 onChange={(event) => setSourceTimeframe(event.target.value)}
@@ -524,9 +524,9 @@ export default function DirectionalBarsClient() {
             </label>
 
             <label className={styles.field} htmlFor="directional-bars-analysis-timeframe">
-              <span className={`${styles.fieldLabel} uppercase`}>Analysis Timeframe</span>
               <select
                 id="directional-bars-analysis-timeframe"
+                aria-label="Analysis timeframe"
                 className={styles.fieldInput}
                 value={analysisTimeframe}
                 onChange={(event) => setAnalysisTimeframe(event.target.value)}
@@ -541,9 +541,9 @@ export default function DirectionalBarsClient() {
             </label>
 
             <label className={styles.field} htmlFor="directional-bars-bar-start-time">
-              <span className={`${styles.fieldLabel} uppercase`}>Bar Start Time</span>
               <select
                 id="directional-bars-bar-start-time"
+                aria-label="Bar start time"
                 className={styles.fieldInput}
                 value={barStartTime}
                 onChange={(event) => setBarStartTime(event.target.value)}

@@ -74,10 +74,10 @@ export default function SequenceClient() {
         <article><small>Next sequence open</small><strong>{formatSequenceClock(live?.next_open_ny)}</strong></article>
       </div>
       <div className={styles.panel}>
-        <label>Market<input value={symbol} onChange={(event) => setSymbol(event.target.value.toUpperCase())} /></label>
-        <label>From<input type="date" value={start} onChange={(event) => setStart(event.target.value)} /></label>
-        <label>To<input type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label>
-        <label>Level type<select value={mode} onChange={(event) => setMode(event.target.value as "points" | "percent")}><option value="points">Fixed price points</option><option value="percent">Percentage bands</option></select></label>
+        <label className={styles.marketField}><span className={styles.srOnly}>Market</span><input aria-label="Market" value={symbol} onChange={(event) => setSymbol(event.target.value.toUpperCase())} /></label>
+        <label className={styles.dateField}>From<input type="date" value={start} onChange={(event) => setStart(event.target.value)} /></label>
+        <label className={styles.dateField}>To<input type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label>
+        <label className={styles.levelField}><span className={styles.srOnly}>Level type</span><select aria-label="Level type" value={mode} onChange={(event) => setMode(event.target.value as "points" | "percent")}><option value="points">Fixed price points</option><option value="percent">Percentage bands</option></select></label>
         <details className={styles.help}><summary>Definitions</summary><p className={styles.reading}>Hit rate is the share of levels touched before the next sequence open. Time hit rate is the share reached within 1h, 4h, 8h or 16h. Descriptive research only.</p></details>
         <button type="button" onClick={run} disabled={loading}>{loading ? "Running…" : "Run backtest"}</button>
       </div>

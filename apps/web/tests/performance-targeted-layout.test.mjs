@@ -4,7 +4,7 @@ import test from "node:test";
 
 const readSource = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("profitability grouping remains stateful in the chart header", async () => {
+test("profitability grouping remains stateful and shares the overview with the calendar", async () => {
   const [component, performance] = await Promise.all([
     readSource("../src/lib/ui/genericCalendar/genericCalendar.tsx"),
     readSource("../src/app/(modules)/performance/performance.tsx"),
@@ -27,10 +27,10 @@ test("profitability grouping remains stateful in the chart header", async () => 
   assert.doesNotMatch(component, /styles\.timingToolbar/);
   assert.doesNotMatch(component, /Timing Analysis/);
   assert.match(component, /if \(!showTiming\) \{[\s\S]*?return;/);
-  assert.match(performance, /categories\.some\(\(\{ title \}\) => title === "Returns Metrics"\)/);
-  assert.match(performance, /density="compact"\s*content="timing"/);
-  assert.match(performance, /density="compact"\s*content="calendar"/);
-  assert.equal((performance.match(/content="timing"/g) ?? []).length, 1);
+  assert.match(performance, /density="compact"\s*content="all"/);
+  assert.equal((performance.match(/<DailyCalendar/g) ?? []).length, 1);
+  assert.doesNotMatch(performance, /content="timing"/);
+  assert.doesNotMatch(performance, /content="calendar"/);
 });
 
 test("compact calendar shares width and performance metrics remain two-column", async () => {
@@ -50,7 +50,8 @@ test("compact calendar shares width and performance metrics remain two-column", 
   assert.match(performanceStyles, /\.overviewCards\s*\{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/);
   assert.match(categories, /title:\s*"Trades Overview",\s*keys:\s*\["Won Trades", "Lost Trades", "Total Trades", "Win Rate \(%\)"\]/);
   assert.match(categories, /title:\s*"P&L Stats",\s*keys:\s*\["Gross PnL", "Fees", "Swap", "Net PnL"\]/);
-  assert.match(categories, /title:\s*"Drawdown Stats",\s*keys:\s*\["Max Drawdown", "Average Drawdown", "Drawdown Duration"\]/);
+  assert.match(categories, /title:\s*"Returns",\s*keys:\s*\["Avg Win", "Max Win", "Avg Loss", "Max Loss"\]/);
+  assert.match(categories, /title:\s*"Drawdown Stats",\s*keys:\s*\["Max Drawdown", "Average Drawdown", "Drawdown Duration", "Ulcer Index"\]/);
 });
 
 test("gauge labels and values stay inside a height that includes their title slot", async () => {
@@ -71,19 +72,58 @@ test("gauge labels and values stay inside a height that includes their title slo
   );
 });
 
-test("distribution stats use a compact two-column data-only card", async () => {
-  const [component, styles, categories] = await Promise.all([
+test("returns and distribution stats use compact four-metric data-only cards", async () => {
+  const [component, styles, categories, distributions, drawdown] = await Promise.all([
     readSource("../src/lib/ui/genericStats/genericStats.tsx"),
     readSource("../src/lib/ui/genericStats/genericStats.module.scss"),
     readSource("../src/lib/utils/const.utils.ts"),
+    readSource("../../api/app/libs/performance/distributions.py"),
+    readSource("../../api/app/libs/performance/drawdown.py"),
   ]);
 
-  assert.match(component, /isDistributionStats \? styles\.distributionCard : ""/);
-  assert.match(component, /\{!isDistributionStats \? \([\s\S]*?className=\{`\$\{styles\.chartArea\}/);
+  assert.match(component, /const isDataOnly = isDistributionStats \|\| isReturnsStats;/);
+  assert.match(component, /isDistributionStats \? styles\.dataOnlyCard : ""/);
+  assert.match(component, /\{!isDataOnly \? \([\s\S]*?className=\{`\$\{styles\.chartArea\}/);
   assert.match(component, /\) : null\}[\s\S]*?styles\.distributionStats/);
-  assert.match(styles, /\.distributionCard\s*\{[\s\S]*?align-self:\s*start;[\s\S]*?height:\s*auto;/);
+  assert.match(styles, /\.dataOnlyCard\s*\{[\s\S]*?align-self:\s*start;[\s\S]*?height:\s*auto;/);
   const distributionStats = styles.match(/\.distributionStats\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
   assert.match(distributionStats, /grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/);
   assert.doesNotMatch(styles, /\.distributionStats\s*\{[^}]*grid-template-columns:\s*(?:repeat\((?:3|5)|minmax)/s);
-  assert.match(categories, /title:\s*"Distribution Stats",\s*keys:\s*\[\s*"Mean",\s*"Std",\s*"25%",\s*"Median",\s*"75%",?\s*\]/);
+  assert.match(categories, /title:\s*"Distribution Stats",\s*keys:\s*\["Mean", "Std", "Median", "skewness"\]/);
+  assert.match(categories, /skewness:\s*"Skewness"/);
+  assert.doesNotMatch(categories, /keys:\s*\[[^\]]*"25%"/);
+  assert.doesNotMatch(categories, /keys:\s*\[[^\]]*"75%"/);
+  assert.match(distributions, /"skewness":\s*round\(get_skewness\(_returns\),2\)/);
+  assert.match(drawdown, /"Ulcer Index":\s*float\(round\(get_ulcer_index\(_drawdowns\), 2\)\)/);
+});
+
+test("overview keeps the requested calendar composition and metric order", async () => {
+  const [calendar, calendarStyles, performance, categories] = await Promise.all([
+    readSource("../src/lib/ui/genericCalendar/genericCalendar.tsx"),
+    readSource("../src/lib/ui/genericCalendar/genericCalendar.module.scss"),
+    readSource("../src/app/(modules)/performance/performance.tsx"),
+    readSource("../src/lib/utils/const.utils.ts"),
+  ]);
+
+  assert.match(calendar, /\{isCompact \? null : <span className=\{styles\.sectionLabel\}>Calendar<\/span>\}/);
+  assert.match(calendar, /id=\{showCalendar \? "daily-calendar" : "profitability"\}/);
+  assert.match(calendarStyles, /\.compact \.calendarOverview\s*\{[\s\S]*?row-gap:\s*var\.\$mediumMargin;/);
+  assert.match(calendarStyles, /\.compact \.calendarOverview \.calendarSection\s*\{[\s\S]*?grid-row:\s*1 \/ span 2;[\s\S]*?height:\s*100%;/);
+  assert.match(calendarStyles, /\.compact \.calendarSection \.calendarPanel,[\s\S]*?height:\s*100%;/);
+  assert.match(performance, /"Trades Overview",\s*"P&L Stats",\s*"Returns",\s*"Drawdown Stats"/);
+  assert.ok(categories.indexOf('title: "Returns"') < categories.indexOf('title: "Drawdown Stats"'));
+});
+
+test("toolbar group and compact controls use scoped soft-glow chip styling", async () => {
+  const [bar, filter, styles] = await Promise.all([
+    readSource("../src/lib/components/filterBar/filterBar.tsx"),
+    readSource("../src/lib/ui/genericFilter/genericFilter.tsx"),
+    readSource("../src/lib/ui/genericFilter/genericFilter.module.scss"),
+  ]);
+
+  assert.match(bar, /appearance=\{variant === "toolbar" \? "chip" : "default"\}/);
+  assert.match(filter, /appearance\?: "default" \| "chip"/);
+  assert.match(styles, /\.chipField \.select\s*\{[\s\S]*?border-radius:\s*var\.\$infiniteRadius;[\s\S]*?box-shadow:/);
+  assert.match(styles, /\.chipCheckboxField\s*\{[\s\S]*?border-radius:\s*var\.\$infiniteRadius;[\s\S]*?box-shadow:/);
+  assert.match(styles, /\.checkbox\s*\{[\s\S]*?padding:\s*0;[\s\S]*?box-shadow:\s*none;/);
 });

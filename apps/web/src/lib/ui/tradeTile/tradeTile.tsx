@@ -17,7 +17,6 @@ export interface TradeTileProps {
   instrumentHref?: string;
   marketHref?: string;
   accountHref?: string;
-  openOnSummary?: boolean;
 }
 
 const fmt = (value: number | null | undefined) => {
@@ -56,7 +55,6 @@ export default function TradeTile({
   instrumentHref,
   marketHref,
   accountHref,
-  openOnSummary = false,
 }: TradeTileProps) {
   const [expanded, setExpanded] = useState(false);
 
@@ -88,10 +86,6 @@ export default function TradeTile({
   const netPerUnit = formatNetPerUnit(trade.netPnl, trade.qty);
 
   const toggleExpanded = () => {
-    if (openOnSummary) {
-      onClick();
-      return;
-    }
     setExpanded((current) => !current);
   };
 
@@ -127,7 +121,7 @@ export default function TradeTile({
           className={summaryClass}
           role="button"
           tabIndex={0}
-          aria-expanded={openOnSummary ? undefined : expanded}
+          aria-expanded={expanded}
           onClick={toggleExpanded}
           onKeyDown={handleSummaryKeyDown}
         >
@@ -156,12 +150,12 @@ export default function TradeTile({
 
           <span className={styles.summaryAction}>
             <span className={styles.expandIndicator} aria-hidden="true">
-              {openOnSummary ? "→" : expanded ? "-" : "+"}
+              {expanded ? "−" : "+"}
             </span>
           </span>
         </div>
 
-        {expanded && !openOnSummary ? (
+        {expanded ? (
           <div className={styles.detailPanel}>
             <div className={styles.detailHeader}>
               <span className={`${styles.detailLabel} uppercase`}>Instrument</span>
@@ -258,6 +252,7 @@ export default function TradeTile({
 
             <div className={styles.detailActions}>
               <button
+                type="button"
                 className={styles.actionButton}
                 onClick={(event) => {
                   event.stopPropagation();

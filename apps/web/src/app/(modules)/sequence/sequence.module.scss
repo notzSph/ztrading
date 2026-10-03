@@ -65,21 +65,26 @@
   display: flex;
   gap: calc(var.$smallMargin + var.$tinyMargin);
   align-items: flex-end;
-  padding: calc(var.$smallMargin + var.$tinyMargin);
+  padding-block: calc(var.$smallMargin + var.$tinyMargin);
   flex-wrap: wrap;
+  border: 0;
+  border-block: 1px solid var(--panel-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .panel label {
   display: grid;
   gap: var.$tinyMargin;
-  flex: 1 1 9rem;
+  flex: 0 1 auto;
   color: var(--text-secondary);
   font-size: 0.72rem;
 }
 
 .panel input,
 .panel select {
-  width: 100%;
+  width: auto;
   min-height: 2.25rem;
   margin: 0;
   border: 1px solid var(--input-border);
@@ -87,6 +92,22 @@
   padding: 0 calc(var.$smallMargin + var.$tinyMargin);
   background: var(--input-background);
   color: var(--text-primary);
+  box-shadow: none;
+}
+
+.marketField input { width: 6rem; }
+.dateField input { width: 9.5rem; }
+.levelField select { max-width: 13rem; }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .panel button {
@@ -255,6 +276,12 @@
   .help {
     flex-basis: 100%;
     width: 100%;
+  }
+
+  .panel input,
+  .panel select {
+    width: 100%;
+    max-width: none;
   }
 
   .summary {

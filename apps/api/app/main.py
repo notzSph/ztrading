@@ -39,6 +39,7 @@ app.add_middleware(
         "/api/v1/auth/me/avatar",
         "/api/v1/organizations/me/logo",
     },
+    upload_path_affixes=(("/api/v1/trades/", "/attachments"),),
     max_body_bytes=MAX_UPLOAD_REQUEST_BYTES,
 )
 app.add_middleware(
@@ -78,7 +79,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 
 def _origin_from_header(value: str | None) -> str | None:
     if not value:

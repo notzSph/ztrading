@@ -15,7 +15,16 @@ import {
   parseTradeImportPreview,
   type TradeImportPreview,
 } from "@/lib/utils/trade-import.utils";
-import { buildTradeJournalRequest, buildTradeReviewRequest, type PlanAdherenceValue } from "@/lib/utils/trade-journal.utils";
+import {
+  buildTradeCommentRequest,
+  buildTradeJournalRequest,
+  buildTradeReviewRequest,
+  MAX_JOURNAL_COMMENT_LENGTH,
+  MAX_JOURNAL_NOTE_LENGTH,
+  validateJournalScreenshot,
+  type PlanAdherenceValue,
+} from "@/lib/utils/trade-journal.utils";
+import { buildJournalStats } from "@/lib/utils/trade-journal-stats.utils";
 import {
   collectTradeTags,
   DEFAULT_TRADE_REVIEW_FILTERS,
@@ -26,6 +35,7 @@ import {
   shouldBlockTradeNavigation,
   type TradeReviewFilters,
 } from "@/lib/utils/trade-review.utils";
+import { readReviewSelection } from "@/lib/utils/trade-comparison.utils";
 import {
   buildPresetCollectionUrl,
   buildPresetCreateRequest,
@@ -48,6 +58,16 @@ type CurrentUser = {
 type OrganizationUserRead = { id: number; username: string; email: string; is_organization_admin: boolean };
 type AccountRead = { id: number; name: string; owner_user_id?: number | null; assigned_user_id?: number | null; organization_id?: number | null };
 type PlanAdherence = PlanAdherenceValue;
+type JournalCommentRead = { id: number; body: string; created_at: string };
+type JournalAttachmentRead = {
+  id: number;
+  original_filename: string;
+  content_type: string;
+  byte_size: number;
+  created_at: string;
+  content_url: string;
+};
+type JournalEntriesRead = { comments: JournalCommentRead[]; attachments: JournalAttachmentRead[] };
 
 type TradeRead = {
   pk: number;
@@ -170,6 +190,7 @@ function TradeJournalEditor({
   onSaved: (trade: JournalTrade) => void;
   onDirtyChange: (dirty: boolean) => void;
 }) {
+  const screenshotInputRef = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState(trade.journalNote);
   const [setupTags, setSetupTags] = useState(trade.setupTags.join(", "));
   const [mistakeTags, setMistakeTags] = useState(trade.mistakeTags.join(", "));
@@ -177,6 +198,11 @@ function TradeJournalEditor({
   const [reviewed, setReviewed] = useState(trade.reviewed);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: "saved" | "error"; text: string } | null>(null);
+  const [comments, setComments] = useState<JournalCommentRead[]>([]);
+  const [attachments, setAttachments] = useState<JournalAttachmentRead[]>([]);
+  const [comment, setComment] = useState("");
+  const [entriesBusy, setEntriesBusy] = useState(false);
+  const [entriesFeedback, setEntriesFeedback] = useState<{ kind: "saved" | "error"; text: string } | null>(null);
 
   useEffect(() => {
     setNote(trade.journalNote);
@@ -184,8 +210,30 @@ function TradeJournalEditor({
     setMistakeTags(trade.mistakeTags.join(", "));
     setPlanAdherence(trade.planAdherence ?? "");
     setReviewed(trade.reviewed);
+    setComment("");
     setFeedback(null);
   }, [trade]);
+
+  useEffect(() => {
+    if (!apiBase) return;
+    const controller = new AbortController();
+    setEntriesBusy(true);
+    setEntriesFeedback(null);
+    fetch(`${apiBase}/api/v1/trades/${trade.pk}/journal-entries`, {
+      credentials: "include",
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const body = await readResponseBody(response);
+        if (!response.ok) throw new Error(apiErrorMessage(body, "Journal entries could not be loaded"));
+        return body as JournalEntriesRead;
+      })
+      .then((entries) => { setComments(entries.comments); setAttachments(entries.attachments); })
+      .catch((cause) => { if (!controller.signal.aborted) setEntriesFeedback({ kind: "error", text: (cause as Error).message }); })
+      .finally(() => { if (!controller.signal.aborted) setEntriesBusy(false); });
+    return () => controller.abort();
+  }, [apiBase, trade.pk]);
 
   const dirty = note !== trade.journalNote
     || setupTags !== trade.setupTags.join(", ")
@@ -200,7 +248,7 @@ function TradeJournalEditor({
 
   useEffect(() => { onDirtyChange(dirty); }, [dirty, onDirtyChange]);
 
-  const save = async () => {
+  const save = React.useCallback(async () => {
     setSaving(true);
     setFeedback(null);
     try {
@@ -237,6 +285,69 @@ function TradeJournalEditor({
     } catch (error) {
       setFeedback({ kind: "error", text: `Save failed: ${(error as Error).message}` });
     } finally { setSaving(false); }
+  }, [apiBase, journalDirty, mistakeTags, note, onSaved, planAdherence, reviewDirty, reviewed, setupTags, trade.pk]);
+
+  useEffect(() => {
+    if (!dirty || saving) return;
+    const timeout = window.setTimeout(() => { void save(); }, 800);
+    return () => window.clearTimeout(timeout);
+  }, [dirty, save, saving]);
+
+  const addComment = async () => {
+    try {
+      if (!apiBase) throw new Error("NEXT_PUBLIC_API_URL is not set");
+      setEntriesBusy(true); setEntriesFeedback(null);
+      const response = await fetch(`${apiBase}/api/v1/trades/${trade.pk}/comments`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(buildTradeCommentRequest(comment)),
+      });
+      const body = await readResponseBody(response);
+      if (!response.ok) throw new Error(apiErrorMessage(body, "Comment could not be saved"));
+      setComments((current) => [body as JournalCommentRead, ...current]);
+      setComment("");
+      setEntriesFeedback({ kind: "saved", text: "Comment saved" });
+    } catch (cause) {
+      setEntriesFeedback({ kind: "error", text: (cause as Error).message });
+    } finally { setEntriesBusy(false); }
+  };
+
+  const removeComment = async (commentId: number) => {
+    try {
+      setEntriesBusy(true); setEntriesFeedback(null);
+      const response = await fetch(`${apiBase}/api/v1/trades/${trade.pk}/comments/${commentId}`, { method: "DELETE", credentials: "include" });
+      if (!response.ok) throw new Error(apiErrorMessage(await readResponseBody(response), "Comment could not be removed"));
+      setComments((current) => current.filter((item) => item.id !== commentId));
+    } catch (cause) { setEntriesFeedback({ kind: "error", text: (cause as Error).message }); }
+    finally { setEntriesBusy(false); }
+  };
+
+  const uploadScreenshot = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      validateJournalScreenshot(file);
+      setEntriesBusy(true); setEntriesFeedback(null);
+      const form = new FormData(); form.append("file", file);
+      const response = await fetch(`${apiBase}/api/v1/trades/${trade.pk}/attachments`, { method: "POST", credentials: "include", body: form });
+      const body = await readResponseBody(response);
+      if (!response.ok) throw new Error(apiErrorMessage(body, "Screenshot could not be uploaded"));
+      setAttachments((current) => [body as JournalAttachmentRead, ...current]);
+      setEntriesFeedback({ kind: "saved", text: "Screenshot saved" });
+    } catch (cause) { setEntriesFeedback({ kind: "error", text: (cause as Error).message }); }
+    finally { setEntriesBusy(false); }
+  };
+
+  const removeScreenshot = async (attachmentId: number) => {
+    try {
+      setEntriesBusy(true); setEntriesFeedback(null);
+      const response = await fetch(`${apiBase}/api/v1/trades/${trade.pk}/attachments/${attachmentId}`, { method: "DELETE", credentials: "include" });
+      if (!response.ok) throw new Error(apiErrorMessage(await readResponseBody(response), "Screenshot could not be removed"));
+      setAttachments((current) => current.filter((item) => item.id !== attachmentId));
+    } catch (cause) { setEntriesFeedback({ kind: "error", text: (cause as Error).message }); }
+    finally { setEntriesBusy(false); }
   };
 
   return (
@@ -249,7 +360,7 @@ function TradeJournalEditor({
         </label>
       </div>
       <div className={styles.journalFields}>
-        <label className={styles.journalNoteField}><span>Notes</span><textarea value={note} onChange={(event) => { setNote(event.target.value); setFeedback(null); }} maxLength={4000} rows={5} placeholder="Context, execution quality, and what to repeat next time" /></label>
+        <label className={styles.journalNoteField}><span>Notes</span><textarea value={note} onChange={(event) => { setNote(event.target.value); setFeedback(null); }} maxLength={MAX_JOURNAL_NOTE_LENGTH} rows={5} placeholder="Context, execution quality, and what to repeat next time" /></label>
         <div className={styles.journalMetaFields}>
           <label><span>Setup tags</span><input value={setupTags} onChange={(event) => { setSetupTags(event.target.value); setFeedback(null); }} placeholder="breakout, pullback" /></label>
           <label><span>Mistake tags</span><input value={mistakeTags} onChange={(event) => { setMistakeTags(event.target.value); setFeedback(null); }} placeholder="late entry, oversized" /></label>
@@ -261,6 +372,40 @@ function TradeJournalEditor({
         <span className={feedback?.kind === "error" ? styles.feedbackError : styles.feedbackSaved} role="status">{feedback?.text ?? (dirty ? "Unsaved changes" : "All changes saved")}</span>
         <span className={styles.tagHint}>Comma-separate tags; up to 12 per field.</span>
       </div>
+      <section className={styles.journalTimeline} aria-labelledby={`journal-timeline-${trade.pk}`}>
+        <div className={styles.timelineHeader}>
+          <div><span className={`${styles.eyebrow} uppercase`}>Private entries</span><h3 id={`journal-timeline-${trade.pk}`}>Comments &amp; screenshots</h3></div>
+          <button type="button" className={styles.secondaryButton} disabled={entriesBusy || attachments.length >= 6} onClick={() => screenshotInputRef.current?.click()}>Add screenshot</button>
+          <input ref={screenshotInputRef} className={styles.srOnly} type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" onChange={uploadScreenshot} tabIndex={-1} />
+        </div>
+        <p className={styles.privacyHint}>Visible only to you in the current authorized trade scope. PNG or JPEG, up to 5 MB and 6 screenshots. JPEG uploads are stored as metadata-free PNG.</p>
+        <div className={styles.commentComposer}>
+          <label><span className={styles.srOnly}>Add dated journal comment</span><textarea value={comment} onChange={(event) => setComment(event.target.value)} maxLength={MAX_JOURNAL_COMMENT_LENGTH} rows={2} placeholder="Add a dated journal entry…" /></label>
+          <button type="button" onClick={addComment} disabled={entriesBusy || !comment.trim()}>Add comment</button>
+        </div>
+        {entriesFeedback ? <p className={entriesFeedback.kind === "error" ? styles.feedbackError : styles.feedbackSaved} role="status">{entriesFeedback.text}</p> : null}
+        {attachments.length ? <div className={styles.attachmentGrid}>{attachments.map((attachment) => (
+          <figure key={attachment.id} className={styles.attachmentItem}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`${apiBase}${attachment.content_url}`} alt={`Trade screenshot ${attachment.original_filename}`} />
+            <figcaption><span>{new Date(attachment.created_at).toLocaleString()}</span><button type="button" className={styles.textButton} disabled={entriesBusy} onClick={() => removeScreenshot(attachment.id)}>Remove</button></figcaption>
+          </figure>
+        ))}</div> : null}
+        {comments.length ? <ol className={styles.commentList}>{comments.map((entry) => <li key={entry.id}><time dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleString()}</time><p>{entry.body}</p><button type="button" className={styles.textButton} disabled={entriesBusy} onClick={() => removeComment(entry.id)}>Remove</button></li>)}</ol> : <p className={styles.emptyJournalEntries}>{entriesBusy ? "Loading entries…" : "No dated entries yet."}</p>}
+      </section>
+    </section>
+  );
+}
+
+function TradeReviewStats({ trades, selected, scopeLabel }: { trades: JournalTrade[]; selected: JournalTrade; scopeLabel: string }) {
+  const stats = buildJournalStats(trades, selected);
+  return (
+    <section className={styles.reviewStats} aria-labelledby="trade-review-stats-title">
+      <div className={styles.statsHeader}><div><span className={`${styles.eyebrow} uppercase`}>Scoped performance</span><h2 id="trade-review-stats-title">Related trade stats</h2></div><p>Authorized scope: {scopeLabel} · {trades.length} loaded {trades.length === 1 ? "trade" : "trades"}</p></div>
+      <div className={styles.statsGrid}>{stats.map((stat) => <article key={stat.dimension}>
+        <span>{stat.dimension}</span><h3>{stat.label}</h3>
+        <dl><div><dt>Trades</dt><dd>{stat.count}</dd></div><div><dt>Net P&amp;L</dt><dd>{money(stat.netPnl)}</dd></div><div><dt>Win rate</dt><dd>{stat.winRate.toFixed(1)}%</dd></div><div><dt>Avg P&amp;L</dt><dd>{money(stat.averagePnl)}</dd></div></dl>
+      </article>)}</div>
     </section>
   );
 }
@@ -268,6 +413,7 @@ function TradeJournalEditor({
 export default function TradelogClient() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const listScrollRef = useRef(0);
+  const comparisonLoadedRef = useRef(false);
   const apiBase = useMemo(() => (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, ""), []);
   const [mode, setMode] = useState<Mode>("loading");
   const [fileName, setFileName] = useState("");
@@ -292,11 +438,19 @@ export default function TradelogClient() {
   const [presetFeedback, setPresetFeedback] = useState("");
   const [isDirty, setIsDirty] = useState(false);
   const [reviewOrderPks, setReviewOrderPks] = useState<number[]>([]);
+  const [comparisonLabel, setComparisonLabel] = useState<string | null>(null);
 
   const isBusinessProfile = Boolean(currentUser?.organization_id && currentUser?.is_organization_admin);
   const hasActiveOrganization = Boolean(currentUser?.organization_id);
   const isCombinedScope = currentUser?.active_scope === "combined";
   const organizationName = currentUser?.organization?.name ?? "Organization";
+  const authorizedScopeLabel = selectedUserId != null
+    ? (organizationUsers.find((user) => user.id === selectedUserId)?.username ?? "Selected member")
+    : currentUser?.active_scope === "combined"
+      ? "Personal + operated business trades"
+      : currentUser?.active_scope === "organization"
+        ? organizationName
+        : "Personal trades";
   const scopeUsers = useMemo(() => {
     const organization = normalizeSelectorLabel(organizationName);
     return organizationUsers.filter((user) => normalizeSelectorLabel(user.username) !== organization);
@@ -339,14 +493,35 @@ export default function TradelogClient() {
     try {
       if (!apiBase) throw new Error("NEXT_PUBLIC_API_URL is not set");
       setError("");
+      const fromComparison = new URLSearchParams(window.location.search).get("from") === "comparison";
+      const selection = fromComparison && !comparisonLoadedRef.current
+        ? readReviewSelection(window.sessionStorage)
+        : null;
       const url = new URL(`${apiBase}/api/v1/trades`);
-      if (selectedUserId != null) url.searchParams.set("user_id", String(selectedUserId));
-      const response = await fetch(url.toString(), { credentials: "include", cache: "no-store" });
+      if (!selection && selectedUserId != null) url.searchParams.set("user_id", String(selectedUserId));
+      const response = selection
+        ? await fetch(`${apiBase}/api/v1/trades/review-selection`, {
+            method: "POST",
+            credentials: "include",
+            cache: "no-store",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ members: selection.members, user_id: selection.user_id }),
+          })
+        : await fetch(url.toString(), { credentials: "include", cache: "no-store" });
       if (response.status === 401) { window.location.href = "/login"; return; }
       if (!response.ok) throw new Error(await response.text() || response.statusText);
       const mapped = ((await response.json()) as TradeRead[]).map(mapApiTradeToTradeProps);
       setTrades(mapped);
-      setMode(mapped.length || isBusinessProfile || isCombinedScope ? "list" : "upload");
+      if (selection && mapped.length) {
+        comparisonLoadedRef.current = true;
+        setComparisonLabel(selection.label);
+        setReviewOrderPks(mapped.map((trade) => trade.pk));
+        setSelected(mapped[0]);
+        setMode("chart");
+      } else {
+        setComparisonLabel(null);
+        setMode(mapped.length || isBusinessProfile || isCombinedScope ? "list" : "upload");
+      }
     } catch (cause) {
       setError(`Failed to load existing trades: ${(cause as Error).message}`);
       setMode("upload");
@@ -362,6 +537,10 @@ export default function TradelogClient() {
         if (!meResponse.ok) throw new Error(await meResponse.text() || "Could not load current user");
         const me = (await meResponse.json()) as CurrentUser;
         setCurrentUser(me);
+        if (new URLSearchParams(window.location.search).get("from") === "comparison") {
+          const pendingSelection = readReviewSelection(window.sessionStorage);
+          if (pendingSelection) setSelectedUserId(pendingSelection.user_id);
+        }
         if (me.organization_id && me.is_organization_admin) {
           const usersResponse = await fetch(`${apiBase}/api/v1/organizations/me/users`, { credentials: "include", cache: "no-store" });
           if (!usersResponse.ok) throw new Error(await usersResponse.text() || "Could not load organization users");
@@ -483,16 +662,16 @@ export default function TradelogClient() {
       {isBusinessProfile ? <div className={styles.scopeBar}><label htmlFor="tradelog-user-filter">Scope</label><select id="tradelog-user-filter" value={selectedUserId ?? ""} onChange={(event) => { if (!confirmNavigation()) return; setSelectedUserId(event.target.value ? Number(event.target.value) : null); }}><option value="">{organizationName}</option>{scopeUsers.map((user) => <option key={user.id} value={user.id}>{user.username}</option>)}</select></div> : null}
       <section className={styles.filterWorkspace} aria-label="Trade filters">
         <div className={styles.filterGrid}>
-          <label className={styles.searchField}><span>Search</span><input type="search" value={filters.search} onChange={(event) => updateFilter("search", event.target.value)} placeholder="Instrument, account, trade ID…" /></label>
-          <label><span>Setup</span><select value={filters.setup} onChange={(event) => updateFilter("setup", event.target.value)}><option value="">All setups</option>{setupOptions.map((tag) => <option key={tag}>{tag}</option>)}</select></label>
-          <label><span>Mistake</span><select value={filters.mistake} onChange={(event) => updateFilter("mistake", event.target.value)}><option value="">All mistakes</option>{mistakeOptions.map((tag) => <option key={tag}>{tag}</option>)}</select></label>
-          <label><span>Review status</span><select value={filters.reviewed} onChange={(event) => updateFilter("reviewed", event.target.value as TradeReviewFilters["reviewed"])}><option value="all">All trades</option><option value="unreviewed">Needs review</option><option value="reviewed">Reviewed</option></select></label>
-          <label><span>Order</span><select value={filters.order} onChange={(event) => updateFilter("order", event.target.value as TradeReviewFilters["order"])}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="pnl_high">Highest PnL</option><option value="pnl_low">Lowest PnL</option></select></label>
+          <label className={styles.searchField}><span className={styles.srOnly}>Search trades</span><input aria-label="Search trades" type="search" value={filters.search} onChange={(event) => updateFilter("search", event.target.value)} placeholder="Instrument, account, trade ID…" /></label>
+          <label><span className={styles.srOnly}>Setup</span><select aria-label="Setup" value={filters.setup} onChange={(event) => updateFilter("setup", event.target.value)}><option value="">All setups</option>{setupOptions.map((tag) => <option key={tag}>{tag}</option>)}</select></label>
+          <label><span className={styles.srOnly}>Mistake</span><select aria-label="Mistake" value={filters.mistake} onChange={(event) => updateFilter("mistake", event.target.value)}><option value="">All mistakes</option>{mistakeOptions.map((tag) => <option key={tag}>{tag}</option>)}</select></label>
+          <label><span className={styles.srOnly}>Review status</span><select aria-label="Review status" value={filters.reviewed} onChange={(event) => updateFilter("reviewed", event.target.value as TradeReviewFilters["reviewed"])}><option value="all">All trades</option><option value="unreviewed">Needs review</option><option value="reviewed">Reviewed</option></select></label>
+          <label><span className={styles.srOnly}>Trade order</span><select aria-label="Trade order" value={filters.order} onChange={(event) => updateFilter("order", event.target.value as TradeReviewFilters["order"])}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="pnl_high">Highest PnL</option><option value="pnl_low">Lowest PnL</option></select></label>
           <button type="button" className={styles.resetButton} disabled={equalTradeReviewFilters(filters, DEFAULT_TRADE_REVIEW_FILTERS)} onClick={() => { setFilters(DEFAULT_TRADE_REVIEW_FILTERS); setSelectedPresetId(null); }}>Reset</button>
         </div>
         <div className={styles.presetBar}>
-          <label><span>Saved filter</span><select value={selectedPresetId ?? ""} onChange={(event) => { const preset = presets.find((item) => item.id === event.target.value); setSelectedPresetId(preset?.id ?? null); if (preset) { setFilters(decodeTradeReviewFilters(preset.config)); setPresetName(preset.name); setPresetFeedback(`Applied “${preset.name}”.`); } }}><option value="">Choose saved filter</option>{presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select></label>
-          <label className={styles.presetName}><span>Filter name</span><input value={presetName} onChange={(event) => setPresetName(event.target.value)} placeholder="Morning review" /></label>
+          <label><span className={styles.srOnly}>Saved filter</span><select aria-label="Saved filter" value={selectedPresetId ?? ""} onChange={(event) => { const preset = presets.find((item) => item.id === event.target.value); setSelectedPresetId(preset?.id ?? null); if (preset) { setFilters(decodeTradeReviewFilters(preset.config)); setPresetName(preset.name); setPresetFeedback(`Applied “${preset.name}”.`); } }}><option value="">Choose saved filter</option>{presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select></label>
+          <label className={styles.presetName}><span className={styles.srOnly}>Filter name</span><input aria-label="Filter name" value={presetName} onChange={(event) => setPresetName(event.target.value)} placeholder="Morning review" /></label>
           <button type="button" onClick={createPreset} disabled={presetBusy || !presetName.trim()}>Save new</button>
           <button type="button" className={styles.secondaryButton} onClick={renamePreset} disabled={presetBusy || selectedPresetId == null}>Rename</button>
           <button type="button" className={styles.dangerButton} onClick={deletePreset} disabled={presetBusy || selectedPresetId == null}>Delete</button>
@@ -501,7 +680,7 @@ export default function TradelogClient() {
       </section>
       <div className={styles.resultBar}><strong>{visibleTrades.length}</strong><span>of {trades?.length ?? 0} trades</span>{visibleTrades.length ? <span>· select a trade to review</span> : null}</div>
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
-      {!trades?.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No trade history</span><h2>Import your first executions</h2><p>No trades are available in this scope yet.</p><button type="button" onClick={openImportScreen}>Import CSV</button></section> : !visibleTrades.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No matches</span><h2>Try a broader review</h2><p>No trades match the current search and tag filters. Your data is unchanged.</p><button type="button" onClick={() => { setFilters(DEFAULT_TRADE_REVIEW_FILTERS); setSelectedPresetId(null); }}>Clear filters</button></section> : <div className={styles.tradeList}>{visibleTrades.map((trade) => <div className={styles.tradeListItem} key={trade.pk}><span className={`${styles.reviewStatus} ${trade.reviewed ? styles.isReviewed : ""}`}>{trade.reviewed ? "Reviewed" : "Needs review"}</span><TradeTile key={trade.pk} trade={trade} label="Analyze" instrumentHref={buildInstrumentHref(trade.ticker, selectedUserId)} marketHref={trade.market ? buildMarketHref(trade.market, selectedUserId) : undefined} accountHref={buildAccountHref(trade.account, selectedUserId)} onClick={() => openTrade(trade)} openOnSummary /></div>)}</div>}
+      {!trades?.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No trade history</span><h2>Import your first executions</h2><p>No trades are available in this scope yet.</p><button type="button" onClick={openImportScreen}>Import CSV</button></section> : !visibleTrades.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No matches</span><h2>Try a broader review</h2><p>No trades match the current search and tag filters. Your data is unchanged.</p><button type="button" onClick={() => { setFilters(DEFAULT_TRADE_REVIEW_FILTERS); setSelectedPresetId(null); }}>Clear filters</button></section> : <div className={styles.tradeList}>{visibleTrades.map((trade) => <div className={styles.tradeListItem} key={trade.pk}><button type="button" className={`${styles.reviewStatus} ${trade.reviewed ? styles.isReviewed : ""}`} onClick={(event) => { event.stopPropagation(); openTrade(trade); }} aria-label={`${trade.reviewed ? "Open reviewed trade" : "Review trade"} ${trade.id}`}>{trade.reviewed ? "Reviewed" : "Needs review"}</button><TradeTile key={trade.pk} trade={trade} label="Review trade" instrumentHref={buildInstrumentHref(trade.ticker, selectedUserId)} marketHref={trade.market ? buildMarketHref(trade.market, selectedUserId) : undefined} accountHref={buildAccountHref(trade.account, selectedUserId)} onClick={() => openTrade(trade)} /></div>)}</div>}
     </main>
   );
 
@@ -509,13 +688,14 @@ export default function TradelogClient() {
     <main className={`${styles.chartView} w-100`}>
       <nav className={styles.reviewNav} aria-label="Trade review navigation">
         <button className={styles.backButton} onClick={() => leaveReview(null)}>⟵ Tradelog</button>
-        <span>{navigation?.position ?? 0} / {navigation?.total ?? 0}</span>
+        <span>{comparisonLabel ? `${comparisonLabel} · ` : ""}{navigation?.position ?? 0} / {navigation?.total ?? 0}</span>
         <div><button className={styles.secondaryButton} disabled={!navigation?.previous} onClick={() => navigation?.previous && leaveReview(navigation.previous)}>← Previous</button><button className={styles.secondaryButton} disabled={!navigation?.next} onClick={() => navigation?.next && leaveReview(navigation.next)}>Next →</button></div>
       </nav>
       <div className={styles.chartWorkspace}>
         <TradeFacts trade={selected} userId={selectedUserId} />
         <div className={styles.chartFrame}><GenericOhlcChart trades={[selected]} symbol={selected.symbol} /></div>
         <TradeJournalEditor trade={selected} apiBase={apiBase} onDirtyChange={setIsDirty} onSaved={(updated) => { setSelected(updated); setTrades((current) => current?.map((trade) => trade.pk === updated.pk ? updated : trade) ?? null); setIsDirty(false); }} />
+        <TradeReviewStats trades={trades ?? []} selected={selected} scopeLabel={authorizedScopeLabel} />
       </div>
     </main>
   );

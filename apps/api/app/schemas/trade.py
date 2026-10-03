@@ -272,3 +272,38 @@ class TradeFilterPresetRead(BaseModel):
     config: TradeFilterConfig
     created_at: datetime
     updated_at: datetime
+
+
+class TradeJournalCommentCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    body: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("body")
+    @classmethod
+    def reject_blank_comment(cls, value: str) -> str:
+        body = value.strip()
+        if not body:
+            raise ValueError("comment cannot be blank")
+        return body
+
+
+class TradeJournalCommentRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    body: str
+    created_at: datetime
+
+
+class TradeJournalAttachmentRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    original_filename: str
+    content_type: str
+    byte_size: int
+    created_at: datetime
+    content_url: str
+
+
+class TradeJournalEntriesRead(BaseModel):
+    comments: list[TradeJournalCommentRead]
+    attachments: list[TradeJournalAttachmentRead]
