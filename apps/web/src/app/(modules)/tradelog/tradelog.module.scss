@@ -244,6 +244,92 @@
   padding: var.$tinyMargin;
 }
 
+.chartWorkspace {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  min-height: 0;
+}
+
+.chartFrame {
+  flex: 1 0 30rem;
+  min-height: 30rem;
+}
+
+.journalEditor {
+  display: flex;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+  padding-block: var.$largeMargin;
+  border-top: 1px solid var(--panel-border);
+}
+
+.journalHeader,
+.journalActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var.$mediumMargin;
+  flex-wrap: wrap;
+}
+
+.journalHeader > div {
+  display: flex;
+  flex-direction: column;
+  gap: var.$tinyMargin;
+}
+
+.journalHeader h2 {
+  margin: 0;
+}
+
+.journalFeedback,
+.journalActions span {
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+}
+
+.journalFields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  gap: var.$largeMargin;
+}
+
+.journalFields label,
+.journalMetaFields {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+  min-width: 0;
+}
+
+.journalMetaFields {
+  gap: var.$mediumMargin;
+}
+
+.journalMetaFields label {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+}
+
+.journalFields textarea,
+.journalFields input,
+.journalFields select {
+  width: 100%;
+  margin: 0;
+}
+
+.journalNoteField textarea {
+  min-height: 9rem;
+  resize: vertical;
+}
+
+.journalActions {
+  justify-content: flex-start;
+}
+
 .backButton {
   align-self: flex-start;
   min-height: 2.75rem;
@@ -265,6 +351,10 @@
 
   .chartView {
     min-height: 32rem;
+  }
+
+  .journalFields {
+    grid-template-columns: 1fr;
   }
 }
 

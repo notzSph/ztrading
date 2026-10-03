@@ -1,5 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
+from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -38,6 +39,12 @@ class TradeCreate(TradeBase):
         return as_utc_datetime(value)
 
 
+class PlanAdherence(str, Enum):
+    followed = "followed"
+    deviated = "deviated"
+    not_applicable = "not_applicable"
+
+
 class TradeRead(TradeBase):
     pk: int
     user_id: int | None = None
@@ -45,11 +52,51 @@ class TradeRead(TradeBase):
     symbol: str | None = None
     name: str | None = None
     logo_url: str | None = None
+    journal_note: str | None = None
+    setup_tags: list[str] = Field(default_factory=list)
+    mistake_tags: list[str] = Field(default_factory=list)
+    plan_adherence: PlanAdherence | None = None
 
     @field_validator("entry_time", "exit_time", mode="after")
     @classmethod
     def normalize_stored_trade_instants(cls, value: datetime) -> datetime:
         return as_utc_datetime(value)
+
+
+class TradeJournalUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    journal_note: str | None = Field(default=None, max_length=4000)
+    setup_tags: list[str] | None = Field(default=None, max_length=12)
+    mistake_tags: list[str] | None = Field(default=None, max_length=12)
+    plan_adherence: PlanAdherence | None = None
+
+    @field_validator("journal_note")
+    @classmethod
+    def normalize_note(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = value.strip()
+        return normalized or None
+
+    @field_validator("setup_tags", "mistake_tags")
+    @classmethod
+    def normalize_tags(cls, value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return None
+        normalized: list[str] = []
+        seen: set[str] = set()
+        for raw_tag in value:
+            tag = raw_tag.strip()
+            if not tag:
+                raise ValueError("tags must not be blank")
+            if len(tag) > 32:
+                raise ValueError("tags must be 32 characters or shorter")
+            key = tag.casefold()
+            if key not in seen:
+                normalized.append(tag)
+                seen.add(key)
+        return normalized
 
 
 class TradeCsvImport(BaseModel):

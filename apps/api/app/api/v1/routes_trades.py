@@ -34,6 +34,7 @@ from app.schemas.trade import (
     TradeImportReconciliation,
     TradeImportResult,
     TradeImportTotals,
+    TradeJournalUpdate,
     TradeRead,
 )
 
@@ -493,6 +494,49 @@ def confirm_trade_import(
         provenance=_provenance(batch),
         trades=trades,
     )
+
+
+@router.patch("/trades/{trade_pk}/journal", response_model=TradeRead)
+def update_trade_journal(
+    trade_pk: int,
+    payload: TradeJournalUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TradeRead:
+    if not payload.model_fields_set:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No journal fields supplied",
+        )
+
+    query = (
+        db.query(Trade)
+        .options(selectinload(Trade.instrument), selectinload(Trade.account_ref))
+        .filter(Trade.pk == trade_pk)
+    )
+    query, _ = apply_trade_scope(db, query, current_user=current_user)
+    trade = query.first()
+    if trade is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Trade not found",
+        )
+
+    updates = payload.model_dump(exclude_unset=True)
+    if "journal_note" in updates:
+        trade.journal_note = updates["journal_note"]
+    if "setup_tags" in updates:
+        trade.setup_tags = updates["setup_tags"] or []
+    if "mistake_tags" in updates:
+        trade.mistake_tags = updates["mistake_tags"] or []
+    if "plan_adherence" in updates:
+        adherence = updates["plan_adherence"]
+        trade.plan_adherence = adherence.value if adherence is not None else None
+
+    db.add(trade)
+    db.commit()
+    db.refresh(trade)
+    return trade
 
 
 @router.get("/trades", response_model=list[TradeRead])

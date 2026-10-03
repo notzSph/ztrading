@@ -2,10 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import UploadFileComponent from "@/lib/components/uploadFile/uploadFile";
-import GenericOhlcChart, {
-  TradeProps,
-  TradesData,
-} from "@/lib/ui/charts/ohlcChart";
+import GenericOhlcChart, { TradeProps } from "@/lib/ui/charts/ohlcChart";
 import TradeTile from "@/lib/ui/tradeTile/tradeTile";
 import styles from "./tradelog.module.scss";
 import {
@@ -21,6 +18,10 @@ import {
   parseTradeImportPreview,
   type TradeImportPreview,
 } from "@/lib/utils/trade-import.utils";
+import {
+  buildTradeJournalRequest,
+  type PlanAdherenceValue,
+} from "@/lib/utils/trade-journal.utils";
 
 type Mode = "loading" | "upload" | "list" | "chart";
 type OrganizationSummary = {
@@ -47,7 +48,10 @@ type AccountRead = {
   organization_id?: number | null;
 };
 
+type PlanAdherence = PlanAdherenceValue;
+
 type TradeRead = {
+  pk: number;
   id: string;
   account: string;
   market?: string | null;
@@ -66,17 +70,30 @@ type TradeRead = {
   gross_pnl?: number;
   net_pnl?: number;
   cumulative_pnl?: number;
+  journal_note?: string | null;
+  setup_tags?: string[];
+  mistake_tags?: string[];
+  plan_adherence?: PlanAdherence | null;
+};
+
+type JournalTrade = TradeProps & {
+  pk: number;
+  journalNote: string;
+  setupTags: string[];
+  mistakeTags: string[];
+  planAdherence: PlanAdherence | null;
 };
 
 function normalizeSelectorLabel(value: string) {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-const mapApiTradeToTradeProps = (r: TradeRead): TradeProps => {
+const mapApiTradeToTradeProps = (r: TradeRead): JournalTrade => {
   const entry = parseApiInstant(r.entry_time, "entry_time");
   const exit = parseApiInstant(r.exit_time, "exit_time");
 
   return {
+    pk: r.pk,
     id: r.id,
     account: r.account,
     market: r.market ?? null,
@@ -99,8 +116,145 @@ const mapApiTradeToTradeProps = (r: TradeRead): TradeProps => {
     grossPnl: Number(r.gross_pnl ?? 0),
     netPnl: Number(r.net_pnl ?? 0),
     cumulativePnl: Number(r.cumulative_pnl ?? 0),
+    journalNote: r.journal_note ?? "",
+    setupTags: r.setup_tags ?? [],
+    mistakeTags: r.mistake_tags ?? [],
+    planAdherence: r.plan_adherence ?? null,
   };
 };
+
+async function readResponseBody(response: Response): Promise<unknown> {
+  const text = await response.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
+function TradeJournalEditor({
+  trade,
+  apiBase,
+  onSaved,
+}: {
+  trade: JournalTrade;
+  apiBase: string;
+  onSaved: (trade: JournalTrade) => void;
+}) {
+  const [note, setNote] = useState(trade.journalNote);
+  const [setupTags, setSetupTags] = useState(trade.setupTags.join(", "));
+  const [mistakeTags, setMistakeTags] = useState(trade.mistakeTags.join(", "));
+  const [planAdherence, setPlanAdherence] = useState<PlanAdherence | "">(
+    trade.planAdherence ?? "",
+  );
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState("");
+
+  useEffect(() => {
+    setNote(trade.journalNote);
+    setSetupTags(trade.setupTags.join(", "));
+    setMistakeTags(trade.mistakeTags.join(", "));
+    setPlanAdherence(trade.planAdherence ?? "");
+    setFeedback("");
+  }, [trade]);
+
+  const save = async () => {
+    setSaving(true);
+    setFeedback("");
+    try {
+      if (!apiBase) throw new Error("NEXT_PUBLIC_API_URL is not set");
+      const response = await fetch(`${apiBase}/api/v1/trades/${trade.pk}/journal`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          buildTradeJournalRequest({
+            note,
+            setupTags,
+            mistakeTags,
+            planAdherence,
+          }),
+        ),
+      });
+      if (response.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+      const body = await readResponseBody(response);
+      if (!response.ok) {
+        throw new Error(apiErrorMessage(body, response.statusText || "Journal update failed"));
+      }
+      const updated = mapApiTradeToTradeProps(body as TradeRead);
+      onSaved(updated);
+      setFeedback("Journal saved.");
+    } catch (error) {
+      setFeedback(`Journal error: ${(error as Error).message}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className={styles.journalEditor} aria-label="Trade journal">
+      <div className={styles.journalHeader}>
+        <div>
+          <span className={`${styles.eyebrow} uppercase`}>Trade journal</span>
+          <h2>Review this execution</h2>
+        </div>
+        {feedback ? <p className={styles.journalFeedback} role="status">{feedback}</p> : null}
+      </div>
+      <div className={styles.journalFields}>
+        <label className={styles.journalNoteField}>
+          <span>Notes</span>
+          <textarea
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            maxLength={4000}
+            rows={4}
+            placeholder="Context, execution quality, and review notes"
+          />
+        </label>
+        <div className={styles.journalMetaFields}>
+          <label>
+            <span>Setup tags</span>
+            <input
+              value={setupTags}
+              onChange={(event) => setSetupTags(event.target.value)}
+              placeholder="breakout, pullback"
+            />
+          </label>
+          <label>
+            <span>Mistake tags</span>
+            <input
+              value={mistakeTags}
+              onChange={(event) => setMistakeTags(event.target.value)}
+              placeholder="late entry, oversized"
+            />
+          </label>
+          <label>
+            <span>Plan adherence</span>
+            <select
+              value={planAdherence}
+              onChange={(event) => setPlanAdherence(event.target.value as PlanAdherence | "")}
+            >
+              <option value="">Not reviewed</option>
+              <option value="followed">Followed plan</option>
+              <option value="deviated">Deviated from plan</option>
+              <option value="not_applicable">Not applicable</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div className={styles.journalActions}>
+        <button type="button" onClick={save} disabled={saving}>
+          {saving ? "Saving…" : "Save journal"}
+        </button>
+        <span>Comma-separate tags; up to 12 per field.</span>
+      </div>
+    </section>
+  );
+}
 
 export default function TradelogClient() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -112,8 +266,8 @@ export default function TradelogClient() {
   const [mode, setMode] = useState<Mode>("loading");
   const [fileName, setFileName] = useState<string>("");
   const [csvData, setCsvData] = useState<string | null>(null);
-  const [trades, setTrades] = useState<TradesData | null>(null);
-  const [selected, setSelected] = useState<TradeProps | null>(null);
+  const [trades, setTrades] = useState<JournalTrade[] | null>(null);
+  const [selected, setSelected] = useState<JournalTrade | null>(null);
   const [error, setError] = useState<string>("");
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [organizationUsers, setOrganizationUsers] = useState<OrganizationUserRead[]>([]);
@@ -187,7 +341,7 @@ export default function TradelogClient() {
         return;
       }
 
-      const mapped: TradeProps[] = raw.map(mapApiTradeToTradeProps);
+      const mapped: JournalTrade[] = raw.map(mapApiTradeToTradeProps);
 
       setTrades(mapped);
       setMode("list");
@@ -318,16 +472,6 @@ export default function TradelogClient() {
     setSourceTimezone("");
     setImportPreview(null);
     setMode("upload");
-  };
-
-  const readResponseBody = async (response: Response): Promise<unknown> => {
-    const text = await response.text();
-    if (!text) return null;
-    try {
-      return JSON.parse(text);
-    } catch {
-      return text;
-    }
   };
 
   const handlePreviewImport = async () => {
@@ -724,8 +868,20 @@ export default function TradelogClient() {
         >
           ⟵ Back to list
         </button>
-        <div style={{ flex: 1, minHeight: 0 }}>
-          <GenericOhlcChart trades={[selected]} symbol={selected.symbol} />
+        <div className={styles.chartWorkspace}>
+          <div className={styles.chartFrame}>
+            <GenericOhlcChart trades={[selected]} symbol={selected.symbol} />
+          </div>
+          <TradeJournalEditor
+            trade={selected}
+            apiBase={apiBase}
+            onSaved={(updated) => {
+              setSelected(updated);
+              setTrades((current) =>
+                current?.map((trade) => (trade.pk === updated.pk ? updated : trade)) ?? null,
+              );
+            }}
+          />
         </div>
       </div>
     );

@@ -7,6 +7,7 @@ from sqlalchemy import (
     Enum as SAEnum,
     ForeignKey,
     Integer,
+    JSON,
     Numeric,
     String,
     UniqueConstraint
@@ -94,6 +95,12 @@ class Trade(Base):
     gross_pnl = Column(Numeric(18, 6), nullable=True, default=0)
     net_pnl = Column(Numeric(18, 6), nullable=True, default=0)
     cumulative_pnl = Column(Numeric(18, 6), nullable=True, default=0)
+
+    # User-authored journal metadata. Imported financial fields remain immutable here.
+    journal_note = Column(String(4000), nullable=True)
+    setup_tags = Column(JSON, nullable=False, default=list)
+    mistake_tags = Column(JSON, nullable=False, default=list)
+    plan_adherence = Column(String(16), nullable=True)
 
     @property
     def symbol(self) -> str | None:
