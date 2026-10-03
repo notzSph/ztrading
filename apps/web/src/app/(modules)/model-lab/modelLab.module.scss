@@ -1,0 +1,450 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.page,
+.results,
+.resultSection,
+.selectorBlock,
+.unavailableCard,
+.featureCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.page {
+  gap: var.$mediumMargin;
+  width: min(100%, 72rem);
+  margin: 0 auto;
+}
+
+.selectorBlock {
+  gap: var.$tinyMargin;
+}
+
+.selectorLabel,
+.field > span:first-child {
+  color: var(--text-muted);
+  font-size: var.$fsXS;
+  font-weight: var.$fw700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.modelTabs {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background: var(--surface-1);
+}
+
+.modelTab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var.$tinyMargin;
+  min-height: 2.55rem;
+  padding: var.$smallMargin;
+  border: 0;
+  border-right: 1px solid var(--panel-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+  font-weight: var.$fw700;
+}
+
+.modelTab:last-child {
+  border-right: 0;
+}
+
+.modelTab small {
+  color: var(--text-muted);
+  font-size: 0.58rem;
+  font-weight: var.$fw700;
+  text-transform: uppercase;
+}
+
+.modelTab:hover:not(:disabled),
+.modelTabActive {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.modelTabUnavailable:not(.modelTabActive) {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.modelTab:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.panel,
+.runMeta,
+.resultSection,
+.unavailableCard,
+.featureCard,
+.targetNote {
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background: var(--surface-1);
+  box-shadow: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+  padding: var.$mediumMargin;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(8.5rem, 1fr));
+  gap: var.$mediumMargin var.$smallMargin;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var.$tinyMargin;
+  min-width: 0;
+  margin: 0;
+}
+
+.field :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.25rem;
+  margin: 0;
+}
+
+.fieldHelp,
+.disclosure,
+.sectionHeading p,
+.actions p,
+.featureIntro p,
+.unavailableCard p,
+.targetNote span {
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+  line-height: 1.45;
+}
+
+.fieldHelp {
+  color: var(--text-muted);
+  font-size: var.$fsXS;
+}
+
+.targetNote {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var.$mediumMargin;
+  align-items: baseline;
+  padding: var.$smallMargin var.$mediumMargin;
+  background: var(--surface-2);
+}
+
+.targetNote strong {
+  font-size: var.$fsSmall;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var.$mediumMargin;
+  padding-top: var.$mediumMargin;
+  border-top: 1px solid var(--panel-border);
+}
+
+.actions p,
+.disclosure,
+.sectionHeading :is(h3, p),
+.featureIntro :is(h3, p),
+.unavailableCard :is(h2, p) {
+  margin: 0;
+}
+
+.actionButtons {
+  display: flex;
+  gap: var.$smallMargin;
+  flex: 0 0 auto;
+}
+
+.secondaryButton {
+  border-color: var(--panel-border-strong);
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+
+.unavailableCard {
+  gap: var.$mediumMargin;
+  padding: var.$mediumMargin;
+}
+
+.unavailableCard > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: var.$tinyMargin;
+}
+
+.unavailableCard h2 {
+  font-size: 1rem;
+}
+
+.statusPill {
+  align-self: flex-start;
+  width: fit-content;
+  padding: var.$microMargin var.$smallMargin;
+  border: 1px solid var(--panel-border-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--accent-strong);
+  font-size: 0.62rem;
+  font-weight: var.$fw700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.missingGrid,
+.presetGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var.$smallMargin;
+  margin: 0;
+}
+
+.missingGrid div,
+.presetGrid div {
+  padding: var.$smallMargin;
+  border-left: 2px solid var(--panel-border-strong);
+  background: var(--surface-2);
+}
+
+.missingGrid dt,
+.presetGrid dt {
+  color: var(--text-primary);
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: var.$fw700;
+}
+
+.missingGrid dd,
+.presetGrid dd {
+  margin: var.$tinyMargin 0 0;
+  color: var(--text-secondary);
+  font-size: var.$fsXS;
+  line-height: 1.35;
+}
+
+.featureCard {
+  gap: var.$smallMargin;
+  padding: var.$smallMargin;
+  background: var(--surface-2);
+}
+
+.featureIntro {
+  display: grid;
+  grid-template-columns: minmax(13rem, 0.65fr) minmax(18rem, 1.35fr);
+  gap: var.$mediumMargin;
+  align-items: end;
+}
+
+.featureIntro > div {
+  display: flex;
+  flex-direction: column;
+  gap: var.$tinyMargin;
+}
+
+.featureIntro h3,
+.resultSection h4 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.results {
+  gap: var.$smallMargin;
+}
+
+.runMeta,
+.metricGrid {
+  display: grid;
+  margin: 0;
+}
+
+.runMeta {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var.$smallMargin;
+  padding: var.$smallMargin;
+}
+
+.runMeta div,
+.metricGrid div {
+  min-width: 0;
+}
+
+.runMeta dt,
+.metricGrid dt {
+  color: var(--text-muted);
+  font-size: var.$fsXS;
+  font-weight: var.$fw700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.runMeta dd,
+.metricGrid dd {
+  overflow-wrap: anywhere;
+  margin: var.$tinyMargin 0 0;
+  color: var(--text-primary);
+  font-size: var.$fsSmall;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.statusValue {
+  color: var(--accent-strong);
+  text-transform: capitalize;
+}
+
+.resultSection {
+  gap: var.$smallMargin;
+  padding: var.$smallMargin;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var.$mediumMargin;
+}
+
+.sectionHeading h3 {
+  font-size: 0.92rem;
+}
+
+.metricGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var.$smallMargin;
+}
+
+.metricGrid div {
+  padding: var.$smallMargin;
+  border-left: 2px solid var(--panel-border-strong);
+  background: var(--surface-2);
+}
+
+.table,
+.featureTable {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+}
+
+.table :is(th, td),
+.featureTable :is(th, td) {
+  max-width: 26rem;
+  padding: var.$smallMargin;
+  border-bottom: 1px solid var(--panel-border);
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-size: var.$fsSmall;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.table thead th,
+.featureTable thead th {
+  color: var(--text-muted);
+  font-size: var.$fsXS;
+  font-weight: var.$fw700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table :is(th, td):first-child,
+.featureTable :is(th, td):first-child,
+.featureTable :is(th, td):nth-child(2) {
+  text-align: left;
+}
+
+.table tbody tr:last-child :is(th, td),
+.featureTable tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.rawResult {
+  max-height: 28rem;
+  overflow: auto;
+  margin: 0;
+  padding: var.$smallMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: var.$fsXS;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.page :is(input, select, button, a, summary):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1000px) {
+  .controls,
+  .runMeta {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .modelTabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .modelTab {
+    border-bottom: 1px solid var(--panel-border);
+  }
+}
+
+@media (max-width: 720px) {
+  .controls,
+  .runMeta,
+  .metricGrid,
+  .missingGrid,
+  .presetGrid,
+  .featureIntro {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .controls,
+  .runMeta,
+  .metricGrid,
+  .missingGrid,
+  .featureIntro,
+  .targetNote {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions,
+  .sectionHeading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .actionButtons,
+  .actionButtons button {
+    width: 100%;
+  }
+
+  .actionButtons {
+    flex-direction: column-reverse;
+  }
+}

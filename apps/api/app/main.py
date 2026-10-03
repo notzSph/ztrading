@@ -29,9 +29,18 @@ from app.api.v1.routes_ta_correlation import router as correlation_router
 from app.api.v1.routes_agent import router as agent_router
 from app.api.v1.routes_cot import router as cot_router
 from app.api.v1.routes_insider import router as insider_router
+from app.api.v1.routes_regimes import router as regimes_router
+from app.api.v1.routes_models import router as models_router
+from app.jobs.model_jobs import model_job_manager
 
 
 app = FastAPI(title=settings.project_name)
+
+
+@app.on_event("startup")
+def recover_model_jobs() -> None:
+    """Resume queued durable jobs after the required migration is present."""
+    model_job_manager.recover()
 
 app.add_middleware(
     UploadBodyLimitMiddleware,
@@ -47,6 +56,7 @@ app.add_middleware(
     route_limits={
         ("POST", "/api/v1/trades/import/preview"): settings.trade_import_max_body_bytes,
         ("POST", "/api/v1/ohlc/import-csv"): settings.ohlc_import_max_body_bytes,
+        ("POST", "/api/v1/models/jobs"): 16_384,
     },
 )
 app.add_middleware(
@@ -165,3 +175,5 @@ app.include_router(correlation_router, prefix="/api/v1")
 app.include_router(agent_router, prefix="/api/v1")
 app.include_router(cot_router, prefix="/api/v1")
 app.include_router(insider_router, prefix="/api/v1")
+app.include_router(regimes_router, prefix="/api/v1")
+app.include_router(models_router, prefix="/api/v1")

@@ -80,6 +80,58 @@ type SessionPerTradingDayRow = {
   equal_abs_delta: boolean;
 };
 
+type SessionRangeBreakDistributionRow = {
+  classification: string;
+  count: number;
+  rate: number;
+};
+
+type SessionRangeBreakDayRow = {
+  trading_week: string;
+  trading_date: string;
+  status: "classified" | "unavailable";
+  unavailable_reason: "missing_first_window" | "missing_second_window" | "unfinished_second_window" | null;
+  first_window_bars: number;
+  second_window_bars: number;
+  classification: string | null;
+  breach_order: "none" | "upper_only" | "lower_only" | "lower_then_upper" | "upper_then_lower" | "ambiguous_same_bar" | null;
+  close_location: "above" | "inside" | "below" | null;
+  reference_high: number | null;
+  reference_low: number | null;
+  reference_range: number | null;
+  second_high: number | null;
+  second_low: number | null;
+  second_close: number | null;
+  upper_excursion_range_units: number | null;
+  lower_excursion_range_units: number | null;
+};
+
+type SessionRangeBreakTaxonomy = {
+  definitions: {
+    reference: string;
+    breach: string;
+    continuation: string;
+    failed_break: string;
+    both_side_order: string;
+    excursion: string;
+    availability: string;
+  };
+  samples: number;
+  candidate_days: number;
+  unavailable_days: number;
+  missing_first_window_days: number;
+  missing_second_window_days: number;
+  unfinished_second_window_days: number;
+  zero_range_days: number;
+  distribution: SessionRangeBreakDistributionRow[];
+  excursions: {
+    samples: number;
+    average_upper_range_units: number | null;
+    average_lower_range_units: number | null;
+  };
+  rows: SessionRangeBreakDayRow[];
+};
+
 type SessionResponse = {
   symbol: string;
   timeframe: string;
@@ -108,6 +160,7 @@ type SessionResponse = {
     first_bearish: SessionConditionalBreakdown;
   };
   per_trading_day_rows: SessionPerTradingDayRow[];
+  range_break_taxonomy: SessionRangeBreakTaxonomy;
 };
 
 const NEW_YORK_FORMATTER = new Intl.DateTimeFormat("en-US", {
@@ -135,6 +188,17 @@ function formatRate(value: number) {
 function formatDelta(value: number) {
   const sign = value > 0 ? "+" : "";
   return `${sign}${value.toFixed(2)}`;
+}
+
+function formatTaxonomyLabel(value: string) {
+  return value
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function formatRangeUnits(value: number | null) {
+  return value === null ? "—" : `${value.toFixed(2)}×`;
 }
 
 function formatTradingDate(value: string) {
@@ -605,6 +669,94 @@ export default function SessionsClient() {
             </div>
 
             <div className={styles.resultDisclosures}>
+              <details className={styles.resultDisclosure} open>
+                <summary>
+                  <span>Range-break / reversal taxonomy</span>
+                  <small>Ex-post outcomes against the completed Window 1 high/low</small>
+                </summary>
+                <div className={styles.taxonomyBody}>
+                  <div className={styles.taxonomySummary}>
+                    <span><strong>{formatCount(data.range_break_taxonomy.samples)}</strong> classified</span>
+                    <span><strong>{formatCount(data.range_break_taxonomy.unavailable_days)}</strong> unavailable</span>
+                    <span>Upper avg <strong>{formatRangeUnits(data.range_break_taxonomy.excursions.average_upper_range_units)}</strong></span>
+                    <span>Lower avg <strong>{formatRangeUnits(data.range_break_taxonomy.excursions.average_lower_range_units)}</strong></span>
+                    <span><strong>{formatCount(data.range_break_taxonomy.zero_range_days)}</strong> zero-range</span>
+                  </div>
+
+                  {data.range_break_taxonomy.unavailable_days > 0 ? (
+                    <p className={styles.dataLimit}>
+                      Data limits: {formatCount(data.range_break_taxonomy.missing_first_window_days)} missing Window 1, {" "}
+                      {formatCount(data.range_break_taxonomy.missing_second_window_days)} missing Window 2, and {" "}
+                      {formatCount(data.range_break_taxonomy.unfinished_second_window_days)} unfinished Window 2.
+                    </p>
+                  ) : null}
+
+                  <AnalysisTableFrame className={styles.tableWrap}>
+                    <table className={styles.table}>
+                      <thead>
+                        <tr>
+                          <th>Outcome</th>
+                          <th>Count</th>
+                          <th>Frequency</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {data.range_break_taxonomy.distribution
+                          .filter((row) => row.count > 0)
+                          .map((row) => (
+                            <tr key={row.classification}>
+                              <td>{formatTaxonomyLabel(row.classification)}</td>
+                              <td>{formatCount(row.count)}</td>
+                              <td>{formatRate(row.rate)}</td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </AnalysisTableFrame>
+
+                  <details className={styles.definitions}>
+                    <summary>Definitions and data limits</summary>
+                    <p>{data.range_break_taxonomy.definitions.reference} {data.range_break_taxonomy.definitions.breach}</p>
+                    <p>{data.range_break_taxonomy.definitions.continuation} {data.range_break_taxonomy.definitions.failed_break}</p>
+                    <p>{data.range_break_taxonomy.definitions.both_side_order}</p>
+                    <p>{data.range_break_taxonomy.definitions.excursion} {data.range_break_taxonomy.definitions.availability}</p>
+                    <p>This completed-window study is descriptive and ex-post. It is not a live signal or backtest.</p>
+                  </details>
+
+                  <details className={styles.dayDrilldown}>
+                    <summary>Per-day drilldown ({formatCount(data.range_break_taxonomy.candidate_days)})</summary>
+                    <AnalysisTableFrame className={styles.tableWrap}>
+                      <table className={`${styles.table} ${styles.drilldownTable}`}>
+                        <thead>
+                          <tr>
+                            <th>Trading date</th>
+                            <th>Status / outcome</th>
+                            <th>Order</th>
+                            <th>Close</th>
+                            <th>Reference H / L</th>
+                            <th>Upper / lower excursion</th>
+                            <th>Bars W1 / W2</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {data.range_break_taxonomy.rows.map((row) => (
+                            <tr key={row.trading_date}>
+                              <td>{formatTradingDate(row.trading_date)}</td>
+                              <td>{formatTaxonomyLabel(row.classification ?? row.unavailable_reason ?? row.status)}</td>
+                              <td>{row.breach_order ? formatTaxonomyLabel(row.breach_order) : "—"}</td>
+                              <td>{row.second_close === null ? "—" : row.second_close.toFixed(2)}</td>
+                              <td>{row.reference_high === null || row.reference_low === null ? "—" : `${row.reference_high.toFixed(2)} / ${row.reference_low.toFixed(2)}`}</td>
+                              <td>{formatRangeUnits(row.upper_excursion_range_units)} / {formatRangeUnits(row.lower_excursion_range_units)}</td>
+                              <td>{formatCount(row.first_window_bars)} / {formatCount(row.second_window_bars)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </AnalysisTableFrame>
+                  </details>
+                </div>
+              </details>
+
               <details className={styles.resultDisclosure}>
                 <summary>
                   <span>Window statistics</span>

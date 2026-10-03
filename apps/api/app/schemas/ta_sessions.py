@@ -77,6 +77,66 @@ class SessionPerTradingDayRow(BaseModel):
     equal_abs_delta: bool
 
 
+class SessionRangeBreakDefinitions(BaseModel):
+    reference: str
+    breach: str
+    continuation: str
+    failed_break: str
+    both_side_order: str
+    excursion: str
+    availability: str
+
+
+class SessionRangeBreakDistributionRow(BaseModel):
+    classification: str
+    count: int
+    rate: float
+
+
+class SessionRangeBreakExcursions(BaseModel):
+    samples: int
+    average_upper_range_units: float | None
+    average_lower_range_units: float | None
+
+
+class SessionRangeBreakDayRow(BaseModel):
+    trading_week: date
+    trading_date: date
+    status: Literal["classified", "unavailable"]
+    unavailable_reason: Literal[
+        "missing_first_window", "missing_second_window", "unfinished_second_window"
+    ] | None
+    first_window_bars: int
+    second_window_bars: int
+    classification: str | None
+    breach_order: Literal[
+        "none", "upper_only", "lower_only", "lower_then_upper", "upper_then_lower", "ambiguous_same_bar"
+    ] | None
+    close_location: Literal["above", "inside", "below"] | None
+    reference_high: float | None
+    reference_low: float | None
+    reference_range: float | None
+    second_high: float | None
+    second_low: float | None
+    second_close: float | None
+    upper_excursion_range_units: float | None
+    lower_excursion_range_units: float | None
+
+
+class SessionRangeBreakTaxonomy(BaseModel):
+    definitions: SessionRangeBreakDefinitions
+    samples: int
+    candidate_days: int
+    unavailable_days: int
+    missing_first_window_days: int
+    missing_second_window_days: int
+    unfinished_second_window_days: int
+    zero_range_days: int
+    distribution: list[SessionRangeBreakDistributionRow]
+    excursions: SessionRangeBreakExcursions
+    rows: list[SessionRangeBreakDayRow]
+
+
 class SessionComparisonResponse(BaseModel):
     symbol: str
     timeframe: str
@@ -102,3 +162,4 @@ class SessionComparisonResponse(BaseModel):
     directional_matrix: list[SessionDirectionalMatrixRow]
     conditionals: SessionConditionalSet
     per_trading_day_rows: list[SessionPerTradingDayRow]
+    range_break_taxonomy: SessionRangeBreakTaxonomy

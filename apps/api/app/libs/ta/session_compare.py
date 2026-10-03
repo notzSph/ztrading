@@ -11,6 +11,23 @@ SESSION_CLOCK_START_MINUTE = 18 * 60
 SESSION_CLOCK_END_OFFSET_MINUTE = ((17 * 60) - SESSION_CLOCK_START_MINUTE) % 1440
 TRADING_DAY_SHIFT_HOURS = 6
 
+RANGE_BREAK_CLASSIFICATIONS = (
+    "inside_no_break",
+    "upper_continuation",
+    "upper_failed_break",
+    "lower_continuation",
+    "lower_failed_break",
+    "both_lower_then_upper_close_above",
+    "both_lower_then_upper_close_inside",
+    "both_lower_then_upper_close_below",
+    "both_upper_then_lower_close_above",
+    "both_upper_then_lower_close_inside",
+    "both_upper_then_lower_close_below",
+    "both_same_bar_ambiguous_close_above",
+    "both_same_bar_ambiguous_close_inside",
+    "both_same_bar_ambiguous_close_below",
+)
+
 
 @dataclass(frozen=True)
 class SessionWindow:
@@ -254,6 +271,210 @@ def _build_per_trading_day_rows(aligned: pd.DataFrame) -> list[dict[str, object]
     return rows
 
 
+def _close_location(close: float, reference_high: float, reference_low: float) -> str:
+    if close > reference_high:
+        return "above"
+    if close < reference_low:
+        return "below"
+    return "inside"
+
+
+def _classify_range_break(
+    second_window: pd.DataFrame,
+    *,
+    reference_high: float,
+    reference_low: float,
+) -> dict[str, object]:
+    second_high = float(second_window["High"].max())
+    second_low = float(second_window["Low"].min())
+    second_close = float(second_window["Close"].iloc[-1])
+    upper_breaches = second_window.loc[second_window["High"] > reference_high]
+    lower_breaches = second_window.loc[second_window["Low"] < reference_low]
+    upper_breached = not upper_breaches.empty
+    lower_breached = not lower_breaches.empty
+    close_location = _close_location(second_close, reference_high, reference_low)
+
+    if not upper_breached and not lower_breached:
+        breach_order = "none"
+        classification = "inside_no_break"
+    elif upper_breached and not lower_breached:
+        breach_order = "upper_only"
+        classification = "upper_continuation" if close_location == "above" else "upper_failed_break"
+    elif lower_breached and not upper_breached:
+        breach_order = "lower_only"
+        classification = "lower_continuation" if close_location == "below" else "lower_failed_break"
+    else:
+        first_upper_bar = upper_breaches.index.min()
+        first_lower_bar = lower_breaches.index.min()
+        if first_upper_bar == first_lower_bar:
+            breach_order = "ambiguous_same_bar"
+            prefix = "both_same_bar_ambiguous"
+        elif first_lower_bar < first_upper_bar:
+            breach_order = "lower_then_upper"
+            prefix = "both_lower_then_upper"
+        else:
+            breach_order = "upper_then_lower"
+            prefix = "both_upper_then_lower"
+        classification = f"{prefix}_close_{close_location}"
+
+    reference_range = reference_high - reference_low
+    if reference_range > 0:
+        upper_excursion = max(second_high - reference_high, 0.0) / reference_range
+        lower_excursion = max(reference_low - second_low, 0.0) / reference_range
+    else:
+        upper_excursion = None
+        lower_excursion = None
+
+    return {
+        "classification": classification,
+        "breach_order": breach_order,
+        "close_location": close_location,
+        "reference_high": reference_high,
+        "reference_low": reference_low,
+        "reference_range": reference_range,
+        "second_high": second_high,
+        "second_low": second_low,
+        "second_close": second_close,
+        "upper_excursion_range_units": upper_excursion,
+        "lower_excursion_range_units": lower_excursion,
+    }
+
+
+def _build_range_break_taxonomy(
+    prepared: pd.DataFrame,
+    *,
+    first_window: SessionWindow,
+    second_window: SessionWindow,
+) -> dict[str, object]:
+    if second_window.start_offset <= first_window.end_offset:
+        raise ValueError(
+            "Window 2 must start after Window 1 ends so the reference range is known before observation begins."
+        )
+
+    rows: list[dict[str, object]] = []
+    counts = {classification: 0 for classification in RANGE_BREAK_CLASSIFICATIONS}
+    unavailable_reasons = {
+        "missing_first_window": 0,
+        "missing_second_window": 0,
+        "unfinished_second_window": 0,
+    }
+    zero_range_days = 0
+
+    for (trading_week, trading_date), day in prepared.groupby(
+        ["trading_week", "trading_date"], sort=True
+    ):
+        first = day.loc[
+            (day["session_minute"] >= first_window.start_offset)
+            & (day["session_minute"] <= first_window.end_offset)
+        ].sort_index()
+        second = day.loc[
+            (day["session_minute"] >= second_window.start_offset)
+            & (day["session_minute"] <= second_window.end_offset)
+        ].sort_index()
+        observed_through_second_end = bool(
+            (day["session_minute"] >= second_window.end_offset).any()
+        )
+
+        base_row: dict[str, object] = {
+            "trading_week": trading_week,
+            "trading_date": trading_date,
+            "status": "classified",
+            "unavailable_reason": None,
+            "first_window_bars": int(len(first)),
+            "second_window_bars": int(len(second)),
+            "classification": None,
+            "breach_order": None,
+            "close_location": None,
+            "reference_high": None,
+            "reference_low": None,
+            "reference_range": None,
+            "second_high": None,
+            "second_low": None,
+            "second_close": None,
+            "upper_excursion_range_units": None,
+            "lower_excursion_range_units": None,
+        }
+
+        reason: str | None = None
+        if first.empty:
+            reason = "missing_first_window"
+        elif not observed_through_second_end:
+            reason = "unfinished_second_window"
+        elif second.empty:
+            reason = "missing_second_window"
+
+        if reason is not None:
+            unavailable_reasons[reason] += 1
+            base_row["status"] = "unavailable"
+            base_row["unavailable_reason"] = reason
+            rows.append(base_row)
+            continue
+
+        reference_high = float(first["High"].max())
+        reference_low = float(first["Low"].min())
+        result = _classify_range_break(
+            second,
+            reference_high=reference_high,
+            reference_low=reference_low,
+        )
+        classification = str(result["classification"])
+        counts[classification] += 1
+        if float(result["reference_range"]) == 0.0:
+            zero_range_days += 1
+        base_row.update(result)
+        rows.append(base_row)
+
+    samples = sum(counts.values())
+    unavailable_days = sum(unavailable_reasons.values())
+    upper_excursions = [
+        float(row["upper_excursion_range_units"])
+        for row in rows
+        if row["upper_excursion_range_units"] is not None
+    ]
+    lower_excursions = [
+        float(row["lower_excursion_range_units"])
+        for row in rows
+        if row["lower_excursion_range_units"] is not None
+    ]
+
+    return {
+        "definitions": {
+            "reference": "Window 1 high/low from observed OHLC bars.",
+            "breach": "Strictly above the reference high or strictly below the reference low; equality is a touch, not a breach.",
+            "continuation": "A one-side breach whose completed Window 2 close remains strictly beyond that boundary.",
+            "failed_break": "A one-side breach whose completed Window 2 close is at the boundary or back inside the range.",
+            "both_side_order": "Order is reported only when first breaches occur on distinct source bars; a dual breach on one bar is ambiguous.",
+            "excursion": "Distance beyond each reference boundary divided by Window 1 range; unavailable when that range is zero.",
+            "availability": "Classification uses observed bars only and requires Window 1 bars, Window 2 bars, and data observed through Window 2 end. No exchange calendar or missing-bar cadence is inferred.",
+        },
+        "samples": samples,
+        "candidate_days": int(len(rows)),
+        "unavailable_days": unavailable_days,
+        "missing_first_window_days": unavailable_reasons["missing_first_window"],
+        "missing_second_window_days": unavailable_reasons["missing_second_window"],
+        "unfinished_second_window_days": unavailable_reasons["unfinished_second_window"],
+        "zero_range_days": zero_range_days,
+        "distribution": [
+            {
+                "classification": classification,
+                "count": count,
+                "rate": _rate(count, samples),
+            }
+            for classification, count in counts.items()
+        ],
+        "excursions": {
+            "samples": len(upper_excursions),
+            "average_upper_range_units": (
+                sum(upper_excursions) / len(upper_excursions) if upper_excursions else None
+            ),
+            "average_lower_range_units": (
+                sum(lower_excursions) / len(lower_excursions) if lower_excursions else None
+            ),
+        },
+        "rows": rows,
+    }
+
+
 def build_session_comparison(
     df: pd.DataFrame,
     *,
@@ -266,6 +487,11 @@ def build_session_comparison(
 ) -> dict[str, object]:
     first_window = parse_session_window(first_window_start, first_window_end)
     second_window = parse_session_window(second_window_start, second_window_end)
+
+    if second_window.start_offset <= first_window.end_offset:
+        raise ValueError(
+            "Window 2 must start after Window 1 ends so the reference range is known before observation begins."
+        )
 
     prepared = _prepare_trading_day_frame(df)
     if prepared.empty:
@@ -348,4 +574,9 @@ def build_session_comparison(
             "first_bearish": _build_conditional_breakdown(aligned, first_direction="bearish"),
         },
         "per_trading_day_rows": _build_per_trading_day_rows(aligned),
+        "range_break_taxonomy": _build_range_break_taxonomy(
+            prepared,
+            first_window=first_window,
+            second_window=second_window,
+        ),
     }

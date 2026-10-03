@@ -1,0 +1,317 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.page,
+.results {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.page {
+  gap: var.$largeMargin;
+  width: min(100%, 92rem);
+  margin: 0 auto;
+}
+
+.results {
+  gap: var.$mediumMargin;
+}
+
+.panel,
+.quality,
+.runMeta {
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-soft);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var.$smallMargin + var.$tinyMargin);
+  padding: calc(var.$smallMargin + var.$tinyMargin);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(9rem, 1fr));
+  gap: calc(var.$smallMargin + var.$tinyMargin);
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var.$tinyMargin;
+  min-width: 0;
+  margin: 0;
+}
+
+.field > span:first-child {
+  color: var(--text-muted);
+  font-size: var.$fsXS;
+  font-weight: var.$fw700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.field :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.35rem;
+  margin: 0;
+}
+
+.fieldHelp {
+  color: var(--text-muted);
+  font-size: var.$fsXS;
+  line-height: 1.35;
+}
+
+.inputSuffix {
+  position: relative;
+  display: block;
+}
+
+.inputSuffix input {
+  padding-right: 3.25rem;
+}
+
+.inputSuffix small {
+  position: absolute;
+  top: 50%;
+  right: calc(var.$smallMargin + var.$tinyMargin);
+  color: var(--text-muted);
+  font-size: var.$fsXS;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var.$mediumMargin;
+  padding-top: calc(var.$smallMargin + var.$tinyMargin);
+  border-top: 1px solid var(--panel-border);
+}
+
+.actions p {
+  max-width: 60rem;
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+  line-height: 1.45;
+}
+
+.actions strong {
+  color: var(--text-primary);
+}
+
+.actions button {
+  flex: 0 0 auto;
+}
+
+.runMeta,
+.qualityGrid {
+  display: grid;
+  margin: 0;
+}
+
+.runMeta {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var.$smallMargin var.$mediumMargin;
+  padding: calc(var.$smallMargin + var.$tinyMargin);
+}
+
+.runMeta div,
+.qualityGrid div {
+  min-width: 0;
+}
+
+.runMeta dt,
+.qualityGrid dt {
+  color: var(--text-muted);
+  font-size: var.$fsXS;
+  font-weight: var.$fw700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.runMeta dd,
+.qualityGrid dd {
+  margin: var.$tinyMargin 0 0;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.quality {
+  padding: calc(var.$smallMargin + var.$tinyMargin);
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var.$mediumMargin;
+  margin-bottom: var.$smallMargin;
+}
+
+.sectionHeading h3,
+.sectionHeading p {
+  margin: 0;
+}
+
+.sectionHeading h3 {
+  font-size: 0.95rem;
+}
+
+.sectionHeading p,
+.noExclusions {
+  margin-top: var.$microMargin;
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+  line-height: 1.4;
+}
+
+.sectionHeading > strong {
+  color: var(--accent-strong);
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.qualityGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var.$smallMargin;
+  padding: var.$smallMargin 0;
+}
+
+.qualityGrid div {
+  padding: var.$smallMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background: var(--surface-2);
+}
+
+.exclusions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var.$smallMargin;
+  margin-top: var.$smallMargin;
+  padding: 0;
+  list-style: none;
+}
+
+.exclusions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var.$smallMargin;
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+}
+
+.exclusions strong {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+}
+
+.table :is(th, td) {
+  padding: var.$smallMargin calc(var.$smallMargin + var.$tinyMargin);
+  border-bottom: 1px solid var(--panel-border);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.table thead th {
+  color: var(--text-muted);
+  font-size: var.$fsXS;
+  font-weight: var.$fw700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table :is(th, td):first-child {
+  text-align: left;
+}
+
+.table tbody th {
+  color: var(--text-primary);
+  font-weight: var.$fw500;
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.regimeKey {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.65rem;
+  min-height: 1.35rem;
+  margin-right: var.$smallMargin;
+  padding: 0 var.$tinyMargin;
+  border: 1px solid var(--panel-border-strong);
+  border-radius: var.$tinyRadius;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: var.$fsXS;
+}
+
+.positive {
+  color: var(--color-profit);
+}
+
+.negative {
+  color: var(--color-loss);
+}
+
+.page :is(input, select, button):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1280px) {
+  .controls {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .controls,
+  .runMeta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .controls,
+  .runMeta,
+  .qualityGrid,
+  .exclusions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions,
+  .sectionHeading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .actions button {
+    width: 100%;
+  }
+
+  .table :is(th, td) {
+    padding: var.$smallMargin;
+  }
+}
