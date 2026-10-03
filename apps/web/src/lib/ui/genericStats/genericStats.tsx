@@ -103,6 +103,8 @@ export default function GenericStatsComponent({
   const isPerformanceOverview = presentation === "performance-overview";
   const isTradesOverview = title === "Trades Overview";
   const isDistributionStats = title === "Distribution Stats";
+  const isReturnsStats = title === "Returns";
+  const isDataOnly = isDistributionStats || isReturnsStats;
   const displayTitle = isPerformanceOverview
     ? title.replace("Trades Overview", "Trades").replace("P&L Stats", "P&L").replace("Drawdown Stats", "Drawdown")
     : title;
@@ -111,7 +113,7 @@ export default function GenericStatsComponent({
   const winRate = statsList.find((stat) => stat.title === "Win Rate (%)")?.value;
 
   return (
-    <div className={`${styles.card} ${isPerformance ? styles.performanceCard : ""} ${isPerformanceOverview ? styles.performanceOverviewCard : ""} ${isTradesOverview && isPerformanceOverview ? styles.tradesOverviewCard : ""} ${isDistributionStats ? styles.distributionCard : ""} w-100 f-column j-start relative`}>
+    <div className={`${styles.card} ${isPerformance ? styles.performanceCard : ""} ${isPerformanceOverview ? styles.performanceOverviewCard : ""} ${isTradesOverview && isPerformanceOverview ? styles.tradesOverviewCard : ""} ${isDistributionStats ? styles.dataOnlyCard : ""} w-100 f-column j-start relative`}>
       <div className={`${styles.header} a-center j-between`}>
         <h2 className={styles.title}>{displayTitle}</h2>
       </div>
@@ -120,8 +122,8 @@ export default function GenericStatsComponent({
           Descriptive statistics for per-trade net PnL, shown in the native PnL units returned by the selected data source.
         </p>
       ) : null}
-      <div className={`${styles.body} ${isPerformance ? styles.performanceBody : ""} ${isDistributionStats ? styles.distributionBody : ""} flex w-100`}>
-        {!isDistributionStats ? (
+      <div className={`${styles.body} ${isPerformance ? styles.performanceBody : ""} ${isDataOnly ? styles.dataOnlyBody : ""} flex w-100`}>
+        {!isDataOnly ? (
           <div className={`${styles.chartArea} ${isPerformance ? styles.performanceChartArea : ""} ${isPerformanceOverview ? styles.performanceOverviewChart : ""} flex-center-all`}>
             {isPerformance && isTradesOverview ? (
               <TradesDonut wonTrades={wonTrades} lostTrades={lostTrades} winRate={winRate} />

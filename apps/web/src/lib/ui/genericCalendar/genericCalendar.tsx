@@ -742,7 +742,7 @@ export default function DailyCalendar({
   if (loading) {
     return (
       <section
-        id={content === "calendar" ? "daily-calendar" : "profitability"}
+        id={showCalendar ? "daily-calendar" : "profitability"}
         className={`${styles.page} ${isEmbedded ? styles.embedded : ""} ${isCompact ? styles.compact : ""} ${isTimingOnly ? styles.timingCard : ""}`}
         aria-label="Daily analytics"
       >
@@ -755,7 +755,7 @@ export default function DailyCalendar({
 
   return (
     <section
-      id={content === "calendar" ? "daily-calendar" : "profitability"}
+      id={showCalendar ? "daily-calendar" : "profitability"}
       className={`${styles.page} ${isEmbedded ? styles.embedded : ""} ${isCompact ? styles.compact : ""} ${isTimingOnly ? styles.timingCard : ""}`}
       aria-labelledby={isCompact || isTimingOnly ? undefined : "daily-analytics-title"}
       aria-label={isTimingOnly ? "Profitability" : isCompact ? "Daily performance snapshot" : undefined}
@@ -866,7 +866,7 @@ export default function DailyCalendar({
 
             {showCalendar ? (
               <section className={`${styles.section} ${styles.calendarSection}`}>
-                <span className={styles.sectionLabel}>{isCompact ? "Trading calendar" : "Calendar"}</span>
+                {isCompact ? null : <span className={styles.sectionLabel}>Calendar</span>}
                 <div className={styles.calendarPanel}>
                   {error && <p className={styles.error}>{error}</p>}
 

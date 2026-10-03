@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 
 import { AnalysisHeader, AnalysisSection, AnalysisState, AnalysisTableFrame } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
-import { Chip } from "@/lib/ui/chip/chip";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import styles from "./sessions.module.scss";
 
@@ -149,26 +148,6 @@ function formatTradingDate(value: string) {
     month: "short",
     day: "2-digit",
     timeZone: "UTC",
-  }).format(date);
-}
-
-function formatDateTime(value: string | null) {
-  if (!value) {
-    return "—";
-  }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "America/New_York",
   }).format(date);
 }
 
@@ -490,32 +469,6 @@ export default function SessionsClient() {
     ];
   }, [data]);
 
-  const feedTradingRange = useMemo(
-    () =>
-      selectedFeed
-        ? {
-            start: deriveTradingDate(selectedFeed.first_bar),
-            end: deriveTradingDate(selectedFeed.last_bar),
-          }
-        : null,
-    [selectedFeed],
-  );
-
-  function reset() {
-    const initialFeed = availableFeeds[0] ?? null;
-
-    setSymbol(initialFeed?.symbol ?? "");
-    setTimeframe(initialFeed?.timeframe ?? "");
-    setStartDate(deriveTradingDate(initialFeed?.first_bar ?? null));
-    setEndDate(deriveTradingDate(initialFeed?.last_bar ?? null));
-    setFirstWindowStart("");
-    setFirstWindowEnd("");
-    setSecondWindowStart("");
-    setSecondWindowEnd("");
-    setError("");
-    setData(null);
-  }
-
   async function run() {
     if (!canRun || !apiBase) {
       return;
@@ -566,171 +519,66 @@ export default function SessionsClient() {
         title="Window-vs-window session comparison"
         description="Compare two intraday windows on the stored OHLC feed using the canonical America/New_York 18:00-to-17:00 trading-day model. All window inputs and resulting stats use that trading-session clock."
         meta={<>
-          <Chip tone="violet">Timezone America/New_York</Chip>
-          <Chip tone="amber">Trading day 18:00 to 17:00</Chip>
-          {selectedFeed ? <Chip tone="cyan">Feed <TickerLabel ticker={selectedFeed.symbol} /> / {selectedFeed.timeframe}</Chip> : null}
+          <span className={styles.metaPill}>Timezone America/New_York</span>
+          <span className={styles.metaPill}>Trading day 18:00 to 17:00</span>
+          {selectedFeed ? <span className={styles.metaPill}>Feed <TickerLabel ticker={selectedFeed.symbol} /> / {selectedFeed.timeframe}</span> : null}
         </>}
       />
       <AnalysisSection stage="configuration">
         {availableFeedsError ? <AnalysisState tone="error">{availableFeedsError}</AnalysisState> : null}
-        <div className={styles.configurationRow}>
-          <fieldset className={styles.controlGroup}>
-            <legend>Feed</legend>
-            <p>Choose the stored symbol and bar timeframe used by both windows.</p>
-            <div className={styles.controlPair}>
-            <label className={styles.field} htmlFor="sessions-symbol">
-              <span className={styles.fieldLabel}>Symbol</span>
-              <select
-                id="sessions-symbol"
-                className={styles.fieldInput}
-                value={symbol}
-                onChange={(event) => setSymbol(event.target.value)}
-                disabled={availableFeedsLoading || !availableSymbols.length}
-              >
-                {availableSymbols.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </label>
+        <div className={styles.configPanel}>
+          <div className={styles.configurationRow}>
+            <fieldset className={styles.controlGroup}>
+              <legend>Feed</legend>
+              <div className={styles.controlPair}>
+                <select id="sessions-symbol" className={styles.symbolInput} aria-label="Feed symbol" value={symbol} onChange={(event) => setSymbol(event.target.value)} disabled={availableFeedsLoading || !availableSymbols.length}>
+                  {availableSymbols.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+                <select id="sessions-timeframe" className={styles.timeframeInput} aria-label="Feed timeframe" value={timeframe} onChange={(event) => setTimeframe(event.target.value)} disabled={availableFeedsLoading || !availableTimeframes.length}>
+                  {availableTimeframes.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+              </div>
+            </fieldset>
 
-            <label className={styles.field} htmlFor="sessions-timeframe">
-              <span className={styles.fieldLabel}>Feed timeframe</span>
-              <select
-                id="sessions-timeframe"
-                className={styles.fieldInput}
-                value={timeframe}
-                onChange={(event) => setTimeframe(event.target.value)}
-                disabled={availableFeedsLoading || !availableTimeframes.length}
-              >
-                {availableTimeframes.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </label>
-            </div>
-          </fieldset>
+            <fieldset className={`${styles.controlGroup} ${styles.dateGroup}`}>
+              <legend>Trading dates</legend>
+              <div className={styles.controlPair}>
+                <input aria-label="Start trading date" type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
+                <span aria-hidden="true">to</span>
+                <input aria-label="End trading date" type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
+              </div>
+            </fieldset>
 
-          <fieldset className={`${styles.controlGroup} ${styles.dateGroup}`}>
-            <legend>Trading-date range</legend>
-            <p>Dates follow the New York 18:00–17:00 trading day, including daylight saving time.</p>
-            <div className={styles.controlPair}>
-            <label className={styles.field} htmlFor="sessions-start-date">
-              <span className={styles.fieldLabel}>Start</span>
-              <input
-                id="sessions-start-date"
-                className={styles.fieldInput}
-                type="date"
-                value={startDate}
-                onChange={(event) => setStartDate(event.target.value)}
-              />
-            </label>
+            <fieldset className={styles.controlGroup}>
+              <legend>Window 1</legend>
+              <div className={styles.controlPair}>
+                <input aria-label="Window 1 start time" type="time" value={firstWindowStart} onChange={(event) => setFirstWindowStart(event.target.value)} />
+                <span aria-hidden="true">to</span>
+                <input aria-label="Window 1 end time" type="time" value={firstWindowEnd} onChange={(event) => setFirstWindowEnd(event.target.value)} />
+              </div>
+            </fieldset>
 
-            <label className={styles.field} htmlFor="sessions-end-date">
-              <span className={styles.fieldLabel}>End</span>
-              <input
-                id="sessions-end-date"
-                className={styles.fieldInput}
-                type="date"
-                value={endDate}
-                onChange={(event) => setEndDate(event.target.value)}
-              />
-            </label>
-            </div>
-          </fieldset>
+            <fieldset className={styles.controlGroup}>
+              <legend>Window 2</legend>
+              <div className={styles.controlPair}>
+                <input aria-label="Window 2 start time" type="time" value={secondWindowStart} onChange={(event) => setSecondWindowStart(event.target.value)} />
+                <span aria-hidden="true">to</span>
+                <input aria-label="Window 2 end time" type="time" value={secondWindowEnd} onChange={(event) => setSecondWindowEnd(event.target.value)} />
+              </div>
+            </fieldset>
+          </div>
 
-          <fieldset className={styles.controlGroup}>
-            <legend>Window 1</legend>
-            <p>Inclusive start and end in the shifted New York trading-day clock.</p>
-            <div className={styles.controlPair}>
-            <label className={styles.field} htmlFor="sessions-first-start">
-              <span className={styles.fieldLabel}>Start</span>
-              <input
-                id="sessions-first-start"
-                className={styles.fieldInput}
-                type="time"
-                value={firstWindowStart}
-                onChange={(event) => setFirstWindowStart(event.target.value)}
-              />
-            </label>
-
-            <label className={styles.field} htmlFor="sessions-first-end">
-              <span className={styles.fieldLabel}>End</span>
-              <input
-                id="sessions-first-end"
-                className={styles.fieldInput}
-                type="time"
-                value={firstWindowEnd}
-                onChange={(event) => setFirstWindowEnd(event.target.value)}
-              />
-            </label>
-            </div>
-          </fieldset>
-
-          <fieldset className={styles.controlGroup}>
-            <legend>Window 2</legend>
-            <p>Compared with Window 1 using the same feed, date range, and time semantics.</p>
-            <div className={styles.controlPair}>
-            <label className={styles.field} htmlFor="sessions-second-start">
-              <span className={styles.fieldLabel}>Start</span>
-              <input
-                id="sessions-second-start"
-                className={styles.fieldInput}
-                type="time"
-                value={secondWindowStart}
-                onChange={(event) => setSecondWindowStart(event.target.value)}
-              />
-            </label>
-
-            <label className={styles.field} htmlFor="sessions-second-end">
-              <span className={styles.fieldLabel}>End</span>
-              <input
-                id="sessions-second-end"
-                className={styles.fieldInput}
-                type="time"
-                value={secondWindowEnd}
-                onChange={(event) => setSecondWindowEnd(event.target.value)}
-              />
-            </label>
-            </div>
-          </fieldset>
-
-          <div className={styles.statusActions}>
-            {selectedFeed ? (
-              <p className={styles.feedStatus}>
-              Loaded feed <strong><TickerLabel ticker={selectedFeed.symbol} /></strong> / <strong>{selectedFeed.timeframe}</strong> with{" "}
-              <strong>{formatCount(selectedFeed.bars)}</strong> bars from{" "}
-              <strong>{formatDateTime(selectedFeed.first_bar)}</strong> to{" "}
-              <strong>{formatDateTime(selectedFeed.last_bar)}</strong>.
-              {feedTradingRange ? (
-                <>
-                  {" "}
-                  Trading-date coverage is <strong>{formatTradingDate(feedTradingRange.start)}</strong> through{" "}
-                  <strong>{formatTradingDate(feedTradingRange.end)}</strong>.
-                </>
-              ) : null}
-              </p>
-            ) : null}
-            {invalidDateRange ? (
-              <p className={styles.warning}>End trading date must be on or after the start trading date.</p>
-            ) : null}
-            <div className={styles.buttonRow}>
-              <button type="button" onClick={reset} disabled={loading || availableFeedsLoading}>
-                Reset
-              </button>
-              <button type="button" onClick={run} disabled={loading || availableFeedsLoading || !canRun}>
-                {loading ? "Computing..." : "Run"}
-              </button>
-            </div>
+          {invalidDateRange ? <p className={styles.warning}>End trading date must be on or after the start trading date.</p> : null}
+          <div className={`${styles.actionRow} f-row j-between a-center f-wrap`}>
+            <details className={styles.definitions}>
+              <summary>Session definitions</summary>
+              <p>Inputs use trading dates, not raw calendar dates: Sunday 18:00 New York belongs to Monday, and daylight saving time follows America/New_York. Delta is window close minus open; |Delta| is its magnitude.</p>
+            </details>
+            <button type="button" onClick={run} disabled={loading || availableFeedsLoading || !canRun}>
+              {loading ? "Computing..." : "Run session study"}
+            </button>
           </div>
         </div>
-        <details className={styles.definitions}>
-          <summary>Session definitions</summary>
-          <p>Inputs use trading dates, not raw calendar dates: Sunday 18:00 New York belongs to Monday, and daylight saving time follows America/New_York. Delta is window close minus open; |Delta| is its magnitude.</p>
-        </details>
         {error ? <AnalysisState tone="error">{error}</AnalysisState> : null}
       </AnalysisSection>
 
@@ -748,12 +596,12 @@ export default function SessionsClient() {
             </div>
 
             <div className={styles.metaRow}>
-              <Chip tone="violet">
+              <span className={styles.metaPill}>
                 Requested {formatTradingDate(data.requested_start_date)} to {formatTradingDate(data.requested_end_date)}
-              </Chip>
-              <Chip tone="cyan">Analyzed Bars {formatCount(data.total_bars)}</Chip>
-              <Chip tone="teal">Window 1 {data.first_window.label}</Chip>
-              <Chip tone="amber">Window 2 {data.second_window.label}</Chip>
+              </span>
+              <span className={styles.metaPill}>Analyzed Bars {formatCount(data.total_bars)}</span>
+              <span className={styles.metaPill}>Window 1 {data.first_window.label}</span>
+              <span className={styles.metaPill}>Window 2 {data.second_window.label}</span>
             </div>
 
             <div className={styles.resultDisclosures}>

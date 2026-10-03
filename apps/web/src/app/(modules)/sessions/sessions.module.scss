@@ -394,3 +394,77 @@
     min-height: 2.75rem;
   }
 }
+
+/* Compact, opt-in configuration row. Result cards keep their existing treatment. */
+.configPanel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.configurationRow {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var.$smallMargin var.$mediumMargin;
+  min-width: 0;
+}
+
+.controlGroup {
+  display: flex;
+  align-items: flex-end;
+  flex: 0 1 auto;
+  gap: var.$smallMargin;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.controlGroup legend {
+  padding: 0;
+  color: var(--text-muted);
+  font-size: var.$fsSmall;
+  font-weight: var.$fw700;
+  white-space: nowrap;
+}
+
+.controlPair {
+  display: flex;
+  align-items: center;
+  gap: var.$smallMargin;
+}
+
+.controlPair :is(input, select) {
+  width: auto;
+  min-width: 0;
+  min-height: 2.4rem;
+  margin: 0;
+  box-shadow: none;
+}
+
+.controlPair input[type="date"] { width: 9.5rem; }
+.controlPair input[type="time"] { width: 7.25rem; }
+.symbolInput { width: 5.5rem !important; }
+.timeframeInput { width: 5rem !important; }
+
+.warning {
+  margin: 0;
+  padding: var.$smallMargin 0;
+  border: 0;
+  background: transparent;
+}
+
+@media (max-width: 720px) {
+  .configurationRow { align-items: stretch; }
+  .controlGroup { align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 480px) {
+  .controlGroup { flex-basis: 100%; }
+  .controlPair { width: 100%; flex-wrap: wrap; }
+}

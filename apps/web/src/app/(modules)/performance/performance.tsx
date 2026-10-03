@@ -8,7 +8,7 @@ import UploadFileComponent from "@/lib/components/uploadFile/uploadFile";
 import { groupMetricsIntoCategories } from "@/lib/utils/functions.utils";
 import { FilterBar } from "@/lib/components/filterBar/filterBar";
 import { DataPoints, Keys } from "@/lib/utils/types.utils";
-import { FILTERS_DEFINITION } from "@/lib/utils/const.utils";
+import { FILTERS_DEFINITION, METRIC_LABELS } from "@/lib/utils/const.utils";
 import DailyCalendar from "@/lib/ui/genericCalendar/genericCalendar";
 import {
   buildAccountHref,
@@ -48,6 +48,7 @@ const PERFORMANCE_TABS: Array<{ id: PerformanceTab; label: string }> = [
 const OVERVIEW_CARD_TITLES = new Set([
   "Trades Overview",
   "P&L Stats",
+  "Returns",
   "Drawdown Stats",
 ]);
 
@@ -391,8 +392,6 @@ export default function PerformanceDashboard() {
   const renderPerformanceGroups = (mode: "overview" | "breakdown") => {
     if (!perf) return null;
 
-    let profitabilityPlaced = false;
-
     return (
       <section className={`${styles.groups} ${mode === "overview" ? styles.overviewGroups : ""} f-column`}>
         {Object.entries(perf).map(([group, statsObj]) => {
@@ -426,18 +425,14 @@ export default function PerformanceDashboard() {
               <div className={`${styles.sectionStack} f-column`}>
                 {sections.map(({ name, metrics }) => {
                   const categories = groupMetricsIntoCategories(metrics)
-                    .filter(({ title }) => mode === "breakdown" || OVERVIEW_CARD_TITLES.has(title));
-                  const placeProfitability = !profitabilityPlaced && (
-                    mode === "overview" || categories.some(({ title }) => title === "Returns Metrics")
-                  );
-                  if (placeProfitability) {
-                    profitabilityPlaced = true;
-                  }
+                    .filter(({ title }) => mode === "overview"
+                      ? OVERVIEW_CARD_TITLES.has(title)
+                      : title !== "Returns");
 
                   const cards = categories
                     .map(({ title, data, chartType }) => {
                       const statsArray = Object.entries(data).map(([k, v]) => ({
-                        title: k,
+                        title: METRIC_LABELS[k] ?? k,
                         value: v,
                       }));
                       if (!statsArray.length) return null;
@@ -470,7 +465,7 @@ export default function PerformanceDashboard() {
                     })
                     .filter(Boolean);
 
-                  if (!cards.length && !placeProfitability) return null;
+                  if (!cards.length) return null;
 
                   return (
                     <div key={name} className={`${styles.metricSection} f-column`}>
@@ -479,15 +474,6 @@ export default function PerformanceDashboard() {
                       ) : null}
                       <div className={mode === "overview" ? styles.overviewCards : styles.cards}>
                         {cards}
-                        {placeProfitability ? (
-                          <DailyCalendar
-                            presentation="embedded"
-                            density="compact"
-                            content="timing"
-                            userId={userId}
-                            allowImport={canUploadForScope}
-                          />
-                        ) : null}
                       </div>
                     </div>
                   );
@@ -545,7 +531,7 @@ export default function PerformanceDashboard() {
             <DailyCalendar
               presentation="embedded"
               density="compact"
-              content="calendar"
+              content="all"
               userId={userId}
               allowImport={canUploadForScope}
             />

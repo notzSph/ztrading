@@ -202,12 +202,12 @@ export default function Correlation() {
         <div className={styles.configPanel}>
           <div className={styles.controlsGrid}>
             <div className={`${styles.field} ${styles.symbolField}`} ref={symbolPickerRef}>
-              <span className={`${styles.fieldLabel} uppercase`} id="correlation-symbol-label">Symbols</span>
               <button
                 ref={symbolTriggerRef}
                 type="button"
                 className={styles.symbolTrigger}
-                aria-labelledby="correlation-symbol-label correlation-symbol-trigger"
+                aria-label="Correlation symbols"
+                aria-describedby="correlation-symbol-help"
                 aria-haspopup="dialog"
                 aria-expanded={symbolMenuOpen}
                 aria-controls="correlation-symbol-menu"
@@ -260,9 +260,9 @@ export default function Correlation() {
             </div>
 
             <label className={styles.field} htmlFor="correlation-timeframe">
-              <span className={`${styles.fieldLabel} uppercase`}>Timeframe</span>
               <select
                 id="correlation-timeframe"
+                aria-label="Timeframe"
                 value={timeframe}
                 onChange={(event) => setTimeframe(event.target.value)}
                 className={styles.fieldInput}
@@ -276,9 +276,9 @@ export default function Correlation() {
             </label>
 
             <label className={styles.field} htmlFor="correlation-series">
-              <span className={`${styles.fieldLabel} uppercase`}>Series</span>
               <select
                 id="correlation-series"
+                aria-label="Series"
                 value={series}
                 onChange={(event) => setSeries(event.target.value)}
                 className={styles.fieldInput}
@@ -292,9 +292,9 @@ export default function Correlation() {
             </label>
 
             <label className={styles.field} htmlFor="correlation-method">
-              <span className={`${styles.fieldLabel} uppercase`}>Method</span>
               <select
                 id="correlation-method"
+                aria-label="Correlation method"
                 value={method}
                 onChange={(event) => setMethod(event.target.value)}
                 className={styles.fieldInput}

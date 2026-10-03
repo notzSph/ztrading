@@ -111,6 +111,18 @@ class Trade(Base):
         index=True,
     )
     reviewed_by_user = relationship("User", foreign_keys=[reviewed_by_user_id])
+    journal_comments = relationship(
+        "TradeJournalComment",
+        back_populates="trade",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    journal_attachments = relationship(
+        "TradeJournalAttachment",
+        back_populates="trade",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
 
     @property
     def symbol(self) -> str | None:

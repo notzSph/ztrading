@@ -47,13 +47,18 @@ export const METRIC_CATEGORIES: MetricCategory[] = [
     chartType: "gauge",
   },
   {
+    title: "Returns",
+    keys: ["Avg Win", "Max Win", "Avg Loss", "Max Loss"],
+    chartType: "bar",
+  },
+  {
     title: "Drawdown Stats",
-    keys: ["Max Drawdown", "Average Drawdown", "Drawdown Duration"],
+    keys: ["Max Drawdown", "Average Drawdown", "Drawdown Duration", "Ulcer Index"],
     chartType: "gauge",
   },
   {
     title: "Distribution Stats",
-    keys: ["Mean", "Std", "25%", "Median", "75%"],
+    keys: ["Mean", "Std", "Median", "skewness"],
     chartType: "bar",
   },
   {
@@ -68,6 +73,10 @@ export const METRIC_CATEGORIES: MetricCategory[] = [
     chartType: "gauge",
   },
 ];
+
+export const METRIC_LABELS: Record<string, string> = {
+  skewness: "Skewness",
+};
 
 export const SIDEBAR_ITEMS: SidebarTileProps[] = [
   {
