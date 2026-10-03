@@ -1,7 +1,6 @@
 // components/TradingHoursHeader.tsx
 "use client";
 import { useEffect, useState } from "react";
-import { FaClock } from "react-icons/fa";
 import styles from "./clocks.module.scss";
 
 type Zone = { label: string; tz: string };
@@ -22,10 +21,7 @@ export default function TradingHoursHeader() {
   }, []);
 
   return (
-    <header className={`${styles.header} a-center j-between w-100`}>
-      <div className={`${styles.labelBlock} f-column`}>
-        <h3 className={styles.heading}>Market Clocks</h3>
-      </div>
+    <header className={styles.header} aria-label="Market clocks">
       <ul className={styles.clockGrid}>
         {ZONES.map((z) => {
           const timeStr = now
@@ -40,13 +36,9 @@ export default function TradingHoursHeader() {
 
           return (
             <li className={`${styles.clockCard} a-center`} key={z.tz}>
-              <span className={`${styles.clockIcon} flex-center-all`}>
-                <FaClock />
-              </span>
-              <div className={`${styles.clockInfo} f-column`}>
+
                 <span className={styles.zoneLabel}>{z.label}</span>
                 <strong className={styles.zoneValue}>{timeStr}</strong>
-              </div>
             </li>
           );
         })}

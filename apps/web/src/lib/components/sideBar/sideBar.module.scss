@@ -3,33 +3,17 @@
 .sidebar {
   position: relative;
   max-width: 100%;
+  min-height: 0;
+  min-width: 0;
   overflow-x: visible;
-  border-radius: 0.875rem;
   background: var(--sidebar-surface);
-  border: 1px solid var(--panel-border);
-  box-shadow: var(--shadow-panel);
   color: var(--text-primary);
-}
-
-.sidebar::before {
-  position: absolute;
-  top: 0;
-  right: var.$largeMargin;
-  left: var.$largeMargin;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent-strong), transparent);
-  opacity: 0.4;
-  content: "";
 }
 
 .topSection {
   display: flex;
   flex-direction: column;
   gap: calc(var.$smallMargin + var.$tinyMargin);
-}
-
-.brandLink {
-  display: block;
 }
 
 .logoContainer {
@@ -55,23 +39,10 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-.brandCopy {
-  display: flex;
-  flex-direction: column;
-  gap: var.$tinyMargin;
-}
-
 .brandName {
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-}
-
-.brandTag {
-  color: var(--text-muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.16rem;
-  font-family: var(--font-geist-mono), monospace;
 }
 
 .profileRow {
@@ -79,9 +50,7 @@
   align-items: center;
   gap: var.$mediumMargin;
   padding: calc(var.$smallMargin + var.$microMargin) calc(var.$smallMargin + var.$tinyMargin);
-  border-radius: 0.75rem;
-  background: var(--surface-1);
-  border: 1px solid var(--panel-border);
+
 }
 
 .avatarImage,
@@ -138,27 +107,13 @@
   flex-direction: column;
   gap: var.$smallMargin;
   padding: calc(var.$smallMargin + var.$microMargin) calc(var.$smallMargin + var.$tinyMargin);
-  border-radius: 0.75rem;
-  background: var(--surface-1);
-}
 
-.contextHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var.$smallMargin;
-  color: var(--text-secondary);
-  font-size: 0.78rem;
-  letter-spacing: 0.14rem;
-  font-family: var(--font-geist-mono), monospace;
-}
-
-.contextValue {
-  color: var(--accent-strong);
 }
 
 .contextSelect {
   width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
   margin-bottom: 0;
   color: var(--text-primary);
   background: var(--input-background);
@@ -186,27 +141,6 @@
   min-width: 0;
 }
 
-.navGroup {
-  gap: var.$tinyMargin;
-  min-width: 0;
-  list-style: none;
-}
-
-.navGroup + .navGroup {
-  margin-top: var.$smallMargin;
-  padding-top: var.$smallMargin;
-  border-top: 1px solid var(--panel-border);
-}
-
-.navGroupLabel {
-  padding: 0 calc(var.$smallMargin + var.$tinyMargin) var.$tinyMargin;
-  color: var(--text-muted);
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  font-family: var(--font-geist-mono), monospace;
-}
-
 .footerDock {
   display: flex;
   gap: var.$smallMargin;
@@ -219,8 +153,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.55rem;
-  height: 2.55rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border-radius: 0.85rem;
   border: 1px solid var(--panel-border);
@@ -234,7 +168,6 @@
   border-color: var(--panel-border-strong);
   background: var(--interactive-hover);
   box-shadow: none;
-  transform: translateY(-1px);
 }
 
 .logoutButton {
@@ -243,4 +176,8 @@
 
 .logoutButton:hover {
   color: #ff8e98;
+}
+
+@media (max-width: 980px) {
+  .sidebar { display: none; }
 }

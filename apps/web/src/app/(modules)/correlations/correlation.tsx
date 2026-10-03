@@ -193,7 +193,7 @@ export default function Correlation() {
         description="Configure a symbol set and statistical method, then review cross-market relationships in a focused matrix."
       />
       {universeErr ? (
-        <div className={`${styles.callout} ${styles.warning}`}>
+        <div className={styles.callout}>
           Universe load failed, so only the default symbol set is guaranteed to be available: {universeErr}
         </div>
       ) : null}
@@ -259,7 +259,7 @@ export default function Correlation() {
               ) : null}
             </div>
 
-            <label className={`${styles.field} ${styles.timeframeField}`} htmlFor="correlation-timeframe">
+            <label className={styles.field} htmlFor="correlation-timeframe">
               <span className={`${styles.fieldLabel} uppercase`}>Timeframe</span>
               <select
                 id="correlation-timeframe"
@@ -275,7 +275,7 @@ export default function Correlation() {
               </select>
             </label>
 
-            <label className={`${styles.field} ${styles.seriesField}`} htmlFor="correlation-series">
+            <label className={styles.field} htmlFor="correlation-series">
               <span className={`${styles.fieldLabel} uppercase`}>Series</span>
               <select
                 id="correlation-series"
@@ -291,7 +291,7 @@ export default function Correlation() {
               </select>
             </label>
 
-            <label className={`${styles.field} ${styles.methodField}`} htmlFor="correlation-method">
+            <label className={styles.field} htmlFor="correlation-method">
               <span className={`${styles.fieldLabel} uppercase`}>Method</span>
               <select
                 id="correlation-method"
@@ -307,7 +307,7 @@ export default function Correlation() {
               </select>
             </label>
 
-            <label className={`${styles.field} ${styles.lookbackField}`} htmlFor="correlation-lookback">
+            <label className={styles.field} htmlFor="correlation-lookback">
               <span className={`${styles.fieldLabel} uppercase`}>Lookback</span>
               <input
                 id="correlation-lookback"

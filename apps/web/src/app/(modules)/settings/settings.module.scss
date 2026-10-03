@@ -2,52 +2,31 @@
 @use "@/lib/styles/breakpoints.scss" as bp;
 
 .page {
-  gap: var.$veryLargeMargin;
+  gap: var.$largeMargin;
   width: 100%;
   min-width: 0;
 }
 
-.hero,
+.hero {
+  gap: var.$largeMargin;
+  padding-bottom: var.$mediumMargin;
+  border-bottom: 1px solid var(--panel-border);
+}
+
 .panel {
   border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(135deg, var(--accent-soft), transparent 42%),
-    linear-gradient(180deg, var(--surface-2), var(--surface-1));
-  box-shadow: var(--shadow-soft);
-}
-
-.hero {
-  position: relative;
-  gap: var.$largeMargin;
-  overflow: hidden;
-  padding: clamp(1.25rem, 3vw, 2.25rem);
-  border-radius: var.$largeRadius;
-}
-
-.hero::after {
-  position: absolute;
-  right: -4rem;
-  bottom: -6rem;
-  width: 14rem;
-  height: 14rem;
-  border: 1px solid var(--panel-border-strong);
-  border-radius: 50%;
-  content: "";
-  opacity: 0.45;
-  pointer-events: none;
+  background: var(--surface-1);
 }
 
 .heroCopy {
-  position: relative;
-  z-index: 1;
-  gap: var.$smallMargin;
+  gap: var.$tinyMargin;
   max-width: 48rem;
   min-width: 0;
 }
 
 .heroCopy h1 {
   margin: 0;
-  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-size: clamp(1.5rem, 2.4vw, 1.875rem);
 }
 
 .heroCopy p,
@@ -77,10 +56,8 @@
 }
 
 .statusBadge {
-  position: relative;
-  z-index: 1;
   flex: 0 0 auto;
-  padding: 0.65rem 0.9rem;
+  padding: var.$smallMargin var.$mediumMargin;
   border-radius: var.$infiniteRadius;
   font-size: var.$fsSmall;
   font-weight: 700;
@@ -89,33 +66,29 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var.$largeMargin;
+  gap: var.$mediumMargin;
+  align-items: start;
 }
 
 .panel {
   gap: var.$mediumMargin;
   min-width: 0;
-  padding: var.$largeMargin;
-  border-radius: var.$largeRadius;
+  padding: var.$mediumMargin;
+  border-radius: var.$mediumRadius;
 }
 
 .panelHeader {
-  gap: var.$mediumMargin;
-  padding-bottom: var.$mediumMargin;
+  padding-bottom: var.$smallMargin;
   border-bottom: 1px solid var(--panel-border);
 }
 
 .panelHeader h2 {
-  margin: var.$tinyMargin 0 0;
+  margin: 0;
+  font-size: 1rem;
 }
 
 .panelIndex {
-  justify-content: center;
-  min-width: 2.25rem;
-  min-height: 2.25rem;
-  border-radius: var.$smallRadius;
-  font-size: var.$fsSmall;
-  font-weight: 700;
+  display: none;
 }
 
 .list {
@@ -127,16 +100,12 @@
 .row {
   gap: var.$mediumMargin;
   min-width: 0;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--panel-border);
-  border-radius: var.$smallRadius;
-  background: var(--surface-1);
-  transition: border-color 0.18s ease, background-color 0.18s ease;
+  padding: var.$smallMargin 0;
+  border-bottom: 1px solid var(--panel-border);
 }
 
-.row:hover {
-  border-color: var(--panel-border-strong);
-  background: var(--interactive-hover);
+.row:last-child {
+  border-bottom: 0;
 }
 
 .row dt,
@@ -187,16 +156,13 @@
 }
 
 .bestAsset {
-  gap: var.$smallMargin;
-  padding: var.$largeMargin;
-  border: 1px solid var(--panel-border-strong);
-  border-radius: var.$smallRadius;
-  background: var(--accent-soft);
+  gap: var.$tinyMargin;
+  padding: var.$smallMargin 0;
 }
 
 .assetSymbol {
   color: var(--accent-strong);
-  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
   font-weight: 800;
   letter-spacing: -0.04em;
 }
@@ -298,10 +264,8 @@
 
 .toggleRow {
   gap: var.$mediumMargin;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--panel-border);
-  border-radius: var.$smallRadius;
-  background: var(--surface-1);
+  padding: var.$smallMargin 0;
+  border-bottom: 1px solid var(--panel-border);
 }
 
 .toggleRow span {

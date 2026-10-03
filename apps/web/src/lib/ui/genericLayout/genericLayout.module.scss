@@ -2,7 +2,7 @@
 
 .appShell {
   display: grid;
-  grid-template-columns: clamp(14rem, 17vw, 17.5rem) minmax(0, 1fr);
+  grid-template-columns: clamp(13rem, 16vw, 15rem) minmax(0, 1fr);
   width: 100%;
   height: 100dvh;
   overflow: hidden;
@@ -41,27 +41,14 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: var.$veryLargeMargin;
-  border-top: 1px solid var(--panel-border);
+  padding: var.$mediumMargin;
   border-left: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius 0 0 0;
   background: var(--background);
   scrollbar-gutter: stable;
 }
 
 .contentWrapper:focus {
   outline: none;
-}
-
-.sidebar {
-  min-width: 0;
-  min-height: 0;
-  padding: calc(var.$smallMargin + var.$tinyMargin) 0 calc(var.$smallMargin + var.$tinyMargin) calc(var.$smallMargin + var.$tinyMargin);
-}
-
-.topbar {
-  min-height: 4.5rem;
-  padding: calc(var.$smallMargin + var.$tinyMargin) var.$veryLargeMargin 0;
 }
 
 .mobileNav {
@@ -79,10 +66,6 @@
     overflow: visible;
   }
 
-  .sidebar,
-  .topbar {
-    display: none;
-  }
 
   .content,
   .contentWrapper {
@@ -110,20 +93,8 @@
     padding: var.$smallMargin;
     border: 1px solid var(--panel-border-strong);
     border-radius: var.$largeRadius;
-    background: color-mix(in srgb, var(--surface-1) 92%, transparent);
-    backdrop-filter: blur(18px);
+    background: var(--surface-1);
     box-shadow: var(--shadow-panel);
-  }
-
-  .mobileNav::before {
-    position: absolute;
-    top: 0;
-    right: var.$largeMargin;
-    left: var.$largeMargin;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent-strong), transparent);
-    opacity: 0.45;
-    content: "";
   }
 
   .mobileNavLink {
@@ -155,12 +126,10 @@
     border-color: color-mix(in srgb, var(--signal-cyan) 34%, var(--panel-border));
     background: color-mix(in srgb, var(--signal-cyan) 9%, var(--interactive-active));
     color: var(--text-primary);
-    box-shadow: inset 0 2px 0 color-mix(in srgb, var(--signal-cyan) 72%, transparent);
   }
 
   .mobileNavLinkActive > svg {
     color: var(--signal-cyan);
-    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--signal-cyan) 42%, transparent));
   }
 }
 

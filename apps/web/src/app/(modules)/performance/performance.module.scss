@@ -1,27 +1,20 @@
 @use "@/lib/styles/variables.scss" as var;
 
-.page {
-  gap: var.$largeMargin;
-  width: 100%;
+.page,
+.tabPanel,
+.groups,
+.sectionStack,
+.metricSection {
   min-width: 0;
 }
 
-.hero {
-  position: relative;
-  gap: var.$smallMargin;
-  padding-left: calc(var.$mediumMargin + var.$tinyMargin);
+.page {
+  gap: var.$largeMargin;
+  width: 100%;
 }
 
-.hero::before {
-  position: absolute;
-  top: 0.2rem;
-  bottom: 0.2rem;
-  left: 0;
-  width: 3px;
-  border-radius: var.$infiniteRadius;
-  background: var(--signal-cyan);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--signal-cyan) 48%, transparent);
-  content: "";
+.hero {
+  gap: var.$tinyMargin;
 }
 
 .hero h1,
@@ -29,52 +22,33 @@
   margin: 0;
 }
 
-.heroCopy {
-  max-width: 58rem;
+.heroCopy,
+.groupCopy,
+.stateMessage {
   color: var(--text-secondary);
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .analysisToolbar {
-  position: relative;
   gap: var.$mediumMargin;
   min-width: 0;
-  padding: var.$smallMargin;
-  border: 1px solid var(--panel-border-strong);
-  border-radius: var.$largeRadius;
-  background: var(--surface-1);
-  box-shadow: var(--shadow-soft);
-}
-
-.analysisToolbar::before {
-  position: absolute;
-  top: 0;
-  right: var.$largeMargin;
-  left: var.$largeMargin;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent-strong), transparent);
-  opacity: 0.35;
-  content: "";
+  padding-bottom: var.$mediumMargin;
+  border-bottom: 1px solid var(--panel-border);
 }
 
 .tabs {
+  flex: 0 0 auto;
   gap: var.$tinyMargin;
-  padding: var.$tinyMargin;
-  border: 1px solid var(--panel-border);
-  border-radius: var.$smallRadius;
-  background: var(--input-background);
 }
 
 .tab {
-  position: relative;
   min-height: 2.25rem;
-  padding: calc(var.$smallMargin + var.$microMargin) var.$mediumMargin;
-  border-color: transparent;
+  padding: var.$smallMargin var.$mediumMargin;
+  border: 0;
   background: transparent;
   color: var(--text-secondary);
   box-shadow: none;
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
 }
 
 .tab:hover {
@@ -85,20 +59,18 @@
 }
 
 .tab:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--focus-ring);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+  box-shadow: none;
 }
 
 .tab[aria-selected="true"] {
-  color: var(--text-primary);
-  border-color: color-mix(in srgb, var(--accent-strong) 34%, transparent);
   background: var(--interactive-active);
-  box-shadow: inset 0 -2px 0 var(--accent-strong);
+  color: var(--accent-strong);
 }
 
 .tabPanel {
   gap: var.$largeMargin;
-  min-width: 0;
   outline: none;
 }
 
@@ -107,53 +79,43 @@
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-.sectionLabel {
-  color: var(--text-muted);
-  font-size: 0.76rem;
-  letter-spacing: 0.16rem;
-}
-
 .statePanel {
   display: flex;
   flex-direction: column;
   gap: var.$mediumMargin;
   padding: var.$mediumMargin;
-  border-radius: var.$largeRadius;
-  border: 1px solid var(--panel-border);
+  border-left: 3px solid var(--accent);
   background: var(--surface-1);
-  box-shadow: var(--shadow-soft);
-}
-
-.stateMessage {
-  color: var(--text-secondary);
-  line-height: 1.6;
 }
 
 .error {
-  padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin) var.$mediumMargin;
-  border-radius: 1rem;
-  border: 1px solid rgba(255, 122, 162, 0.22);
-  background: rgba(255, 122, 162, 0.08);
+  padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
+  border-left: 3px solid var(--color-loss);
+  background: color-mix(in srgb, var(--color-loss) 7%, var(--surface-1));
   color: var(--color-loss);
 }
 
-.groups {
-  gap: var.$veryLargeMargin;
-  min-width: 0;
+.groups,
+.sectionStack {
+  gap: var.$largeMargin;
 }
 
 .groupSection {
   gap: var.$mediumMargin;
   min-width: 0;
-  padding-top: var.$smallMargin;
-  border-top: 1px solid color-mix(in srgb, var(--accent-strong) 30%, var(--panel-border));
+}
+
+.groupSection + .groupSection {
+  padding-top: var.$largeMargin;
+  border-top: 1px solid var(--panel-border);
 }
 
 .groupHeader {
-  gap: calc(var.$smallMargin + var.$microMargin);
+  gap: var.$tinyMargin;
 }
 
-.groupTitle {
+.groupTitle,
+.metricSectionTitle {
   margin: 0;
 }
 
@@ -165,32 +127,24 @@
   color: var(--accent-strong);
 }
 
-.groupCopy {
-  color: var(--text-secondary);
-  line-height: 1.6;
-}
-
-.sectionStack {
-  gap: var.$largeMargin;
-  min-width: 0;
-}
-
 .metricSection {
+  gap: var.$mediumMargin;
+}
+
+.metricSectionTitle {
+  font-size: 1rem;
+}
+
+.cards,
+.overviewCards {
+  display: grid;
+  align-items: stretch;
   gap: var.$mediumMargin;
   min-width: 0;
 }
 
-.metricSectionTitle {
-  margin: 0;
-  font-size: 1.1rem;
-}
-
 .cards {
-  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  gap: var.$largeMargin;
-  min-width: 0;
 }
 
 .overviewGroups {
@@ -198,24 +152,15 @@
 }
 
 .overviewCards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: stretch;
-  gap: var.$largeMargin;
-  min-width: 0;
+  grid-template-columns: minmax(15rem, 0.9fr) minmax(22rem, 1.45fr) minmax(15rem, 0.9fr);
 }
 
 .overviewCards > * {
   min-width: 0;
 }
 
-@media only screen and (max-width: 1500px) {
-  .cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media only screen and (max-width: 1200px) {
+  .cards,
   .overviewCards {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -241,26 +186,14 @@
     overflow-x: clip;
   }
 
-  .hero {
-    padding-left: var.$mediumMargin;
-  }
-
-  .heroCopy {
-    font-size: 0.9rem;
-    line-height: 1.45;
+  .heroCopy,
+  .groupCopy {
+    font-size: 0.88rem;
   }
 
   .analysisToolbar {
     gap: var.$smallMargin;
-    padding: var.$smallMargin;
-    border-radius: var.$mediumRadius;
-  }
-
-  .analysisToolbar::before {
-    right: var.$mediumMargin;
-    left: var.$mediumMargin;
-    background: linear-gradient(90deg, transparent, var(--signal-cyan), var(--accent-strong), transparent);
-    opacity: 0.72;
+    padding-bottom: var.$smallMargin;
   }
 
   .tabs {
@@ -270,18 +203,11 @@
   .tab {
     flex: 1 1 50%;
     min-height: 2.75rem;
-    padding: var.$smallMargin;
-    font-size: 0.76rem;
   }
 
   .groupSection,
   .metricSection {
     gap: calc(var.$smallMargin + var.$tinyMargin);
-  }
-
-  .groupCopy {
-    font-size: 0.86rem;
-    line-height: 1.45;
   }
 
   .overviewCards,
