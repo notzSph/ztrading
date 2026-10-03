@@ -391,6 +391,8 @@ export default function PerformanceDashboard() {
   const renderPerformanceGroups = (mode: "overview" | "breakdown") => {
     if (!perf) return null;
 
+    let profitabilityPlaced = false;
+
     return (
       <section className={`${styles.groups} ${mode === "overview" ? styles.overviewGroups : ""} f-column`}>
         {Object.entries(perf).map(([group, statsObj]) => {
@@ -423,8 +425,16 @@ export default function PerformanceDashboard() {
 
               <div className={`${styles.sectionStack} f-column`}>
                 {sections.map(({ name, metrics }) => {
-                  const cards = groupMetricsIntoCategories(metrics)
-                    .filter(({ title }) => mode === "breakdown" || OVERVIEW_CARD_TITLES.has(title))
+                  const categories = groupMetricsIntoCategories(metrics)
+                    .filter(({ title }) => mode === "breakdown" || OVERVIEW_CARD_TITLES.has(title));
+                  const placeProfitability = !profitabilityPlaced && (
+                    mode === "overview" || categories.some(({ title }) => title === "Returns Metrics")
+                  );
+                  if (placeProfitability) {
+                    profitabilityPlaced = true;
+                  }
+
+                  const cards = categories
                     .map(({ title, data, chartType }) => {
                       const statsArray = Object.entries(data).map(([k, v]) => ({
                         title: k,
@@ -460,7 +470,7 @@ export default function PerformanceDashboard() {
                     })
                     .filter(Boolean);
 
-                  if (!cards.length) return null;
+                  if (!cards.length && !placeProfitability) return null;
 
                   return (
                     <div key={name} className={`${styles.metricSection} f-column`}>
@@ -469,6 +479,15 @@ export default function PerformanceDashboard() {
                       ) : null}
                       <div className={mode === "overview" ? styles.overviewCards : styles.cards}>
                         {cards}
+                        {placeProfitability ? (
+                          <DailyCalendar
+                            presentation="embedded"
+                            density="compact"
+                            content="timing"
+                            userId={userId}
+                            allowImport={canUploadForScope}
+                          />
+                        ) : null}
                       </div>
                     </div>
                   );
@@ -526,7 +545,7 @@ export default function PerformanceDashboard() {
             <DailyCalendar
               presentation="embedded"
               density="compact"
-              content="all"
+              content="calendar"
               userId={userId}
               allowImport={canUploadForScope}
             />
@@ -549,12 +568,6 @@ export default function PerformanceDashboard() {
             {renderPerformanceState()}
             {!loading ? renderPerformanceGroups("breakdown") : null}
             {!loading && perf && error ? <p className={styles.error}>{error}</p> : null}
-            <DailyCalendar
-              presentation="embedded"
-              content="timing"
-              userId={userId}
-              allowImport={canUploadForScope}
-            />
           </>
         ) : null}
       </section>

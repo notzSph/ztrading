@@ -3,10 +3,12 @@ import enum
 
 from sqlalchemy import (
     Column,
+    Boolean,
     DateTime,
     Enum as SAEnum,
     ForeignKey,
     Integer,
+    JSON,
     Numeric,
     String,
     UniqueConstraint
@@ -94,6 +96,21 @@ class Trade(Base):
     gross_pnl = Column(Numeric(18, 6), nullable=True, default=0)
     net_pnl = Column(Numeric(18, 6), nullable=True, default=0)
     cumulative_pnl = Column(Numeric(18, 6), nullable=True, default=0)
+
+    # User-authored journal metadata. Imported financial fields remain immutable here.
+    journal_note = Column(String(4000), nullable=True)
+    setup_tags = Column(JSON, nullable=False, default=list)
+    mistake_tags = Column(JSON, nullable=False, default=list)
+    plan_adherence = Column(String(16), nullable=True)
+    reviewed = Column(Boolean, nullable=False, default=False, server_default="false")
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    reviewed_by_user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    reviewed_by_user = relationship("User", foreign_keys=[reviewed_by_user_id])
 
     @property
     def symbol(self) -> str | None:

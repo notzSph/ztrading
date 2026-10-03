@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 
 import { AnalysisHeader, AnalysisSection, AnalysisState, AnalysisTableFrame } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+import { Chip } from "@/lib/ui/chip/chip";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import styles from "./sessions.module.scss";
 
@@ -500,6 +501,21 @@ export default function SessionsClient() {
     [selectedFeed],
   );
 
+  function reset() {
+    const initialFeed = availableFeeds[0] ?? null;
+
+    setSymbol(initialFeed?.symbol ?? "");
+    setTimeframe(initialFeed?.timeframe ?? "");
+    setStartDate(deriveTradingDate(initialFeed?.first_bar ?? null));
+    setEndDate(deriveTradingDate(initialFeed?.last_bar ?? null));
+    setFirstWindowStart("");
+    setFirstWindowEnd("");
+    setSecondWindowStart("");
+    setSecondWindowEnd("");
+    setError("");
+    setData(null);
+  }
+
   async function run() {
     if (!canRun || !apiBase) {
       return;
@@ -550,19 +566,18 @@ export default function SessionsClient() {
         title="Window-vs-window session comparison"
         description="Compare two intraday windows on the stored OHLC feed using the canonical America/New_York 18:00-to-17:00 trading-day model. All window inputs and resulting stats use that trading-session clock."
         meta={<>
-          <span className={styles.metaPill}>Timezone America/New_York</span>
-          <span className={styles.metaPill}>Trading day 18:00 to 17:00</span>
-          {selectedFeed ? <span className={styles.metaPill}>Feed <TickerLabel ticker={selectedFeed.symbol} /> / {selectedFeed.timeframe}</span> : null}
+          <Chip tone="violet">Timezone America/New_York</Chip>
+          <Chip tone="amber">Trading day 18:00 to 17:00</Chip>
+          {selectedFeed ? <Chip tone="cyan">Feed <TickerLabel ticker={selectedFeed.symbol} /> / {selectedFeed.timeframe}</Chip> : null}
         </>}
       />
       <AnalysisSection stage="configuration">
         {availableFeedsError ? <AnalysisState tone="error">{availableFeedsError}</AnalysisState> : null}
-        <div className={styles.configPanel}>
-          <div className={styles.controlGroups}>
-            <fieldset className={styles.controlGroup}>
-              <legend>Feed</legend>
-              <p>Choose the stored symbol and bar timeframe used by both windows.</p>
-              <div className={styles.controlPair}>
+        <div className={styles.configurationRow}>
+          <fieldset className={styles.controlGroup}>
+            <legend>Feed</legend>
+            <p>Choose the stored symbol and bar timeframe used by both windows.</p>
+            <div className={styles.controlPair}>
             <label className={styles.field} htmlFor="sessions-symbol">
               <span className={styles.fieldLabel}>Symbol</span>
               <select
@@ -581,7 +596,7 @@ export default function SessionsClient() {
             </label>
 
             <label className={styles.field} htmlFor="sessions-timeframe">
-              <span className={styles.fieldLabel}>Feed Timeframe</span>
+              <span className={styles.fieldLabel}>Feed timeframe</span>
               <select
                 id="sessions-timeframe"
                 className={styles.fieldInput}
@@ -596,15 +611,15 @@ export default function SessionsClient() {
                 ))}
               </select>
             </label>
-              </div>
-            </fieldset>
+            </div>
+          </fieldset>
 
-            <fieldset className={styles.controlGroup}>
-              <legend>Trading-date range</legend>
-              <p>Dates follow the New York 18:00–17:00 trading day, including daylight saving time.</p>
-              <div className={styles.controlPair}>
+          <fieldset className={`${styles.controlGroup} ${styles.dateGroup}`}>
+            <legend>Trading-date range</legend>
+            <p>Dates follow the New York 18:00–17:00 trading day, including daylight saving time.</p>
+            <div className={styles.controlPair}>
             <label className={styles.field} htmlFor="sessions-start-date">
-              <span className={styles.fieldLabel}>Start Trading Date</span>
+              <span className={styles.fieldLabel}>Start</span>
               <input
                 id="sessions-start-date"
                 className={styles.fieldInput}
@@ -615,7 +630,7 @@ export default function SessionsClient() {
             </label>
 
             <label className={styles.field} htmlFor="sessions-end-date">
-              <span className={styles.fieldLabel}>End Trading Date</span>
+              <span className={styles.fieldLabel}>End</span>
               <input
                 id="sessions-end-date"
                 className={styles.fieldInput}
@@ -624,13 +639,13 @@ export default function SessionsClient() {
                 onChange={(event) => setEndDate(event.target.value)}
               />
             </label>
-              </div>
-            </fieldset>
+            </div>
+          </fieldset>
 
-            <fieldset className={styles.controlGroup}>
-              <legend>Window 1</legend>
-              <p>Inclusive start and end in the shifted New York trading-day clock.</p>
-              <div className={styles.controlPair}>
+          <fieldset className={styles.controlGroup}>
+            <legend>Window 1</legend>
+            <p>Inclusive start and end in the shifted New York trading-day clock.</p>
+            <div className={styles.controlPair}>
             <label className={styles.field} htmlFor="sessions-first-start">
               <span className={styles.fieldLabel}>Start</span>
               <input
@@ -652,13 +667,13 @@ export default function SessionsClient() {
                 onChange={(event) => setFirstWindowEnd(event.target.value)}
               />
             </label>
-              </div>
-            </fieldset>
+            </div>
+          </fieldset>
 
-            <fieldset className={styles.controlGroup}>
-              <legend>Window 2</legend>
-              <p>Compared with Window 1 using the same feed, date range, and time semantics.</p>
-              <div className={styles.controlPair}>
+          <fieldset className={styles.controlGroup}>
+            <legend>Window 2</legend>
+            <p>Compared with Window 1 using the same feed, date range, and time semantics.</p>
+            <div className={styles.controlPair}>
             <label className={styles.field} htmlFor="sessions-second-start">
               <span className={styles.fieldLabel}>Start</span>
               <input
@@ -680,12 +695,12 @@ export default function SessionsClient() {
                 onChange={(event) => setSecondWindowEnd(event.target.value)}
               />
             </label>
-              </div>
-            </fieldset>
-          </div>
+            </div>
+          </fieldset>
 
-          {selectedFeed ? (
-            <div className={styles.callout}>
+          <div className={styles.statusActions}>
+            {selectedFeed ? (
+              <p className={styles.feedStatus}>
               Loaded feed <strong><TickerLabel ticker={selectedFeed.symbol} /></strong> / <strong>{selectedFeed.timeframe}</strong> with{" "}
               <strong>{formatCount(selectedFeed.bars)}</strong> bars from{" "}
               <strong>{formatDateTime(selectedFeed.first_bar)}</strong> to{" "}
@@ -697,24 +712,25 @@ export default function SessionsClient() {
                   <strong>{formatTradingDate(feedTradingRange.end)}</strong>.
                 </>
               ) : null}
+              </p>
+            ) : null}
+            {invalidDateRange ? (
+              <p className={styles.warning}>End trading date must be on or after the start trading date.</p>
+            ) : null}
+            <div className={styles.buttonRow}>
+              <button type="button" onClick={reset} disabled={loading || availableFeedsLoading}>
+                Reset
+              </button>
+              <button type="button" onClick={run} disabled={loading || availableFeedsLoading || !canRun}>
+                {loading ? "Computing..." : "Run"}
+              </button>
             </div>
-          ) : null}
-
-          {invalidDateRange ? (
-            <div className={`${styles.callout} ${styles.warning}`}>
-              End trading date must be on or after the start trading date.
-            </div>
-          ) : null}
-          <div className={`${styles.actionRow} f-row j-between a-center f-wrap`}>
-            <details className={styles.definitions}>
-              <summary>Session definitions</summary>
-              <p>Inputs use trading dates, not raw calendar dates: Sunday 18:00 New York belongs to Monday, and daylight saving time follows America/New_York. Delta is window close minus open; |Delta| is its magnitude.</p>
-            </details>
-            <button type="button" onClick={run} disabled={loading || availableFeedsLoading || !canRun}>
-              {loading ? "Computing..." : "Run session study"}
-            </button>
           </div>
         </div>
+        <details className={styles.definitions}>
+          <summary>Session definitions</summary>
+          <p>Inputs use trading dates, not raw calendar dates: Sunday 18:00 New York belongs to Monday, and daylight saving time follows America/New_York. Delta is window close minus open; |Delta| is its magnitude.</p>
+        </details>
         {error ? <AnalysisState tone="error">{error}</AnalysisState> : null}
       </AnalysisSection>
 
@@ -732,12 +748,12 @@ export default function SessionsClient() {
             </div>
 
             <div className={styles.metaRow}>
-              <span className={styles.metaPill}>
+              <Chip tone="violet">
                 Requested {formatTradingDate(data.requested_start_date)} to {formatTradingDate(data.requested_end_date)}
-              </span>
-              <span className={styles.metaPill}>Analyzed Bars {formatCount(data.total_bars)}</span>
-              <span className={styles.metaPill}>Window 1 {data.first_window.label}</span>
-              <span className={styles.metaPill}>Window 2 {data.second_window.label}</span>
+              </Chip>
+              <Chip tone="cyan">Analyzed Bars {formatCount(data.total_bars)}</Chip>
+              <Chip tone="teal">Window 1 {data.first_window.label}</Chip>
+              <Chip tone="amber">Window 2 {data.second_window.label}</Chip>
             </div>
 
             <div className={styles.resultDisclosures}>

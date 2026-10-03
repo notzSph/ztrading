@@ -17,6 +17,7 @@ export interface TradeTileProps {
   instrumentHref?: string;
   marketHref?: string;
   accountHref?: string;
+  openOnSummary?: boolean;
 }
 
 const fmt = (value: number | null | undefined) => {
@@ -55,11 +56,12 @@ export default function TradeTile({
   instrumentHref,
   marketHref,
   accountHref,
+  openOnSummary = false,
 }: TradeTileProps) {
   const [expanded, setExpanded] = useState(false);
 
   const wrapperClass = `${styles.tile} ${expanded ? styles.tileExpanded : ""} w-100`;
-  const summaryClass = `${styles.summaryRow} w-100 f-row j-between a-center py-4`;
+  const summaryClass = `${styles.summaryRow} w-100 f-row j-between a-center`;
   const infoWrapper = styles.summaryIdentity;
   const statsWrapper = styles.summaryStats;
   const statsClass = styles.summaryStat;
@@ -86,6 +88,10 @@ export default function TradeTile({
   const netPerUnit = formatNetPerUnit(trade.netPnl, trade.qty);
 
   const toggleExpanded = () => {
+    if (openOnSummary) {
+      onClick();
+      return;
+    }
     setExpanded((current) => !current);
   };
 
@@ -121,7 +127,7 @@ export default function TradeTile({
           className={summaryClass}
           role="button"
           tabIndex={0}
-          aria-expanded={expanded}
+          aria-expanded={openOnSummary ? undefined : expanded}
           onClick={toggleExpanded}
           onKeyDown={handleSummaryKeyDown}
         >
@@ -142,7 +148,7 @@ export default function TradeTile({
                 {trade.account}
               </Link>
             </p>
-            <p className={`${typeClass} ${statsClass}`}>{direction}</p>
+            <p className={`${typeClass} ${styles.typeChip} ${statsClass}`}>{direction}</p>
             <p className={statsClass}>{fmt(trade.qty)}</p>
             <p className={`${statsClass} ${pnlClass}`}>{fmt(trade.netPnl)}</p>
             <p className={statsClass}>{fmt(trade.cumulativePnl)}</p>
@@ -150,12 +156,12 @@ export default function TradeTile({
 
           <span className={styles.summaryAction}>
             <span className={styles.expandIndicator} aria-hidden="true">
-              {expanded ? "-" : "+"}
+              {openOnSummary ? "→" : expanded ? "-" : "+"}
             </span>
           </span>
         </div>
 
-        {expanded ? (
+        {expanded && !openOnSummary ? (
           <div className={styles.detailPanel}>
             <div className={styles.detailHeader}>
               <span className={`${styles.detailLabel} uppercase`}>Instrument</span>
@@ -264,7 +270,6 @@ export default function TradeTile({
           </div>
         ) : null}
       </article>
-      <div className={styles.divider} />
     </>
   );
 }

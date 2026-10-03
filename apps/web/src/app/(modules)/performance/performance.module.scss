@@ -152,7 +152,7 @@
 }
 
 .overviewCards {
-  grid-template-columns: minmax(15rem, 0.9fr) minmax(22rem, 1.45fr) minmax(15rem, 0.9fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .overviewCards > * {

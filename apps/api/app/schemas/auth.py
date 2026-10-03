@@ -1,9 +1,12 @@
-from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.schemas.user import UserRead
+
+
+class StrictRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
 
 class LoginRequest(BaseModel):
@@ -21,11 +24,10 @@ class ActiveOrganizationUpdateRequest(BaseModel):
     scope: Literal["personal", "organization", "combined"] | None = None
 
 
-class ForgotPasswordRequest(BaseModel):
+class ForgotPasswordRequest(StrictRequest):
     email: EmailStr
 
 
-class ResetPasswordRequest(BaseModel):
-    user_id: int
-    token: str
-    new_password: str
+class ResetPasswordRequest(StrictRequest):
+    token: str = Field(min_length=32, max_length=512)
+    new_password: str = Field(min_length=10, max_length=1024)

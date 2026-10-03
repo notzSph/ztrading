@@ -7,7 +7,13 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.http_security import (
+    RateLimit,
+    RequestBodyLimitMiddleware,
+    SensitiveAuthRateLimitMiddleware,
+)
 from app.deps import get_db
+from app.libs.helpers.media import MAX_UPLOAD_REQUEST_BYTES, UploadBodyLimitMiddleware
 from app.models import User
 from app.api.v1.routes_auth import router as auth_router
 from app.api.v1.routes_accounts import router as accounts_router
@@ -27,6 +33,44 @@ from app.api.v1.routes_insider import router as insider_router
 
 app = FastAPI(title=settings.project_name)
 
+app.add_middleware(
+    UploadBodyLimitMiddleware,
+    upload_paths={
+        "/api/v1/auth/me/avatar",
+        "/api/v1/organizations/me/logo",
+    },
+    max_body_bytes=MAX_UPLOAD_REQUEST_BYTES,
+)
+app.add_middleware(
+    RequestBodyLimitMiddleware,
+    route_limits={
+        ("POST", "/api/v1/trades/import/preview"): settings.trade_import_max_body_bytes,
+        ("POST", "/api/v1/ohlc/import-csv"): settings.ohlc_import_max_body_bytes,
+    },
+)
+app.add_middleware(
+    SensitiveAuthRateLimitMiddleware,
+    path_limits={
+        "/api/v1/auth/login": RateLimit(
+            settings.auth_login_rate_requests,
+            settings.auth_login_rate_window_seconds,
+        ),
+        "/api/v1/auth/register": RateLimit(
+            settings.auth_register_rate_requests,
+            settings.auth_register_rate_window_seconds,
+        ),
+        "/api/v1/auth/forgot-password": RateLimit(
+            settings.auth_password_rate_requests,
+            settings.auth_password_rate_window_seconds,
+        ),
+        "/api/v1/auth/reset-password": RateLimit(
+            settings.auth_password_rate_requests,
+            settings.auth_password_rate_window_seconds,
+        ),
+    },
+    max_keys=settings.auth_rate_limit_max_keys,
+    trusted_proxy_cidrs=settings.trusted_proxy_cidrs,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,

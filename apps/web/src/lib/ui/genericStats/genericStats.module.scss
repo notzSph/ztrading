@@ -77,7 +77,6 @@
   width: 100%;
   gap: 0 var.$mediumMargin;
   padding-top: var.$smallMargin;
-  border-top: 1px solid var(--panel-border);
 }
 
 .performanceStats > * {
@@ -102,16 +101,6 @@
   justify-content: center;
 }
 
-.pnlOverviewCard .performanceOverviewStats,
-.drawdownOverviewCard .performanceOverviewStats {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.pnlOverviewCard .performanceOverviewStats > *,
-.drawdownOverviewCard .performanceOverviewStats > * {
-  padding-block: calc(var.$smallMargin + var.$microMargin);
-}
-
 .cardHelp {
   margin: 0;
   color: var(--text-secondary);
@@ -123,8 +112,13 @@
   flex: 0 0 auto;
 }
 
+.distributionCard {
+  align-self: start;
+  height: auto;
+}
+
 .distributionStats {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 var.$mediumMargin;
   padding-top: 0;
   border-top: 0;
@@ -148,9 +142,6 @@
     min-height: 0;
   }
 
-  .distributionStats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 @media only screen and (max-width: 600px) {
@@ -169,16 +160,8 @@
     padding: 0;
   }
 
-  .performanceStats,
-  .distributionStats {
+  .performanceStats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 var.$mediumMargin;
-  }
-}
-
-@media only screen and (max-width: 360px) {
-  .performanceStats,
-  .distributionStats {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -1,0 +1,4 @@
+orderId,symbol,entryTime,entryPrice,exitTime,exitPrice,type,qty,fees,grossPnl,netPnl
+first,MES,2026-01-29 11:32:00,6100,2026-01-29 11:33:00,6101,BUY,2,1,10,9
+second,MNQ,2026-01-29 12:32:00,23000,2026-01-29 12:33:00,23001,SELL,1,2,-4,-6
+second,MNQ,2026-01-29 12:32:00,23000,2026-01-29 12:33:00,23001,SELL,1,2,-4,-6

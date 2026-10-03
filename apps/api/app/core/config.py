@@ -18,6 +18,16 @@ def _get_bool(name: str, default: bool = False) -> bool:
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _get_positive_int(name: str, default: int) -> int:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    parsed = int(value)
+    if parsed < 1:
+        raise ValueError(f"{name} must be a positive integer")
+    return parsed
+
+
 class Settings(BaseModel):
     project_name: str = "zTrading API"
 
@@ -36,6 +46,32 @@ class Settings(BaseModel):
     cookie_secure: bool = _get_bool("COOKIE_SECURE", False)
     cookie_samesite: str = os.getenv("COOKIE_SAMESITE", "lax")
     enable_test_db_endpoint: bool = _get_bool("ENABLE_TEST_DB_ENDPOINT", False)
+    # Server-managed authorization for the shared OHLC write paths. Keep the
+    # raw values so malformed configuration can fail closed at authorization
+    # time instead of being partially accepted.
+    ohlc_writer_user_ids: str = os.getenv("OHLC_WRITER_USER_IDS", "")
+    ohlc_writer_emails: str = os.getenv("OHLC_WRITER_EMAILS", "")
+
+    trade_import_max_body_bytes: int = _get_positive_int(
+        "TRADE_IMPORT_MAX_BODY_BYTES", 8 * 1024 * 1024
+    )
+    ohlc_import_max_body_bytes: int = _get_positive_int(
+        "OHLC_IMPORT_MAX_BODY_BYTES", 64 * 1024 * 1024
+    )
+    auth_login_rate_requests: int = _get_positive_int("AUTH_LOGIN_RATE_REQUESTS", 10)
+    auth_login_rate_window_seconds: int = _get_positive_int(
+        "AUTH_LOGIN_RATE_WINDOW_SECONDS", 60
+    )
+    auth_register_rate_requests: int = _get_positive_int("AUTH_REGISTER_RATE_REQUESTS", 5)
+    auth_register_rate_window_seconds: int = _get_positive_int(
+        "AUTH_REGISTER_RATE_WINDOW_SECONDS", 300
+    )
+    auth_password_rate_requests: int = _get_positive_int("AUTH_PASSWORD_RATE_REQUESTS", 5)
+    auth_password_rate_window_seconds: int = _get_positive_int(
+        "AUTH_PASSWORD_RATE_WINDOW_SECONDS", 300
+    )
+    auth_rate_limit_max_keys: int = _get_positive_int("AUTH_RATE_LIMIT_MAX_KEYS", 10_000)
+    trusted_proxy_cidrs: list[str] = _split_csv(os.getenv("TRUSTED_PROXY_CIDRS", ""))
 
     @property
     def database_url(self) -> str:

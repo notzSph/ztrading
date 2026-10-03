@@ -31,12 +31,12 @@ export default function Gauge({
   const cy = size / 2;
   const innerR = size * 0.35;
   const outerR = size * 0.45;
+  const chartHeight = Math.max(190, size + 20);
 
   // Offsets to position chart within container
   const offsetX = 50;
   const offsetY = 25;
-
-  
+  const titleY = 24;
   
   // Calculate where arrow should pivot: bottom of the gauge arc
   const pivotX = cx + offsetX;
@@ -74,12 +74,14 @@ export default function Gauge({
 
   return (
     <div
+      role="img"
+      aria-label={`${title}: ${normalized.toFixed(2)}`}
       style={{
         width: "100%",
         maxWidth: size + 100,
         minWidth: 0,
-        minHeight: 190,
-        height: size + 20,
+        minHeight: chartHeight,
+        height: chartHeight,
         margin: "0 auto",
       }}
     >
@@ -87,8 +89,9 @@ export default function Gauge({
         <PieChart>
           <text
             x={cx + offsetX}
-            y={cy - offsetY - 70}
+            y={titleY}
             textAnchor="middle"
+            dominantBaseline="middle"
             fontSize={16}
             fill="var(--text-primary)"
           >
@@ -118,7 +121,7 @@ export default function Gauge({
             {normalized.toFixed(2)}
           </text>
           {/* Needle line */}
-          <path d={arrowPath} fill={fill} stroke="none" />;
+          <path d={arrowPath} fill={fill} stroke="none" />
         </PieChart>
       </ResponsiveContainer>
     </div>

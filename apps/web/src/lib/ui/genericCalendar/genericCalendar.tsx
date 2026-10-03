@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import Calendar from "react-calendar";
-import UploadFileComponent from "@/lib/components/uploadFile/uploadFile";
 import GenericBarChart, { type GenericBarChartDatum } from "@/lib/ui/charts/barChart";
 import GenericOhlcChart, { TradeProps } from "@/lib/ui/charts/ohlcChart";
 import TradeTile from "@/lib/ui/tradeTile/tradeTile";
+import { Chip } from "@/lib/ui/chip/chip";
 import styles from "./genericCalendar.module.scss";
 import { parseApiInstant } from "@/lib/utils/chart-time.utils";
 import "react-calendar/dist/Calendar.css";
@@ -287,6 +288,7 @@ export default function DailyCalendar({
   const isCompact = density === "compact";
   const showTiming = content !== "calendar";
   const showCalendar = content !== "timing";
+  const isTimingOnly = content === "timing";
   const apiBase = useMemo(
     () => (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, ""),
     []
@@ -301,21 +303,11 @@ export default function DailyCalendar({
     }
     return url.toString();
   }, [apiBase, userId]);
-  const IMPORT_ENDPOINT = useMemo(
-    () => (apiBase ? `${apiBase}/api/v1/trades/import` : ""),
-    [apiBase]
-  );
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const [fileName, setFileName] = useState("");
-  const [csvData, setCsvData] = useState<string | null>(null);
-
   const [trades, setTrades] = useState<TradeRead[]>([]);
   const [summary, setSummary] = useState<SummaryMap>({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [timingLoading, setTimingLoading] = useState(true);
+  const [timingLoading, setTimingLoading] = useState(showTiming);
   const [timingError, setTimingError] = useState("");
   const [hourPerformance, setHourPerformance] = useState<PerformanceResponse>({});
   const [dayPerformance, setDayPerformance] = useState<PerformanceResponse>({});
@@ -440,7 +432,7 @@ export default function DailyCalendar({
     setError("");
     setTimingError("");
     setLoading(true);
-    setTimingLoading(true);
+    setTimingLoading(showTiming);
 
     try {
       const list = await fetchTradesList();
@@ -448,6 +440,14 @@ export default function DailyCalendar({
       setSummary(list.length ? computeSummary(list) : {});
 
       if (!list.length) {
+        setHourPerformance({});
+        setDayPerformance({});
+        setMonthPerformance({});
+        setDurationPerformance({});
+        return;
+      }
+
+      if (!showTiming) {
         setHourPerformance({});
         setDayPerformance({});
         setMonthPerformance({});
@@ -489,61 +489,6 @@ export default function DailyCalendar({
     } finally {
       setLoading(false);
       setTimingLoading(false);
-    }
-  };
-
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setError("");
-
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setFileName(file.name);
-
-    const reader = new FileReader();
-    reader.onload = () => setCsvData(reader.result as string);
-    reader.onerror = () => setError("Failed to read file.");
-    reader.readAsText(file);
-  };
-
-  const importCsvToDb = async () => {
-    setError("");
-
-    if (!csvData) {
-      setError("Please select a CSV file first.");
-      return;
-    }
-    if (!IMPORT_ENDPOINT) {
-      setError("NEXT_PUBLIC_API_URL is not set");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const res = await fetch(IMPORT_ENDPOINT, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ csv_data: csvData, std_ticker: true }),
-      });
-
-      if (res.status === 401) {
-        window.location.href = "/login";
-        return;
-      }
-
-      if (!res.ok) {
-        const txt = await res.text();
-        throw new Error(txt || res.statusText);
-      }
-
-      // after import, refresh from DB
-      await loadDailyWorkspace();
-    } catch (e) {
-      setError(`Import error: ${(e as Error).message}`);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -741,33 +686,23 @@ export default function DailyCalendar({
 
   const timingView = useMemo(() => {
     const views: Record<TimingDimension, {
-      title: string;
-      description: string;
       empty: string;
       data: DailyBarDatum[];
       horizontal?: boolean;
     }> = {
       hour: {
-        title: "Profitability By Hour",
-        description: "Net PnL grouped by entry hour for the current visible scope.",
         empty: "No hourly timing analytics are available for the current scope.",
         data: hourlyPnlData,
       },
       dayofweek: {
-        title: "Profitability By Weekday",
-        description: "Net PnL grouped by entry weekday for the current visible scope.",
         empty: "No weekday timing analytics are available for the current scope.",
         data: weekdayPnlData,
       },
       month: {
-        title: "Profitability By Month",
-        description: "Net PnL grouped by entry month for the current visible scope.",
         empty: "No monthly analytics are available for the current scope.",
         data: monthlyPnlData,
       },
       duration_bucket: {
-        title: "Profitability By Trade Duration",
-        description: "Net PnL grouped by the existing canonical holding-time buckets.",
         empty: "No duration-bucket analytics are available for the current scope.",
         data: durationPnlData,
         horizontal: true,
@@ -807,8 +742,8 @@ export default function DailyCalendar({
   if (loading) {
     return (
       <section
-        id={content === "calendar" ? "daily-calendar" : "timing-analysis"}
-        className={`${styles.page} ${isEmbedded ? styles.embedded : ""} ${isCompact ? styles.compact : ""}`}
+        id={content === "calendar" ? "daily-calendar" : "profitability"}
+        className={`${styles.page} ${isEmbedded ? styles.embedded : ""} ${isCompact ? styles.compact : ""} ${isTimingOnly ? styles.timingCard : ""}`}
         aria-label="Daily analytics"
       >
         <div className={styles.statePanel}>Loading daily analytics...</div>
@@ -820,35 +755,31 @@ export default function DailyCalendar({
 
   return (
     <section
-      id={content === "calendar" ? "daily-calendar" : "timing-analysis"}
-      className={`${styles.page} ${isEmbedded ? styles.embedded : ""} ${isCompact ? styles.compact : ""}`}
-      aria-labelledby={isCompact ? undefined : "daily-analytics-title"}
-      aria-label={isCompact ? "Daily performance snapshot" : undefined}
+      id={content === "calendar" ? "daily-calendar" : "profitability"}
+      className={`${styles.page} ${isEmbedded ? styles.embedded : ""} ${isCompact ? styles.compact : ""} ${isTimingOnly ? styles.timingCard : ""}`}
+      aria-labelledby={isCompact || isTimingOnly ? undefined : "daily-analytics-title"}
+      aria-label={isTimingOnly ? "Profitability" : isCompact ? "Daily performance snapshot" : undefined}
     >
-      {isCompact ? null : (
+      {isCompact || isTimingOnly ? null : (
       <header className={isEmbedded ? styles.embeddedHeader : styles.hero}>
-        <span className={styles.eyebrow}>{content === "timing" ? "Breakdown" : "Daily"}</span>
+        <span className={styles.eyebrow}>Daily</span>
         <div>
           {isEmbedded ? (
-            <h2 id="daily-analytics-title">
-              {content === "timing" ? "Timing Analysis" : "Daily Analytics"}
-            </h2>
+            <h2 id="daily-analytics-title">Daily Analytics</h2>
           ) : (
             <h1 id="daily-analytics-title">Daily Calendar</h1>
           )}
           <p className={styles.heroCopy}>
-            {content === "timing"
-              ? "Compare profitability across trading hours, weekdays, months, and holding periods."
-              : content === "calendar"
-                ? "Review the compact calendar snapshot and drill into each trading session."
-                : "Review daily trade distribution, timing performance, and drill into each session without leaving Performance."}
+            {content === "calendar"
+              ? "Review the compact calendar snapshot and drill into each trading session."
+              : "Review daily trade distribution, timing performance, and drill into each session without leaving Performance."}
           </p>
         </div>
         {!isEmbedded ? (
           <div className={`${styles.metaRow} f-row f-wrap`}>
-            <span className={styles.metaPill}>{activeMonthLabel}</span>
-            <span className={styles.metaPill}>{trades.length} trades loaded</span>
-            <span className={styles.metaPill}>{tradeDaysCount} active sessions</span>
+            <Chip tone="violet">{activeMonthLabel}</Chip>
+            <Chip tone="cyan">{trades.length} trades loaded</Chip>
+            <Chip tone="teal">{tradeDaysCount} active sessions</Chip>
           </div>
         ) : null}
       </header>
@@ -860,7 +791,7 @@ export default function DailyCalendar({
             <h2>Daily Performance Data</h2>
             <p className={styles.stateMessage}>
               {allowImport
-                ? "Import a trade file to populate the calendar with daily PnL summaries and drill into each session."
+                ? "Import trades through the Tradelog preview flow, then return here for daily PnL summaries and session drilldowns."
                 : "No daily performance data was found for the selected business user."}
             </p>
           </div>
@@ -868,21 +799,9 @@ export default function DailyCalendar({
           {error && <p className={styles.error}>{error}</p>}
 
           {allowImport ? (
-            <>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".csv"
-                onChange={handleFile}
-                style={{ display: "none" }}
-              />
-
-              <UploadFileComponent
-                src={fileName}
-                onClick={() => fileInputRef.current?.click()}
-                onUpdate={importCsvToDb}
-              />
-            </>
+            <Link href="/tradelog" className={styles.importLink}>
+              Open Tradelog import
+            </Link>
           ) : null}
         </section>
       ) : (
@@ -906,42 +825,32 @@ export default function DailyCalendar({
           <div className={`${styles.workspaceGrid} ${!showCalendar ? styles.timingOnly : ""} ${!showTiming ? styles.calendarOnly : ""}`}>
             {showTiming ? (
               <section className={`${styles.section} ${styles.timingSection}`}>
-                <div className={`${styles.timingToolbar} f-row j-between a-end f-wrap`}>
-                  <label className={`${styles.timingField} f-column`} htmlFor="timing-dimension">
-                    <span className={styles.sectionLabel}>Profitability By</span>
-                    <select
-                      id="timing-dimension"
-                      value={timingDimension}
-                      onChange={(event) => setTimingDimension(event.target.value as TimingDimension)}
-                    >
-                      <option value="hour">Hour</option>
-                      <option value="dayofweek">Weekday</option>
-                      <option value="month">Month</option>
-                      <option value="duration_bucket">Trade Duration</option>
-                    </select>
-                  </label>
-                  <p className={styles.timingHelp}>
-                    Bars show existing grouped net PnL; select a bar to inspect the matching trades.
-                  </p>
-                </div>
                 {timingError ? <p className={styles.error}>{timingError}</p> : null}
                 {timingLoading ? (
                   <div className={styles.statePanel}>
                     <h2>Loading timing analytics</h2>
-                    <p className={styles.stateMessage}>
-                      Loading the existing grouped performance datasets once for local view switching.
-                    </p>
                   </div>
                 ) : (
                   <article className={styles.analyticsModule}>
-                    <div className={`${styles.moduleHeader} f-column`}>
-                      <h2>{timingView.title}</h2>
-                      <p className={styles.moduleCopy}>{timingView.description}</p>
+                    <div className={`${styles.moduleHeader} f-row a-center j-between f-wrap`}>
+                      <h2>Profitability</h2>
+                      <select
+                        className={styles.timingChip}
+                        aria-label="Group profitability by"
+                        value={timingDimension}
+                        onChange={(event) => setTimingDimension(event.target.value as TimingDimension)}
+                      >
+                        <option value="hour">By Hour</option>
+                        <option value="dayofweek">By Weekday</option>
+                        <option value="month">By Month</option>
+                        <option value="duration_bucket">By Trade Duration</option>
+                      </select>
                     </div>
                     <div className={styles.analyticsChartShell}>
                       {timingView.data.length ? (
                         <GenericBarChart
                           data={timingView.data}
+                          compact={isCompact}
                           onBarClick={openDrilldown}
                           orientation={timingView.horizontal ? "horizontal" : undefined}
                           yAxisWidth={timingView.horizontal ? 78 : undefined}

@@ -2,12 +2,14 @@ from datetime import datetime, timedelta, timezone
 import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, Response, Request, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.security import (
     create_session,
     hash_password,
+    hash_token,
     invalidate_session,
     verify_password,
 )
@@ -27,6 +29,11 @@ from app.libs.helpers.users import (
 from app.models.organization import Organization
 from app.models.session import UserSession
 from app.models.user import User
+from app.services.password_recovery import (
+    PasswordResetDelivery,
+    PasswordResetDeliveryUnavailable,
+    get_password_reset_delivery,
+)
 from app.schemas.user import UserCreate, UserRead
 from app.schemas.auth import (
     ActiveOrganizationUpdateRequest,
@@ -41,6 +48,15 @@ router = APIRouter(tags=["auth"])
 # 30 days
 COOKIE_MAX_AGE = 60 * 60 * 24 * 30
 RESET_TOKEN_LIFETIME_HOURS = 1
+FORGOT_PASSWORD_ACCEPTED = {
+    "message": "If the account exists, password reset instructions will be sent"
+}
+
+
+def _as_utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
 
 
 @router.post("/register", response_model=UserRead)
@@ -173,63 +189,87 @@ def logout(
 
     return {"message": "Logged out"}
 
-@router.post("/forgot-password")
+@router.post("/forgot-password", status_code=status.HTTP_202_ACCEPTED)
 def forgot_password(
     payload: ForgotPasswordRequest,
     db: Session = Depends(get_db),
-) -> dict:
-    user = db.query(User).filter(User.email == payload.email).first()
-
-    # TODO: For dev we return 404 if not found; in prod you’d usually always return 200.
-    if not user:
+    delivery: PasswordResetDelivery = Depends(get_password_reset_delivery),
+) -> dict[str, str]:
+    try:
+        # Check before account lookup so missing delivery configuration cannot
+        # disclose whether an email address is registered.
+        delivery.ensure_available()
+    except PasswordResetDeliveryUnavailable as exc:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Password recovery is temporarily unavailable",
+        ) from exc
 
-    token = secrets.token_urlsafe(32)
-    user.reset_token = token
+    user = (
+        db.query(User)
+        .filter(func.lower(User.email) == str(payload.email).lower())
+        .first()
+    )
+    if user is None:
+        return FORGOT_PASSWORD_ACCEPTED
+
+    raw_token = secrets.token_urlsafe(48)
+    user.reset_token_hash = hash_token(raw_token)
     user.reset_token_expires_at = datetime.now(timezone.utc) + timedelta(
         hours=RESET_TOKEN_LIFETIME_HOURS
     )
-
     db.add(user)
-    db.commit()
+    try:
+        db.flush()
+        delivery.deliver(email=user.email, token=raw_token)
+        db.commit()
+    except PasswordResetDeliveryUnavailable as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Password recovery is temporarily unavailable",
+        ) from exc
+    except Exception:
+        db.rollback()
+        raise
 
-    # TODO In Prod: send email with link containing token + user_id.
-    # For now we return them so you can copy/paste into the frontend URL.
-    return {
-        "message": "Password reset token generated",
-        "token": token,
-        "user_id": user.id,
-    }
+    return FORGOT_PASSWORD_ACCEPTED
+
 
 @router.post("/reset-password")
 def reset_password(
     payload: ResetPasswordRequest,
     db: Session = Depends(get_db),
-) -> dict:
-    user = db.query(User).filter(User.id == payload.user_id).first()
-    if not user or user.reset_token != payload.token:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid reset token or user",
-        )
-
+) -> dict[str, str]:
+    user = (
+        db.query(User)
+        .filter(User.reset_token_hash == hash_token(payload.token))
+        .with_for_update()
+        .first()
+    )
+    now = datetime.now(timezone.utc)
     if (
-        user.reset_token_expires_at is None
-        or user.reset_token_expires_at < datetime.now(timezone.utc)
+        user is None
+        or user.reset_token_expires_at is None
+        or _as_utc(user.reset_token_expires_at) <= now
     ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Reset token has expired",
+            detail="Invalid or expired reset token",
+        )
+    if verify_password(payload.new_password, user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="New password must be different",
         )
 
-    user.hashed_password = hash_password(payload.new_password)
-    user.reset_token = None
+    new_password_hash = hash_password(payload.new_password)
+    user.hashed_password = new_password_hash
+    user.reset_token_hash = None
     user.reset_token_expires_at = None
-
-    db.query(UserSession).filter(UserSession.user_id == user.id).delete(synchronize_session=False)
+    db.query(UserSession).filter(UserSession.user_id == user.id).delete(
+        synchronize_session=False
+    )
     db.add(user)
     db.commit()
 
