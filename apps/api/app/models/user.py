@@ -22,7 +22,7 @@ class User(Base):
     public_profile_show_best_asset = Column(Boolean, nullable=False, default=False, server_default="false")
 
     # Password reset
-    reset_token = Column(String, nullable=True, index=True)
+    reset_token_hash = Column(String(64), unique=True, nullable=True, index=True)
     reset_token_expires_at = Column(DateTime(timezone=True), nullable=True)
 
     # Metadata
