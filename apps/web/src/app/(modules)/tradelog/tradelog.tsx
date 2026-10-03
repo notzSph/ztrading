@@ -120,10 +120,10 @@ export default function TradelogClient() {
   const tradesWrapperClass = `${styles.tablePage} w-100`;
   const chartWrapperClass = `${styles.chartView} w-100 h-100 f-column`;
 
-  const wrapperClass = `${styles.tableHeader} uppercase w-100 h-100 f-row a-center py-5`;
-  const infoWrapper = `w-30`;
-  const statsWrapper = `w-60 f-row j-start a-center j-between pr-5`;
-  const statsClass = `w-20 px-3 j-start`;
+  const wrapperClass = `${styles.tableHeader} uppercase`;
+  const infoWrapper = styles.tableIdentity;
+  const statsWrapper = styles.tableStats;
+  const statsClass = styles.tableStat;
   const isBusinessProfile = Boolean(
     currentUser?.organization_id && currentUser?.is_organization_admin
   );
@@ -481,7 +481,6 @@ export default function TradelogClient() {
       return (
         <main className={tradesWrapperClass}>
           <header className={styles.pageHeader}>
-            <span className={`${styles.eyebrow} uppercase`}>Journal</span>
             <div className={styles.titleRow}>
               <div>
                 <h1>Tradelog</h1>
@@ -532,7 +531,7 @@ export default function TradelogClient() {
               <button type="button" onClick={openImportScreen}>Import from CSV</button>
             </section>
           ) : (
-            <>
+            <div className={styles.tradeList}>
               <div className={wrapperClass}>
                 <div className={infoWrapper}>
                   <b>Instrument @ Entry Time</b>
@@ -557,7 +556,7 @@ export default function TradelogClient() {
                     <b>Aggregate Pnl</b>
                   </p>
                 </div>
-                <div className="w-10" aria-hidden="true" />
+                <div className={styles.tableAction} aria-hidden="true" />
               </div>
               {trades.map((t) => (
                 <TradeTile
@@ -575,7 +574,7 @@ export default function TradelogClient() {
                   }}
                 />
               ))}
-            </>
+            </div>
           )}
         </main>
       );

@@ -13,22 +13,6 @@ import { getInitials, getProfileImageUrl } from "@/lib/utils/profile-media.utils
 
 import styles from "./sideBar.module.scss";
 
-const NAV_GROUPS: ReadonlyArray<{ label: string; hrefs: readonly string[] }> = [
-  {
-    label: "Analytics",
-    hrefs: ["/dashboard", "/tradelog", "/performance"],
-  },
-  { label: "Research", hrefs: ["/datafeed", "/models"] },
-  {
-    label: "Workspace",
-    hrefs: ["/businesses", "/users"],
-  },
-  {
-    label: "Account",
-    hrefs: ["/profile", "/settings"],
-  },
-];
-
 type SidebarUser = {
   username: string;
   profile_pic?: string | null;
@@ -126,7 +110,7 @@ export default function Sidebar() {
         ? `${user.organization.name} context`
         : "Personal context";
   const profileImageSrc = getProfileImageUrl(apiBase, user?.profile_pic);
-  const containerClass = `${styles.sidebar} w-100 h-100 f-column px-3 pt-4 pb-3 ${isMobile ? "d-none" : ""}`;
+  const containerClass = `${styles.sidebar} w-100 h-100 f-column p-3 ${isMobile ? "d-none" : ""}`;
 
   const handleContextChange = async (nextValue: string) => {
     if (!apiBase || switchingContext) {
@@ -185,14 +169,9 @@ export default function Sidebar() {
   return (
     <aside className={containerClass}>
       <div className={styles.topSection}>
-        <Link href="/dashboard" className={styles.brandLink}>
-          <div className={styles.logoContainer}>
+        <Link href="/dashboard" className={styles.logoContainer}>
             <span className={styles.brandMark}>z</span>
-            <div className={styles.brandCopy}>
-              <span className={styles.brandName}>zTrading</span>
-              <span className={`${styles.brandTag} uppercase`}>Analytics workspace</span>
-            </div>
-          </div>
+            <span className={styles.brandName}>zTrading</span>
         </Link>
 
         <div className={styles.profileRow}>
@@ -214,16 +193,6 @@ export default function Sidebar() {
         </div>
 
         <section className={styles.contextSwitcher} aria-label="Business context selector">
-          <div className={`${styles.contextHeader} uppercase`}>
-            <span>Workspace Context</span>
-            <span className={styles.contextValue}>
-              {activeContextValue === "personal"
-                ? "Personal"
-                : activeContextValue === "combined"
-                  ? "Combined"
-                  : "Business"}
-            </span>
-          </div>
           <select
             className={styles.contextSelect}
             aria-label="Active workspace context"
@@ -246,26 +215,12 @@ export default function Sidebar() {
 
       <nav className={styles.navDock} aria-label="Primary navigation">
         <ul className={`${styles.navList} f-column w-100`}>
-          {NAV_GROUPS.map((group) => (
-            <li key={group.label} className={`${styles.navGroup} f-column`}>
-              <span className={`${styles.navGroupLabel} uppercase`}>{group.label}</span>
-              <ul>
-                {SIDEBAR_ITEMS.filter((item) =>
-                  group.hrefs.includes(item.href),
-                ).map((item) => {
-                  const isActive =
-                    pathname === item.href || pathname.startsWith(`${item.href}/`);
-
-                  return (
-                    <SidebarTile
-                      key={item.href}
-                      {...item}
-                      active={isActive}
-                    />
-                  );
-                })}
-              </ul>
-            </li>
+          {SIDEBAR_ITEMS.map((item) => (
+            <SidebarTile
+              key={item.href}
+              {...item}
+              active={pathname === item.href || pathname.startsWith(`${item.href}/`)}
+            />
           ))}
         </ul>
       </nav>

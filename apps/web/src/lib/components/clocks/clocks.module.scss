@@ -1,99 +1,23 @@
 @use "@/lib/styles/variables.scss" as var;
 
 .header {
-  gap: var.$mediumMargin;
-  height: 100%;
   padding: var.$smallMargin var.$mediumMargin;
-  border-radius: 0.75rem;
-  border: 1px solid var(--panel-border);
-  background: var(--topbar-surface);
+  border-bottom: 1px solid var(--panel-border);
 }
-
-.labelBlock {
-  gap: var.$tinyMargin;
-  min-width: 8rem;
-}
-
-.heading {
-  margin: 0;
-  font-size: 1rem;
-}
-
 .clockGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var.$smallMargin;
-  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var.$smallMargin var.$mediumMargin;
   list-style: none;
 }
-
 .clockCard {
   gap: var.$smallMargin;
   min-width: 0;
-  padding: var.$smallMargin calc(var.$smallMargin + var.$microMargin);
+  flex-wrap: wrap;
 }
-
-.clockIcon {
-  width: 1.7rem;
-  height: 1.7rem;
-  min-width: 1.7rem;
-  color: var(--accent-strong);
-}
-
-.clockInfo {
-  min-width: 0;
-  gap: var.$microMargin;
-}
-
-.zoneLabel {
-  color: var(--text-secondary);
-  font-size: 0.78rem;
-  font-family: var(--font-geist-mono), monospace;
-}
-
-.zoneValue {
-  font-size: 0.92rem;
-  letter-spacing: 0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-@media only screen and (max-width: 1400px) {
-  .labelBlock {
-    min-width: 0;
-  }
-
-  .clockGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-@media only screen and (max-width: 600px) {
-  .header {
-    gap: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
-    padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin);
-  }
-
-  .clockGrid {
-    grid-template-columns: 1fr 1fr;
-    gap: var.$smallMargin;
-  }
-
-  .clockCard {
-    gap: var.$smallMargin;
-    padding: calc(var.$smallMargin + var.$microMargin);
-  }
-
-  .clockIcon {
-    width: 1.75rem;
-    height: 1.75rem;
-    min-width: 1.75rem;
-  }
-
-  .zoneLabel {
-    font-size: 0.68rem;
-  }
-
-  .zoneValue {
-    font-size: 0.78rem;
-  }
+.zoneLabel { color: var(--text-secondary); font-size: 0.75rem; }
+.zoneValue { font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 980px) {
+  .header { display: none; }
 }

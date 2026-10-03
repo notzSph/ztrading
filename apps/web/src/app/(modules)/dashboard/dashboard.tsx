@@ -1,15 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ComponentType, useEffect, useMemo, useState } from "react";
-import {
-  FaBalanceScale,
-  FaBuilding,
-  FaChartLine,
-  FaExchangeAlt,
-  FaFileAlt,
-} from "react-icons/fa";
-
+import { useEffect, useMemo, useState } from "react";
 import GenericLineChart from "@/lib/ui/charts/lineChart";
 import TradesDonut from "@/lib/ui/charts/tradesDonut";
 import TickerLabel, { canonicalTicker } from "@/lib/ui/tickerLabel/tickerLabel";
@@ -85,13 +77,6 @@ type EntityRow = {
   netPnl: number;
   totalTrades: number;
   winRate: number;
-};
-
-type QuickLink = {
-  title: string;
-  href: string;
-  description: string;
-  Icon: ComponentType<{ size?: number }>;
 };
 
 const KPI_KEYS = [
@@ -242,46 +227,6 @@ export default function DashboardConsole({
   const [insiderError, setInsiderError] = useState("");
 
   const subtitle = dashboardSubtitle(initialUser);
-  const quickLinks = useMemo<QuickLink[]>(() => {
-    const links: QuickLink[] = [
-      {
-        title: "Performance",
-        href: "/performance",
-        description: "Inspect the full grouped analytics surface.",
-        Icon: FaChartLine,
-      },
-      {
-        title: "Tradelog",
-        href: "/tradelog",
-        description: "Review trades and jump into entity drill-downs.",
-        Icon: FaExchangeAlt,
-      },
-      {
-        title: "Calendar",
-        href: "/performance#daily-calendar",
-        description: "Open the daily calendar and session review inside Performance.",
-        Icon: FaFileAlt,
-      },
-      {
-        title: "Correlations",
-        href: "/correlations",
-        description: "Run correlation studies inside the main shell.",
-        Icon: FaBalanceScale,
-      },
-    ];
-
-    if ((initialUser.memberships?.length ?? 0) > 0) {
-      links.push({
-        title: "Organization",
-        href: "/businesses",
-        description: "Open the current organization visibility workspace.",
-        Icon: FaBuilding,
-      });
-    }
-
-    return links;
-  }, [initialUser.memberships]);
-
   useEffect(() => {
     const fetchPerformance = async (by: "market" | "account" | "symbol" | null) => {
       const res = await fetch(`${apiBase}/api/v1/performance`, {
@@ -407,35 +352,22 @@ export default function DashboardConsole({
   return (
     <main className={styles.page} data-loading={loading ? "true" : "false"}>
       <header className={styles.hero}>
-        <span className={`${styles.eyebrow} uppercase`}>Dashboard</span>
         <div>
-          <h1>Trading Console</h1>
+          <h1>Dashboard</h1>
           <p className={styles.heroCopy}>{subtitle}</p>
         </div>
+        <nav className={styles.shortcuts} aria-label="Dashboard shortcuts">
+          <Link href="/performance#daily-calendar">Calendar</Link>
+          <Link href="/correlations">Correlations</Link>
+          {(initialUser.memberships?.length ?? 0) > 0 ? (
+            <Link href="/businesses" className={styles.mobileShortcut}>Organization</Link>
+          ) : null}
+        </nav>
       </header>
 
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
 
-      <section className={styles.section}>
-        <span className={`${styles.sectionLabel} uppercase`}>Quick Access</span>
-        <div className={styles.linksGrid}>
-          {quickLinks.map(({ title, href, description, Icon }) => (
-            <Link key={href} href={href} className={styles.linkCard}>
-              <div className={styles.linkHeader}>
-                <span className={styles.linkIcon}>
-                  <Icon size={18} />
-                </span>
-                <h3>{title}</h3>
-              </div>
-              <p className={styles.linkCopy}>{description}</p>
-              <span className={`${styles.linkCta} uppercase`}>Open {title}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       <section className={`${styles.section} ${styles.dataSection}`}>
-        <span className={`${styles.sectionLabel} uppercase`}>At A Glance</span>
         <div className={styles.kpiGrid}>
           {kpis.map((kpi) => (
             <article key={kpi.label} className={styles.kpiCard}>
@@ -447,13 +379,10 @@ export default function DashboardConsole({
       </section>
 
       <section className={`${styles.section} ${styles.dataSection}`}>
-        <span className={`${styles.sectionLabel} uppercase`}>zInsider</span>
         {insiderError ? <p className={styles.error} role="alert">zInsider is unavailable: {insiderError}</p> : null}
-        <div className={styles.insiderGrid}>
-          <article className={`${styles.module} ${!insiderOverview?.latest_daily ? styles.compactEmptyModule : ""}`}>
+          <article className={insiderOverview?.latest_daily ? styles.module : styles.researchStatus}>
             <div className={styles.moduleHeader}>
-              <h2>Research Feed</h2>
-              <p className={styles.moduleCopy}>Daily and weekly zInsider scans stored against your account.</p>
+              <h2>zInsider</h2>
             </div>
             {insiderError ? null : insiderOverview?.latest_daily ? (
               <>
@@ -498,7 +427,6 @@ export default function DashboardConsole({
               <p className={styles.emptyState}>No zInsider daily digest has arrived yet. Enable delivery after the receiver is deployed and a scan completes.</p>
             )}
           </article>
-        </div>
       </section>
 
       <section className={`${styles.section} ${styles.dataSection}`}>
@@ -638,8 +566,7 @@ export default function DashboardConsole({
         <section className={styles.statePanel}>
           <h2>No Analytics Yet</h2>
           <p className={styles.stateMessage}>
-            This scope does not have enough trade data for a dashboard summary yet. The quick links above still
-            take you into the current working flows, and Tradelog is the main place to import data.
+            This scope does not have enough trade data for a dashboard summary yet. <Link href="/tradelog">Open Tradelog to import data.</Link>
           </p>
         </section>
       ) : null}

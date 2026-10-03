@@ -168,7 +168,7 @@ export default function ProfileClient({ user }: { user: AuthUser }) {
       <header className={`${styles.hero} flex j-between a-end`}>
         <div className={`${styles.profileHero} flex a-center`}>
           <ProfileAvatar name={profile.username} profilePic={profile.profile_pic} size="large" />
-          <div className={`${styles.heroCopy} f-column`}><p className={styles.eyebrow}>Personal profile</p><h1>{profile.username}</h1><p>Manage your identity, avatar, and optional public performance profile.</p></div>
+          <div className={`${styles.heroCopy} f-column`}><p className={styles.eyebrow}>Profile</p><h1>{profile.username}</h1><p>Identity, image, and sharing preferences.</p></div>
         </div>
         <span className={styles.statusBadge}>{publicProfile.enabled ? "Shared" : "Private"}</span>
       </header>
@@ -178,7 +178,7 @@ export default function ProfileClient({ user }: { user: AuthUser }) {
 
       <section className={styles.grid} aria-label="Personal profile details">
         <article className={`${styles.panel} f-column`}>
-          <div className={`${styles.panelHeader} flex j-between a-start`}><div><p className={styles.panelKicker}>Identity</p><h2>Account details</h2></div><span className={styles.panelIndex}>01</span></div>
+          <div className={styles.panelHeader}><h2>Account details</h2></div>
           <form className={styles.form} onSubmit={saveIdentity} aria-busy={pending === "identity"}>
             <label htmlFor="profile-username">Username</label><input id="profile-username" value={username} onChange={(event) => setUsername(event.target.value)} required />
             <label htmlFor="profile-email">Email</label><input id="profile-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
@@ -187,7 +187,7 @@ export default function ProfileClient({ user }: { user: AuthUser }) {
         </article>
 
         <article className={`${styles.panel} f-column`}>
-          <div className={`${styles.panelHeader} flex j-between a-start`}><div><p className={styles.panelKicker}>Avatar</p><h2>Profile image</h2></div><span className={styles.panelIndex}>02</span></div>
+          <div className={styles.panelHeader}><h2>Profile image</h2></div>
           <form className={styles.form} onSubmit={uploadAvatar} aria-busy={pending === "avatar"}>
             <input ref={fileInputRef} type="file" accept="image/png" aria-label="Choose PNG profile image" />
             <div className={`${styles.settingActions} flex f-wrap`}><button type="submit" disabled={pending !== null}>Upload image</button><button type="button" className={styles.secondaryButton} onClick={deleteAvatar} disabled={pending !== null || !profile.profile_pic}>Remove</button></div>
@@ -196,7 +196,7 @@ export default function ProfileClient({ user }: { user: AuthUser }) {
         </article>
 
         <article className={`${styles.panel} f-column`}>
-          <div className={`${styles.panelHeader} flex j-between a-start`}><div><p className={styles.panelKicker}>Performance badge</p><h2>Best asset</h2></div><span className={styles.panelIndex}>03</span></div>
+          <div className={styles.panelHeader}><h2>Best asset</h2></div>
           {badgeState === "loading" ? <p className={styles.muted}>Calculating…</p> : null}
           {badgeState === "ready" && bestAsset ? <div className={`${styles.bestAsset} f-column`}><span className={styles.assetSymbol}>{bestAsset.symbol}</span><strong>{currencyFormatter.format(bestAsset.netPnl)} net P&amp;L</strong><span>{bestAsset.trades.toLocaleString()} trades</span></div> : null}
           {badgeState === "empty" ? <p className={styles.muted}>No symbol-level trade history is available yet.</p> : null}
@@ -204,14 +204,14 @@ export default function ProfileClient({ user }: { user: AuthUser }) {
         </article>
 
         <article className={`${styles.panel} f-column`}>
-          <div className={`${styles.panelHeader} flex j-between a-start`}><div><p className={styles.panelKicker}>Sharing</p><h2>Public profile</h2></div><span className={styles.panelIndex}>04</span></div>
+          <div className={styles.panelHeader}><h2>Public profile</h2></div>
           <label className={`${styles.toggleRow} flex j-between a-center`}><span><strong>Enable public profile</strong><small>Anyone with the link can view it.</small></span><input type="checkbox" checked={publicProfile.enabled} disabled={pending !== null} onChange={(event) => void savePublicProfile({ ...publicProfile, enabled: event.target.checked })} /></label>
           <label className={`${styles.toggleRow} flex j-between a-center`}><span><strong>Show best asset</strong><small>Include the performance highlight.</small></span><input type="checkbox" checked={publicProfile.show_best_asset} disabled={pending !== null || !publicProfile.enabled} onChange={(event) => void savePublicProfile({ ...publicProfile, show_best_asset: event.target.checked })} /></label>
           {publicProfile.enabled && shareHref ? <div className={`${styles.settingActions} flex f-wrap`}><Link href={shareHref} target="_blank" rel="noreferrer">Open public profile →</Link><button type="button" className={styles.secondaryButton} onClick={() => void navigator.clipboard.writeText(new URL(shareHref, window.location.origin).toString())}>Copy link</button></div> : null}
         </article>
 
         <article className={`${styles.panel} f-column`}>
-          <div className={`${styles.panelHeader} flex j-between a-start`}><div><p className={styles.panelKicker}>Account record</p><h2>Membership</h2></div><span className={styles.panelIndex}>05</span></div>
+          <div className={styles.panelHeader}><h2>Membership</h2></div>
           <dl className={styles.list}><div className={`${styles.row} flex j-between a-center`}><dt>User ID</dt><dd>{profile.id}</dd></div><div className={`${styles.row} flex j-between a-center`}><dt>Member since</dt><dd>{new Date(profile.created_at).toLocaleDateString()}</dd></div><div className={`${styles.row} flex j-between a-center`}><dt>Profile type</dt><dd>{profile.profile_type}</dd></div></dl>
         </article>
       </section>

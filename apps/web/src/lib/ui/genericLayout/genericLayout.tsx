@@ -16,14 +16,10 @@ export default function GenericLayout({
       <a className={styles.skipLink} href="#workspace-content">
         Skip to content
       </a>
-      <div className={styles.sidebar}>
-        <Sidebar />
-      </div>
+      <Sidebar />
       <div className={`${styles.content} f-column`}>
         <MobileTopbar />
-        <div className={styles.topbar}>
-          <TradingHoursHeader />
-        </div>
+        <TradingHoursHeader />
         <div id="workspace-content" className={styles.contentWrapper} tabIndex={-1}>
           <ContentComponent />
         </div>

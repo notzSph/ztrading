@@ -486,7 +486,7 @@ export default function PerformanceDashboard() {
       <header className={`${styles.hero} f-column`}>
         <h1>Performance</h1>
         <p className={styles.heroCopy}>
-          Review results, daily sessions, and detailed breakdowns for the selected scope.
+          Results, daily sessions, and detailed breakdowns for the selected scope.
         </p>
       </header>
 

@@ -10,28 +10,26 @@
 
 .tile {
   overflow: hidden;
-  border-radius: 0.65rem;
-  border: 1px solid transparent;
+  border-bottom: 1px solid var(--panel-border);
   transition:
     border-color 0.18s ease,
-    background-color 0.18s ease,
-    transform 0.18s ease;
+    background-color 0.18s ease;
 }
 
 .tile:hover {
   background: var(--table-row-hover);
-  transform: translateY(-1px);
 }
 
 .tileExpanded {
   border-color: var(--panel-border);
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--surface-1);
 }
 
-.summaryRow {
+.tile > .summaryRow {
   position: relative;
   gap: var.$mediumMargin;
-  min-height: 3.25rem;
+  min-height: 2.75rem;
+  padding-block: var.$smallMargin;
   padding-left: calc(var.$smallMargin + var.$tinyMargin);
   padding-right: calc(var.$smallMargin + var.$tinyMargin);
   cursor: pointer;
@@ -39,12 +37,13 @@
 }
 
 .summaryRow:focus-visible {
-  box-shadow: 0 0 0 2px var(--accent-soft);
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -2px;
 }
 
 .summaryIdentity {
   flex: 1 1 30%;
-  min-width: 14rem;
+  min-width: 0;
 }
 
 .summaryStats {
@@ -52,7 +51,7 @@
   flex: 2 1 60%;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var.$smallMargin;
-  min-width: 28rem;
+  min-width: 0;
 }
 
 .summaryStat {
@@ -221,13 +220,14 @@
 }
 
 @media only screen and (max-width: 920px) {
-  .summaryRow {
+  .tile > .summaryRow {
     align-items: flex-start;
     flex-direction: column;
   }
 
   .summaryIdentity,
   .summaryStats {
+    flex: 0 1 auto;
     width: 100%;
     min-width: 0;
   }
@@ -248,9 +248,6 @@
 }
 
 @media only screen and (max-width: 560px) {
-  .summaryStats {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
   .detailRow {
     grid-template-columns: minmax(0, 1fr);
@@ -260,4 +257,11 @@
   .actionButton {
     width: 100%;
   }
+}
+
+.detailValue, .tickerRow { overflow-wrap: anywhere; }
+.actionButton { min-height: 2.75rem; }
+@media (max-width: 920px) {
+  .summaryIdentity { padding-right: 2.5rem; }
+  .instrumentLink { display: inline-flex; align-items: center; min-height: 2.75rem; }
 }
