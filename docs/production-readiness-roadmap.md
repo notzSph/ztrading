@@ -24,6 +24,19 @@ The repository contains useful implemented foundations: explicit source-timezone
 
 The preserved sessions/performance commits remain in history below HEAD (`2b9b6c5`, `9855d30`, `6b2c85c`). The later upload-security commit (`a3106f3`) adds request-size and decoded-PNG checks for avatar/logo uploads; none of those commits closes the other audited readiness gaps.
 
+## Local implementation delta after the audited commit
+
+The matrix below remains the evidence snapshot at audited HEAD `a3106f3`. The same local integration branch now contains these bounded follow-up increments; they narrow specific gaps but do **not** change the whole-application verdict:
+
+| Local commit | Implemented increment | Still open / unverified |
+|---|---|---|
+| `74a8b1a` | Requires an authenticated user before shared OHLC CSV import parsing or mutation. | An approved admin/service-writer role and transport-level CSV body limit remain missing. |
+| `2ad334b`, `bbab304`, `7cbb8b7` | Adds persisted non-writing trade-import previews, immutable normalized snapshots, SHA-256/source-timezone/parser provenance, duplicate and financial reconciliation, expiring hashed one-time confirmation tokens, tenant/account scope reuse, cross-user confirmation denial, and a compact preview/confirm UI. The stale Performance direct importer was removed in favor of the Tradelog flow. | Exact-batch rollback/deletion, correction policy, concurrent duplicate handling, row-level partial acceptance, provider-approved finance fixtures, and executed backend tests remain open. Migration `c7d8e9f0a1b2` is authored only. |
+| `372f7e5` | Adds typed per-trade notes, setup tags, mistake tags, plan-adherence status, scoped PATCH authorization, UI editing, and ownership/contract tests. | Screenshots, attachment lifecycle, tag taxonomy governance, daily plan/adherence rules, review state/history/sign-off/reopen behavior, and executed backend tests remain open. Migration `d8e9f0a1b2c3` is authored only. |
+| `8f1d51b` | Refines shared chips, native select styling, and the flat Tradelog accordion while preserving financial colors and the candle palette. | Browser visual acceptance is pending because this environment has no browser binary/control path or authenticated fixture runtime. |
+
+Post-delta frontend evidence: 28 Node behavior tests, ESLint, TypeScript, Sass through the production build, and the Next.js webpack production build pass. Python files compile, but FastAPI/SQLAlchemy/Pydantic/pandas/pytest are absent locally and were not installed, so the new API behavior tests have not executed.
+
 ## Status method
 
 | Status | Meaning in this audit |
