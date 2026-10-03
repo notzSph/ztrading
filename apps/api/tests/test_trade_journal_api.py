@@ -14,6 +14,8 @@ from app.core.security import hash_password
 from app.deps import get_db
 from app.main import app
 from app.models.account import Account
+from app.models.organization import Organization
+from app.models.organization_membership import OrganizationMembership
 from app.models.trade import Trade, TradeType
 from app.models.user import User
 
@@ -140,6 +142,123 @@ class TradeJournalApiTests(unittest.TestCase):
 
         with self.Session() as db:
             self.assertIsNone(db.get(Trade, self.trade_pk).journal_note)
+
+    def test_reviewed_status_records_and_clears_actor_metadata(self) -> None:
+        with self.client_for("owner@example.com", "owner-password-123") as client:
+            reviewed = client.patch(
+                f"/api/v1/trades/{self.trade_pk}/review",
+                headers=ORIGIN,
+                json={"reviewed": True},
+            )
+            self.assertEqual(reviewed.status_code, 200, reviewed.text)
+            body = reviewed.json()
+            self.assertTrue(body["reviewed"])
+            self.assertIsNotNone(body["reviewed_at"])
+            self.assertEqual(body["reviewed_by_user_id"], 1)
+
+            cleared = client.patch(
+                f"/api/v1/trades/{self.trade_pk}/review",
+                headers=ORIGIN,
+                json={"reviewed": False},
+            )
+            self.assertEqual(cleared.status_code, 200, cleared.text)
+            self.assertFalse(cleared.json()["reviewed"])
+            self.assertIsNone(cleared.json()["reviewed_at"])
+            self.assertIsNone(cleared.json()["reviewed_by_user_id"])
+
+        with self.client_for("outsider@example.com", "outsider-password-123") as client:
+            denied = client.patch(
+                f"/api/v1/trades/{self.trade_pk}/review",
+                headers=ORIGIN,
+                json={"reviewed": True},
+            )
+            self.assertEqual(denied.status_code, 404)
+
+    def test_filter_preset_lifecycle_validation_and_scope_isolation(self) -> None:
+        config = {
+            "search": "  MES  ",
+            "setup_tags": ["Breakout", "breakout"],
+            "mistake_tags": ["Late entry"],
+            "reviewed": False,
+            "ordering": "entry_time_asc",
+        }
+        with self.client_for("owner@example.com", "owner-password-123") as owner:
+            created = owner.post(
+                "/api/v1/trades/filter-presets", headers=ORIGIN,
+                json={"name": "  Morning review  ", "config": config},
+            )
+            self.assertEqual(created.status_code, 201, created.text)
+            body = created.json()
+            preset_id = body["id"]
+            self.assertEqual(body["name"], "Morning review")
+            self.assertEqual(body["config"]["search"], "MES")
+            self.assertEqual(body["config"]["setup_tags"], ["Breakout"])
+
+            renamed = owner.patch(
+                f"/api/v1/trades/filter-presets/{preset_id}", headers=ORIGIN,
+                json={"name": "Close review", "config": {"reviewed": True}},
+            )
+            self.assertEqual(renamed.status_code, 200, renamed.text)
+            self.assertEqual(renamed.json()["config"]["ordering"], "entry_time_asc")
+            self.assertTrue(renamed.json()["config"]["reviewed"])
+
+            invalid = owner.post(
+                "/api/v1/trades/filter-presets", headers=ORIGIN,
+                json={"name": "bad", "config": {"journal_note": "sensitive"}},
+            )
+            self.assertEqual(invalid.status_code, 422)
+            null_update = owner.patch(
+                f"/api/v1/trades/filter-presets/{preset_id}", headers=ORIGIN,
+                json={"name": None},
+            )
+            self.assertEqual(null_update.status_code, 422)
+            duplicate = owner.post(
+                "/api/v1/trades/filter-presets", headers=ORIGIN,
+                json={"name": "close REVIEW", "config": {}},
+            )
+            self.assertEqual(duplicate.status_code, 409)
+
+            with self.client_for("outsider@example.com", "outsider-password-123") as outsider:
+                self.assertEqual(outsider.get("/api/v1/trades/filter-presets").json(), [])
+                self.assertEqual(
+                    outsider.patch(
+                        f"/api/v1/trades/filter-presets/{preset_id}", headers=ORIGIN,
+                        json={"name": "stolen"},
+                    ).status_code,
+                    404,
+                )
+
+            with self.Session() as db:
+                owner_user = db.query(User).filter(User.email == "owner@example.com").one()
+                organization = Organization(name="Owner business")
+                db.add(organization)
+                db.flush()
+                db.add(OrganizationMembership(user_id=owner_user.id, organization_id=organization.id, is_admin=True))
+                db.commit()
+                organization_id = organization.id
+
+            changed_context = owner.put(
+                "/api/v1/auth/active-organization", headers=ORIGIN,
+                json={"organization_id": organization_id, "scope": "organization"},
+            )
+            self.assertEqual(changed_context.status_code, 200, changed_context.text)
+            self.assertEqual(owner.get("/api/v1/trades/filter-presets").json(), [])
+            org_preset = owner.post(
+                "/api/v1/trades/filter-presets", headers=ORIGIN,
+                json={"name": "Close review", "config": {}},
+            )
+            self.assertEqual(org_preset.status_code, 201, org_preset.text)
+            self.assertNotEqual(org_preset.json()["id"], preset_id)
+
+            personal = owner.put(
+                "/api/v1/auth/active-organization", headers=ORIGIN,
+                json={"scope": "personal"},
+            )
+            self.assertEqual(personal.status_code, 200, personal.text)
+            self.assertEqual([item["id"] for item in owner.get("/api/v1/trades/filter-presets").json()], [preset_id])
+            deleted = owner.delete(f"/api/v1/trades/filter-presets/{preset_id}", headers=ORIGIN)
+            self.assertEqual(deleted.status_code, 204)
+            self.assertEqual(owner.get("/api/v1/trades/filter-presets").json(), [])
 
     def test_journal_contract_rejects_empty_or_unapproved_fields(self) -> None:
         with self.client_for("owner@example.com", "owner-password-123") as client:

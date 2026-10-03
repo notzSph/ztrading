@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
 
 from app.libs.helpers.timestamps import as_utc_datetime, get_iana_timezone
 from app.models.trade import TradeType
@@ -56,6 +56,9 @@ class TradeRead(TradeBase):
     setup_tags: list[str] = Field(default_factory=list)
     mistake_tags: list[str] = Field(default_factory=list)
     plan_adherence: PlanAdherence | None = None
+    reviewed: bool = False
+    reviewed_at: datetime | None = None
+    reviewed_by_user_id: int | None = None
 
     @field_validator("entry_time", "exit_time", mode="after")
     @classmethod
@@ -170,3 +173,99 @@ class TradeImportResult(BaseModel):
     reconciliation: TradeImportReconciliation
     provenance: TradeImportProvenance
     trades: list[TradeRead]
+
+class TradeReviewUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reviewed: StrictBool
+
+
+class TradeFilterConfig(BaseModel):
+    """Only non-sensitive, currently supported tradelog filtering state."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    search: str | None = Field(default=None, max_length=128)
+    setup_tags: list[str] = Field(default_factory=list, max_length=12)
+    mistake_tags: list[str] = Field(default_factory=list, max_length=12)
+    reviewed: StrictBool | None = None
+    ordering: str = Field(default="entry_time_asc", pattern="^entry_time_asc$")
+
+    @field_validator("search")
+    @classmethod
+    def normalize_search(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = value.strip()
+        return normalized or None
+
+    @field_validator("setup_tags", "mistake_tags")
+    @classmethod
+    def normalize_filter_tags(cls, value: list[str]) -> list[str]:
+        normalized: list[str] = []
+        seen: set[str] = set()
+        for raw_tag in value:
+            tag = raw_tag.strip()
+            if not tag:
+                raise ValueError("tags must not be blank")
+            if len(tag) > 32:
+                raise ValueError("tags must be 32 characters or shorter")
+            key = tag.casefold()
+            if key not in seen:
+                normalized.append(tag)
+                seen.add(key)
+        return normalized
+
+
+class TradeFilterPresetCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=80)
+    config: TradeFilterConfig
+
+    @field_validator("name")
+    @classmethod
+    def normalize_name(cls, value: str) -> str:
+        normalized = " ".join(value.split())
+        if not normalized:
+            raise ValueError("name must not be blank")
+        if len(normalized.casefold()) > 80:
+            raise ValueError("name must be 80 characters or shorter")
+        return normalized
+
+
+class TradeFilterPresetUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+    config: TradeFilterConfig | None = None
+
+    @field_validator("name")
+    @classmethod
+    def normalize_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = " ".join(value.split())
+        if not normalized:
+            raise ValueError("name must not be blank")
+        if len(normalized.casefold()) > 80:
+            raise ValueError("name must be 80 characters or shorter")
+        return normalized
+
+    @model_validator(mode="after")
+    def reject_explicit_nulls(self):
+        if "name" in self.model_fields_set and self.name is None:
+            raise ValueError("name must not be null")
+        if "config" in self.model_fields_set and self.config is None:
+            raise ValueError("config must not be null")
+        return self
+
+
+class TradeFilterPresetRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    name: str
+    config: TradeFilterConfig
+    created_at: datetime
+    updated_at: datetime

@@ -12,6 +12,7 @@ from io import StringIO
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.deps import get_current_user, get_db
@@ -24,6 +25,7 @@ from app.libs.helpers.tradelog import parse_trades_from_csv
 from app.libs.helpers.users import apply_trade_scope
 from app.models.account import Account
 from app.models.trade import Trade, TradeType
+from app.models.trade_filter_preset import TradeFilterPreset
 from app.models.trade_import import TradeImportBatch, TradeImportItem
 from app.models.user import User
 from app.schemas.trade import (
@@ -35,6 +37,10 @@ from app.schemas.trade import (
     TradeImportResult,
     TradeImportTotals,
     TradeJournalUpdate,
+    TradeReviewUpdate,
+    TradeFilterPresetCreate,
+    TradeFilterPresetRead,
+    TradeFilterPresetUpdate,
     TradeRead,
 )
 
@@ -494,6 +500,142 @@ def confirm_trade_import(
         provenance=_provenance(batch),
         trades=trades,
     )
+
+
+def _trade_filter_preset_scope(current_user: User) -> tuple[str, int | None]:
+    """Return an explicit, non-null context key for user-owned filter state."""
+    active_scope = getattr(current_user, "active_scope", "personal")
+    organization_id = getattr(current_user, "active_organization_id", None)
+    if active_scope == "organization":
+        if organization_id is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Organization context not found")
+        return f"organization:{organization_id}", organization_id
+    if active_scope in {"personal", "combined"}:
+        return active_scope, None
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trade context not found")
+
+
+def _preset_query(db: Session, *, current_user: User):
+    scope_key, organization_id = _trade_filter_preset_scope(current_user)
+    return (
+        db.query(TradeFilterPreset)
+        .filter(
+            TradeFilterPreset.owner_user_id == current_user.id,
+            TradeFilterPreset.scope_key == scope_key,
+            TradeFilterPreset.organization_id == organization_id,
+        ),
+        scope_key,
+        organization_id,
+    )
+
+
+@router.get("/trades/filter-presets", response_model=list[TradeFilterPresetRead])
+def list_trade_filter_presets(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[TradeFilterPreset]:
+    query, _, _ = _preset_query(db, current_user=current_user)
+    return query.order_by(TradeFilterPreset.name_key.asc(), TradeFilterPreset.id.asc()).all()
+
+
+@router.post("/trades/filter-presets", response_model=TradeFilterPresetRead, status_code=status.HTTP_201_CREATED)
+def create_trade_filter_preset(
+    payload: TradeFilterPresetCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TradeFilterPreset:
+    _, scope_key, organization_id = _preset_query(db, current_user=current_user)
+    preset = TradeFilterPreset(
+        id=str(uuid.uuid4()),
+        owner_user_id=current_user.id,
+        scope_key=scope_key,
+        organization_id=organization_id,
+        name=payload.name,
+        name_key=payload.name.casefold(),
+        config=payload.config.model_dump(),
+    )
+    db.add(preset)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A preset with that name already exists") from exc
+    db.refresh(preset)
+    return preset
+
+
+@router.patch("/trades/filter-presets/{preset_id}", response_model=TradeFilterPresetRead)
+def update_trade_filter_preset(
+    preset_id: str,
+    payload: TradeFilterPresetUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TradeFilterPreset:
+    if not payload.model_fields_set:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No preset fields supplied")
+    query, _, _ = _preset_query(db, current_user=current_user)
+    preset = query.filter(TradeFilterPreset.id == preset_id).first()
+    if preset is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Filter preset not found")
+    updates = payload.model_dump(exclude_unset=True)
+    if "name" in updates:
+        preset.name = updates["name"]
+        preset.name_key = updates["name"].casefold()
+    if "config" in updates:
+        preset.config = payload.config.model_dump() if payload.config is not None else preset.config
+    db.add(preset)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A preset with that name already exists") from exc
+    db.refresh(preset)
+    return preset
+
+
+@router.delete("/trades/filter-presets/{preset_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_trade_filter_preset(
+    preset_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> None:
+    query, _, _ = _preset_query(db, current_user=current_user)
+    preset = query.filter(TradeFilterPreset.id == preset_id).first()
+    if preset is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Filter preset not found")
+    db.delete(preset)
+    db.commit()
+
+
+@router.patch("/trades/{trade_pk}/review", response_model=TradeRead)
+def update_trade_reviewed_status(
+    trade_pk: int,
+    payload: TradeReviewUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> TradeRead:
+    query = (
+        db.query(Trade)
+        .options(selectinload(Trade.instrument), selectinload(Trade.account_ref))
+        .filter(Trade.pk == trade_pk)
+    )
+    # The internal PK is only resolved after the established account-scoped
+    # filter, preserving the account + external trade-id identity invariant.
+    query, _ = apply_trade_scope(db, query, current_user=current_user)
+    trade = query.first()
+    if trade is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trade not found")
+    trade.reviewed = payload.reviewed
+    if payload.reviewed:
+        trade.reviewed_at = datetime.now(timezone.utc)
+        trade.reviewed_by_user_id = current_user.id
+    else:
+        trade.reviewed_at = None
+        trade.reviewed_by_user_id = None
+    db.add(trade)
+    db.commit()
+    db.refresh(trade)
+    return trade
 
 
 @router.patch("/trades/{trade_pk}/journal", response_model=TradeRead)

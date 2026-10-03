@@ -3,6 +3,7 @@ import enum
 
 from sqlalchemy import (
     Column,
+    Boolean,
     DateTime,
     Enum as SAEnum,
     ForeignKey,
@@ -101,6 +102,15 @@ class Trade(Base):
     setup_tags = Column(JSON, nullable=False, default=list)
     mistake_tags = Column(JSON, nullable=False, default=list)
     plan_adherence = Column(String(16), nullable=True)
+    reviewed = Column(Boolean, nullable=False, default=False, server_default="false")
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    reviewed_by_user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    reviewed_by_user = relationship("User", foreign_keys=[reviewed_by_user_id])
 
     @property
     def symbol(self) -> str | None:
