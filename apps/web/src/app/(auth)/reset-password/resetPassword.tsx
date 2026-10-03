@@ -10,7 +10,6 @@ import styles from "../login/login.module.scss";
 export default function ResetPasswordClient() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
-  const id = searchParams.get("id");
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -53,7 +52,7 @@ export default function ResetPasswordClient() {
     setMessage(null);
     setError(null);
 
-    if (!token || !id) {
+    if (!token) {
       setError("Invalid or missing reset token.");
       return;
     }
@@ -66,7 +65,6 @@ export default function ResetPasswordClient() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           token,
-          user_id: Number(id),
           new_password: password,
         }),
       });
@@ -87,7 +85,7 @@ export default function ResetPasswordClient() {
     }
   }
 
-  const isResetFlow = Boolean(token && id);
+  const isResetFlow = Boolean(token);
 
   return (
     <AuthFrame mode="reset">
@@ -116,6 +114,8 @@ export default function ResetPasswordClient() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="new-password"
+            minLength={10}
+            maxLength={1024}
             required
           />
           <button type="submit" disabled={submitting}>
