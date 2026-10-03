@@ -3,6 +3,9 @@ import time
 import unittest
 from datetime import datetime, timedelta, timezone
 
+import pandas as pd
+
+from app.libs.helpers.ohlc import _normalize_ohlc_chunk
 from app.libs.helpers.timestamps import (
     as_utc_datetime,
     ohlc_query_window,
@@ -14,6 +17,28 @@ UTC = timezone.utc
 
 
 class TimestampContractTests(unittest.TestCase):
+    def test_raw_short_ohlc_headers_map_to_canonical_stored_columns(self):
+        seconds = int(datetime(2026, 2, 24, 10, 3, 14, tzinfo=UTC).timestamp())
+        raw = pd.DataFrame([{
+            "unix timestamp": seconds,
+            "o": 100, "h": 102, "l": 99, "c": 101, "vol": 250,
+            "delta open": -4, "delta high": 12, "delta low": -9, "delta close": 7,
+            "open interest": 1_250,
+        }])
+
+        normalized = _normalize_ohlc_chunk(raw)
+
+        self.assertEqual(
+            list(normalized.columns),
+            ["timestamp", "open", "high", "low", "close", "volume", "vol_delta_open", "vol_delta_high", "vol_delta_low", "vol_delta_close", "open_interest"],
+        )
+        self.assertEqual(normalized.at[0, "timestamp"], datetime(2026, 2, 24, 10, 3, 14, tzinfo=UTC))
+
+    def test_raw_alias_collision_is_rejected_instead_of_choosing_one(self):
+        raw = pd.DataFrame([[1_772_010_194, 1_772_010_194_000, 1, 2, .5, 1.5]], columns=["timestamp", "unix timestamp", "o", "h", "l", "c"])
+        with self.assertRaisesRegex(ValueError, "duplicate mapped columns: timestamp"):
+            _normalize_ohlc_chunk(raw)
+
     def test_unix_seconds_and_milliseconds_are_the_same_instant(self):
         expected = datetime(2026, 2, 24, 10, 3, 14, tzinfo=UTC)
         seconds = int(expected.timestamp())

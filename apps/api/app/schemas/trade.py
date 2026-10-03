@@ -2,7 +2,15 @@ from datetime import datetime
 from decimal import Decimal
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
 
 from app.libs.helpers.timestamps import as_utc_datetime, get_iana_timezone
 from app.models.trade import TradeType
@@ -134,11 +142,32 @@ class TradeImportConfirm(BaseModel):
 
 
 class TradeImportTotals(BaseModel):
+    """Exact reconciliation totals serialized as canonical decimal strings."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "quantity": "3.0",
+                    "gross_pnl": "6.0",
+                    "fees": "3.0",
+                    "swap": "0.0",
+                    "net_pnl": "3.0",
+                }
+            ]
+        }
+    )
+
     quantity: Decimal
     gross_pnl: Decimal
     fees: Decimal
     swap: Decimal
     net_pnl: Decimal
+
+    @field_serializer("quantity", "gross_pnl", "fees", "swap", "net_pnl", when_used="json")
+    def serialize_decimal_total(self, value: Decimal) -> str:
+        serialized = format(value, "f")
+        return serialized if "." in serialized else f"{serialized}.0"
 
 
 class TradeImportReconciliation(BaseModel):

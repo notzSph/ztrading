@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from decimal import Decimal
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -15,6 +16,7 @@ from app.main import app
 from app.models.trade import Trade
 from app.models.trade_import import TradeImportBatch, TradeImportItem
 from app.models.user import User
+from app.schemas.trade import TradeImportTotals
 
 
 ORIGIN = {"Origin": "http://localhost:3000"}
@@ -90,6 +92,26 @@ class TradeImportApiTests(unittest.TestCase):
             },
         )
 
+    def test_reconciliation_totals_serialize_as_exact_decimal_strings(self) -> None:
+        totals = TradeImportTotals(
+            quantity=Decimal("3"),
+            gross_pnl=Decimal("1.25"),
+            fees=Decimal("0"),
+            swap=Decimal("-2"),
+            net_pnl=Decimal("1234567890.12345678901234567890"),
+        )
+
+        self.assertEqual(
+            totals.model_dump(mode="json"),
+            {
+                "quantity": "3.0",
+                "gross_pnl": "1.25",
+                "fees": "0.0",
+                "swap": "-2.0",
+                "net_pnl": "1234567890.12345678901234567890",
+            },
+        )
+
     def test_preview_and_confirm_use_one_immutable_snapshot_with_provenance(self) -> None:
         preview = self.preview()
         self.assertEqual(preview.status_code, 200, preview.text)
@@ -126,6 +148,7 @@ class TradeImportApiTests(unittest.TestCase):
         )
         self.assertEqual(confirmed.status_code, 200, confirmed.text)
         result = confirmed.json()
+        self.assertEqual(result["reconciliation"]["totals"], body["reconciliation"]["totals"])
         self.assertEqual([trade["id"] for trade in result["trades"]], ["first", "second"])
         self.assertIsNotNone(result["provenance"]["confirmed_at"])
 

@@ -2,7 +2,7 @@ from datetime import date, datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.deps import get_db
+from app.deps import get_current_user, get_db
 from app.libs.helpers.ohlc import get_ohlc_frame
 from app.libs.ta.directional_bars import (
     build_directional_bar_analysis,
@@ -31,6 +31,9 @@ from app.schemas.ta_directional_flow import DirectionalFlowResponse
 from app.schemas.ta_sequence import SequenceAnalysisResponse
 from app.schemas.ta_seasonality import SeasonalityRead
 from app.libs.ta.seasonality import build_seasonality
+from app.models import User
+
+MAX_SESSION_BARS = 50_000
 
 router = APIRouter(prefix="/ta", tags=["ta"])
 
@@ -235,6 +238,7 @@ def ta_sessions(
     second_window_end: str,
     timeframe: str = "5m",
     db: Session = Depends(get_db),
+    _current_user: User = Depends(get_current_user),
 ) -> SessionComparisonResponse:
     """
     Compare two intraday windows using the canonical America/New_York
@@ -255,6 +259,7 @@ def ta_sessions(
         timeframe=timeframe,
         start=query_start,
         end=query_end,
+        max_rows=MAX_SESSION_BARS,
     )
     if df.empty:
         raise HTTPException(
@@ -263,6 +268,11 @@ def ta_sessions(
                 "No OHLC data found for the requested symbol/timeframe/date range. "
                 "Check /api/v1/ohlc/available for stored feed combinations."
             ),
+        )
+    if len(df) > MAX_SESSION_BARS:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Session request exceeds the {MAX_SESSION_BARS} source-bar limit; narrow the date range or use a larger timeframe.",
         )
 
     try:
@@ -303,6 +313,7 @@ def ta_sessions(
         directional_matrix=analysis["directional_matrix"],
         conditionals=analysis["conditionals"],
         per_trading_day_rows=analysis["per_trading_day_rows"],
+        range_break_taxonomy=analysis["range_break_taxonomy"],
     )
 
 

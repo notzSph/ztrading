@@ -22,6 +22,20 @@ OHLC_OPTIONAL_COLUMNS = {
     "volume", "vol_delta_open", "vol_delta_high", "vol_delta_low",
     "vol_delta_close", "open_interest",
 }
+OHLC_COLUMN_ALIASES = {
+    "unix": "timestamp",
+    "unix timestamp": "timestamp",
+    "o": "open",
+    "h": "high",
+    "l": "low",
+    "c": "close",
+    "vol": "volume",
+    "delta open": "vol_delta_open",
+    "delta high": "vol_delta_high",
+    "delta low": "vol_delta_low",
+    "delta close": "vol_delta_close",
+    "open interest": "open_interest",
+}
 OHLC_IMPORT_CHUNK_SIZE = 10_000
 logger = logging.getLogger("api.ohlc_import")
 
@@ -30,6 +44,11 @@ def _normalize_ohlc_chunk(df: pd.DataFrame) -> pd.DataFrame:
     df.columns = [str(column).strip().lower() for column in df.columns]
     if "datetime" in df.columns and "timestamp" not in df.columns:
         df = df.rename(columns={"datetime": "timestamp"})
+    mapped_columns = [OHLC_COLUMN_ALIASES.get(column, column) for column in df.columns]
+    duplicates = sorted({column for column in mapped_columns if mapped_columns.count(column) > 1})
+    if duplicates:
+        raise ValueError(f"CSV contains duplicate mapped columns: {', '.join(duplicates)}")
+    df.columns = mapped_columns
     missing = OHLC_REQUIRED_COLUMNS - set(df.columns)
     if missing:
         raise ValueError(f"CSV is missing required columns: {', '.join(sorted(missing))}")
@@ -140,6 +159,7 @@ def get_ohlc_frame(
     timeframe: str = "5m",
     start: datetime | None = None,
     end: datetime | None = None,
+    max_rows: int | None = None,
 ) -> pd.DataFrame:
     """
     Load stored OHLC bars into a pandas DataFrame for analytics helpers.
@@ -161,7 +181,13 @@ def get_ohlc_frame(
     if end is not None:
         stmt = stmt.where(OHLC.timestamp <= end)
 
-    rows = db.execute(stmt.order_by(OHLC.timestamp)).scalars().all()
+    stmt = stmt.order_by(OHLC.timestamp)
+    if max_rows is not None:
+        if max_rows < 1:
+            raise ValueError("max_rows must be at least 1")
+        stmt = stmt.limit(max_rows + 1)
+
+    rows = db.execute(stmt).scalars().all()
     if not rows:
         return pd.DataFrame(columns=["Open", "High", "Low", "Close"])
 

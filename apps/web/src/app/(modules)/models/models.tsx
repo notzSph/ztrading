@@ -1,11 +1,15 @@
 import Link from "next/link";
-import { FaArrowRight, FaBalanceScale, FaClock, FaSignal, FaCrosshairs, FaStream, FaChartLine } from "react-icons/fa";
+import { FaArrowRight, FaBalanceScale, FaClock, FaSignal, FaCrosshairs, FaStream, FaChartLine, FaLayerGroup, FaProjectDiagram } from "react-icons/fa";
 
 import { AnalysisHeader } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
 
 import styles from "./models.module.scss";
 
 const MODELS = [
+  { title: "Outcome Probability", description: "Logistic regression baseline versus histogram gradient boosting on one purged, calibrated completed-bar target.", href: "/model-lab?family=outcome_probability", Icon: FaChartLine, label: "Experimental · probability" },
+  { title: "Hidden Markov Model", description: "Causal feature presets, availability evidence, multi-seed diagnostics, occupancy, and state assignments.", href: "/model-lab?family=hmm", Icon: FaProjectDiagram, label: "Experimental · state model" },
+  { title: "AR family", description: "AR, MA, ARMA, ARIMA, and SARIMA with supported targets, intervals, walk-forward, and residual diagnostics.", href: "/model-lab?family=arima", Icon: FaChartLine, label: "Experimental · forecast" },
+  { title: "Regime Explorer", description: "State occupancy, persistence, transitions, and conditional forward returns.", href: "/regimes", Icon: FaLayerGroup, label: "Market structure" },
   { title: "Seasonal Tendencies", description: "Normalized calendar-year return paths across historical lookbacks.", href: "/seasonality", Icon: FaChartLine, label: "Higher timeframe" },
   { title: "COT Positioning", description: "Commercial positioning, weekly change and historical extremes.", href: "/cot", Icon: FaChartLine, label: "Weekly positioning" },
   { title: "Sequence", description: "31h30 cycle opens, price bands, hit rate and time-to-hit.", href: "/sequence", Icon: FaStream, label: "Time + price cycle" },
