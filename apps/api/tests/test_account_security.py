@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import struct
 import tempfile
 import unittest
@@ -16,8 +17,13 @@ from sqlalchemy.pool import StaticPool
 
 from app.api.v1 import routes_account_security, routes_organizations
 from app.core.db import Base
-from app.core.security import create_session, hash_password
+from app.core.security import create_session, hash_password, hash_token
 from app.deps import get_db
+from app.libs.helpers.media import (
+    MAX_IMAGE_BYTES,
+    MAX_UPLOAD_REQUEST_BYTES,
+    UploadBodyLimitMiddleware,
+)
 from app.main import app
 from app.models.account import Account
 from app.models.instrument import Instrument
@@ -41,6 +47,19 @@ def tiny_png(width: int = 1, height: int = 1) -> bytes:
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
     raw = b"\x00\x00\x00\x00\xff"
     return signature + png_chunk(b"IHDR", ihdr) + png_chunk(b"IDAT", zlib.compress(raw)) + png_chunk(b"IEND", b"")
+
+
+def malformed_indexed_png() -> bytes:
+    signature = b"\x89PNG\r\n\x1a\n"
+    ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 3, 0, 0, 0)
+    raw = b"\x00\x00"
+    return (
+        signature
+        + png_chunk(b"IHDR", ihdr)
+        + png_chunk(b"PLTE", b"\x00")
+        + png_chunk(b"IDAT", zlib.compress(raw))
+        + png_chunk(b"IEND", b"")
+    )
 
 
 class AccountSecurityApiTests(unittest.TestCase):
@@ -149,7 +168,7 @@ class AccountSecurityApiTests(unittest.TestCase):
     def test_password_requires_current_password_and_revokes_other_sessions(self) -> None:
         with self.Session() as db:
             owner = db.get(User, self.owner_id)
-            create_session(db, owner, "other", "127.0.0.1")
+            other_token = create_session(db, owner, "other", "127.0.0.1")
             self.assertEqual(db.query(UserSession).filter_by(user_id=self.owner_id).count(), 2)
 
         failed = self.client.post(
@@ -166,6 +185,11 @@ class AccountSecurityApiTests(unittest.TestCase):
         self.assertEqual(changed.status_code, 200, changed.text)
         self.assertEqual(changed.json()["revoked_sessions"], 1)
         self.assertEqual(self.client.get("/api/v1/auth/me").status_code, 200)
+        with self.Session() as db:
+            self.assertEqual(db.query(UserSession).filter_by(user_id=self.owner_id).count(), 1)
+        with TestClient(app) as revoked_client:
+            revoked_client.cookies.set("session_token", other_token)
+            self.assertEqual(revoked_client.get("/api/v1/auth/me").status_code, 401)
 
     def test_sharing_is_private_by_default_opt_in_minimal_and_revocable(self) -> None:
         avatar = self.client.post(
@@ -251,13 +275,84 @@ class AccountSecurityApiTests(unittest.TestCase):
         self.assertEqual(public.status_code, 200, public.text)
         self.assertEqual(public.json()["best_asset"], "OPERATED")
 
-    def test_upload_rejects_active_content_and_accepts_sanitized_png(self) -> None:
+    def test_upload_requires_authentication(self) -> None:
+        with TestClient(app) as anonymous_client:
+            response = anonymous_client.post(
+                "/api/v1/auth/me/avatar",
+                headers=ORIGIN,
+                files={"file": ("avatar.png", tiny_png(), "image/png")},
+            )
+        self.assertEqual(response.status_code, 401)
+
+    def test_upload_caps_request_and_file_size(self) -> None:
+        request_too_large = self.client.post(
+            "/api/v1/auth/me/avatar",
+            headers={**ORIGIN, "Content-Length": str(MAX_UPLOAD_REQUEST_BYTES + 1)},
+            files={"file": ("avatar.png", tiny_png(), "image/png")},
+        )
+        self.assertEqual(request_too_large.status_code, 413)
+        self.assertEqual(request_too_large.headers["access-control-allow-origin"], ORIGIN["Origin"])
+
+        file_too_large = self.client.post(
+            "/api/v1/auth/me/avatar",
+            headers=ORIGIN,
+            files={"file": ("avatar.png", b"x" * (MAX_IMAGE_BYTES + 1), "image/png")},
+        )
+        self.assertEqual(file_too_large.status_code, 413)
+
+    def test_upload_caps_streamed_request_without_content_length(self) -> None:
+        messages = iter(
+            [
+                {"type": "http.request", "body": b"1234", "more_body": True},
+                {"type": "http.request", "body": b"5678", "more_body": False},
+            ]
+        )
+        sent: list[dict] = []
+
+        async def receive():
+            return next(messages)
+
+        async def send(message):
+            sent.append(message)
+
+        async def consume_body(scope, receive, send):
+            while (await receive()).get("more_body", False):
+                pass
+
+        middleware = UploadBodyLimitMiddleware(
+            consume_body,
+            upload_paths={"/api/v1/auth/me/avatar"},
+            max_body_bytes=6,
+        )
+        scope = {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/auth/me/avatar",
+            "headers": [],
+        }
+        asyncio.run(middleware(scope, receive, send))
+
+        self.assertEqual(sent[0]["status"], 413)
+
+    def test_upload_validates_decoded_content_and_accepts_sanitized_png(self) -> None:
         bad = self.client.post(
             "/api/v1/auth/me/avatar",
             headers=ORIGIN,
             files={"file": ("avatar.svg", b"<svg><script>alert(1)</script></svg>", "image/svg+xml")},
         )
         self.assertEqual(bad.status_code, 400)
+        spoofed = self.client.post(
+            "/api/v1/auth/me/avatar",
+            headers=ORIGIN,
+            files={"file": ("avatar.png", b"not a png", "image/png")},
+        )
+        self.assertEqual(spoofed.status_code, 400)
+        malformed = self.client.post(
+            "/api/v1/auth/me/avatar",
+            headers=ORIGIN,
+            files={"file": ("avatar.png", malformed_indexed_png(), "image/png")},
+        )
+        self.assertEqual(malformed.status_code, 400)
         oversized = self.client.post(
             "/api/v1/auth/me/avatar",
             headers=ORIGIN,
@@ -267,7 +362,7 @@ class AccountSecurityApiTests(unittest.TestCase):
         good = self.client.post(
             "/api/v1/auth/me/avatar",
             headers=ORIGIN,
-            files={"file": ("avatar.png", tiny_png(), "image/png")},
+            files={"file": ("untrusted.txt", tiny_png(), "application/octet-stream")},
         )
         self.assertEqual(good.status_code, 200, good.text)
         filename = good.json()["profile_pic"]
@@ -289,6 +384,35 @@ class AccountSecurityApiTests(unittest.TestCase):
             self.client.get(f"/uploads/profile_pics/{filename}").status_code,
             404,
         )
+
+    def test_organization_logo_upload_requires_admin_in_active_tenant(self) -> None:
+        with TestClient(app) as anonymous_client:
+            anonymous = anonymous_client.post(
+                "/api/v1/organizations/me/logo",
+                headers=ORIGIN,
+                files={"file": ("logo.png", tiny_png(), "image/png")},
+            )
+        self.assertEqual(anonymous.status_code, 401)
+
+        with TestClient(app) as member_client:
+            login = member_client.post(
+                "/api/v1/auth/login",
+                headers=ORIGIN,
+                json={"email": "member@example.com", "password": "member-password-1"},
+            )
+            self.assertEqual(login.status_code, 200, login.text)
+            selected = member_client.put(
+                "/api/v1/auth/active-organization",
+                headers=ORIGIN,
+                json={"organization_id": self.first_id, "scope": "organization"},
+            )
+            self.assertEqual(selected.status_code, 200, selected.text)
+            denied = member_client.post(
+                "/api/v1/organizations/me/logo",
+                headers=ORIGIN,
+                files={"file": ("logo.png", tiny_png(), "image/png")},
+            )
+        self.assertEqual(denied.status_code, 403)
 
     def test_organization_response_includes_logo_contract(self) -> None:
         with self.Session() as db:
@@ -324,10 +448,39 @@ class AccountSecurityApiTests(unittest.TestCase):
             json={"is_admin": True},
         )
         self.assertEqual(promoted.status_code, 200, promoted.text)
+
+        with self.Session() as db:
+            member = db.get(User, self.member_id)
+            member_token = create_session(db, member, "member", "127.0.0.1")
+            member_session = db.query(UserSession).filter_by(session_token=hash_token(member_token)).one()
+            member_session.active_organization_id = self.first_id
+            member_session.active_scope = "organization"
+            assigned_account = Account(
+                name="Member account",
+                organization_id=self.first_id,
+                assigned_user_id=self.member_id,
+            )
+            db.add_all([member_session, assigned_account])
+            db.commit()
+            assigned_account_id = assigned_account.id
+
         removed = self.client.delete(
             f"/api/v1/organizations/me/users/{self.member_id}", headers=ORIGIN
         )
         self.assertEqual(removed.status_code, 204, removed.text)
+        with self.Session() as db:
+            self.assertIsNone(db.get(Account, assigned_account_id).assigned_user_id)
+            cleared_session = db.query(UserSession).filter_by(session_token=hash_token(member_token)).one()
+            self.assertIsNone(cleared_session.active_organization_id)
+            self.assertEqual(cleared_session.active_scope, "personal")
+            self.assertIsNone(
+                db.query(OrganizationMembership)
+                .filter_by(user_id=self.member_id, organization_id=self.first_id)
+                .first()
+            )
+        with TestClient(app) as removed_member_client:
+            removed_member_client.cookies.set("session_token", member_token)
+            self.assertEqual(removed_member_client.get("/api/v1/organizations/me").status_code, 404)
 
 
 if __name__ == "__main__":

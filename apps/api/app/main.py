@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.deps import get_db
+from app.libs.helpers.media import MAX_UPLOAD_REQUEST_BYTES, UploadBodyLimitMiddleware
 from app.models import User
 from app.api.v1.routes_auth import router as auth_router
 from app.api.v1.routes_accounts import router as accounts_router
@@ -27,6 +28,14 @@ from app.api.v1.routes_insider import router as insider_router
 
 app = FastAPI(title=settings.project_name)
 
+app.add_middleware(
+    UploadBodyLimitMiddleware,
+    upload_paths={
+        "/api/v1/auth/me/avatar",
+        "/api/v1/organizations/me/logo",
+    },
+    max_body_bytes=MAX_UPLOAD_REQUEST_BYTES,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
