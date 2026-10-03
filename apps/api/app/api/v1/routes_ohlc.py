@@ -15,17 +15,12 @@ from app.libs.helpers.ohlc import (
     parse_ohlc_from_csv,
 )
 from app.libs.helpers.timestamps import as_utc_datetime, ohlc_query_window
-from app.deps import get_current_user, get_db
+from app.api.ohlc_authorization import require_ohlc_writer
+from app.deps import get_db
 from app.models.user import User
-from app.schemas.ohlc import OhlcFeedOption
+from app.schemas.ohlc import OhlcCsvImport, OhlcFeedOption
 
 router = APIRouter(prefix="/ohlc", tags=["ohlc"])
-
-
-class OhlcCsvImport(BaseModel):
-    symbol: str
-    timeframe: str
-    csv_data: str
 
 
 class OhlcTvBar(BaseModel):
@@ -50,7 +45,7 @@ class OhlcClearResponse(BaseModel):
 def import_ohlc_csv(
     payload: OhlcCsvImport,
     db: Session = Depends(get_db),
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(require_ohlc_writer),
 ):
     try:
         inserted = parse_ohlc_from_csv(
@@ -67,7 +62,7 @@ def import_ohlc_csv(
 @router.delete("/datafeed", response_model=OhlcClearResponse)
 def clear_current_ohlc_datafeed(
     db: Session = Depends(get_db),
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(require_ohlc_writer),
 ) -> OhlcClearResponse:
     deleted = clear_ohlc_datafeed(db)
     return OhlcClearResponse(deleted=deleted)

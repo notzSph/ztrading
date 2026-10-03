@@ -46,6 +46,11 @@ class Settings(BaseModel):
     cookie_secure: bool = _get_bool("COOKIE_SECURE", False)
     cookie_samesite: str = os.getenv("COOKIE_SAMESITE", "lax")
     enable_test_db_endpoint: bool = _get_bool("ENABLE_TEST_DB_ENDPOINT", False)
+    # Server-managed authorization for the shared OHLC write paths. Keep the
+    # raw values so malformed configuration can fail closed at authorization
+    # time instead of being partially accepted.
+    ohlc_writer_user_ids: str = os.getenv("OHLC_WRITER_USER_IDS", "")
+    ohlc_writer_emails: str = os.getenv("OHLC_WRITER_EMAILS", "")
 
     trade_import_max_body_bytes: int = _get_positive_int(
         "TRADE_IMPORT_MAX_BODY_BYTES", 8 * 1024 * 1024
