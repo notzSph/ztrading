@@ -19,6 +19,7 @@ test("journal request changes only typed review fields", () => {
     setupTags: "breakout, pullback",
     mistakeTags: "late entry",
     planAdherence: "deviated",
+    reviewed: true,
   });
 
   assert.deepEqual(request, {
@@ -26,6 +27,7 @@ test("journal request changes only typed review fields", () => {
     setup_tags: ["breakout", "pullback"],
     mistake_tags: ["late entry"],
     plan_adherence: "deviated",
+    reviewed: true,
   });
   assert.equal("net_pnl" in request, false);
   assert.equal("account_id" in request, false);

@@ -20,11 +20,13 @@ export function buildTradeJournalRequest(input: {
   setupTags: string;
   mistakeTags: string;
   planAdherence: PlanAdherenceValue | "";
+  reviewed: boolean;
 }) {
   return {
     journal_note: input.note,
     setup_tags: parseJournalTags(input.setupTags),
     mistake_tags: parseJournalTags(input.mistakeTags),
     plan_adherence: input.planAdherence || null,
+    reviewed: input.reviewed,
   };
 }
