@@ -14,6 +14,8 @@ import {
   MODEL_FAMILIES,
   estimatedStateDimension,
   isForecastFamily,
+  MAX_MODEL_QUERY_SLOTS,
+  modelQuerySlotCount,
   resetArimaConfig,
 } from "../src/app/(modules)/model-lab/modelLabContract.ts";
 
@@ -72,6 +74,28 @@ test("cutoffs and seasonal state dimension stay within backend safety bounds", (
   assert.ok(estimatedStateDimension({ ...DEFAULT_ARIMA_CONFIG, seasonal_p: 1, seasonal_period: 252 }) > 128);
 });
 
+test("query-slot preflight mirrors the server wall-clock guard without trading-calendar estimates", () => {
+  assert.equal(
+    modelQuerySlotCount({
+      start: "2026-01-01T00:00:00.000Z",
+      end: "2026-01-02T23:59:59.999Z",
+      asOf: "2026-01-02T12:00:00.000Z",
+      timeframe: "5m",
+    }),
+    433,
+  );
+  assert.equal(
+    modelQuerySlotCount({
+      start: "2026-01-01T00:00:00.000Z",
+      end: "2026-06-01T23:59:59.999Z",
+      asOf: "2026-06-01T23:59:59.999Z",
+      timeframe: "1m",
+    }) > MAX_MODEL_QUERY_SLOTS,
+    true,
+  );
+  assert.equal(modelQuerySlotCount({ start: "bad", end: "bad", asOf: "bad", timeframe: "5m" }), null);
+});
+
 test("AR-family payloads use direct model names, exact keys, structural zeros, and supported targets", () => {
   const expected = {
     ar: { model: "ar", p: 4, d: 0, q: 0, seasonal_p: 0, seasonal_d: 0, seasonal_q: 0, seasonal_period: 0, target: "log_return" },
@@ -118,24 +142,49 @@ test("HMM presets expose truthful availability, rationale, features, units, and 
   }
 });
 
-test("Model Lab renders dynamic seasonal and preset controls plus real job lifecycle", async () => {
-  const [page, source, models] = await Promise.all([
+test("dedicated model routes reuse the Model Lab lifecycle with locked scopes", async () => {
+  const [legacyPage, source, models, hmmPage, arPage, predictionPage] = await Promise.all([
     readSource("../src/app/(modules)/model-lab/page.tsx"),
     readSource("../src/app/(modules)/model-lab/modelLab.tsx"),
     readSource("../src/app/(modules)/models/models.tsx"),
+    readSource("../src/app/(modules)/models/hmm/page.tsx"),
+    readSource("../src/app/(modules)/models/ar-family/page.tsx"),
+    readSource("../src/app/(modules)/models/prediction/page.tsx"),
   ]);
-  assert.match(page, /getAuthUser\(\)/);
-  assert.match(page, /redirect\("\/login"\)/);
-  assert.match(models, /\/model-lab\?family=outcome_probability/);
-  assert.match(models, /\/model-lab\?family=hmm/);
-  assert.match(models, /\/model-lab\?family=arima/);
+  assert.match(legacyPage, /getAuthUser\(\)/);
+  assert.match(legacyPage, /dedicatedModelHref/);
+  assert.match(models, /\/models\/prediction/);
+  assert.match(models, /\/models\/hmm/);
+  assert.match(models, /\/models\/ar-family\?family=arima/);
+  assert.match(hmmPage, /scope="hmm" initialFamily="hmm"/);
+  assert.match(arPage, /scope="ar-family"/);
+  assert.match(predictionPage, /scope="prediction" initialFamily="outcome_probability"/);
+  assert.match(source, /scope === "ar-family"/);
   assert.match(source, /model-calendar/);
   assert.match(source, /never inferred from the symbol/i);
+  assert.match(source, /wall-clock \{timeframe\} slots before market-calendar filtering/);
+  assert.match(source, /input will not be reduced automatically/);
+  assert.match(source, /!querySlotLimitExceeded/);
   for (const control of ["probability-horizon", "probability-sigma-window", "probability-threshold", "probability-folds", "probability-calibration", "sarima-p", "sarima-d", "sarima-q", "sarima-period", "hmm-preset", "arima-horizon", "arima-origins"]) assert.match(source, new RegExp(control));
   assert.match(source, /POLL_INTERVAL_MS = 2_000/);
   assert.match(source, /MAX_POLL_ATTEMPTS = 150/);
   assert.match(source, /method: "DELETE"/);
   for (const state of ["dependency_unavailable", "no_data", "cancelled", "missing", "timed_out"]) assert.match(source, new RegExp(state));
+});
+
+test("Model Lab uses wrapping chips and collapses long HMM reference material", async () => {
+  const [source, styles] = await Promise.all([
+    readSource("../src/app/(modules)/model-lab/modelLab.tsx"),
+    readSource("../src/app/(modules)/model-lab/modelLab.module.scss"),
+  ]);
+  assert.match(source, /<details className=\{styles\.featureDisclosure\}>/);
+  assert.match(source, /Feature contract and definitions/);
+  assert.match(source, /aria-pressed=\{family === option\.id\}/);
+  assert.match(styles, /\.modelTabs\s*\{[\s\S]*?display:\s*flex;[\s\S]*?flex-wrap:\s*wrap;/);
+  assert.match(styles, /\.modelTab\s*\{[\s\S]*?width:\s*fit-content;[\s\S]*?border-radius:\s*var\.\$infiniteRadius;/);
+  assert.match(styles, /\.controls\s*\{[\s\S]*?display:\s*flex;[\s\S]*?flex-wrap:\s*wrap;/);
+  assert.match(styles, /\.field select\s*\{[\s\S]*?border-radius:\s*var\.\$infiniteRadius;/);
+  assert.match(styles, /\.field:has\(input\[type="number"\]\) input\s*\{[\s\S]*?width:\s*6\.75rem;/);
 });
 
 test("results expose probability comparison, calibration, intervals and diagnostics without fake charts", async () => {

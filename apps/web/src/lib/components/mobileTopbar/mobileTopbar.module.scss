@@ -26,9 +26,11 @@
   width: 2rem;
   height: 2rem;
   border-radius: var.$smallRadius;
-  background: var(--accent);
+  border: 1px solid var(--panel-border-strong);
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-2));
   color: #ffffff;
   font-weight: 900;
+  box-shadow: 0 0 1rem color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
 .actions {
@@ -60,15 +62,14 @@
   .bar {
     position: sticky;
     z-index: 20;
-    top: max(var.$smallMargin, env(safe-area-inset-top));
+    top: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var.$mediumMargin;
-    padding: var.$smallMargin calc(var.$smallMargin + var.$tinyMargin);
-    border: 1px solid var(--panel-border);
-    border-radius: var.$largeRadius;
-    background: color-mix(in srgb, var(--topbar-surface) 94%, transparent);
+    padding: max(var.$smallMargin, env(safe-area-inset-top, 0px)) calc(var.$smallMargin + var.$tinyMargin) var.$smallMargin;
+    border-bottom: 1px solid var(--panel-border);
+    background: color-mix(in srgb, var(--topbar-surface) 96%, transparent);
     backdrop-filter: blur(18px);
     box-shadow: var(--shadow-soft);
   }

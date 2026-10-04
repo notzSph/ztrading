@@ -9,14 +9,56 @@
 }
 
 .hero {
+  position: relative;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var.$smallMargin var.$mediumMargin;
-  padding: 0 0 var.$smallMargin;
-  border-bottom: 1px solid var(--panel-border);
+  overflow: hidden;
+  padding: var.$largeMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$mediumRadius;
+  background:
+    linear-gradient(120deg, color-mix(in srgb, var(--signal-cyan) 7%, transparent), transparent 42%),
+    linear-gradient(180deg, var(--surface-2), var(--surface-1));
+  box-shadow: var(--shadow-soft);
+}
+
+.hero::after {
+  position: absolute;
+  right: -4rem;
+  bottom: -7rem;
+  width: 15rem;
+  height: 15rem;
+  border-radius: var.$infiniteRadius;
+  background: color-mix(in srgb, var(--signal-violet) 9%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.heroHeading {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var.$tinyMargin;
+  min-width: min(100%, 24rem);
+}
+
+.heroHeading h1,
+.heroCopy {
+  margin: 0;
+}
+
+.eyebrow,
+.sectionLabel {
+  color: var(--signal-cyan);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.7rem;
+  font-weight: var.$fw700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .heroCopy {
@@ -37,10 +79,17 @@
 }
 
 .sectionLabel {
+  display: flex;
+  align-items: center;
+  gap: var.$smallMargin;
   color: var(--text-muted);
-  font-size: 0.76rem;
-  letter-spacing: 0.16rem;
-  font-family: var(--font-geist-mono), monospace;
+}
+
+.sectionLabel::after {
+  width: 2.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--signal-violet), transparent);
+  content: "";
 }
 
 .kpiGrid {
@@ -53,9 +102,11 @@
 .module,
 .statePanel {
   position: relative;
-  border-radius: var.$smallRadius;
+  overflow: hidden;
+  border-radius: var.$mediumRadius;
   border: 1px solid var(--panel-border);
-  background: var(--surface-1);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+  box-shadow: var(--shadow-soft);
 }
 
 .kpiCard {
@@ -66,6 +117,14 @@
   padding: var.$mediumMargin;
 }
 
+.kpiCard::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--signal-cyan), var(--signal-violet));
+  content: "";
+}
+
 .kpiLabel {
   color: var(--text-secondary);
   font-size: 0.82rem;
@@ -73,14 +132,31 @@
 }
 
 .kpiValue {
-  font-size: 1.5rem;
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
   line-height: 1.1;
+}
+
+.profitValue {
+  color: var(--color-profit);
+}
+
+.lossValue {
+  color: var(--color-loss);
 }
 
 .analyticsGrid {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) repeat(2, minmax(16rem, 0.8fr));
+  align-items: stretch;
   gap: var.$largeMargin;
+
+  > .module {
+    height: 100%;
+  }
+
+  .moduleHeader {
+    min-height: 4.75rem;
+  }
 }
 
 .insiderSummary {
@@ -137,8 +213,10 @@
   gap: var.$mediumMargin;
   padding: var.$mediumMargin;
   border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--panel-border));
-  border-radius: 1rem;
-  background: var(--surface-1);
+  border-radius: var.$mediumRadius;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--signal-cyan) 4%, transparent), transparent 45%),
+    var(--surface-2);
 }
 
 .signalHeader {
@@ -200,6 +278,51 @@
   padding: var.$mediumMargin;
 }
 
+.insiderModule,
+.equityModule,
+.violetModule,
+.tealModule {
+  isolation: isolate;
+}
+
+.insiderModule::before,
+.equityModule::before,
+.violetModule::before,
+.tealModule::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--module-tone) 7%, transparent), transparent 44%);
+  content: "";
+  pointer-events: none;
+}
+
+.insiderModule > *,
+.equityModule > *,
+.violetModule > *,
+.tealModule > * {
+  position: relative;
+  z-index: 1;
+}
+
+.insiderModule,
+.equityModule,
+.tealModule {
+  --module-tone: var(--signal-cyan);
+}
+
+.violetModule {
+  --module-tone: var(--signal-violet);
+}
+
+.insiderModule .moduleHeader,
+.equityModule .moduleHeader,
+.violetModule .moduleHeader,
+.tealModule .moduleHeader {
+  padding-left: var.$smallMargin;
+  border-left: 2px solid color-mix(in srgb, var(--module-tone) 70%, transparent);
+}
+
 .moduleHeader {
   display: flex;
   flex-direction: column;
@@ -221,7 +344,7 @@
 }
 
 .tradeStatsModule {
-  align-self: start;
+  align-self: stretch;
 }
 
 .outcomesChart {
@@ -232,7 +355,9 @@
 
 .tradeStatsGrid {
   display: grid;
+  flex: 1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
   gap: var.$smallMargin;
   margin: 0;
 }
@@ -241,8 +366,9 @@
   gap: var.$smallMargin;
   min-width: 0;
   padding: var.$mediumMargin;
-  border-radius: var.$mediumRadius;
-  background: var(--table-row);
+  border: 1px solid color-mix(in srgb, var(--panel-border) 76%, transparent);
+  border-radius: var.$smallRadius;
+  background: color-mix(in srgb, var(--surface-2) 76%, transparent);
 
   dt {
     color: var(--text-secondary);
@@ -275,9 +401,15 @@
   flex-direction: column;
   gap: var.$tinyMargin;
   padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin) var.$mediumMargin;
-  border-radius: 1rem;
-  background: var(--table-row);
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: var.$smallRadius;
+  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  border: 1px solid var(--panel-border);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.entityRow:hover {
+  border-color: var(--panel-border-strong);
+  background: var(--interactive-hover);
 }
 
 .entityLink {
@@ -309,23 +441,25 @@
 
 .error {
   padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin) var.$mediumMargin;
-  border-radius: 1rem;
-  border: 1px solid rgba(255, 122, 162, 0.22);
-  background: rgba(255, 122, 162, 0.08);
+  border: 1px solid color-mix(in srgb, var(--color-loss) 24%, transparent);
+  border-radius: var.$mediumRadius;
+  background: color-mix(in srgb, var(--color-loss) 8%, transparent);
   color: var(--color-loss);
 }
 
 @media only screen and (max-width: 1500px) {
+  .entityGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media only screen and (max-width: 1100px) {
   .analyticsGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .primaryModule {
     grid-column: 1 / -1;
-  }
-
-  .entityGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -336,38 +470,109 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .analyticsGrid {
+    > .module {
+      height: auto;
+    }
+
+    .moduleHeader {
+      min-height: 0;
+    }
+  }
+
   .primaryModule {
     grid-column: auto;
   }
-}
 
-@media only screen and (max-width: 640px) {
-
-  .insiderSummary {
-    align-items: flex-start;
-    flex-direction: column;
+  .tradeStatsGrid {
+    flex: initial;
+    grid-template-rows: repeat(3, auto);
   }
 }
 
 .shortcuts {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
-  gap: var.$mediumMargin;
-  a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  gap: var.$smallMargin;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: var.$tinyMargin calc(var.$smallMargin + var.$tinyMargin);
+    border: 1px solid var(--panel-border);
+    border-radius: var.$infiniteRadius;
+    background: color-mix(in srgb, var(--surface-3) 70%, transparent);
+    color: var(--text-secondary);
+    font-size: var.$fsSmall;
+    font-weight: var.$fw700;
+  }
+
+  a:hover {
+    border-color: var(--panel-border-strong);
+    color: var(--accent-strong);
+  }
 }
 .researchStatus {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: var.$smallMargin var.$mediumMargin;
-  padding-block: var.$smallMargin;
-  border-block: 1px solid var(--panel-border);
-  h2 { font-size: 1rem; }
-}
-.kpiValue, .entityMeta, .levelGrid strong { overflow-wrap: anywhere; }
-.entityLink { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$mediumRadius;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--signal-cyan) 5%, transparent), transparent 42%), var(--surface-1);
+  box-shadow: var(--shadow-soft);
 
-.shortcuts .mobileShortcut { display: none; }
+  h2 {
+    font-size: 1rem;
+  }
+}
+
+.kpiValue,
+.entityMeta,
+.levelGrid strong {
+  overflow-wrap: anywhere;
+}
+
+.entityLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.shortcuts .mobileShortcut {
+  display: none;
+}
 @media (max-width: 980px) {
-  .shortcuts .mobileShortcut { display: inline-flex; }
+  .shortcuts .mobileShortcut {
+    display: inline-flex;
+  }
+}
+
+@media only screen and (max-width: 640px) {
+  .hero,
+  .insiderSummary {
+    align-items: flex-start;
+  }
+
+  .hero {
+    padding: var.$mediumMargin;
+  }
+
+  .insiderSummary {
+    flex-direction: column;
+  }
+
+  .shortcuts {
+    width: 100%;
+
+    a {
+      flex: 1 1 auto;
+      justify-content: center;
+      min-height: 2.75rem;
+    }
+  }
 }

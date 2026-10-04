@@ -8,7 +8,7 @@ it starts a new contiguous segment instead.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import pandas as pd
@@ -21,6 +21,17 @@ MARKET_CALENDAR_VERSION = 1
 @dataclass(frozen=True)
 class ContinuityResult:
     frame: pd.DataFrame
+    report: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class MarketWindowAssessment:
+    complete: bool
+    expected_bar_opens: int
+    observed_bar_opens: int
+    missing_expected_active_bars: int
+    unexpected_bar_opens: int
+    scheduled_closed_bar_slots: int | None
     report: dict[str, Any]
 
 
@@ -38,16 +49,19 @@ def validate_calendar_name(name: str) -> str:
     return normalized
 
 
-def _expected_opens(index: pd.DatetimeIndex, delta: pd.Timedelta, calendar_name: str) -> tuple[pd.DatetimeIndex, dict[str, Any]]:
+def _expected_opens_for_bounds(
+    first: pd.Timestamp,
+    end: pd.Timestamp,
+    delta: pd.Timedelta,
+    calendar_name: str,
+) -> tuple[pd.DatetimeIndex, dict[str, Any]]:
     if delta >= pd.Timedelta(days=1) and calendar_name != CONTINUOUS_CALENDAR:
         raise ValueError("exchange-calendar continuity currently requires an intraday timeframe; use calendar 'unknown' for daily/weekly feeds")
     import exchange_calendars as xcals
 
     calendar = xcals.get_calendar(calendar_name)
-    first = index.min()
-    last = index.max()
     schedule_start = (first - pd.Timedelta(days=3)).date().isoformat()
-    schedule_end = (last + pd.Timedelta(days=3)).date().isoformat()
+    schedule_end = (end + pd.Timedelta(days=3)).date().isoformat()
     schedule = calendar.schedule.loc[schedule_start:schedule_end]
     expected_parts: list[pd.DatetimeIndex] = []
     early_close_sessions = 0
@@ -74,7 +88,7 @@ def _expected_opens(index: pd.DatetimeIndex, delta: pd.Timedelta, calendar_name:
         expected = expected_parts[0]
         for part in expected_parts[1:]:
             expected = expected.append(part)
-        expected = expected[(expected >= first) & (expected <= last)].drop_duplicates().sort_values()
+        expected = expected[(expected >= first) & (expected < end)].drop_duplicates().sort_values()
     else:
         expected = pd.DatetimeIndex([], tz="UTC")
     return expected, {
@@ -83,6 +97,85 @@ def _expected_opens(index: pd.DatetimeIndex, delta: pd.Timedelta, calendar_name:
         "schedule_sessions_considered": int(len(schedule)),
         "early_close_sessions_considered": early_close_sessions,
     }
+
+
+def _expected_opens(index: pd.DatetimeIndex, delta: pd.Timedelta, calendar_name: str) -> tuple[pd.DatetimeIndex, dict[str, Any]]:
+    return _expected_opens_for_bounds(
+        index.min(),
+        index.max() + delta,
+        delta,
+        calendar_name,
+    )
+
+
+def assess_market_window(
+    frame: pd.DataFrame,
+    *,
+    start: datetime,
+    end: datetime,
+    timeframe_delta: timedelta,
+    calendar_name: str,
+) -> MarketWindowAssessment:
+    """Assess one half-open UTC bar-open window without inventing a calendar.
+
+    An explicit exchange calendar distinguishes scheduled closed slots from
+    missing expected active bars. The unknown fallback requires uninterrupted
+    wall-clock cadence across the complete window and leaves every gap
+    unclassified.
+    """
+    name = validate_calendar_name(calendar_name)
+    if start.tzinfo is None or start.utcoffset() is None or end.tzinfo is None or end.utcoffset() is None:
+        raise ValueError("market-window boundaries must be timezone-aware")
+    start_utc = pd.Timestamp(start.astimezone(timezone.utc))
+    end_utc = pd.Timestamp(end.astimezone(timezone.utc))
+    delta = pd.Timedelta(timeframe_delta)
+    if end_utc <= start_utc:
+        raise ValueError("market-window end must be after start")
+    if delta <= pd.Timedelta(0):
+        raise ValueError("market-window timeframe must be positive")
+
+    index = pd.DatetimeIndex(frame.index)
+    if index.tz is None:
+        raise ValueError("market-window observations must use timezone-aware bar-open timestamps")
+    index = index.tz_convert("UTC")
+    in_window = index[(index >= start_utc) & (index < end_utc)].drop_duplicates().sort_values()
+    if name == UNKNOWN_CALENDAR:
+        expected = pd.date_range(start_utc, end_utc - delta, freq=delta, tz="UTC")
+        calendar_details: dict[str, Any] = {"calendar": name, "calendar_timezone": None}
+        scheduled_closed_bar_slots = None
+        policy = (
+            "unknown_calendar_strict_contiguous_wall_clock; every absent cadence slot "
+            "is unavailable and is not classified as a scheduled closure"
+        )
+    else:
+        expected, calendar_details = _expected_opens_for_bounds(start_utc, end_utc, delta, name)
+        wall_clock_slots = pd.date_range(start_utc, end_utc - delta, freq=delta, tz="UTC")
+        scheduled_closed_bar_slots = max(0, len(wall_clock_slots) - len(expected))
+        policy = (
+            "explicit_exchange_schedule; holidays, weekends, DST and early closes are "
+            "scheduled closures; absent expected active-session bars are missing"
+        )
+
+    expected_set = set(expected)
+    observed_set = set(in_window)
+    missing = expected_set - observed_set
+    unexpected = observed_set - expected_set
+    return MarketWindowAssessment(
+        complete=not missing and not unexpected,
+        expected_bar_opens=len(expected),
+        observed_bar_opens=len(in_window),
+        missing_expected_active_bars=len(missing),
+        unexpected_bar_opens=len(unexpected),
+        scheduled_closed_bar_slots=scheduled_closed_bar_slots,
+        report={
+            **calendar_details,
+            "calendar_version": MARKET_CALENDAR_VERSION,
+            "library": "exchange_calendars" if name != UNKNOWN_CALENDAR else None,
+            "policy": policy,
+            "window_start_utc": start_utc.isoformat(),
+            "window_end_utc": end_utc.isoformat(),
+        },
+    )
 
 
 def enforce_market_continuity(frame: pd.DataFrame, *, timeframe_delta: timedelta, calendar_name: str) -> ContinuityResult:

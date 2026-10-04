@@ -8,7 +8,7 @@
   gap: calc(var.$smallMargin + var.$tinyMargin);
   min-width: 0;
   padding: var.$smallMargin calc(var.$smallMargin + var.$tinyMargin);
-  border-radius: 0.65rem;
+  border-radius: var.$smallRadius;
   border: 1px solid transparent;
   color: var(--text-secondary);
   transition:
@@ -31,7 +31,7 @@
   background: var(--interactive-active);
   border-color: var(--panel-border-strong);
   box-shadow:
-    inset 2px 0 0 var(--accent-strong),
+    inset 2px 0 0 var(--signal-cyan),
     inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
@@ -45,7 +45,7 @@
 
 .active .iconWrap {
   background: rgba(255, 255, 255, 0.06);
-  color: var(--accent-strong);
+  color: var(--signal-cyan);
 }
 
 .icon {

@@ -214,6 +214,7 @@ export default function Sidebar() {
       </div>
 
       <nav className={styles.navDock} aria-label="Primary navigation">
+        <span className={styles.navEyebrow} aria-hidden="true">Workspace / navigation</span>
         <ul className={`${styles.navList} f-column w-100`}>
           {SIDEBAR_ITEMS.map((item) => (
             <SidebarTile

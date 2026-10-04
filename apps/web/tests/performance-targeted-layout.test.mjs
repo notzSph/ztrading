@@ -72,7 +72,7 @@ test("gauge labels and values stay inside a height that includes their title slo
   );
 });
 
-test("returns and distribution stats use compact four-metric data-only cards", async () => {
+test("Returns restores a chart slot while distribution stats remain compact data-only", async () => {
   const [component, styles, categories, distributions, drawdown] = await Promise.all([
     readSource("../src/lib/ui/genericStats/genericStats.tsx"),
     readSource("../src/lib/ui/genericStats/genericStats.module.scss"),
@@ -81,9 +81,10 @@ test("returns and distribution stats use compact four-metric data-only cards", a
     readSource("../../api/app/libs/performance/drawdown.py"),
   ]);
 
-  assert.match(component, /const isDataOnly = isDistributionStats \|\| isReturnsStats;/);
+  assert.match(component, /const isDataOnly = isDistributionStats;/);
   assert.match(component, /isDistributionStats \? styles\.dataOnlyCard : ""/);
   assert.match(component, /\{!isDataOnly \? \([\s\S]*?className=\{`\$\{styles\.chartArea\}/);
+  assert.match(component, /isReturnsStats \? \([\s\S]*?Per-trade P&amp;L[\s\S]*?tradePnlData\?\.length/);
   assert.match(component, /\) : null\}[\s\S]*?styles\.distributionStats/);
   assert.match(styles, /\.dataOnlyCard\s*\{[\s\S]*?align-self:\s*start;[\s\S]*?height:\s*auto;/);
   const distributionStats = styles.match(/\.distributionStats\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";

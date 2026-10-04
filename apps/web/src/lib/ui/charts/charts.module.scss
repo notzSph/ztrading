@@ -40,6 +40,7 @@
 .chartWrapper :global(.recharts-default-tooltip) {
   max-width: min(20rem, calc(100vw - 2rem));
   border-color: var(--panel-border-strong) !important;
+  border-radius: var.$smallRadius;
   background: var(--chart-tooltip) !important;
   color: var(--text-primary) !important;
   box-shadow: var(--shadow-soft);
@@ -71,7 +72,7 @@
   padding: var.$smallMargin;
   border: 1px solid var(--panel-border);
   border-radius: var.$smallRadius;
-  background: var(--surface-1);
+  background: color-mix(in srgb, var(--surface-1) 88%, transparent);
 }
 
 .chartFilter {
@@ -80,6 +81,7 @@
   gap: var.$smallMargin;
   min-width: 0;
   color: var(--text-muted);
+  font-family: var(--font-geist-mono), monospace;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.06em;

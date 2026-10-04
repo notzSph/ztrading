@@ -1,8 +1,14 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
-import { AnalysisHeader, AnalysisSection, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+import {
+  AnalysisHeader,
+  AnalysisSection,
+  AnalysisState,
+  AnalysisTableFrame,
+} from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+import GenericBarChart from "@/lib/ui/charts/barChart";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import styles from "./directionalBars.module.scss";
 
@@ -31,6 +37,79 @@ type DirectionalBarBucketSummary = {
   metrics: DirectionalBarMetricSummary[];
 };
 
+type MetricUnit = DirectionalBarMetricSummary["unit"];
+
+type DirectionalBarRegimeMetricComparison = {
+  key: string;
+  unit: MetricUnit;
+  baseline_count: number;
+  regime_count: number;
+  baseline_mean: number | null;
+  regime_mean: number | null;
+  mean_difference: number | null;
+  baseline_percentile_25: number | null;
+  regime_percentile_25: number | null;
+  percentile_25_difference: number | null;
+  baseline_percentile_75: number | null;
+  regime_percentile_75: number | null;
+  percentile_75_difference: number | null;
+};
+
+type DirectionalBarRegimeCohort = {
+  join_key: string;
+  bucket_key: DirectionalBarBucketSummary["key"];
+  regime: string;
+  baseline_samples: number;
+  regime_eligible_samples: number;
+  regime_samples: number;
+  excluded_regime_unavailable: number;
+  excluded_other_regimes: number;
+  comparison_baseline_samples: number;
+  comparison_baseline_semantics: string;
+  metrics: DirectionalBarRegimeMetricComparison[];
+};
+
+type DirectionalBarRegimeConditioning = {
+  available: boolean;
+  reason: string | null;
+  algorithm: string;
+  algorithm_version: number;
+  calibration_fraction: number;
+  feature_window_bars: number;
+  minimum_completed_analysis_bars: number;
+  completed_analysis_bars: number;
+  calibration_count: number;
+  calibration_end_exclusive: string | null;
+  thresholds: Record<string, number> | null;
+  state_order: string[];
+  causal_contract: string | null;
+  cohorts: DirectionalBarRegimeCohort[];
+};
+
+type DirectionalBarDrilldownRow = {
+  join_key: string;
+  analysis_bar_start_utc: string;
+  setup_as_of_utc: string;
+  bucket_key: DirectionalBarBucketSummary["key"];
+  regime: string | null;
+  regime_available: boolean;
+  cohort_join_key: string | null;
+  overall_cohort_join_key: string | null;
+  optimal_entry_time_minutes: number | null;
+  entry_to_exit_span_minutes: number | null;
+  time_ratio: number | null;
+  entry_excursion_percent: number | null;
+  opportunity_move_percent: number | null;
+  move_ratio_percent: number | null;
+};
+
+type DirectionalBarDrilldown = {
+  row_limit: number;
+  ordering: string;
+  omitted_older_rows: number;
+  rows: DirectionalBarDrilldownRow[];
+};
+
 type DirectionalBarResponse = {
   symbol: string;
   timezone: string;
@@ -47,10 +126,33 @@ type DirectionalBarResponse = {
   classified_bars: number;
   excluded_doji_bars: number;
   excluded_flat_extreme_order_bars: number;
+  as_of: string;
+  timestamp_semantics: "bar_open_utc";
+  completed_bar_rule: string;
+  source_quality: Record<string, number | string>;
+  regime_conditioning: DirectionalBarRegimeConditioning;
+  drilldown: DirectionalBarDrilldown;
   summaries: DirectionalBarBucketSummary[];
 };
 
 const ANALYSIS_TIMEFRAME_OPTIONS = ["1h", "4h", "1d"];
+const METRIC_LABELS: Record<string, string> = {
+  optimal_entry_time_minutes: "Optimal entry",
+  entry_to_exit_span_minutes: "Entry-to-exit",
+  time_ratio: "Time ratio",
+  entry_excursion_percent: "Entry excursion",
+  opportunity_move_percent: "Opportunity move",
+  move_ratio_percent: "Move ratio",
+};
+const BUCKET_LABELS: Record<DirectionalBarBucketSummary["key"], string> = {
+  overall: "Overall",
+  aligned_up: "Aligned up",
+  misaligned_up: "Misaligned up",
+  aligned_down: "Aligned down",
+  misaligned_down: "Misaligned down",
+};
+const DELTA_UNAVAILABLE_REASON =
+  "Directional-flow PO3 is unavailable: stored delta OHLC values do not record their units or whether they are per-bar, cumulative, or session-reset. CVD and aggressive-delta conditions remain disabled rather than inferring semantics.";
 
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Unknown error";
@@ -164,6 +266,28 @@ function formatMetricValue(metric: DirectionalBarMetricSummary, value: number) {
   return `${value.toFixed(2)}x`;
 }
 
+function formatComparisonValue(unit: MetricUnit, value: number | null, signed = false) {
+  if (value === null || !Number.isFinite(value)) {
+    return "—";
+  }
+  const prefix = signed && value > 0 ? "+" : "";
+  if (unit === "minutes") {
+    return `${prefix}${value.toFixed(2)}m`;
+  }
+  if (unit === "percent") {
+    return `${prefix}${value.toFixed(2)}%`;
+  }
+  return `${prefix}${value.toFixed(2)}x`;
+}
+
+function formatRegime(value: string) {
+  return value
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ")
+    .replace(" Vol ", " vol · ");
+}
+
 function BucketComparison({ summaries }: { summaries: DirectionalBarBucketSummary[] }) {
   const metricColumns = summaries[0]?.metrics ?? [];
 
@@ -245,6 +369,45 @@ function StatsCard({ summary }: { summary: DirectionalBarBucketSummary }) {
   );
 }
 
+function CohortDifferenceCharts({ cohort }: { cohort: DirectionalBarRegimeCohort }) {
+  const groups = (["minutes", "percent", "ratio"] as const)
+    .map((unit) => ({
+      unit,
+      metrics: cohort.metrics.filter(
+        (metric) => metric.unit === unit && metric.mean_difference !== null,
+      ),
+    }))
+    .filter((group) => group.metrics.length);
+
+  if (!groups.length) {
+    return <AnalysisState>No finite mean differences are available for this cohort.</AnalysisState>;
+  }
+
+  return (
+    <div className={styles.deltaCharts}>
+      {groups.map((group) => (
+        <article key={group.unit} className={styles.deltaChart}>
+          <div className={styles.deltaChartHeader}>
+            <strong>Mean difference · {group.unit}</strong>
+            <span>Cohort minus eligible baseline</span>
+          </div>
+          <GenericBarChart
+            compact
+            orientation="horizontal"
+            yAxisWidth={118}
+            valueFormatter={(value) => formatComparisonValue(group.unit, value, true)}
+            data={group.metrics.map((metric) => ({
+              name: METRIC_LABELS[metric.key] ?? metric.key,
+              value: metric.mean_difference ?? 0,
+              color: (metric.mean_difference ?? 0) >= 0 ? "var(--color-profit)" : "var(--color-loss)",
+            }))}
+          />
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export default function DirectionalBarsClient() {
   const apiBase = useMemo(
     () => (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, ""),
@@ -257,7 +420,7 @@ export default function DirectionalBarsClient() {
   const [barStartTime, setBarStartTime] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  const [showCombinedPo3, setShowCombinedPo3] = useState(false);
+  const [selectedCohortKey, setSelectedCohortKey] = useState("");
 
   const [availableFeeds, setAvailableFeeds] = useState<OhlcFeedOption[]>([]);
   const [availableFeedsLoading, setAvailableFeedsLoading] = useState(true);
@@ -266,8 +429,11 @@ export default function DirectionalBarsClient() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState<DirectionalBarResponse | null>(null);
+  const runControllerRef = useRef<AbortController | null>(null);
+  const runSequenceRef = useRef(0);
 
   useEffect(() => {
+    const controller = new AbortController();
     const loadFeeds = async () => {
       if (!apiBase) {
         setAvailableFeeds([]);
@@ -283,6 +449,7 @@ export default function DirectionalBarsClient() {
         const res = await fetch(`${apiBase}/api/v1/ohlc/available`, {
           credentials: "include",
           cache: "no-store",
+          signal: controller.signal,
         });
 
         if (res.status === 401) {
@@ -297,14 +464,19 @@ export default function DirectionalBarsClient() {
 
         setAvailableFeeds((await res.json()) as OhlcFeedOption[]);
       } catch (nextError) {
-        setAvailableFeeds([]);
-        setAvailableFeedsError(getErrorMessage(nextError));
+        if (!controller.signal.aborted) {
+          setAvailableFeeds([]);
+          setAvailableFeedsError(getErrorMessage(nextError));
+        }
       } finally {
-        setAvailableFeedsLoading(false);
+        if (!controller.signal.aborted) {
+          setAvailableFeedsLoading(false);
+        }
       }
     };
 
-    loadFeeds();
+    void loadFeeds();
+    return () => controller.abort();
   }, [apiBase]);
 
   const availableSymbols = useMemo(
@@ -402,6 +574,24 @@ export default function DirectionalBarsClient() {
     setEndDate(deriveUtcDate(selectedFeed.last_bar));
   }, [selectedFeed]);
 
+  useEffect(() => {
+    runSequenceRef.current += 1;
+    runControllerRef.current?.abort();
+    runControllerRef.current = null;
+    setLoading(false);
+    setError("");
+    setData(null);
+    setSelectedCohortKey("");
+  }, [analysisTimeframe, barStartTime, endDate, sourceTimeframe, startDate, symbol]);
+
+  useEffect(
+    () => () => {
+      runSequenceRef.current += 1;
+      runControllerRef.current?.abort();
+    },
+    [],
+  );
+
   const invalidDateRange = Boolean(startDate && endDate && startDate > endDate);
   const canRun = Boolean(
     apiBase &&
@@ -435,13 +625,55 @@ export default function DirectionalBarsClient() {
     [data],
   );
 
+  const selectedCohort = useMemo(
+    () =>
+      data?.regime_conditioning.cohorts.find((cohort) => cohort.join_key === selectedCohortKey) ??
+      null,
+    [data, selectedCohortKey],
+  );
+
+  const selectedCohortRows = useMemo(() => {
+    if (!data || !selectedCohort) {
+      return [];
+    }
+    const isOverall = selectedCohort.bucket_key === "overall";
+    return data.drilldown.rows.filter((row) =>
+      isOverall
+        ? row.overall_cohort_join_key === selectedCohort.join_key
+        : row.cohort_join_key === selectedCohort.join_key,
+    );
+  }, [data, selectedCohort]);
+
+  useEffect(() => {
+    if (!data?.regime_conditioning.cohorts.length) {
+      setSelectedCohortKey("");
+      return;
+    }
+    if (data.regime_conditioning.cohorts.some((cohort) => cohort.join_key === selectedCohortKey)) {
+      return;
+    }
+    const firstPopulated = data.regime_conditioning.cohorts.find(
+      (cohort) => cohort.bucket_key === "overall" && cohort.regime_samples > 0,
+    );
+    setSelectedCohortKey(
+      (firstPopulated ?? data.regime_conditioning.cohorts[0]).join_key,
+    );
+  }, [data, selectedCohortKey]);
+
   async function run() {
     if (!canRun || !apiBase) {
       return;
     }
 
+    runControllerRef.current?.abort();
+    const controller = new AbortController();
+    const sequence = runSequenceRef.current + 1;
+    runSequenceRef.current = sequence;
+    runControllerRef.current = controller;
     setLoading(true);
     setError("");
+    setData(null);
+    setSelectedCohortKey("");
 
     try {
       const url = new URL(`${apiBase}/api/v1/ta/directional-bars`);
@@ -457,6 +689,7 @@ export default function DirectionalBarsClient() {
       const res = await fetch(url.toString(), {
         credentials: "include",
         cache: "no-store",
+        signal: controller.signal,
       });
 
       if (res.status === 401) {
@@ -469,12 +702,20 @@ export default function DirectionalBarsClient() {
         throw new Error(payload?.detail ?? `Directional bar request failed (${res.status})`);
       }
 
-      setData((await res.json()) as DirectionalBarResponse);
+      const nextData = (await res.json()) as DirectionalBarResponse;
+      if (sequence === runSequenceRef.current && !controller.signal.aborted) {
+        setData(nextData);
+      }
     } catch (nextError) {
-      setData(null);
-      setError(getErrorMessage(nextError));
+      if (sequence === runSequenceRef.current && !controller.signal.aborted) {
+        setData(null);
+        setError(getErrorMessage(nextError));
+      }
     } finally {
-      setLoading(false);
+      if (sequence === runSequenceRef.current) {
+        setLoading(false);
+        runControllerRef.current = null;
+      }
     }
   }
 
@@ -671,28 +912,140 @@ export default function DirectionalBarsClient() {
             </div>
           </details>
         </div>
-      ) : <AnalysisState>Configure the source sample and run the analysis to populate PO3 timing and flow results.</AnalysisState>}
+      ) : loading ? (
+        <AnalysisState tone="loading" live>Building completed-bar PO3 buckets and causal regime cohorts…</AnalysisState>
+      ) : (
+        <AnalysisState>Configure the source sample and run the analysis to populate PO3 timing and flow results.</AnalysisState>
+      )}
 
       {data ? (
-        <div className={styles.resultsSection}>
-          <div className={`${styles.volumeHeader} f-row j-between a-baseline f-wrap`}>
-            <strong>+PO3 / −PO3 flow</strong>
-            <span>+PO3 is an early low; −PO3 is an early high. Delta/CVD is evaluated at the live event, before the completed hourly close.</span>
+        <div className={styles.cohortSection}>
+          <div className={styles.cohortHeader}>
+            <div>
+              <span className={`${styles.sectionLabel} uppercase`}>Causal conditioning</span>
+              <h2>Regime cohorts versus baseline</h2>
+              <p>
+                Regimes use only features from completed bars strictly before each PO3 bar. Calibration
+                thresholds are frozen before cohort evaluation; no future regime information is used.
+              </p>
+            </div>
+            <dl className={styles.regimeMeta}>
+              <div><dt>As of</dt><dd>{formatUtcDateTime(data.as_of)}</dd></div>
+              <div><dt>Calibration</dt><dd>{formatCount(data.regime_conditioning.calibration_count)} bars</dd></div>
+              <div><dt>Feature window</dt><dd>{formatCount(data.regime_conditioning.feature_window_bars)} bars</dd></div>
+            </dl>
           </div>
-          <div className={`${styles.volumeControls} f-row a-center f-wrap`}>
-            <label className={`${styles.inlineToggle} f-row a-center`}>
-              <input
-                type="checkbox"
-                checked={showCombinedPo3}
-                onChange={(event) => setShowCombinedPo3(event.target.checked)}
-                aria-describedby="combined-po3-status"
-              />
-              <span>Show combined PO3</span>
+
+          {!data.regime_conditioning.available ? (
+            <AnalysisState tone="warning">
+              Regime cohorts are unavailable: {data.regime_conditioning.reason ?? "the source returned no reason"}.
+              {" "}{formatCount(data.regime_conditioning.completed_analysis_bars)} completed analysis bars are available;
+              at least {formatCount(data.regime_conditioning.minimum_completed_analysis_bars)} are required.
+            </AnalysisState>
+          ) : data.regime_conditioning.cohorts.length === 0 ? (
+            <AnalysisState>No regime cohorts were returned for this completed-bar sample.</AnalysisState>
+          ) : (
+            <>
+              <label className={styles.cohortPicker} htmlFor="po3-regime-cohort">
+                <span className={`${styles.fieldLabel} uppercase`}>Selected cohort</span>
+                <select
+                  id="po3-regime-cohort"
+                  value={selectedCohortKey}
+                  onChange={(event) => setSelectedCohortKey(event.target.value)}
+                >
+                  {data.regime_conditioning.cohorts.map((cohort) => (
+                    <option key={cohort.join_key} value={cohort.join_key}>
+                      {BUCKET_LABELS[cohort.bucket_key]} · {formatRegime(cohort.regime)} · {formatCount(cohort.regime_samples)} rows
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {selectedCohort ? (
+                <>
+                  <dl className={styles.cohortCounts}>
+                    <div><dt>Bucket sample</dt><dd>{formatCount(selectedCohort.baseline_samples)}</dd></div>
+                    <div><dt>Eligible baseline</dt><dd>{formatCount(selectedCohort.comparison_baseline_samples)}</dd></div>
+                    <div><dt>Selected cohort</dt><dd>{formatCount(selectedCohort.regime_samples)}</dd></div>
+                    <div><dt>Regime unavailable</dt><dd>{formatCount(selectedCohort.excluded_regime_unavailable)}</dd></div>
+                    <div><dt>Other regimes</dt><dd>{formatCount(selectedCohort.excluded_other_regimes)}</dd></div>
+                  </dl>
+                  <p className={styles.baselineNote}>{selectedCohort.comparison_baseline_semantics}.</p>
+
+                  <CohortDifferenceCharts cohort={selectedCohort} />
+
+                  <AnalysisTableFrame>
+                    <table className={styles.cohortTable}>
+                      <thead><tr><th scope="col">Metric</th><th scope="col">Baseline n</th><th scope="col">Cohort n</th><th scope="col">Baseline mean</th><th scope="col">Cohort mean</th><th scope="col">Difference</th><th scope="col">25th Δ</th><th scope="col">75th Δ</th></tr></thead>
+                      <tbody>
+                        {selectedCohort.metrics.map((metric) => (
+                          <tr key={metric.key}>
+                            <th scope="row">{METRIC_LABELS[metric.key] ?? metric.key}</th>
+                            <td>{formatCount(metric.baseline_count)}</td>
+                            <td>{formatCount(metric.regime_count)}</td>
+                            <td>{formatComparisonValue(metric.unit, metric.baseline_mean)}</td>
+                            <td>{formatComparisonValue(metric.unit, metric.regime_mean)}</td>
+                            <td>{formatComparisonValue(metric.unit, metric.mean_difference, true)}</td>
+                            <td>{formatComparisonValue(metric.unit, metric.percentile_25_difference, true)}</td>
+                            <td>{formatComparisonValue(metric.unit, metric.percentile_75_difference, true)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </AnalysisTableFrame>
+
+                  <section className={styles.drilldown} aria-labelledby="po3-cohort-drilldown">
+                    <div className={styles.drilldownHeader}>
+                      <div>
+                        <h3 id="po3-cohort-drilldown">Selected-cohort sessions</h3>
+                        <p>Matched through the response&apos;s stable cohort join keys. Times are UTC bar opens and setup as-of instants.</p>
+                      </div>
+                      <span>{formatCount(selectedCohortRows.length)} retained rows</span>
+                    </div>
+                    {selectedCohortRows.length ? (
+                      <AnalysisTableFrame>
+                        <table className={styles.cohortTable}>
+                          <thead><tr><th scope="col">Session start</th><th scope="col">Bucket</th><th scope="col">Regime</th><th scope="col">Optimal entry</th><th scope="col">Entry-to-exit</th><th scope="col">Time ratio</th><th scope="col">Entry excursion</th><th scope="col">Opportunity move</th><th scope="col">Move ratio</th></tr></thead>
+                          <tbody>
+                            {selectedCohortRows.map((row) => (
+                              <tr key={row.join_key}>
+                                <th scope="row">{formatUtcDateTime(row.analysis_bar_start_utc)}</th>
+                                <td>{BUCKET_LABELS[row.bucket_key]}</td>
+                                <td>{row.regime ? formatRegime(row.regime) : "—"}</td>
+                                <td>{formatComparisonValue("minutes", row.optimal_entry_time_minutes)}</td>
+                                <td>{formatComparisonValue("minutes", row.entry_to_exit_span_minutes)}</td>
+                                <td>{formatComparisonValue("ratio", row.time_ratio)}</td>
+                                <td>{formatComparisonValue("percent", row.entry_excursion_percent)}</td>
+                                <td>{formatComparisonValue("percent", row.opportunity_move_percent)}</td>
+                                <td>{formatComparisonValue("percent", row.move_ratio_percent)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </AnalysisTableFrame>
+                    ) : (
+                      <AnalysisState>
+                        No retained drilldown rows match this cohort. The response keeps the latest {formatCount(data.drilldown.row_limit)} classified rows and omitted {formatCount(data.drilldown.omitted_older_rows)} older rows.
+                      </AnalysisState>
+                    )}
+                    {selectedCohortRows.length && data.drilldown.omitted_older_rows > 0 ? (
+                      <p className={styles.baselineNote}>Drilldown is bounded to the latest {formatCount(data.drilldown.row_limit)} classified rows; {formatCount(data.drilldown.omitted_older_rows)} older rows were omitted by the source.</p>
+                    ) : null}
+                  </section>
+                </>
+              ) : (
+                <AnalysisState>Select a regime cohort to compare it with its eligible baseline.</AnalysisState>
+              )}
+            </>
+          )}
+
+          <div className={styles.disabledStudy}>
+            <label className={`${styles.inlineToggle} f-row a-center`} aria-disabled="true">
+              <input type="checkbox" disabled aria-describedby="delta-unavailable-status" />
+              <span>Delta / CVD conditioning</span>
             </label>
-            <p id="combined-po3-status" className={`${styles.compactWarning} ${styles.warning}`}>
-              {showCombinedPo3
-                ? "Combined results remain unavailable until the causal volume study is complete; separate +PO3 and −PO3 stay primary."
-                : "Separate +PO3 and −PO3 are primary; combined results require the completed causal volume study."}
+            <p id="delta-unavailable-status" className={`${styles.compactWarning} ${styles.warning}`}>
+              {DELTA_UNAVAILABLE_REASON}
             </p>
           </div>
         </div>

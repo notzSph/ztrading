@@ -45,6 +45,7 @@ from app.schemas.trade import (
     TradeJournalCommentRead,
     TradeJournalEntriesRead,
     TradeJournalUpdate,
+    TradeReviewSelectionRequest,
     TradeReviewUpdate,
     TradeFilterPresetCreate,
     TradeFilterPresetRead,
@@ -723,6 +724,36 @@ def update_trade_journal(
     db.commit()
     db.refresh(trade)
     return trade
+
+
+@router.post("/trades/review-selection", response_model=list[TradeRead])
+def resolve_trade_review_selection(
+    payload: TradeReviewSelectionRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[TradeRead]:
+    """Resolve analytics identities only after applying the current trade scope."""
+    requested_by_pk = {member.pk: member for member in payload.members}
+    query = db.query(Trade).options(
+        selectinload(Trade.instrument),
+        selectinload(Trade.account_ref),
+    ).filter(Trade.pk.in_(requested_by_pk))
+    query, _ = apply_trade_scope(
+        db,
+        query,
+        current_user=current_user,
+        selected_user_id=payload.user_id,
+    )
+    authorized = query.all()
+    matches = {
+        trade.pk: trade
+        for trade in authorized
+        if trade.account_id is not None
+        and trade.account_id == requested_by_pk[trade.pk].account_id
+        and trade.id == requested_by_pk[trade.pk].trade_id
+    }
+    # Foreign, stale, and mismatched identities are deliberately indistinguishable.
+    return [matches[member.pk] for member in payload.members if member.pk in matches]
 
 
 @router.get("/trades", response_model=list[TradeRead])

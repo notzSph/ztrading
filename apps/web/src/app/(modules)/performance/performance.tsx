@@ -3,6 +3,7 @@
 import Link from "next/link";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import GenericStatsComponent from "@/lib/ui/genericStats/genericStats";
+import GenericBarChart from "@/lib/ui/charts/barChart";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
 import UploadFileComponent from "@/lib/components/uploadFile/uploadFile";
 import { groupMetricsIntoCategories } from "@/lib/utils/functions.utils";
@@ -15,9 +16,11 @@ import {
   buildInstrumentHref,
   buildMarketHref,
 } from "@/lib/utils/instrument.utils";
+import { storeReviewSelection } from "@/lib/utils/trade-comparison.utils";
+import { buildTradePnlSeries, type EquityCurvePoint } from "./performanceChartData";
 import styles from "./performance.module.scss";
 
-type EquityPoint = { trade: number; time: string; value: number };
+type EquityPoint = EquityCurvePoint;
 type OrganizationSummary = {
   name: string;
 };
@@ -40,6 +43,56 @@ type PerformanceMetrics = Record<string, unknown> & {
 };
 type PerformanceResponse = Record<string, PerformanceMetrics>;
 type PerformanceTab = "overview" | "breakdown";
+type PerformanceSource = "database" | "csv";
+type PerformanceScope = {
+  by: string | null;
+  compact: boolean;
+  userId: number | null;
+  source: PerformanceSource;
+};
+type DrilldownMetric =
+  | "Gross PnL" | "Fees" | "Swap" | "Net PnL"
+  | "Won Trades" | "Lost Trades" | "Total Trades" | "Win Rate (%)"
+  | "Avg Win" | "Avg Loss" | "Max Win" | "Max Loss"
+  | "Profit Factor" | "Expectancy"
+  | "Mean" | "Std" | "Median" | "skewness" | "kurtosis_excess"
+  | "VaR" | "CVaR" | "tail_ratio";
+type PerformanceTradeIdentity = { pk: number; account_id: number; trade_id: string };
+type PerformanceDrilldown = {
+  metric: DrilldownMetric;
+  by: string | null;
+  group: string;
+  scope_mode: string;
+  definition: string;
+  membership: string;
+  denominator_count: number;
+  contributors_count: number;
+  contributors_returned: number;
+  truncated: boolean;
+  exact_additive_total: string | null;
+  exact_additive_unit: "native_pnl" | null;
+  members: PerformanceTradeIdentity[];
+  omissions: string[];
+};
+type ReviewTrade = {
+  pk: number;
+  id: string;
+  account_id: number | null;
+  account: string;
+  ticker: string;
+  symbol?: string | null;
+  entry_time: string;
+  net_pnl?: string | number | null;
+};
+type ContributorReview =
+  | { status: "loading"; metric: DrilldownMetric; group: string }
+  | { status: "error"; metric: DrilldownMetric; group: string; message: string }
+  | {
+      status: "ready";
+      drilldown: PerformanceDrilldown;
+      trades: ReviewTrade[];
+      scope: PerformanceScope;
+    };
 
 const PERFORMANCE_TABS: Array<{ id: PerformanceTab; label: string }> = [
   { id: "overview", label: "Overview" },
@@ -51,13 +104,175 @@ const OVERVIEW_CARD_TITLES = new Set([
   "Returns",
   "Drawdown Stats",
 ]);
+const DRILLDOWN_METRICS = new Set<DrilldownMetric>([
+  "Gross PnL", "Fees", "Swap", "Net PnL",
+  "Won Trades", "Lost Trades", "Total Trades", "Win Rate (%)",
+  "Avg Win", "Avg Loss", "Max Win", "Max Loss",
+  "Profit Factor", "Expectancy", "Mean", "Std", "Median", "skewness",
+  "kurtosis_excess", "VaR", "CVaR", "tail_ratio",
+]);
+const DRILLDOWN_LIMIT = 100;
+const CONTRIBUTOR_TABLE_LIMIT = 12;
+const CONTRIBUTOR_CHART_LIMIT = 20;
 
 function normalizeSelectorLabel(value: string) {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
+function responseError(body: unknown, fallback: string) {
+  if (typeof body === "string" && body.trim()) return body;
+  if (body && typeof body === "object" && "detail" in body) {
+    const detail = (body as { detail?: unknown }).detail;
+    if (typeof detail === "string" && detail.trim()) return detail;
+  }
+  return fallback;
+}
+
+async function readResponseBody(response: Response): Promise<unknown> {
+  const text = await response.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
+function formatCount(value: number) {
+  return new Intl.NumberFormat().format(value);
+}
+
+function formatPnl(value: string | number | null | undefined) {
+  if (value == null || value === "") return "—";
+  const numeric = Number(value);
+  return Number.isFinite(numeric)
+    ? new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(numeric)
+    : "—";
+}
+
+function pnlTone(value: string | number | null | undefined) {
+  const numeric = Number(value);
+  if (value == null || value === "" || !Number.isFinite(numeric) || numeric === 0) return "neutral";
+  return numeric > 0 ? "profit" : "loss";
+}
+
+function parsePerformanceDrilldown(value: unknown): PerformanceDrilldown {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("Contributor response is invalid");
+  }
+  const data = value as Record<string, unknown>;
+  if (
+    typeof data.metric !== "string" || !DRILLDOWN_METRICS.has(data.metric as DrilldownMetric)
+    || (data.by !== null && typeof data.by !== "string")
+    || typeof data.group !== "string"
+    || typeof data.scope_mode !== "string"
+    || typeof data.definition !== "string"
+    || typeof data.membership !== "string"
+    || !Number.isInteger(data.denominator_count)
+    || !Number.isInteger(data.contributors_count)
+    || !Number.isInteger(data.contributors_returned)
+    || typeof data.truncated !== "boolean"
+    || !Array.isArray(data.members)
+    || !Array.isArray(data.omissions)
+  ) {
+    throw new Error("Contributor response does not match the performance contract");
+  }
+  const members = data.members.map((raw) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      throw new Error("Contributor identity is invalid");
+    }
+    const member = raw as Record<string, unknown>;
+    if (
+      !Number.isInteger(member.pk) || (member.pk as number) <= 0
+      || !Number.isInteger(member.account_id) || (member.account_id as number) <= 0
+      || typeof member.trade_id !== "string" || !member.trade_id
+    ) {
+      throw new Error("Contributor identity is invalid");
+    }
+    return {
+      pk: member.pk as number,
+      account_id: member.account_id as number,
+      trade_id: member.trade_id,
+    };
+  });
+  if (!data.omissions.every((item) => typeof item === "string")) {
+    throw new Error("Contributor omissions are invalid");
+  }
+  if (
+    (data.denominator_count as number) < 0
+    || (data.contributors_count as number) < 0
+    || (data.contributors_returned as number) < 0
+    || (data.contributors_returned as number) > (data.contributors_count as number)
+  ) {
+    throw new Error("Contributor counts are invalid");
+  }
+  if ((data.contributors_returned as number) !== members.length) {
+    throw new Error("Contributor count does not match the returned identities");
+  }
+  if (new Set(members.map((member) => `${member.pk}:${member.account_id}:${member.trade_id}`)).size !== members.length) {
+    throw new Error("Contributor identities are not unique");
+  }
+  if (data.exact_additive_total !== null && typeof data.exact_additive_total !== "string") {
+    throw new Error("Contributor exact total is invalid");
+  }
+  if (data.exact_additive_unit !== null && data.exact_additive_unit !== "native_pnl") {
+    throw new Error("Contributor exact unit is invalid");
+  }
+  if ((data.exact_additive_total === null) !== (data.exact_additive_unit === null)) {
+    throw new Error("Contributor exact total and unit do not match");
+  }
+  return {
+    metric: data.metric as DrilldownMetric,
+    by: data.by as string | null,
+    group: data.group,
+    scope_mode: data.scope_mode,
+    definition: data.definition,
+    membership: data.membership,
+    denominator_count: data.denominator_count as number,
+    contributors_count: data.contributors_count as number,
+    contributors_returned: data.contributors_returned as number,
+    truncated: data.truncated,
+    exact_additive_total: data.exact_additive_total as string | null,
+    exact_additive_unit: data.exact_additive_unit as "native_pnl" | null,
+    members,
+    omissions: data.omissions as string[],
+  };
+}
+
+function resolveVerifiedTrades(value: unknown, members: PerformanceTradeIdentity[]): ReviewTrade[] {
+  if (!Array.isArray(value)) throw new Error("Trade review response is invalid");
+  const expected = new Map(members.map((member) => [member.pk, member]));
+  return value.flatMap((raw) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return [];
+    const trade = raw as Record<string, unknown>;
+    const member = Number.isInteger(trade.pk) ? expected.get(trade.pk as number) : undefined;
+    if (
+      !member
+      || trade.account_id !== member.account_id
+      || trade.id !== member.trade_id
+      || typeof trade.account !== "string"
+      || typeof trade.ticker !== "string"
+      || typeof trade.entry_time !== "string"
+    ) return [];
+    return [{
+      pk: trade.pk as number,
+      id: trade.id,
+      account_id: trade.account_id as number,
+      account: trade.account,
+      ticker: trade.ticker,
+      symbol: typeof trade.symbol === "string" ? trade.symbol : null,
+      entry_time: trade.entry_time,
+      net_pnl: typeof trade.net_pnl === "string" || typeof trade.net_pnl === "number"
+        ? trade.net_pnl
+        : null,
+    }];
+  });
+}
+
 export default function PerformanceDashboard() {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const performanceRequestRef = useRef<AbortController | null>(null);
+  const contributorRequestRef = useRef<AbortController | null>(null);
   const [fileName, setFileName] = useState("");
   const [csvData, setCsvData] = useState<string | null>(null);
   const [by, setBy] = useState("All");
@@ -70,6 +285,8 @@ export default function PerformanceDashboard() {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [organizationUsers, setOrganizationUsers] = useState<OrganizationUserRead[]>([]);
   const [activeTab, setActiveTab] = useState<PerformanceTab>("overview");
+  const [performanceScope, setPerformanceScope] = useState<PerformanceScope | null>(null);
+  const [contributorReview, setContributorReview] = useState<ContributorReview | null>(null);
 
   const filters: Partial<Record<Keys, unknown>> = { by, compact, userId };
 
@@ -91,7 +308,14 @@ export default function PerformanceDashboard() {
     );
   }, [organizationName, organizationUsers]);
 
+  const invalidateContributorReview = () => {
+    contributorRequestRef.current?.abort();
+    contributorRequestRef.current = null;
+    setContributorReview(null);
+  };
+
   const onChangeFilter = (key: Keys, value: unknown) => {
+    invalidateContributorReview();
     if (key === "by") setBy(typeof value === "string" && value ? value : "All");
     if (key === "compact") setCompact(Boolean(value));
     if (key === "userId") setUserId(typeof value === "number" ? value : null);
@@ -115,6 +339,17 @@ export default function PerformanceDashboard() {
 
   // ✅ Fetch performance from DB (default on mount)
   const fetchFromDb = async () => {
+    performanceRequestRef.current?.abort();
+    invalidateContributorReview();
+    const controller = new AbortController();
+    performanceRequestRef.current = controller;
+    const requestedScope: PerformanceScope = {
+      by: by === "All" ? null : by,
+      compact,
+      userId,
+      source: "database",
+    };
+    setPerformanceScope(null);
     setError("");
     setLoading(true);
 
@@ -126,6 +361,7 @@ export default function PerformanceDashboard() {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
+        signal: controller.signal,
         body: JSON.stringify({
           // no csv_data => backend should load from DB
           by: by === "All" ? null : by,
@@ -145,25 +381,45 @@ export default function PerformanceDashboard() {
       }
 
       const { performance } = (await res.json()) as { performance: PerformanceResponse };
+      if (controller.signal.aborted) return;
       setPerf(!performance || Object.keys(performance).length === 0 ? null : performance);
+      setPerformanceScope(requestedScope);
     } catch (e) {
+      if (controller.signal.aborted) return;
       setPerf(null);
+      setPerformanceScope(null);
       setError(`Fetch error: ${(e as Error).message}`);
     } finally {
-      setLoading(false);
+      if (performanceRequestRef.current === controller) {
+        performanceRequestRef.current = null;
+        setLoading(false);
+      }
     }
   };
 
 
   // ✅ Upload CSV -> compute via POST (your original handleFetch, but calling FastAPI directly)
   const handleFetch = async () => {
+    performanceRequestRef.current?.abort();
+    invalidateContributorReview();
     setError("");
     setPerf(null);
+    setPerformanceScope(null);
 
     if (!csvData) {
       setError("Please select a CSV file first.");
       return;
     }
+
+    const controller = new AbortController();
+    performanceRequestRef.current = controller;
+    const requestedScope: PerformanceScope = {
+      by: by === "All" ? null : by,
+      compact,
+      userId,
+      source: "csv",
+    };
+    setLoading(true);
 
     try {
       if (!apiBase) throw new Error("NEXT_PUBLIC_API_URL is not set");
@@ -172,6 +428,7 @@ export default function PerformanceDashboard() {
         method: "POST",
         credentials: "include", // ✅ send session cookie
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           csv_data: csvData,
           by: by === "All" ? null : by,
@@ -193,14 +450,25 @@ export default function PerformanceDashboard() {
       const { performance } = (await res.json()) as {
         performance: PerformanceResponse;
       };
-      setPerf(performance);
+      if (controller.signal.aborted) return;
+      setPerf(!performance || Object.keys(performance).length === 0 ? null : performance);
+      setPerformanceScope(requestedScope);
     } catch (e) {
+      if (controller.signal.aborted) return;
       setError(`Fetch error: ${(e as Error).message}`);
+    } finally {
+      if (performanceRequestRef.current === controller) {
+        performanceRequestRef.current = null;
+        setLoading(false);
+      }
     }
   };
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    performanceRequestRef.current?.abort();
+    invalidateContributorReview();
     setPerf(null);
+    setPerformanceScope(null);
     setError("");
 
     const f = e.target.files?.[0];
@@ -215,6 +483,7 @@ export default function PerformanceDashboard() {
   };
 
   useEffect(() => {
+    const controller = new AbortController();
     const loadContext = async () => {
       try {
         if (!apiBase) throw new Error("NEXT_PUBLIC_API_URL is not set");
@@ -222,6 +491,7 @@ export default function PerformanceDashboard() {
         const meRes = await fetch(`${apiBase}/api/v1/auth/me`, {
           credentials: "include",
           cache: "no-store",
+          signal: controller.signal,
         });
 
         if (meRes.status === 401) {
@@ -240,6 +510,7 @@ export default function PerformanceDashboard() {
           const usersRes = await fetch(`${apiBase}/api/v1/organizations/me/users`, {
             credentials: "include",
             cache: "no-store",
+            signal: controller.signal,
           });
           if (usersRes.status === 401) {
             window.location.href = "/login";
@@ -257,13 +528,20 @@ export default function PerformanceDashboard() {
 
         setContextReady(true);
       } catch (e) {
+        if (controller.signal.aborted) return;
         setError(`Fetch error: ${(e as Error).message}`);
         setLoading(false);
       }
     };
 
-    loadContext();
+    void loadContext();
+    return () => controller.abort();
   }, [apiBase]);
+
+  useEffect(() => () => {
+    performanceRequestRef.current?.abort();
+    contributorRequestRef.current?.abort();
+  }, []);
 
   useEffect(() => {
     if (!contextReady) {
@@ -282,6 +560,102 @@ export default function PerformanceDashboard() {
       setUserId(null);
     }
   }, [isBusinessProfile, scopeUsers, userId]);
+
+  const openContributorReview = async (metric: DrilldownMetric, group: string) => {
+    const scope = performanceScope;
+    if (!scope || scope.source !== "database") return;
+
+    contributorRequestRef.current?.abort();
+    const controller = new AbortController();
+    contributorRequestRef.current = controller;
+    setContributorReview({ status: "loading", metric, group });
+
+    try {
+      if (!apiBase) throw new Error("NEXT_PUBLIC_API_URL is not set");
+      const response = await fetch(`${apiBase}/api/v1/performance/drilldown`, {
+        method: "POST",
+        credentials: "include",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          metric,
+          by: scope.by,
+          group,
+          user_id: scope.userId,
+          limit: DRILLDOWN_LIMIT,
+        }),
+      });
+      if (response.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+      const body = await readResponseBody(response);
+      if (!response.ok) throw new Error(responseError(body, response.statusText || "Contributor review failed"));
+      const drilldown = parsePerformanceDrilldown(body);
+      if (drilldown.metric !== metric || drilldown.by !== scope.by || drilldown.group !== group) {
+        throw new Error("Contributor response no longer matches the displayed performance scope");
+      }
+
+      let trades: ReviewTrade[] = [];
+      if (drilldown.members.length) {
+        const tradesResponse = await fetch(`${apiBase}/api/v1/trades/review-selection`, {
+          method: "POST",
+          credentials: "include",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({ members: drilldown.members, user_id: scope.userId }),
+        });
+        if (tradesResponse.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+        const tradesBody = await readResponseBody(tradesResponse);
+        if (!tradesResponse.ok) {
+          throw new Error(responseError(tradesBody, tradesResponse.statusText || "Contributor trades could not be verified"));
+        }
+        trades = resolveVerifiedTrades(tradesBody, drilldown.members);
+      }
+
+      if (controller.signal.aborted || contributorRequestRef.current !== controller) return;
+      setContributorReview({ status: "ready", drilldown, trades, scope });
+    } catch (cause) {
+      if (controller.signal.aborted || contributorRequestRef.current !== controller) return;
+      setContributorReview({
+        status: "error",
+        metric,
+        group,
+        message: (cause as Error).message,
+      });
+    } finally {
+      if (contributorRequestRef.current === controller) contributorRequestRef.current = null;
+    }
+  };
+
+  const openVerifiedTrades = () => {
+    if (contributorReview?.status !== "ready" || !contributorReview.trades.length) return;
+    const members = contributorReview.trades.map((trade) => ({
+      pk: trade.pk,
+      account_id: trade.account_id as number,
+      trade_id: trade.id,
+    }));
+    try {
+      storeReviewSelection(window.sessionStorage, {
+        label: `${METRIC_LABELS[contributorReview.drilldown.metric] ?? contributorReview.drilldown.metric} contributors · ${contributorReview.drilldown.group === "All" ? "Overall" : contributorReview.drilldown.group}`,
+        members,
+        user_id: contributorReview.scope.userId,
+      });
+      window.location.assign("/tradelog?from=comparison");
+    } catch (cause) {
+      setContributorReview({
+        status: "error",
+        metric: contributorReview.drilldown.metric,
+        group: contributorReview.drilldown.group,
+        message: `Could not open the verified review queue: ${(cause as Error).message}`,
+      });
+    }
+  };
 
   const filterDefinitions = useMemo(() => {
     if (!isBusinessProfile) {
@@ -389,6 +763,176 @@ export default function PerformanceDashboard() {
     );
   };
 
+  const renderContributorReview = () => {
+    if (!contributorReview) {
+      if (perf && performanceScope?.source === "csv") {
+        return (
+          <section className={styles.reviewNotice} aria-label="Contributor review availability">
+            <strong>Contributor review unavailable for uploaded CSV results</strong>
+            <p>The owner-scoped drilldown contract resolves stored trades only, so this CSV view is not linked to a review queue.</p>
+          </section>
+        );
+      }
+      return null;
+    }
+
+    if (contributorReview.status === "loading") {
+      return (
+        <section className={styles.reviewPanel} aria-live="polite" aria-busy="true">
+          <p className={styles.reviewEyebrow}>Contributor review</p>
+          <h2>Loading {METRIC_LABELS[contributorReview.metric] ?? contributorReview.metric}</h2>
+          <p className={styles.stateMessage}>Resolving the bounded selection in the displayed owner scope.</p>
+        </section>
+      );
+    }
+
+    if (contributorReview.status === "error") {
+      return (
+        <section className={styles.reviewPanel} aria-live="polite">
+          <div className={styles.reviewHeading}>
+            <div>
+              <p className={styles.reviewEyebrow}>Contributor review</p>
+              <h2>{METRIC_LABELS[contributorReview.metric] ?? contributorReview.metric}</h2>
+            </div>
+            <button type="button" className={styles.dismissButton} onClick={invalidateContributorReview}>Close</button>
+          </div>
+          <p className={styles.error}>Could not load contributors: {contributorReview.message}</p>
+        </section>
+      );
+    }
+
+    const { drilldown, trades } = contributorReview;
+    const unresolvedCount = Math.max(0, drilldown.contributors_returned - trades.length);
+    const tableTrades = trades.slice(0, CONTRIBUTOR_TABLE_LIMIT);
+    const chartData = trades
+      .filter((trade) => trade.net_pnl != null && trade.net_pnl !== "" && Number.isFinite(Number(trade.net_pnl)))
+      .slice(0, CONTRIBUTOR_CHART_LIMIT)
+      .map((trade) => ({
+        name: trade.id,
+        value: Number(trade.net_pnl),
+        color: Number(trade.net_pnl) > 0
+          ? "var(--color-profit)"
+          : Number(trade.net_pnl) < 0
+            ? "var(--color-loss)"
+            : "var(--text-secondary)",
+      }));
+
+    return (
+      <section className={styles.reviewPanel} aria-live="polite">
+        <div className={styles.reviewHeading}>
+          <div>
+            <p className={styles.reviewEyebrow}>Contributor review</p>
+            <h2>{METRIC_LABELS[drilldown.metric] ?? drilldown.metric}</h2>
+            <p className={styles.reviewScope}>
+              {drilldown.group === "All" ? "Overall" : drilldown.group} · {drilldown.scope_mode.replace(/_/g, " ")}
+            </p>
+          </div>
+          <button type="button" className={styles.dismissButton} onClick={invalidateContributorReview}>Close</button>
+        </div>
+
+        <div className={styles.summaryChips} aria-label="Contributor summary">
+          <span>{formatCount(drilldown.contributors_count)} defined</span>
+          <span>{formatCount(trades.length)} verified</span>
+          <span>{formatCount(drilldown.denominator_count)} denominator</span>
+          <span>{drilldown.membership.replace(/_/g, " ")}</span>
+          <span>Limit {DRILLDOWN_LIMIT}</span>
+        </div>
+
+        <p className={styles.definition}>{drilldown.definition}</p>
+        {drilldown.exact_additive_total !== null ? (
+          <p className={styles.exactTotal}>
+            Exact contributor total: <strong>{drilldown.exact_additive_total}</strong> native P&amp;L units
+          </p>
+        ) : null}
+
+        {drilldown.contributors_count === 0 ? (
+          <div className={styles.emptyReview}>
+            <h3>No contributors</h3>
+            <p>No stored trade satisfies this metric membership in the displayed scope.</p>
+          </div>
+        ) : null}
+
+        {drilldown.truncated ? (
+          <p className={styles.disclosure}>
+            The review selection is capped at {DRILLDOWN_LIMIT}; additional eligible contributors are omitted from this queue.
+          </p>
+        ) : null}
+        {unresolvedCount ? (
+          <p className={styles.disclosure}>
+            {formatCount(unresolvedCount)} returned {unresolvedCount === 1 ? "identity no longer resolves" : "identities no longer resolve"} in the same owner scope and {unresolvedCount === 1 ? "is" : "are"} not shown or queued.
+          </p>
+        ) : null}
+        {drilldown.omissions.length ? (
+          <details className={styles.omissions}>
+            <summary>Attribution limits and omissions ({drilldown.omissions.length})</summary>
+            <ul>
+              {drilldown.omissions.map((omission) => <li key={omission}>{omission}</li>)}
+            </ul>
+          </details>
+        ) : null}
+
+        {trades.length ? (
+          <div className={styles.contributorGrid}>
+            <section className={styles.contributorChart} aria-label="Verified contributor net P and L context">
+              <div className={styles.subheading}>
+                <h3>Net P&amp;L context</h3>
+                <span>First {formatCount(chartData.length)} verified</span>
+              </div>
+              {chartData.length ? (
+                <GenericBarChart
+                  data={chartData}
+                  compact
+                  valueFormatter={(value) => formatPnl(value)}
+                />
+              ) : (
+                <p className={styles.stateMessage}>Net P&amp;L is unavailable for the verified contributors.</p>
+              )}
+            </section>
+
+            <section className={styles.contributorTableSection}>
+              <div className={styles.subheading}>
+                <h3>Verified trades</h3>
+                <span>First {formatCount(tableTrades.length)} of {formatCount(trades.length)}</span>
+              </div>
+              <div className={styles.tableScroll}>
+                <table className={styles.contributorTable}>
+                  <thead><tr><th>Trade</th><th>Account</th><th>Instrument</th><th>Entry</th><th>Net P&amp;L</th></tr></thead>
+                  <tbody>
+                    {tableTrades.map((trade) => (
+                      <tr key={`${trade.pk}-${trade.account_id}-${trade.id}`}>
+                        <td>{trade.id}</td>
+                        <td>{trade.account}</td>
+                        <td>{trade.symbol ?? trade.ticker}</td>
+                        <td>{new Date(trade.entry_time).toLocaleString()}</td>
+                        <td className={
+                          pnlTone(trade.net_pnl) === "profit"
+                            ? styles.profitValue
+                            : pnlTone(trade.net_pnl) === "loss" ? styles.lossValue : undefined
+                        }>{formatPnl(trade.net_pnl)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        ) : drilldown.contributors_count > 0 ? (
+          <div className={styles.emptyReview}>
+            <h3>No reviewable trades</h3>
+            <p>None of the returned identities resolved in the same owner scope, so no review queue was created.</p>
+          </div>
+        ) : null}
+
+        <div className={styles.reviewActions}>
+          <button type="button" onClick={openVerifiedTrades} disabled={!trades.length}>
+            Review {formatCount(trades.length)} verified {trades.length === 1 ? "trade" : "trades"}
+          </button>
+          <span>Tradelog re-authorizes every account-anchored identity before opening it.</span>
+        </div>
+      </section>
+    );
+  };
+
   const renderPerformanceGroups = (mode: "overview" | "breakdown") => {
     if (!perf) return null;
 
@@ -413,6 +957,7 @@ export default function PerformanceDashboard() {
             <section key={group} className={`${styles.groupSection} f-column`}>
               {showGroupHeader ? (
                 <header className={`${styles.groupHeader} f-column`}>
+                  <p className={styles.groupEyebrow}>{mode === "overview" ? "Performance snapshot" : "Detailed analysis"}</p>
                   <h2 className={styles.groupTitle}>{renderGroupLabel(group)}</h2>
                   {mode === "breakdown" ? (
                     <p className={styles.groupCopy}>
@@ -424,6 +969,7 @@ export default function PerformanceDashboard() {
 
               <div className={`${styles.sectionStack} f-column`}>
                 {sections.map(({ name, metrics }) => {
+                  const supportsContributorReview = mode === "overview" || name === "Overall Stats";
                   const categories = groupMetricsIntoCategories(metrics)
                     .filter(({ title }) => mode === "overview"
                       ? OVERVIEW_CARD_TITLES.has(title)
@@ -434,16 +980,20 @@ export default function PerformanceDashboard() {
                       const statsArray = Object.entries(data).map(([k, v]) => ({
                         title: METRIC_LABELS[k] ?? k,
                         value: v,
+                        metric: k,
                       }));
                       if (!statsArray.length) return null;
+                      const drilldownStats = statsArray.filter((stat) =>
+                        DRILLDOWN_METRICS.has(stat.metric as DrilldownMetric),
+                      );
+
+                      const maybeCurve = metrics["equity_curve"];
+                      const curve: EquityPoint[] = Array.isArray(maybeCurve)
+                        ? (maybeCurve as EquityPoint[])
+                        : statsObj.equity_curve;
 
                       let lineData: DataPoints | undefined;
                       if (chartType === "line") {
-                        const maybeCurve = metrics["equity_curve"];
-                        const curve: EquityPoint[] = Array.isArray(maybeCurve)
-                          ? (maybeCurve as EquityPoint[])
-                          : statsObj.equity_curve;
-
                         lineData = curve.map((d) => ({
                           idx: d.trade,
                           time: d.time,
@@ -451,16 +1001,47 @@ export default function PerformanceDashboard() {
                         }));
                       }
 
+                      const tradePnlData = title === "Returns"
+                        ? buildTradePnlSeries(curve)
+                        : undefined;
+
                       return (
-                        <GenericStatsComponent
-                          key={`${group}-${name}-${title}`}
-                          title={title}
-                          stats={statsArray}
-                          chartType={chartType}
-                          lineData={lineData}
-                          balanceStats
-                          presentation={mode === "breakdown" ? "performance" : "performance-overview"}
-                        />
+                        <div key={`${group}-${name}-${title}`} className={styles.metricCard}>
+                          <GenericStatsComponent
+                            title={title}
+                            stats={statsArray}
+                            chartType={chartType}
+                            lineData={lineData}
+                            tradePnlData={tradePnlData}
+                            balanceStats
+                            presentation={mode === "breakdown" ? "performance" : "performance-overview"}
+                          />
+                          {supportsContributorReview && performanceScope?.source === "database" && drilldownStats.length ? (
+                            <div className={styles.metricChips} aria-label={`${title} contributor metrics`}>
+                              {drilldownStats.map((stat) => {
+                                const metric = stat.metric as DrilldownMetric;
+                                const selected = contributorReview?.status === "ready"
+                                  && contributorReview.drilldown.metric === metric
+                                  && contributorReview.drilldown.group === group;
+                                const loadingMetric = contributorReview?.status === "loading"
+                                  && contributorReview.metric === metric
+                                  && contributorReview.group === group;
+                                return (
+                                  <button
+                                    key={metric}
+                                    type="button"
+                                    className={styles.metricChip}
+                                    aria-pressed={selected}
+                                    disabled={loadingMetric}
+                                    onClick={() => void openContributorReview(metric, group)}
+                                  >
+                                    {loadingMetric ? "Loading…" : `Review ${stat.title}`}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          ) : null}
+                        </div>
                       );
                     })
                     .filter(Boolean);
@@ -470,7 +1051,14 @@ export default function PerformanceDashboard() {
                   return (
                     <div key={name} className={`${styles.metricSection} f-column`}>
                       {mode === "breakdown" ? (
-                        <h3 className={styles.metricSectionTitle}>{name}</h3>
+                        <div>
+                          <h3 className={styles.metricSectionTitle}>{name}</h3>
+                          {!supportsContributorReview ? (
+                            <p className={styles.sectionDisclosure}>
+                              Contributor review is omitted for this subsection because the current drilldown contract preserves only the outer group scope.
+                            </p>
+                          ) : null}
+                        </div>
                       ) : null}
                       <div className={mode === "overview" ? styles.overviewCards : styles.cards}>
                         {cards}
@@ -489,6 +1077,7 @@ export default function PerformanceDashboard() {
   return (
     <main className={`${styles.page} f-column`}>
       <header className={`${styles.hero} f-column`}>
+        <span className={styles.eyebrow}>Performance intelligence</span>
         <h1>Performance</h1>
         <p className={styles.heroCopy}>
           Results, daily sessions, and detailed breakdowns for the selected scope.
@@ -496,7 +1085,9 @@ export default function PerformanceDashboard() {
       </header>
 
       <section className={`${styles.analysisToolbar} f-row a-center f-wrap`} aria-label="Performance controls">
-        <div className={`${styles.tabs} f-row`} role="tablist" aria-label="Performance views">
+        <div className={styles.controlCluster}>
+          <span className={styles.controlLabel}>View</span>
+          <div className={`${styles.tabs} f-row`} role="tablist" aria-label="Performance views">
             {PERFORMANCE_TABS.map((tab, index) => (
               <button
                 key={tab.id}
@@ -513,8 +1104,12 @@ export default function PerformanceDashboard() {
                 {tab.label}
               </button>
             ))}
+          </div>
         </div>
-        {filterBar}
+        <div className={styles.filterCluster}>
+          <span className={styles.controlLabel}>Scope &amp; grouping</span>
+          {filterBar}
+        </div>
       </section>
 
       <section
@@ -536,6 +1131,7 @@ export default function PerformanceDashboard() {
               allowImport={canUploadForScope}
             />
             {!loading ? renderPerformanceGroups("overview") : null}
+            {!loading ? renderContributorReview() : null}
             {!loading && perf && error ? <p className={styles.error}>{error}</p> : null}
           </>
         ) : null}
@@ -553,6 +1149,7 @@ export default function PerformanceDashboard() {
           <>
             {renderPerformanceState()}
             {!loading ? renderPerformanceGroups("breakdown") : null}
+            {!loading ? renderContributorReview() : null}
             {!loading && perf && error ? <p className={styles.error}>{error}</p> : null}
           </>
         ) : null}

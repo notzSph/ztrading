@@ -2,13 +2,38 @@
 
 .header {
   gap: calc(var.$smallMargin + var.$tinyMargin);
-  padding-bottom: var.$mediumMargin;
+  padding: var.$smallMargin 0 var.$largeMargin;
   border-bottom: 1px solid var(--panel-border);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--signal-violet) 8%, transparent);
 }
 
 .headerTop,
 .titleRow {
   gap: var.$mediumMargin;
+}
+
+.headerContext {
+  gap: var.$tinyMargin;
+}
+
+.breadcrumbs {
+  gap: var.$tinyMargin;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.breadcrumbs a {
+  color: var(--text-secondary);
+}
+
+.breadcrumbs a:hover {
+  color: var(--text-primary);
+}
+
+.breadcrumbSeparator {
+  margin-right: var.$tinyMargin;
+  color: var(--text-muted);
 }
 
 .eyebrow {
@@ -74,6 +99,7 @@
 
 .sectionHeader h2 {
   font-size: 1rem;
+  letter-spacing: -0.01em;
 }
 
 .sectionHeader p {
@@ -84,8 +110,8 @@
 .tableFrame {
   min-width: 0;
   border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
-  background: var(--surface-1);
+  border-radius: var.$mediumRadius;
+  background: linear-gradient(135deg, var(--surface-1), color-mix(in srgb, var(--surface-2) 84%, transparent));
   box-shadow: var(--shadow-soft);
 }
 
@@ -126,6 +152,18 @@
   padding: var.$smallMargin;
   scrollbar-width: thin;
   scrollbar-color: var(--panel-border-strong) transparent;
+}
+
+.tableFrame :is(th, td) {
+  font-variant-numeric: tabular-nums;
+}
+
+.tableFrame thead th {
+  color: var(--text-muted);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: var.$fsXS;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
 }
 
 @keyframes analysis-spin {

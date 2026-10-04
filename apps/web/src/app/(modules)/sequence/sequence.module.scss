@@ -5,7 +5,7 @@
   gap: var.$largeMargin;
   width: 100%;
   min-width: 0;
-  max-width: 1500px;
+  max-width: 1400px;
   margin: 0 auto;
 }
 
@@ -23,7 +23,9 @@
 .combinations,
 .summary {
   border: 1px solid var(--panel-border);
-  background: var(--surface-1);
+  background:
+    linear-gradient(140deg, color-mix(in srgb, var(--signal-violet) 3%, transparent), transparent 42%),
+    var(--surface-1);
   border-radius: var.$largeRadius;
   box-shadow: var(--shadow-soft);
 }
@@ -48,6 +50,16 @@
   border-right: 0;
 }
 
+.liveGrid article::before {
+  width: 0.35rem;
+  height: 0.35rem;
+  flex: 0 0 auto;
+  border-radius: var.$infiniteRadius;
+  background: var(--signal-cyan);
+  content: "";
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal-cyan) 10%, transparent);
+}
+
 .liveGrid small,
 .comboRows small,
 .tableWrap td small,
@@ -65,12 +77,11 @@
   display: flex;
   gap: calc(var.$smallMargin + var.$tinyMargin);
   align-items: flex-end;
-  padding-block: calc(var.$smallMargin + var.$tinyMargin);
+  padding: calc(var.$smallMargin + var.$tinyMargin) var.$smallMargin;
   flex-wrap: wrap;
-  border: 0;
-  border-block: 1px solid var(--panel-border);
-  border-radius: 0;
-  background: transparent;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background: var(--surface-1);
   box-shadow: none;
 }
 
@@ -85,7 +96,7 @@
 .panel input,
 .panel select {
   width: auto;
-  min-height: 2.25rem;
+  min-height: 2.75rem;
   margin: 0;
   border: 1px solid var(--input-border);
   border-radius: var.$smallRadius;
@@ -112,7 +123,7 @@
 
 .panel button {
   flex: 0 0 auto;
-  min-height: 2.25rem;
+  min-height: 2.75rem;
   white-space: nowrap;
 }
 
@@ -129,6 +140,9 @@
 }
 
 .help summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   cursor: pointer;
   font-weight: 700;
 }
@@ -150,6 +164,7 @@
   justify-content: space-between;
   align-items: center;
   padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
+  border-left: 2px solid var(--signal-violet);
 }
 
 .summary span {
@@ -207,6 +222,17 @@
   font-size: 0.68rem;
 }
 
+.tableWrap thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-2);
+}
+
+.tableWrap tbody tr:hover > :is(th, td) {
+  background: var(--interactive-hover);
+}
+
 .tableWrap td small {
   display: block;
   font-size: 0.64rem;
@@ -242,6 +268,62 @@
   grid-column: 1 / -1;
 }
 
+.metricGrid,
+.distributionGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var.$smallMargin; }
+.metricCard,
+.distributionCard,
+.referenceSection,
+.legacySection,
+.coverage { border: 1px solid var(--panel-border); border-radius: var.$largeRadius; background: var(--surface-1); box-shadow: var(--shadow-soft); }
+.metricCard { display: grid; gap: var.$microMargin; min-width: 0; min-height: 7.75rem; padding: var.$mediumMargin; border-top: 2px solid var(--signal-violet); color: var(--text-primary); text-align: left; }
+.metricCard small,
+.metricCard span,
+.metricCard em,
+.distributionCard span,
+.sectionTitle p,
+.sectionTitle > span,
+.clockBar > span,
+.cardNote,
+.coverage p { color: var(--text-secondary); font-size: 0.75rem; font-style: normal; }
+.metricCard strong { font-size: 1.3rem; }
+.metricCard:hover { border-color: color-mix(in srgb, var(--signal-violet) 55%, var(--panel-border)); background: var(--surface-2); }
+.referenceSection,
+.legacySection { display: grid; gap: var.$mediumMargin; padding: var.$mediumMargin; }
+.sectionTitle,
+.cardHeading,
+.clockBar { display: flex; align-items: center; justify-content: space-between; gap: var.$smallMargin; }
+.sectionTitle h2,
+.sectionTitle p,
+.cardHeading h2,
+.distributionCard h3 { margin: 0; }
+.sectionTitle h2 { font-size: 1rem; }
+.sectionTitle p { margin-top: var.$microMargin; }
+.quietButton,
+.rowButton { min-height: 2.75rem; border: 0; padding: 0 var.$smallMargin; background: transparent; color: var(--accent-strong); box-shadow: none; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.cardHeading { padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin; }
+.cardHeading h2 { padding: 0; }
+.cardNote { margin: 0; padding: var.$smallMargin var.$mediumMargin; }
+.distributionGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.distributionCard { display: grid; gap: var.$tinyMargin; padding: var.$mediumMargin; }
+.distributionCard h3 { font-size: 0.78rem; }
+.distributionCard dl,
+.coverage dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var.$smallMargin; margin: var.$smallMargin 0 0; }
+.distributionCard dl div,
+.coverage dl div { display: grid; gap: var.$microMargin; }
+.distributionCard dt,
+.coverage dt { color: var(--text-muted); font-size: 0.68rem; }
+.distributionCard dd,
+.coverage dd { margin: 0; font-size: 0.78rem; font-weight: 700; }
+.clockBar { flex-wrap: wrap; }
+.clockBar label { display: flex; align-items: center; gap: var.$smallMargin; color: var(--text-secondary); font-size: 0.75rem; }
+.clockBar select { width: auto; min-height: 2.75rem; margin: 0; }
+.chart { height: 380px; min-height: 380px; overflow: hidden; border: 1px solid var(--panel-border); border-radius: var.$smallRadius; }
+.detailChips { display: flex; flex-wrap: wrap; gap: var.$tinyMargin; }
+.detailChips span { display: inline-flex; align-items: center; min-height: 2rem; padding: var.$tinyMargin var.$smallMargin; border: 1px solid var(--panel-border); border-radius: var.$infiniteRadius; background: var(--surface-2); color: var(--text-secondary); font-size: 0.72rem; }
+.coverage { padding: var.$mediumMargin; }
+.coverage summary { display: flex; align-items: center; min-height: 2.75rem; cursor: pointer; font-size: 0.8rem; font-weight: 800; }
+.coverage p { margin: var.$smallMargin 0 0; line-height: 1.45; }
+
 .page :is(input, select, button, summary):focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
@@ -268,6 +350,9 @@
   .comboRows {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .metricGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .coverage dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 560px) {
@@ -292,4 +377,15 @@
   .comboRows {
     grid-template-columns: 1fr;
   }
+
+  .metricGrid,
+  .distributionGrid,
+  .coverage dl { grid-template-columns: 1fr; }
+  .referenceSection,
+  .legacySection { padding: var.$smallMargin; }
+  .sectionTitle,
+  .clockBar { align-items: flex-start; flex-direction: column; }
+  .clockBar label { align-items: stretch; flex-direction: column; width: 100%; }
+  .clockBar select { width: 100%; }
+  .chart { height: 320px; min-height: 320px; }
 }

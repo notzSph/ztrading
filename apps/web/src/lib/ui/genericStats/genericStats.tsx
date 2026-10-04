@@ -14,6 +14,7 @@ export interface GenericStatsProps {
   stats?: StatTilesProps;
   chartType: "line" | "bar" | "gauge" | "radial";
   lineData?: DataPoints;
+  tradePnlData?: DataPoints;
   balanceStats?: boolean;
   presentation?: "default" | "performance" | "performance-overview";
 }
@@ -23,6 +24,7 @@ export default function GenericStatsComponent({
   stats = [],
   chartType,
   lineData,
+  tradePnlData,
   balanceStats = false,
   presentation = "default",
 }: GenericStatsProps) {
@@ -104,7 +106,7 @@ export default function GenericStatsComponent({
   const isTradesOverview = title === "Trades Overview";
   const isDistributionStats = title === "Distribution Stats";
   const isReturnsStats = title === "Returns";
-  const isDataOnly = isDistributionStats || isReturnsStats;
+  const isDataOnly = isDistributionStats;
   const displayTitle = isPerformanceOverview
     ? title.replace("Trades Overview", "Trades").replace("P&L Stats", "P&L").replace("Drawdown Stats", "Drawdown")
     : title;
@@ -127,6 +129,15 @@ export default function GenericStatsComponent({
           <div className={`${styles.chartArea} ${isPerformance ? styles.performanceChartArea : ""} ${isPerformanceOverview ? styles.performanceOverviewChart : ""} flex-center-all`}>
             {isPerformance && isTradesOverview ? (
               <TradesDonut wonTrades={wonTrades} lostTrades={lostTrades} winRate={winRate} />
+            ) : isReturnsStats ? (
+              <div className={styles.returnsChart} aria-label="Per-trade P&L in native P&L units">
+                <span className={styles.chartLabel}>Per-trade P&amp;L</span>
+                {tradePnlData?.length ? (
+                  <GenericLineChart data={tradePnlData} compact={isPerformanceOverview} />
+                ) : (
+                  <p className={styles.chartEmpty}>Per-trade P&amp;L is unavailable for this selection.</p>
+                )}
+              </div>
             ) : chartType === "line" && lineData ? (
               <GenericLineChart data={lineData} compact={isPerformanceOverview} />
             ) : chartType === "bar" ? (

@@ -19,13 +19,16 @@ import {
   HMM_PRESETS,
   estimatedStateDimension,
   isForecastFamily,
-  MODEL_FAMILIES,
+  MAX_MODEL_QUERY_SLOTS,
+  modelQuerySlotCount,
   resetArimaConfig,
   type ArimaConfig,
   type HmmConfig,
   type ModelFamily,
   type OutcomeProbabilityConfig,
 } from "./modelLabContract";
+import { AR_FAMILIES, type InitialModelScope, type ModelLabScope } from "./modelRoutes";
+import ModelResultCharts from "./modelResultCharts";
 import styles from "./modelLab.module.scss";
 
 type OhlcFeed = { symbol: string; timeframe: string; bars: number; first_bar: string; last_bar: string };
@@ -56,13 +59,34 @@ const MAX_WINDOW_DAYS = 366;
 const MAX_RENDERED_ROWS = 500;
 
 const FAMILY_COPY: Record<ModelFamily, { title: string; description: string; action: string }> = {
-  outcome_probability: { title: "Outcome probability", description: "Logistic regression baseline and histogram gradient boosting challenger score one explicit positive completed-bar outcome on identical chronological test rows.", action: "Run probability study" },
+  outcome_probability: { title: "Outcome probability", description: "LogisticRegression baseline and HistGradientBoostingClassifier challenger score one explicit positive completed-bar outcome on identical chronological test rows.", action: "Run probability study" },
   ar: { title: "Autoregression", description: "AR uses p lags of stationary one-bar log return; d and q are reset to zero.", action: "Run AR forecast" },
   ma: { title: "Moving average", description: "MA uses q prior errors on stationary one-bar log return; p and d are reset to zero.", action: "Run MA forecast" },
   arma: { title: "ARMA", description: "ARMA combines p and q on stationary one-bar log return with d fixed to zero.", action: "Run ARMA forecast" },
   arima: { title: "ARIMA", description: "ARIMA adds non-seasonal differencing d to p and q for log-close forecasting.", action: "Run ARIMA forecast" },
   sarima: { title: "SARIMA", description: "SARIMA adds bounded seasonal P/D/Q/m terms to an integrated log-close model.", action: "Run SARIMA forecast" },
   hmm: { title: "Hidden Markov Model", description: "HMM fits anonymous latent states to a causal feature preset with explicit source requirements.", action: "Run HMM job" },
+};
+
+const PAGE_COPY: Record<ModelLabScope, { eyebrow: string; title: string; description: string; breadcrumb: string }> = {
+  hmm: {
+    eyebrow: "State model",
+    title: "Hidden Markov Model",
+    description: "Fit anonymous latent states from causal completed-bar features, then inspect stability, occupancy, and state assignments.",
+    breadcrumb: "Hidden Markov Model",
+  },
+  "ar-family": {
+    eyebrow: "Forecast models",
+    title: "AR-family forecasting",
+    description: "Select AR, MA, ARMA, ARIMA, or SARIMA and expose only the orders supported by that model.",
+    breadcrumb: "AR family",
+  },
+  prediction: {
+    eyebrow: "Outcome model",
+    title: "Outcome probability",
+    description: "Compare a scikit-learn LogisticRegression baseline with a HistGradientBoostingClassifier challenger on identical purged chronological test rows.",
+    breadcrumb: "Prediction",
+  },
 };
 
 function isRecord(value: unknown): value is JsonRecord {
@@ -116,6 +140,11 @@ function formatValue(value: unknown): string {
   return JSON.stringify(value);
 }
 
+function DisplayValue({ value }: { value: unknown }) {
+  const missing = value === null || value === undefined || value === "";
+  return missing ? <span className={styles.missingValue} aria-label="Missing value">Missing</span> : <>{formatValue(value)}</>;
+}
+
 function formatDateTime(value: unknown) {
   if (typeof value !== "string") return "—";
   const parsed = new Date(value);
@@ -161,7 +190,7 @@ function jobState(job: JobEnvelope | null, pollingPaused: boolean) {
 function MetricGrid({ value, empty = "No scalar diagnostics were reported." }: { value: unknown; empty?: string }) {
   const entries = scalarEntries(value);
   if (!entries.length) return <p className={styles.disclosure}>{empty}</p>;
-  return <dl className={styles.metricGrid}>{entries.map(([key, item]) => <div key={key}><dt>{labelFor(key)}</dt><dd>{formatValue(item)}</dd></div>)}</dl>;
+  return <dl className={styles.metricGrid}>{entries.map(([key, item]) => <div key={key}><dt>{labelFor(key)}</dt><dd><DisplayValue value={item} /></dd></div>)}</dl>;
 }
 
 function RowsTable({ rows, empty = "No rows were reported for this section." }: { rows: JsonRecord[]; empty?: string }) {
@@ -170,7 +199,7 @@ function RowsTable({ rows, empty = "No rows were reported for this section." }: 
   if (!shownRows.length || !columns.length) return <AnalysisState tone="warning">{empty}</AnalysisState>;
   return <>
     {rows.length > shownRows.length ? <AnalysisState tone="warning">Showing the first {shownRows.length.toLocaleString()} of {rows.length.toLocaleString()} rows.</AnalysisState> : null}
-    <AnalysisTableFrame><table className={styles.table}><thead><tr>{columns.map((column) => <th scope="col" key={column}>{labelFor(column)}</th>)}</tr></thead><tbody>{shownRows.map((row, index) => <tr key={String(row.timestamp ?? row.target_bar ?? row.bar_offset ?? row.seed ?? index)}>{columns.map((column, columnIndex) => columnIndex === 0 ? <th scope="row" key={column}>{formatValue(row[column])}</th> : <td key={column}>{formatValue(row[column])}</td>)}</tr>)}</tbody></table></AnalysisTableFrame>
+    <AnalysisTableFrame><table className={styles.table}><thead><tr>{columns.map((column) => <th scope="col" key={column}>{labelFor(column)}</th>)}</tr></thead><tbody>{shownRows.map((row, index) => <tr key={String(row.timestamp ?? row.target_bar ?? row.bar_offset ?? row.seed ?? index)}>{columns.map((column, columnIndex) => columnIndex === 0 ? <th scope="row" key={column}><DisplayValue value={row[column]} /></th> : <td key={column}><DisplayValue value={row[column]} /></td>)}</tr>)}</tbody></table></AnalysisTableFrame>
   </>;
 }
 
@@ -178,18 +207,26 @@ function ResultSection({ id, title, description, children }: { id: string; title
   return <section className={styles.resultSection} aria-labelledby={id}><div className={styles.sectionHeading}><div><h3 id={id}>{title}</h3><p>{description}</p></div></div>{children}</section>;
 }
 
-export default function ModelLab({ initialFamily }: { initialFamily: ModelFamily }) {
+export default function ModelLab({
+  initialFamily,
+  scope,
+  initialScope = {},
+}: {
+  initialFamily: ModelFamily;
+  scope: ModelLabScope;
+  initialScope?: InitialModelScope;
+}) {
   const apiBase = useMemo(() => (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, ""), []);
   const [family, setFamily] = useState<ModelFamily>(initialFamily);
   const [feeds, setFeeds] = useState<OhlcFeed[]>([]);
   const [feedsLoading, setFeedsLoading] = useState(true);
   const [feedsError, setFeedsError] = useState("");
-  const [symbol, setSymbol] = useState("");
-  const [timeframe, setTimeframe] = useState("");
-  const [marketCalendar, setMarketCalendar] = useState("unknown");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [asOf, setAsOf] = useState("");
+  const [symbol, setSymbol] = useState(initialScope.symbol ?? "");
+  const [timeframe, setTimeframe] = useState(initialScope.timeframe ?? "");
+  const [marketCalendar, setMarketCalendar] = useState(initialScope.marketCalendar ?? "unknown");
+  const [startDate, setStartDate] = useState(initialScope.startDate ?? "");
+  const [endDate, setEndDate] = useState(initialScope.endDate ?? "");
+  const [asOf, setAsOf] = useState(initialScope.asOf ?? "");
   const [hmmConfig, setHmmConfig] = useState<HmmConfig>({ ...DEFAULT_HMM_CONFIG, seeds: [...DEFAULT_HMM_CONFIG.seeds] });
   const [outcomeProbabilityConfig, setOutcomeProbabilityConfig] = useState<OutcomeProbabilityConfig>({ ...DEFAULT_OUTCOME_PROBABILITY_CONFIG });
   const [arimaConfig, setArimaConfig] = useState<ArimaConfig>(() => resetArimaConfig(isForecastFamily(initialFamily) ? initialFamily : "arima", DEFAULT_ARIMA_CONFIG));
@@ -200,6 +237,7 @@ export default function ModelLab({ initialFamily }: { initialFamily: ModelFamily
   const [cancelling, setCancelling] = useState(false);
   const [pollingPaused, setPollingPaused] = useState(false);
   const pollAttempts = useRef(0);
+  const initialScopePending = useRef(true);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -244,10 +282,21 @@ export default function ModelLab({ initialFamily }: { initialFamily: ModelFamily
     const first = dateInputValue(selectedFeed.first_bar);
     const boundedStart = new Date(`${last}T00:00:00Z`);
     boundedStart.setUTCDate(boundedStart.getUTCDate() - (MAX_WINDOW_DAYS - 1));
-    setStartDate(first > boundedStart.toISOString().slice(0, 10) ? first : boundedStart.toISOString().slice(0, 10));
+    const defaultStart = first > boundedStart.toISOString().slice(0, 10) ? first : boundedStart.toISOString().slice(0, 10);
+    const inFeedRange = (value: string | undefined) => Boolean(value && value >= first && value <= last);
+
+    if (initialScopePending.current) {
+      setStartDate(inFeedRange(initialScope.startDate) ? initialScope.startDate! : defaultStart);
+      setEndDate(inFeedRange(initialScope.endDate) ? initialScope.endDate! : last);
+      setAsOf(inFeedRange(initialScope.asOf) ? initialScope.asOf! : last);
+      initialScopePending.current = false;
+      return;
+    }
+
+    setStartDate(defaultStart);
     setEndDate(last);
     setAsOf(last);
-  }, [selectedFeed]);
+  }, [initialScope.asOf, initialScope.endDate, initialScope.startDate, selectedFeed]);
 
   const refreshStatus = useCallback(async (jobId: string, signal?: AbortSignal) => {
     const response = await fetch(`${apiBase}/api/v1/models/jobs/${encodeURIComponent(jobId)}`, { credentials: "include", cache: "no-store", signal });
@@ -291,6 +340,15 @@ export default function ModelLab({ initialFamily }: { initialFamily: ModelFamily
   const sampleDays = daysBetween(startDate, endDate);
   const invalidRange = Boolean(startDate && endDate && (sampleDays < 0 || sampleDays >= MAX_WINDOW_DAYS));
   const invalidAsOf = Boolean(asOf && startDate && asOf < startDate);
+  const requestStart = startDate ? utcBoundary(startDate) : "";
+  const requestEnd = endDate ? utcBoundary(endDate, true) : "";
+  const requestAsOf = asOf && selectedFeed
+    ? boundedAsOf(asOf, selectedFeed.last_bar, new Date())
+    : "";
+  const querySlotCount = requestStart && requestEnd && requestAsOf && timeframe
+    ? modelQuerySlotCount({ start: requestStart, end: requestEnd, asOf: requestAsOf, timeframe })
+    : null;
+  const querySlotLimitExceeded = querySlotCount !== null && querySlotCount > MAX_MODEL_QUERY_SLOTS;
   const hmmValid = Number.isInteger(hmmConfig.states) && hmmConfig.states >= 2 && hmmConfig.states <= 4 && hmmConfig.train_fraction >= 0.6 && hmmConfig.train_fraction <= 0.8 && Number.isInteger(hmmConfig.volatility_window) && hmmConfig.volatility_window >= 10 && hmmConfig.volatility_window <= 100 && hmmConfig.feature_preset !== "flow" && hmmConfig.seeds.length >= 1 && hmmConfig.seeds.length <= 5 && new Set(hmmConfig.seeds).size === hmmConfig.seeds.length && hmmConfig.seeds.every((seed) => Number.isInteger(seed) && seed >= 0 && seed <= 2_147_483_647) && Number.isInteger(hmmConfig.max_iterations) && hmmConfig.max_iterations >= 25 && hmmConfig.max_iterations <= 250;
   const probabilityValid = Number.isInteger(outcomeProbabilityConfig.horizon) && outcomeProbabilityConfig.horizon >= 1 && outcomeProbabilityConfig.horizon <= 48 && Number.isInteger(outcomeProbabilityConfig.sigma_window) && outcomeProbabilityConfig.sigma_window >= 10 && outcomeProbabilityConfig.sigma_window <= 100 && outcomeProbabilityConfig.threshold_sigma >= 0.1 && outcomeProbabilityConfig.threshold_sigma <= 3 && Number.isInteger(outcomeProbabilityConfig.outer_folds) && outcomeProbabilityConfig.outer_folds >= 2 && outcomeProbabilityConfig.outer_folds <= 5 && outcomeProbabilityConfig.calibration_fraction >= 0.15 && outcomeProbabilityConfig.calibration_fraction <= 0.3 && Number.isInteger(outcomeProbabilityConfig.seed) && outcomeProbabilityConfig.seed >= 0 && outcomeProbabilityConfig.seed <= 2_147_483_647;
   const arimaBoundsValid = Number.isInteger(arimaConfig.p) && arimaConfig.p >= 0 && arimaConfig.p <= 5 && Number.isInteger(arimaConfig.d) && arimaConfig.d >= 0 && arimaConfig.d <= 2 && Number.isInteger(arimaConfig.q) && arimaConfig.q >= 0 && arimaConfig.q <= 5 && arimaConfig.p + arimaConfig.q <= 6 && Number.isInteger(arimaConfig.seasonal_p) && arimaConfig.seasonal_p >= 0 && arimaConfig.seasonal_p <= 2 && Number.isInteger(arimaConfig.seasonal_d) && arimaConfig.seasonal_d >= 0 && arimaConfig.seasonal_d <= 1 && Number.isInteger(arimaConfig.seasonal_q) && arimaConfig.seasonal_q >= 0 && arimaConfig.seasonal_q <= 2 && arimaConfig.seasonal_p + arimaConfig.seasonal_q <= 3 && Number.isInteger(arimaConfig.seasonal_period) && arimaConfig.seasonal_period >= 0 && arimaConfig.seasonal_period <= 252 && Number.isInteger(arimaConfig.horizon) && arimaConfig.horizon >= 1 && arimaConfig.horizon <= 20 && arimaConfig.train_fraction >= 0.6 && arimaConfig.train_fraction <= 0.8 && Number.isInteger(arimaConfig.max_origins) && arimaConfig.max_origins >= 5 && arimaConfig.max_origins <= 60;
@@ -298,7 +356,7 @@ export default function ModelLab({ initialFamily }: { initialFamily: ModelFamily
   const familyOrderValid = family === "ar" ? arimaConfig.p >= 1 && arimaConfig.d === 0 && arimaConfig.q === 0 : family === "ma" ? arimaConfig.p === 0 && arimaConfig.d === 0 && arimaConfig.q >= 1 : family === "arma" ? arimaConfig.p >= 1 && arimaConfig.d === 0 && arimaConfig.q >= 1 : family === "arima" ? arimaConfig.d >= 1 && seasonalTerms === 0 && arimaConfig.seasonal_period === 0 : family === "sarima" ? (arimaConfig.d >= 1 || arimaConfig.seasonal_d >= 1) && seasonalTerms >= 1 && arimaConfig.seasonal_period >= 2 : false;
   const stateDimensionValid = estimatedStateDimension(arimaConfig) <= 128;
   const configValid = family === "hmm" ? hmmValid : family === "outcome_probability" ? probabilityValid : arimaBoundsValid && familyOrderValid && stateDimensionValid;
-  const canRun = Boolean(apiBase && selectedFeed && startDate && endDate && asOf && !invalidRange && !invalidAsOf && configValid);
+  const canRun = Boolean(apiBase && selectedFeed && startDate && endDate && asOf && !invalidRange && !invalidAsOf && !querySlotLimitExceeded && configValid);
   const normalizedJobStatus = normalizeStatus(job?.status);
   const activeJob = Boolean(job && ACTIVE_STATUSES.has(normalizedJobStatus));
   const state = jobState(job, pollingPaused);
@@ -326,12 +384,19 @@ export default function ModelLab({ initialFamily }: { initialFamily: ModelFamily
   const deterministicBenchmark = isRecord(evaluation?.deterministic_benchmark) ? evaluation.deterministic_benchmark : null;
   const convergenceWarning = !runIsHmm && fit && (fit.all_walk_forward_converged === false || fit.final_converged === false);
   const copy = FAMILY_COPY[family];
+  const pageCopy = PAGE_COPY[scope];
 
   function selectFamily(next: ModelFamily) {
+    if (scope !== "ar-family" || !isForecastFamily(next)) return;
     setFamily(next);
     setRequestError("");
-    if (isForecastFamily(next)) setArimaConfig((current) => resetArimaConfig(next, current));
+    setJob(null);
+    setJobFamily(null);
+    setPollingPaused(false);
+    pollAttempts.current = 0;
+    setArimaConfig((current) => resetArimaConfig(next, current));
     const url = new URL(window.location.href);
+    url.searchParams.delete("model");
     url.searchParams.set("family", next);
     window.history.replaceState(null, "", url);
   }
@@ -354,9 +419,9 @@ export default function ModelLab({ initialFamily }: { initialFamily: ModelFamily
         family: submittedFamily,
         symbol,
         timeframe,
-        start: utcBoundary(startDate),
-        end: utcBoundary(endDate, true),
-        asOf: boundedAsOf(asOf, selectedFeed?.last_bar ?? "", new Date()),
+        start: requestStart,
+        end: requestEnd,
+        asOf: requestAsOf,
         marketCalendar,
         hmmConfig,
         arimaConfig,
@@ -423,14 +488,20 @@ export default function ModelLab({ initialFamily }: { initialFamily: ModelFamily
   }
 
   return <main className={styles.page}>
-    <AnalysisHeader eyebrow="Model lab" title={copy.title} description={<>{copy.description} Experimental research only—not financial advice or a trading signal.</>} />
+    <AnalysisHeader
+      eyebrow={pageCopy.eyebrow}
+      title={pageCopy.title}
+      description={<>{pageCopy.description} Experimental research only—not financial advice or a trading signal.</>}
+      breadcrumbs={[{ label: "Models", href: "/models" }, { label: pageCopy.breadcrumb }]}
+    />
 
-    <div className={styles.selectorBlock}>
-      <span className={styles.selectorLabel}>Model family</span>
-      <div className={styles.modelTabs} role="group" aria-label="Model family">
-        {MODEL_FAMILIES.map((option) => <button key={option.id} type="button" className={`${styles.modelTab} ${family === option.id ? styles.modelTabActive : ""}`} aria-pressed={family === option.id} onClick={() => selectFamily(option.id)} disabled={activeJob}>{option.label}</button>)}
+    {scope === "ar-family" ? <div className={styles.selectorBlock}>
+      <span className={styles.selectorLabel}>Forecast model</span>
+      <div className={styles.modelTabs} role="group" aria-label="Forecast model">
+        {AR_FAMILIES.map((option) => <button key={option.id} type="button" className={`${styles.modelTab} ${family === option.id ? styles.modelTabActive : ""}`} aria-pressed={family === option.id} onClick={() => selectFamily(option.id)} disabled={activeJob}>{option.label}</button>)}
       </div>
-    </div>
+      <p className={styles.familyDescription}>{copy.description}</p>
+    </div> : null}
 
     <AnalysisSection stage="configuration">
       {feedsError ? <AnalysisState tone="error">{feedsError}</AnalysisState> : null}
@@ -472,9 +543,10 @@ export default function ModelLab({ initialFamily }: { initialFamily: ModelFamily
           </>}
         </div>
 
-        {family === "outcome_probability" ? <div className={styles.targetNote}><strong>Positive event</strong><span>At interpreted bar-open t, use completed OHLC through t−1 and estimate P[log(Close[t+H−1] / Close[t−1]) &gt; k × trailing σ × √H]. Class 0 is only the complement—not a short signal or TP-first event. Exact cadence gaps and unknown tail labels are excluded. Logistic regression and histogram gradient boosting use the same untouched test rows.</span></div> : family === "hmm" ? <section className={styles.featureCard} aria-labelledby="hmm-features-title"><div className={styles.featureIntro}><div><span className={styles.statusPill}>{HMM_PRESETS.find((preset) => preset.id === hmmConfig.feature_preset)?.availability}</span><h3 id="hmm-features-title">Causal feature preset</h3></div><p>{HMM_PRESETS.find((preset) => preset.id === hmmConfig.feature_preset)?.rationale} The backend returns measured coverage and exclusions with each completed run.</p></div><dl className={styles.presetGrid}>{HMM_PRESETS.map((preset) => <div key={preset.id}><dt>{preset.label} · {preset.availability}</dt><dd>{preset.rationale}</dd></div>)}</dl><AnalysisTableFrame><table className={styles.featureTable}><thead><tr><th scope="col">Feature</th><th scope="col">Definition</th><th scope="col">Unit</th><th scope="col">Warmup</th></tr></thead><tbody>{[...HMM_BASE_FEATURES, ...(hmmConfig.feature_preset === "participation" ? HMM_PARTICIPATION_FEATURES : [])].map((feature) => <tr key={feature.id}><th scope="row"><code>{feature.id}</code></th><td>{feature.definition}</td><td>{feature.unit}</td><td>{feature.warmup}</td></tr>)}</tbody></table></AnalysisTableFrame><p className={styles.disclosure}><strong>Decision time:</strong> interpreted bar open t; features use completed bars t-1 or earlier. Completed bar rows are the hard data boundary: no tick, order-book, bid/ask footprint, intrabar path, or event-order inference. <strong>Exclusions:</strong> invalid OHLC, duplicate timestamps, warmup rows, and non-finite selected features are dropped. Optional inputs fail validation instead of being filled or synthesized. Flow stays unavailable until delta units and reset semantics are recorded.</p></section> : <div className={styles.targetNote}><strong>Backend target</strong><span>{family === "ar" || family === "ma" || family === "arma" ? "One-bar log return (stationary target); d and all seasonal terms are reset to zero." : "Log close; differencing is performed inside the integrated model."} Family switches reset every irrelevant order before submission.</span></div>}
+        {family === "outcome_probability" ? <div className={styles.targetNote}><strong>Positive event</strong><span>At interpreted bar-open t, use completed OHLC through t−1 and estimate P[log(Close[t+H−1] / Close[t−1]) &gt; k × trailing σ × √H]. Class 0 is only the complement—not a short signal or TP-first event. Exact cadence gaps and unknown tail labels are excluded. LogisticRegression and HistGradientBoostingClassifier use the same untouched test rows.</span></div> : family === "hmm" ? <><div className={styles.targetNote}><strong>Feature preset · {HMM_PRESETS.find((preset) => preset.id === hmmConfig.feature_preset)?.label}</strong><span><span className={styles.statusPill}>{HMM_PRESETS.find((preset) => preset.id === hmmConfig.feature_preset)?.availability}</span>{HMM_PRESETS.find((preset) => preset.id === hmmConfig.feature_preset)?.rationale} Completed bars are the hard boundary; invalid OHLC, duplicate timestamps, warmup rows, and non-finite selected features are excluded and measured by the backend.</span></div><details className={styles.featureDisclosure}><summary><span>Feature contract and definitions</span><small>Causal timing, availability, units, warmup, and exclusions</small></summary><div className={styles.featureDetails}><dl className={styles.presetGrid}>{HMM_PRESETS.map((preset) => <div key={preset.id}><dt>{preset.label} · {preset.availability}</dt><dd>{preset.rationale}</dd></div>)}</dl><AnalysisTableFrame><table className={styles.featureTable}><thead><tr><th scope="col">Feature</th><th scope="col">Definition</th><th scope="col">Unit</th><th scope="col">Warmup</th></tr></thead><tbody>{[...HMM_BASE_FEATURES, ...(hmmConfig.feature_preset === "participation" ? HMM_PARTICIPATION_FEATURES : [])].map((feature) => <tr key={feature.id}><th scope="row"><code>{feature.id}</code></th><td>{feature.definition}</td><td>{feature.unit}</td><td>{feature.warmup}</td></tr>)}</tbody></table></AnalysisTableFrame><p className={styles.disclosure}><strong>Decision time:</strong> interpreted bar open t; features use completed bars t-1 or earlier. Completed bar rows are the hard data boundary: no tick, order-book, bid/ask footprint, intrabar path, or event-order inference. <strong>Exclusions:</strong> invalid OHLC, duplicate timestamps, warmup rows, and non-finite selected features are dropped. Optional inputs fail validation instead of being filled or synthesized. Flow stays unavailable until delta units and reset semantics are recorded.</p></div></details></> : <div className={styles.targetNote}><strong>Backend target</strong><span>{family === "ar" || family === "ma" || family === "arma" ? "One-bar log return (stationary target); d and all seasonal terms are reset to zero." : "Log close; differencing is performed inside the integrated model."} Family switches reset every irrelevant order before submission.</span></div>}
 
         {invalidRange ? <AnalysisState tone="warning">Choose an ordered analysis range no longer than {MAX_WINDOW_DAYS} calendar days.</AnalysisState> : null}
+        {querySlotLimitExceeded ? <AnalysisState tone="warning">This request spans {querySlotCount?.toLocaleString()} wall-clock {timeframe} slots before market-calendar filtering; the server limit is {MAX_MODEL_QUERY_SLOTS.toLocaleString()}. Shorten the analysis range or choose a wider stored timeframe. The stored-bar count is not used for this guard, and the input will not be reduced automatically.</AnalysisState> : null}
         {invalidAsOf ? <AnalysisState tone="warning">The as-of date cannot precede the analysis start.</AnalysisState> : null}
         {!configValid ? <AnalysisState tone="warning">Model parameters are outside the backend-supported bounds; estimated seasonal state dimension cannot exceed 128.</AnalysisState> : null}
         <div className={styles.actions}><p>{selectedFeed ? <><strong>{selectedFeed.bars.toLocaleString()} stored bars.</strong> UTC boundaries, <code>bar_open</code>, and calendar <code>{marketCalendar}</code> are sent; horizons count trading bars, while missing expected active-session bars split the usable sequence. Jobs, input payloads, and results are retained in the application database for one hour. Queued jobs resume at API startup; an interrupted running lease becomes recoverable after its timeout, and status remains owner-scoped by job ID.</> : feedsLoading ? "Loading stored feeds…" : "No stored feed is available."}</p><div className={styles.actionButtons}>{activeJob ? <button type="button" className={styles.secondaryButton} onClick={cancelJob} disabled={cancelling}>{cancelling ? "Cancelling…" : "Cancel job"}</button> : null}{pollingPaused ? <button type="button" className={styles.secondaryButton} onClick={resumePolling}>Check status</button> : null}<button type="submit" disabled={!canRun || submitting || activeJob || feedsLoading}>{submitting ? "Submitting…" : copy.action}</button></div></div>
@@ -489,11 +561,12 @@ export default function ModelLab({ initialFamily }: { initialFamily: ModelFamily
         <dl className={styles.runMeta}><div><dt>Job</dt><dd>{job.id}</dd></div><div><dt>UI family</dt><dd>{(jobFamily ?? job.model).toUpperCase()}</dd></div><div><dt>Backend model</dt><dd>{job.model.toUpperCase()}</dd></div><div><dt>Status</dt><dd className={styles.statusValue}>{labelFor(normalizedJobStatus)}</dd></div><div><dt>Created</dt><dd>{formatDateTime(job.created_at)}</dd></div><div><dt>Cache</dt><dd>{job.cache_hit === undefined ? "—" : job.cache_hit ? "Hit" : "Miss"}</dd></div></dl>
         {result ? <>
           <ResultSection id="model-metadata-title" title="Run and sample" description="Backend-reported algorithm, target, sample, and cutoff metadata."><MetricGrid value={result.metadata} />{result.samples !== undefined ? <MetricGrid value={result.samples} /> : null}</ResultSection>
+          <ResultSection id="model-charts-title" title="Model charts" description="Versioned backend chart rows only. Train, held-out, and future scopes remain explicit; no series is synthesized in the browser."><ModelResultCharts chartPayload={result.chart_payload} expectedModel={job.model} /></ResultSection>
           {runIsProbability ? <>
             <ResultSection id="probability-target-title" title="Target and exclusions" description="Exact prediction timestamp, endpoint, units, feature contract, cadence-gap policy, unknown tail, and exclusions returned by the backend."><pre className={styles.rawResult}>{JSON.stringify(result.target_contract, null, 2)}</pre></ResultSection>
             <ResultSection id="probability-comparison-title" title="Model comparison" description="Brier score, log loss, defined-only ROC AUC, prevalence, and deltas versus each fold's past-only frequency baseline on identical outer-test rows."><RowsTable rows={probabilityComparison} empty="No comparison metrics were returned." /></ResultSection>
             <ResultSection id="probability-folds-title" title="Purged chronological folds" description="Fold boundaries, sample/class counts, purge counts, train-only constant-feature handling, calibration status, and per-fold metrics."><RowsTable rows={probabilityFolds} empty="No fold diagnostics were returned." /></ResultSection>
-            <ResultSection id="probability-calibration-title" title="Calibration reliability" description="Equal-width probability bins include every bin count. Empty bins remain explicit; calibration is never inferred when the independent past holdout is insufficient."><h4>Logistic regression</h4><RowsTable rows={logisticReliability} empty="No logistic reliability bins were returned." /><h4>Histogram gradient boosting</h4><RowsTable rows={boostingReliability} empty="No boosting reliability bins were returned." /></ResultSection>
+            <ResultSection id="probability-calibration-title" title="Calibration reliability" description="Equal-width probability bins include every bin count. Empty bins remain explicit; calibration is never inferred when the independent past holdout is insufficient."><h4>LogisticRegression</h4><RowsTable rows={logisticReliability} empty="No logistic reliability bins were returned." /><h4>HistGradientBoostingClassifier</h4><RowsTable rows={boostingReliability} empty="No boosting reliability bins were returned." /></ResultSection>
             <ResultSection id="probability-rows-title" title="Common test predictions" description="Both named models, the fold frequency baseline, realized class, and exact label endpoint share each displayed test row."><RowsTable rows={probabilityPredictionRows} empty="No common prediction rows were returned." /></ResultSection>
           </> : runIsHmm ? <>
             <ResultSection id="hmm-fit-title" title="Fit attempts and seed stability" description="Every returned seed attempt, convergence outcome, train-only scaler, and partition comparison."><RowsTable rows={attemptRows} empty="No seed attempts were returned." /><RowsTable rows={stabilityRows} empty="No seed-stability rows were returned." />{trainScaler ? <><h4>Training scaler</h4><p className={styles.disclosure}>Columns, means, scales, and fit-row count come directly from the train-only scaler.</p><pre className={styles.rawResult}>{JSON.stringify(trainScaler, null, 2)}</pre></> : <p className={styles.disclosure}>No training-scaler diagnostics were returned.</p>}</ResultSection>

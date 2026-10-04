@@ -46,6 +46,8 @@ export type ModelJobPayload = {
   config: HmmConfig | ArimaConfig | OutcomeProbabilityConfig;
 };
 
+export const MAX_MODEL_QUERY_SLOTS = 50_000;
+
 export const MODEL_FAMILIES: ReadonlyArray<{ id: ModelFamily; label: string }> = [
   { id: "outcome_probability", label: "Probability" },
   { id: "ar", label: "AR" },
@@ -125,6 +127,40 @@ export function estimatedStateDimension(config: ArimaConfig): number {
     config.q + config.seasonal_q * config.seasonal_period + 1,
     config.d + config.seasonal_d * config.seasonal_period,
   );
+}
+
+export function timeframeMilliseconds(timeframe: string): number | null {
+  const match = /^([1-9][0-9]{0,5})([smhdw])$/.exec(timeframe);
+  if (!match) return null;
+
+  const amount = Number(match[1]);
+  const unitMilliseconds = {
+    s: 1_000,
+    m: 60_000,
+    h: 3_600_000,
+    d: 86_400_000,
+    w: 604_800_000,
+  }[match[2] as "s" | "m" | "h" | "d" | "w"];
+  const delta = amount * unitMilliseconds;
+  return delta <= 604_800_000 ? delta : null;
+}
+
+/** Mirrors the API's pre-query wall-clock slot guard exactly. */
+export function modelQuerySlotCount(args: {
+  start: string;
+  end: string;
+  asOf: string;
+  timeframe: string;
+}): number | null {
+  const start = Date.parse(args.start);
+  const end = Date.parse(args.end);
+  const asOf = Date.parse(args.asOf);
+  const delta = timeframeMilliseconds(args.timeframe);
+  if (![start, end, asOf].every(Number.isFinite) || delta === null) return null;
+
+  const queryEnd = Math.min(end, asOf);
+  if (queryEnd < start) return null;
+  return Math.trunc((queryEnd - start) / delta) + 1;
 }
 
 export function boundedAsOf(date: string, latestStoredBar: string, now = new Date()): string {
