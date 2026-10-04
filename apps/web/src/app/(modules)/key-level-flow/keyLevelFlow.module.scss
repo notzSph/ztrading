@@ -17,7 +17,7 @@
 .page header span {
   color: var(--accent-strong);
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: var.$fw400;
   letter-spacing: 0.1rem;
   text-transform: uppercase;
 }
@@ -48,7 +48,7 @@
   min-width: 0;
   color: var(--text-muted);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: var.$fw400;
   letter-spacing: 0.08rem;
   text-transform: uppercase;
 }
@@ -205,3 +205,11 @@
   background: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 60%, transparent), color-mix(in srgb, var(--background) 68%, transparent));
   box-shadow: var(--shadow-panel);
 }
+
+/* Flat canvas. */
+.panel, .comparisonSection, .tableWrap {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.comparisonSection, .tableWrap { border-top: 1px solid var(--panel-border); }

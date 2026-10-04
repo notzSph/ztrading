@@ -3,13 +3,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Calendar from "react-calendar";
+import "react-calendar/dist/Calendar.css";
 import GenericBarChart, { type GenericBarChartDatum } from "@/lib/ui/charts/barChart";
 import GenericOhlcChart, { TradeProps } from "@/lib/ui/charts/ohlcChart";
 import TradeTile from "@/lib/ui/tradeTile/tradeTile";
 import { Chip } from "@/lib/ui/chip/chip";
 import styles from "./genericCalendar.module.scss";
 import { parseApiInstant } from "@/lib/utils/chart-time.utils";
-import "react-calendar/dist/Calendar.css";
 
 type DaySummary = { date: string; pnl: number; count: number };
 type SummaryMap = Record<string, DaySummary>;

@@ -12,7 +12,7 @@
 .eyebrow {
   color: var(--z-lavender);
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: var.$fw400;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -27,7 +27,7 @@
     linear-gradient(140deg, color-mix(in srgb, var(--z-lavender) 3%, transparent), transparent 42%),
     var(--z-bg-1);
   border-radius: var.$largeRadius;
-  box-shadow: 0 18px 45px -34px color-mix(in srgb, var(--z-violet) 55%, transparent);
+  box-shadow: none;
 }
 
 .liveGrid {
@@ -274,7 +274,7 @@
 .distributionCard,
 .referenceSection,
 .legacySection,
-.coverage { border: 1px solid var(--z-line); border-radius: var.$largeRadius; background: var(--z-bg-1); box-shadow: 0 18px 45px -34px color-mix(in srgb, var(--z-violet) 55%, transparent); }
+.coverage { border: 1px solid var(--z-line); border-radius: var.$largeRadius; background: var(--z-bg-1); box-shadow: none; }
 .metricCard { display: grid; gap: var.$microMargin; min-width: 0; min-height: 7.75rem; padding: var.$mediumMargin; border-top: 2px solid var(--z-lavender); color: var(--z-text); text-align: left; }
 .metricCard small,
 .metricCard span,
@@ -390,3 +390,11 @@
   .clockBar select { width: 100%; }
   .chart { height: 320px; min-height: 320px; }
 }
+
+/* Flat canvas: spacing and row separators replace nested panels. */
+.panel, .metricCard, .distributionCard, .tableCard, .summary {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.metricCard, .distributionCard, .tableCard { border-top: 1px solid var(--panel-border); }

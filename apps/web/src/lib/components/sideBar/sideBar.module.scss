@@ -2,19 +2,26 @@
 
 .sidebar {
   position: relative;
+  align-self: start;
+  width: 100%;
   max-width: 100%;
-  min-height: 0;
+  max-height: var(--shell-available-height);
   min-width: 0;
-  overflow-x: visible;
-  border-right: 1px solid var(--panel-border);
+  min-height: 0;
+  overflow: hidden;
+  padding: var.$smallMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--signal-violet) 4%, transparent), transparent 15rem),
-    var(--sidebar-surface);
+    color-mix(in srgb, var(--sidebar-surface) 86%, var(--surface-overlay));
   color: var(--text-primary);
+  box-shadow: inset 0 1px 0 rgba(246, 246, 253, 0.025);
 }
 
 .topSection {
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
   gap: calc(var.$smallMargin + var.$tinyMargin);
 }
@@ -42,7 +49,7 @@
   font-size: 0.9rem;
   font-weight: var.$fw800;
   letter-spacing: 0.14rem;
-  box-shadow: inset 0 1px 0 rgba(246, 246, 253, 0.1), 0 0 1.25rem color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: inset 0 1px 0 rgba(246, 246, 253, 0.1), 0 0 0.5rem color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 .brandName {
@@ -150,7 +157,7 @@
   color: var(--text-muted);
   font-family: var(--font-mono), monospace;
   font-size: 0.625rem;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -162,6 +169,7 @@
 
 .footerDock {
   display: flex;
+  flex: 0 0 auto;
   gap: var.$smallMargin;
   margin-top: var.$mediumMargin;
   padding-top: var.$mediumMargin;

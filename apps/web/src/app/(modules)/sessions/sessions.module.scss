@@ -14,7 +14,7 @@
   color: var(--z-text-muted);
   font-family: var(--font-mono), monospace;
   font-size: var.$fsMIN;
-  font-weight: var.$fw600;
+  font-weight: var.$fw400;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -141,7 +141,7 @@
   background:
     linear-gradient(145deg, color-mix(in srgb, var(--z-lavender) 4%, transparent), transparent 42%),
     var(--z-bg-1);
-  box-shadow: 0 18px 45px -34px color-mix(in srgb, var(--z-violet) 55%, transparent);
+  box-shadow: none;
 }
 
 .summaryCard,
@@ -274,7 +274,7 @@
   color: var(--z-text-soft);
   font-family: var(--font-mono), monospace;
   font-size: var.$fsMIN;
-  font-weight: var.$fw600;
+  font-weight: var.$fw400;
   letter-spacing: 0.1em;
   text-align: left;
   text-transform: uppercase;
@@ -370,3 +370,11 @@
   .symbolInput,
   .timeframeInput { width: 100%; min-height: 2.75rem; }
 }
+
+/* Flat canvas: remove panel-on-panel presentation. */
+.configPanel, .summaryCard, .windowCard, .dayDrilldown, .tableWrap {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.summaryCard, .windowCard, .dayDrilldown, .tableWrap { border-top: 1px solid var(--panel-border); }

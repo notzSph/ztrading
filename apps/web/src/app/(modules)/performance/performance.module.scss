@@ -14,28 +14,9 @@
 }
 
 .hero {
-  position: relative;
   gap: var.$tinyMargin;
-  overflow: hidden;
-  padding: var.$largeMargin;
-  border: 1px solid var(--z-line);
-  border-radius: var.$mediumRadius;
-  background:
-    linear-gradient(120deg, color-mix(in srgb, var(--z-lavender) 8%, transparent), transparent 46%),
-    linear-gradient(180deg, var(--z-bg-2), var(--z-bg-1));
-  box-shadow: 0 18px 45px -34px color-mix(in srgb, var(--z-violet) 55%, transparent);
-}
-
-.hero::after {
-  position: absolute;
-  right: -5rem;
-  bottom: -8rem;
-  width: 17rem;
-  height: 17rem;
-  border-radius: var.$infiniteRadius;
-  background: color-mix(in srgb, var(--z-cyan) 8%, transparent);
-  content: "";
-  pointer-events: none;
+  padding: var.$smallMargin 0 var.$largeMargin;
+  border-bottom: 1px solid var(--panel-border);
 }
 
 .hero h1,
@@ -54,7 +35,7 @@
   color: var(--z-cyan);
   font-family: var(--font-mono), monospace;
   font-size: 0.68rem;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -74,11 +55,8 @@
   align-items: flex-end;
   gap: var.$mediumMargin;
   min-width: 0;
-  padding: calc(var.$smallMargin + var.$tinyMargin);
-  border: 1px solid var(--z-line);
-  border-radius: var.$mediumRadius;
-  background: color-mix(in srgb, var(--z-bg-1) 92%, transparent);
-  box-shadow: 0 18px 45px -34px color-mix(in srgb, var(--z-violet) 55%, transparent);
+  padding: 0 0 var.$mediumMargin;
+  border-bottom: 1px solid var(--panel-border);
 }
 
 .controlCluster,
@@ -160,7 +138,7 @@
   border-left: 3px solid var(--z-violet);
   border-radius: var.$mediumRadius;
   background: linear-gradient(135deg, color-mix(in srgb, var(--z-violet) 14%, transparent), transparent 38%), var(--z-bg-1);
-  box-shadow: 0 18px 45px -34px color-mix(in srgb, var(--z-violet) 55%, transparent);
+  box-shadow: none;
 }
 
 .hiddenInput {
@@ -182,13 +160,8 @@
 .groupSection {
   gap: var.$mediumMargin;
   min-width: 0;
-  padding: var.$largeMargin;
-  border: 1px solid var(--z-line);
-  border-radius: var.$mediumRadius;
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--z-lavender) 4%, transparent), transparent 42%),
-    color-mix(in srgb, var(--z-bg-1) 94%, transparent);
-  box-shadow: 0 18px 45px -34px color-mix(in srgb, var(--z-violet) 55%, transparent);
+  padding: 0 0 var.$largeMargin;
+  border-bottom: 1px solid var(--panel-border);
 }
 
 .groupSection + .groupSection {
@@ -273,10 +246,7 @@
 }
 
 .metricChips {
-  padding: var.$smallMargin;
-  border: 1px solid var(--z-line);
-  border-radius: var.$smallRadius;
-  background: color-mix(in srgb, var(--z-bg-2) 82%, transparent);
+  padding-top: var.$tinyMargin;
 }
 
 .metricChip,
@@ -288,7 +258,7 @@
   background: color-mix(in srgb, var(--z-violet), transparent 91%);
   color: var(--z-lavender);
   font-size: var.$fsXS;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
   line-height: 1.2;
 }
 
@@ -317,13 +287,9 @@
 .reviewNotice,
 .reviewPanel {
   min-width: 0;
-  padding: var.$mediumMargin;
-  border: 1px solid var(--z-line);
-  border-radius: var.$mediumRadius;
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--z-cyan) 5%, transparent), transparent 44%),
-    linear-gradient(180deg, var(--z-bg-2), var(--z-bg-1));
-  box-shadow: 0 18px 45px -34px color-mix(in srgb, var(--z-violet) 55%, transparent);
+  padding: var.$mediumMargin 0;
+  border-block: 1px solid var(--panel-border);
+  background: transparent;
 }
 
 .reviewNotice {
@@ -371,7 +337,7 @@
   color: var(--z-cyan);
   font-family: var(--font-mono), monospace;
   font-size: var.$fsXS;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -440,22 +406,34 @@
 .contributorGrid {
   display: grid;
   grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
   gap: var.$mediumMargin;
   min-width: 0;
+  min-height: 0;
 }
 
 .contributorChart,
 .contributorTableSection,
 .emptyReview {
   min-width: 0;
-  padding: var.$smallMargin;
-  border: 1px solid var(--z-line);
-  border-radius: var.$smallRadius;
-  background: color-mix(in srgb, var(--z-bg-3) 48%, var(--z-bg-2));
+  background: transparent;
 }
 
 .contributorChart {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+  min-height: 0;
+}
+
+.contributorChartFrame {
+  width: 100%;
+  height: 15rem;
+  min-width: 0;
   min-height: 15rem;
+  max-height: 15rem;
+  overflow: hidden;
 }
 
 .contributorTableSection {
@@ -466,7 +444,8 @@
 
 .tableScroll {
   min-width: 0;
-  overflow-x: auto;
+  max-height: 28rem;
+  overflow: auto;
 }
 
 .contributorTable {
@@ -613,8 +592,10 @@
     width: 100%;
   }
 
-  .contributorChart {
+  .contributorChartFrame {
+    height: 13rem;
     min-height: 13rem;
+    max-height: 13rem;
   }
 
   .contributorTable th,

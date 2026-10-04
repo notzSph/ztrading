@@ -110,7 +110,7 @@ export default function Sidebar() {
         ? `${user.organization.name} context`
         : "Personal context";
   const profileImageSrc = getProfileImageUrl(apiBase, user?.profile_pic);
-  const containerClass = `${styles.sidebar} w-100 h-100 f-column p-3 ${isMobile ? "d-none" : ""}`;
+  const containerClass = `${styles.sidebar} f-column ${isMobile ? "d-none" : ""}`;
 
   const handleContextChange = async (nextValue: string) => {
     if (!apiBase || switchingContext) {

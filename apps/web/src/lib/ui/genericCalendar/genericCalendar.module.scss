@@ -74,9 +74,8 @@
 
 .statePanel {
   padding: var.$largeMargin;
-  border-radius: calc(var.$largeRadius + 0.1rem);
-  border: 1px solid var(--panel-border);
-  background: rgba(198, 205, 243, 0.025);
+  border-left: 2px solid var(--panel-border-strong);
+  background: transparent;
   box-shadow: none;
 }
 
@@ -121,8 +120,8 @@
 }
 
 .compact .calendarOverview {
-  grid-template-columns: minmax(22rem, 2fr) minmax(0, 3fr);
-  align-items: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   row-gap: var.$mediumMargin;
 }
 
@@ -143,7 +142,7 @@
 .compact .calendarOverview .calendarSection {
   grid-column: 2;
   grid-row: 1 / span 2;
-  height: 100%;
+  height: auto;
 }
 
 .compact .calendarOverview .summaryGrid {
@@ -158,9 +157,7 @@
 
 .summaryCard,
 .analyticsModule {
-  border-radius: calc(var.$largeRadius + 0.1rem);
-  border: 1px solid var(--panel-border);
-  background: rgba(198, 205, 243, 0.025);
+  background: transparent;
   box-shadow: none;
 }
 
@@ -169,11 +166,12 @@
   flex-direction: column;
   gap: var.$smallMargin;
   min-width: 0;
-  padding: var.$largeMargin;
+  padding: var.$smallMargin 0;
+  border-top: 1px solid var(--panel-border);
 }
 
 .embedded .summaryCard {
-  padding: var.$mediumMargin;
+  padding: var.$smallMargin 0;
 }
 
 .summaryLabel {
@@ -216,19 +214,13 @@
   overflow: hidden;
 }
 
-.compact .calendarSection .calendarPanel,
-.compact .calendarSection .calendarFrame,
-.compact .calendarSection .calendar {
-  height: 100%;
-}
-
 .calendar {
   width: 100%;
   min-width: 0;
   max-width: none;
-  border: 1px solid var(--panel-border);
-  border-radius: calc(var.$largeRadius + 0.1rem);
-  background: rgba(198, 205, 243, 0.025);
+  border: 0;
+  border-radius: 0;
+  background-color: var(--background) !important;
   box-shadow: none;
   padding: var.$largeMargin;
   color: var(--text-primary);
@@ -270,7 +262,7 @@
   flex-direction: column;
   gap: var.$largeMargin;
   min-width: 0;
-  padding: var.$largeMargin;
+  padding: var.$smallMargin 0;
 }
 
 .moduleHeader {
@@ -322,8 +314,7 @@
 }
 
 .timingCard .analyticsModule {
-  border-radius: var.$mediumRadius;
-  background: var(--surface-1);
+  background: transparent;
 }
 
 .compact .moduleHeader > h2 {
@@ -420,7 +411,8 @@
 }
 
 .calendar :global(button) {
-  color: var(--text-primary);
+  background-color: transparent !important;
+  color: var(--text-primary) !important;
 }
 
 .calendar :global(button:hover),
@@ -435,13 +427,13 @@
   height: 2.8rem;
   margin: 0;
   border-radius: 0.9rem;
-  background: transparent;
+  background-color: transparent !important;
   box-shadow: none;
-  color: var(--text-primary);
+  color: var(--text-primary) !important;
 }
 
 .calendar :global(.react-calendar__navigation button:hover) {
-  background: var(--interactive-hover);
+  background-color: var(--interactive-hover) !important;
 }
 
 .calendar :global(.react-calendar__month-view__weekdays) {
@@ -482,7 +474,7 @@
   padding: 0.55rem;
   border-radius: 0.85rem;
   border: 1px solid var(--panel-border);
-  background: var(--surface-1);
+  background-color: var(--background) !important;
   font-size: 0.8rem;
   color: var(--text-primary);
   box-shadow: none;
@@ -491,7 +483,7 @@
 }
 
 .calendar :global(.react-calendar__tile:hover) {
-  background: var(--interactive-hover);
+  background-color: var(--interactive-hover) !important;
   color: var(--text-primary);
   box-shadow: none;
   transform: none;
@@ -507,12 +499,12 @@
 }
 
 .calendar :global(.react-calendar__tile--now) {
-  background: var(--interactive-hover);
+  background-color: color-mix(in srgb, var(--signal-cyan) 9%, var(--background)) !important;
   border-color: var(--panel-border-strong);
 }
 
 .calendar :global(.react-calendar__tile--active) {
-  background: var(--interactive-active);
+  background-color: color-mix(in srgb, var(--accent) 18%, var(--background)) !important;
   border-color: var(--accent);
 }
 

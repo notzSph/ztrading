@@ -1,14 +1,19 @@
 @use "@/lib/styles/variables.scss" as var;
 
 .appShell {
+  --shell-inset: #{var.$mediumMargin};
+  --shell-gap: #{var.$mediumMargin};
+  --sidebar-width: clamp(13rem, 16vw, 15rem);
+  --shell-available-height: calc(100dvh - (2 * var(--shell-inset)));
+
   display: grid;
-  grid-template-columns: clamp(13rem, 16vw, 15rem) minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  gap: var(--shell-gap);
   width: 100%;
   height: 100dvh;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 16rem -8rem, var(--background-glow-primary), transparent 28rem),
-    var(--background-chrome);
+  padding: var(--shell-inset);
+  background: var(--background);
 }
 
 .skipLink {
@@ -44,11 +49,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: var.$mediumMargin;
-  border-left: 1px solid var(--panel-border);
-  background:
-    radial-gradient(circle at 82% -12%, var(--background-glow-primary), transparent 34rem),
-    radial-gradient(circle at 18% 112%, var(--background-glow-secondary), transparent 38rem),
-    var(--background);
+  background: var(--background);
   scrollbar-gutter: stable;
 }
 
@@ -64,6 +65,7 @@
   .appShell {
     --mobile-nav-height: calc(4rem + env(safe-area-inset-bottom, 0px));
     grid-template-columns: 1fr;
+    gap: 0;
     height: auto;
     min-height: 100dvh;
     padding: 0 max(var.$smallMargin, env(safe-area-inset-right, 0px)) 0 max(var.$smallMargin, env(safe-area-inset-left, 0px));

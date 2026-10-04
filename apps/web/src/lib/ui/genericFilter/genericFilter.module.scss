@@ -52,7 +52,7 @@
   border-color: color-mix(in srgb, var(--signal-cyan), transparent 55%);
   border-radius: var.$infiniteRadius;
   background-color: color-mix(in srgb, var(--signal-cyan), var(--input-background) 92%);
-  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--signal-cyan), transparent 88%);
+  box-shadow: none;
 }
 
 .chipCheckboxField {
@@ -61,7 +61,7 @@
   border: 1px solid color-mix(in srgb, var(--signal-violet), transparent 55%);
   border-radius: var.$infiniteRadius;
   background: color-mix(in srgb, var(--signal-violet), transparent 90%);
-  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--signal-violet), transparent 88%);
+  box-shadow: none;
   color: var(--text-primary);
 }
 

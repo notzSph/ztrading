@@ -51,7 +51,7 @@
 .field > span:first-child {
   color: var(--text-muted);
   font-size: var.$fsXS;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -133,7 +133,7 @@
 .qualityGrid dt {
   color: var(--text-muted);
   font-size: var.$fsXS;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -233,7 +233,7 @@
 .table thead th {
   color: var(--text-muted);
   font-size: var.$fsXS;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -333,3 +333,7 @@
   background: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 60%, transparent), color-mix(in srgb, var(--background) 68%, transparent));
   box-shadow: var(--shadow-panel);
 }
+
+/* Flat canvas. */
+.panel, .results { border: 0; background: transparent; box-shadow: none; }
+.results { border-top: 1px solid var(--panel-border); }
