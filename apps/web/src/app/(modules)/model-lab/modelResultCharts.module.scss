@@ -1,0 +1,154 @@
+@use "@/lib/styles/variables.scss" as var;
+
+.chartStack,
+.controlStack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chartStack {
+  gap: var.$mediumMargin;
+}
+
+.chartCard {
+  min-width: 0;
+  padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--signal-violet) 3%, transparent), transparent 42%),
+    var(--surface-2);
+}
+
+.chartHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var.$smallMargin;
+  margin-bottom: var.$smallMargin;
+}
+
+.chartHeading > div:first-child {
+  min-width: 0;
+}
+
+.chartHeading h4,
+.chartHeading p,
+.disclosure {
+  margin: 0;
+}
+
+.chartHeading h4 {
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.chartHeading p,
+.disclosure {
+  color: var(--text-secondary);
+  font-size: var.$fsXS;
+  line-height: 1.45;
+}
+
+.chartHeading p {
+  margin-top: var.$microMargin;
+}
+
+.chartCanvas {
+  width: 100%;
+  min-height: 16rem;
+  overflow: hidden;
+  border-top: 1px solid var(--panel-border);
+  padding-top: var.$smallMargin;
+}
+
+.chartCanvas :global(.recharts-cartesian-axis-line),
+.chartCanvas :global(.recharts-cartesian-axis-tick-line),
+.chartCanvas :global(.recharts-cartesian-grid line) {
+  stroke: var(--chart-grid);
+}
+
+.chartCanvas :global(.recharts-text),
+.chartCanvas :global(.recharts-legend-item-text) {
+  fill: var(--text-secondary);
+  color: var(--text-secondary) !important;
+}
+
+.chartCanvas :global(.recharts-default-tooltip) {
+  max-width: min(22rem, calc(100vw - 2rem));
+  border-color: var(--panel-border-strong) !important;
+  background: var(--chart-tooltip) !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--shadow-soft);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.controlStack {
+  align-items: flex-end;
+  gap: var.$tinyMargin;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var.$tinyMargin;
+}
+
+.chip {
+  min-height: 2.75rem;
+  padding: var.$microMargin var.$smallMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$infiniteRadius;
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  box-shadow: none;
+  font-size: var.$fsXS;
+  font-weight: var.$fw700;
+}
+
+.chip:hover {
+  transform: none;
+  border-color: var(--panel-border-strong);
+  background: var(--interactive-hover);
+  box-shadow: none;
+}
+
+.chipActive,
+.chipActive:hover {
+  border-color: var(--panel-border-strong);
+  background: var(--interactive-active);
+  color: var(--accent-strong);
+}
+
+@media (max-width: 720px) {
+  .chartHeading {
+    flex-direction: column;
+  }
+
+  .toolbar {
+    justify-content: flex-start;
+  }
+
+  .controlStack {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .chips {
+    justify-content: flex-start;
+  }
+
+  .chartCanvas {
+    min-height: 15rem;
+  }
+
+  .chartCard {
+    padding: var.$smallMargin;
+  }
+}

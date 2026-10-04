@@ -193,7 +193,14 @@ def run_outcome_probability(frame: pd.DataFrame, *, timeframe: str, as_of: datet
         raise RuntimeError("dependency_unavailable:scikit-learn is required") from exc
 
     from app.libs.regimes import require_aware
-    from app.libs.statistical_models import FEATURE_VERSION, MODEL_ALGORITHM_VERSION, prepare_model_frame
+    from app.libs.statistical_models import (
+        CHART_PAYLOAD_VERSION,
+        FEATURE_VERSION,
+        MODEL_ALGORITHM_VERSION,
+        _json_safe,
+        bounded_chart_rows,
+        prepare_model_frame,
+    )
     from app.schemas.statistical_model import OutcomeProbabilityConfig
 
     try:
@@ -278,6 +285,9 @@ def run_outcome_probability(frame: pd.DataFrame, *, timeframe: str, as_of: datet
         timestamp_strings = [timestamp.isoformat() for timestamp in test.index]
         common_timestamps.extend(timestamp_strings)
         fold_model_probabilities: dict[str, np.ndarray] = {}
+        fold_raw_probabilities: dict[str, np.ndarray] = {}
+        fold_calibrated_probabilities: dict[str, np.ndarray | None] = {}
+        fold_calibration_status: dict[str, str] = {}
 
         for model_name, factory in model_specs.items():
             model = factory()
@@ -297,6 +307,9 @@ def run_outcome_probability(frame: pd.DataFrame, *, timeframe: str, as_of: datet
             raw_predictions[model_name].append(test_raw)
             final_predictions[model_name].append(test_probability)
             fold_model_probabilities[model_name] = test_probability
+            fold_raw_probabilities[model_name] = test_raw
+            fold_calibrated_probabilities[model_name] = test_probability if calibration_eligible else None
+            fold_calibration_status[model_name] = calibration_status
             fold_rows.append({
                 "fold": fold_number,
                 "model": model_name,
@@ -336,6 +349,12 @@ def run_outcome_probability(frame: pd.DataFrame, *, timeframe: str, as_of: datet
                 "frequency_baseline_probability": float(baseline_probability[row_number]),
                 "logistic_regression_probability": float(fold_model_probabilities["logistic_regression"][row_number]),
                 "hist_gradient_boosting_probability": float(fold_model_probabilities["hist_gradient_boosting"][row_number]),
+                "logistic_regression_raw_probability": float(fold_raw_probabilities["logistic_regression"][row_number]),
+                "hist_gradient_boosting_raw_probability": float(fold_raw_probabilities["hist_gradient_boosting"][row_number]),
+                "logistic_regression_calibrated_probability": None if fold_calibrated_probabilities["logistic_regression"] is None else float(fold_calibrated_probabilities["logistic_regression"][row_number]),
+                "hist_gradient_boosting_calibrated_probability": None if fold_calibrated_probabilities["hist_gradient_boosting"] is None else float(fold_calibrated_probabilities["hist_gradient_boosting"][row_number]),
+                "logistic_regression_calibration_status": fold_calibration_status["logistic_regression"],
+                "hist_gradient_boosting_calibration_status": fold_calibration_status["hist_gradient_boosting"],
             })
 
     all_targets = np.concatenate(targets)
@@ -343,6 +362,7 @@ def run_outcome_probability(frame: pd.DataFrame, *, timeframe: str, as_of: datet
     baseline_metrics = probability_metrics(all_targets, all_baseline)
     comparison = []
     reliability: dict[str, list[dict[str, Any]]] = {}
+    raw_reliability: dict[str, list[dict[str, Any]]] = {}
     for model_name in model_specs:
         combined = np.concatenate(final_predictions[model_name])
         combined_raw = np.concatenate(raw_predictions[model_name])
@@ -357,8 +377,78 @@ def run_outcome_probability(frame: pd.DataFrame, *, timeframe: str, as_of: datet
             "log_loss_delta_vs_frequency": metrics["log_loss"] - baseline_metrics["log_loss"],
         })
         reliability[model_name] = reliability_bins(all_targets, combined)
+        raw_reliability[model_name] = reliability_bins(all_targets, combined_raw)
 
     timestamp_hash = hashlib.sha256("\n".join(common_timestamps).encode()).hexdigest()
+    chart_source_rows = []
+    for row in prediction_rows:
+        chart_source_rows.append({
+            "fold": row["fold"],
+            "prediction_timestamp": row["prediction_timestamp"],
+            "label_endpoint": row["label_endpoint"],
+            "observed": row["target"],
+            "baseline": row["frequency_baseline_probability"],
+            "predicted": {
+                "logistic_regression": row["logistic_regression_probability"],
+                "hist_gradient_boosting": row["hist_gradient_boosting_probability"],
+            },
+            "calibrated": {
+                "logistic_regression": row["logistic_regression_calibrated_probability"],
+                "hist_gradient_boosting": row["hist_gradient_boosting_calibrated_probability"],
+            },
+            "raw": {
+                "logistic_regression": row["logistic_regression_raw_probability"],
+                "hist_gradient_boosting": row["hist_gradient_boosting_raw_probability"],
+            },
+            "calibration_status": {
+                "logistic_regression": row["logistic_regression_calibration_status"],
+                "hist_gradient_boosting": row["hist_gradient_boosting_calibration_status"],
+            },
+            "forward_log_return": row["forward_log_return"],
+            "event_threshold_log_return": row["event_threshold_log_return"],
+        })
+    chart_rows, chart_downsampling = bounded_chart_rows(chart_source_rows)
+    reliability_rows = []
+    for model_name in model_specs:
+        for variant, bins in (("predicted", reliability[model_name]), ("raw", raw_reliability[model_name])):
+            for row in bins:
+                reliability_rows.append({"model": model_name, "variant": variant, **row})
+        calibrated_key = f"{model_name}_calibrated_probability"
+        calibrated_rows = [row for row in prediction_rows if row[calibrated_key] is not None]
+        if calibrated_rows:
+            calibrated_targets = np.asarray([row["target"] for row in calibrated_rows], dtype=int)
+            calibrated_probabilities = np.asarray([row[calibrated_key] for row in calibrated_rows], dtype=float)
+            for row in reliability_bins(calibrated_targets, calibrated_probabilities):
+                reliability_rows.append({
+                    "model": model_name,
+                    "variant": "calibrated_eligible_only",
+                    "eligible_rows": len(calibrated_rows),
+                    **row,
+                })
+    for row in reliability_bins(all_targets, all_baseline):
+        reliability_rows.append({"model": "frequency_baseline", "variant": "baseline", **row})
+    chart_payload = _json_safe({
+        "schema": "ztrading.model_result.chart",
+        "version": CHART_PAYLOAD_VERSION,
+        "model": "outcome_probability",
+        "probability_rows": {
+            "kind": "common_outer_test_rows",
+            "rows": chart_rows,
+            "downsampling": chart_downsampling,
+            "probability_unit": "probability [0,1]",
+            "observed_unit": "binary event indicator {0,1}",
+            "predicted_semantics": "reported probability after independent past-holdout Platt calibration when eligible, otherwise raw probability",
+            "calibrated_semantics": "null when the fold calibration eligibility rule was not met",
+            "statistics_scope": "metrics and reliability use all common outer-test rows, never downsampled chart rows",
+        },
+        "reliability": {
+            "rows": reliability_rows,
+            "bins": 10,
+            "binning": "fixed-width probability bins; upper endpoint 1.0 is included in the final bin",
+            "variants": "predicted uses every common row and falls back to raw when calibration is unavailable; calibrated_eligible_only excludes unavailable calibration rows; raw and frequency_baseline remain explicit",
+            "statistics_scope": "full_unsampled_common_outer_test_rows",
+        },
+    })
     return {
         "model": "outcome_probability",
         "metadata": {
@@ -392,6 +482,7 @@ def run_outcome_probability(frame: pd.DataFrame, *, timeframe: str, as_of: datet
             "reliability_bins": reliability,
             "prediction_rows": prediction_rows,
         },
+        "chart_payload": chart_payload,
         "warnings": [
             "Experimental probability study; not a profitable-trade, TP-first, or intrabar-event probability.",
             "Class 0 is only the complement of the stated positive close-to-close event, not an opposite-direction barrier event.",

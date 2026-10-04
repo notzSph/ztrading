@@ -12,18 +12,23 @@ export function AnalysisHeader({
   description,
   meta,
   showModelsLink = true,
+  breadcrumbs,
 }: {
   eyebrow: string;
   title: string;
   description: ReactNode;
   meta?: ReactNode;
   showModelsLink?: boolean;
+  breadcrumbs?: ReadonlyArray<{ label: string; href?: string }>;
 }) {
   return (
     <header className={`${styles.header} f-column`}>
       <div className={`${styles.headerTop} f-row j-between a-center f-wrap`}>
-        <span className={`${styles.eyebrow} uppercase`}>{eyebrow}</span>
-        {showModelsLink ? <Link href="/models" className={styles.backLink}>All models</Link> : null}
+        <div className={`${styles.headerContext} f-column`}>
+          {breadcrumbs?.length ? <nav className={`${styles.breadcrumbs} f-row f-wrap`} aria-label="Breadcrumb">{breadcrumbs.map((item, index) => <span key={`${item.label}-${index}`}>{index ? <span className={styles.breadcrumbSeparator} aria-hidden="true">/</span> : null}{item.href ? <Link href={item.href}>{item.label}</Link> : <span aria-current="page">{item.label}</span>}</span>)}</nav> : null}
+          <span className={`${styles.eyebrow} uppercase`}>{eyebrow}</span>
+        </div>
+        {showModelsLink && !breadcrumbs?.some((item) => item.href === "/models") ? <Link href="/models" className={styles.backLink}>All models</Link> : null}
       </div>
       <div className={`${styles.titleRow} f-row j-between a-end f-wrap`}>
         <div className={`${styles.titleGroup} f-column`}>

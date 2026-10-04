@@ -86,17 +86,19 @@ const KPI_KEYS = [
 ] as const;
 
 const TRADE_STAT_KEYS = [
-  { key: "Avg Win", label: "Avg Win" },
-  { key: "Avg Loss", label: "Avg Loss" },
-  { key: "Max Win", label: "Max Win" },
-  { key: "Max Loss", label: "Max Loss" },
+  { key: "Avg Win", label: "Avg Win", format: "pnl" },
+  { key: "Avg Loss", label: "Avg Loss", format: "pnl" },
+  { key: "Max Win", label: "Max Win", format: "pnl" },
+  { key: "Max Loss", label: "Max Loss", format: "pnl" },
+  { key: "Mean", label: "Avg Trade", format: "pnl" },
+  { key: "Payoff Ratio", label: "Payoff Ratio", format: "ratio" },
 ] as const;
 
 function asNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
-function formatMetric(value: number | null, format: "integer" | "percent" | "pnl") {
+function formatMetric(value: number | null, format: "integer" | "percent" | "pnl" | "ratio") {
   if (value == null) {
     return "—";
   }
@@ -109,8 +111,46 @@ function formatMetric(value: number | null, format: "integer" | "percent" | "pnl
     return `${value.toFixed(2)}%`;
   }
 
+  if (format === "ratio") {
+    return `${value.toFixed(2)}×`;
+  }
+
   const prefix = value > 0 ? "+" : "";
   return `${prefix}${value.toFixed(2)}`;
+}
+
+function getTradeStatValue(metrics: PerformanceMetrics | null, key: string): number | null {
+  const wonTrades = asNumber(metrics?.["Won Trades"]);
+  const lostTrades = asNumber(metrics?.["Lost Trades"]);
+
+  if ((key === "Avg Win" || key === "Max Win") && (!wonTrades || wonTrades <= 0)) {
+    return null;
+  }
+
+  if ((key === "Avg Loss" || key === "Max Loss") && (!lostTrades || lostTrades <= 0)) {
+    return null;
+  }
+
+  if (key === "Payoff Ratio") {
+    const averageWin = asNumber(metrics?.["Avg Win"]);
+    const averageLoss = asNumber(metrics?.["Avg Loss"]);
+
+    if (
+      !wonTrades ||
+      wonTrades <= 0 ||
+      !lostTrades ||
+      lostTrades <= 0 ||
+      averageWin == null ||
+      averageLoss == null ||
+      averageLoss === 0
+    ) {
+      return null;
+    }
+
+    return averageWin / Math.abs(averageLoss);
+  }
+
+  return asNumber(metrics?.[key]);
 }
 
 function formatTimestamp(value: string | undefined) {
@@ -317,9 +357,28 @@ export default function DashboardConsole({
 
   const kpis = useMemo(
     () =>
-      KPI_KEYS.map(({ key, label, format }) => ({
+      KPI_KEYS.map(({ key, label, format }) => {
+        const rawValue = asNumber(overall?.[key]);
+        return {
+          label,
+          value: formatMetric(rawValue, format),
+          tone: key === "Net PnL"
+            ? rawValue == null || rawValue === 0
+              ? "neutral"
+              : rawValue > 0 ? "profit" : "loss"
+            : "neutral",
+        };
+      }),
+    [overall],
+  );
+
+  const tradeStats = useMemo(
+    () =>
+      TRADE_STAT_KEYS.map(({ key, label, format }) => ({
+        key,
         label,
-        value: formatMetric(asNumber(overall?.[key]), format),
+        format,
+        value: getTradeStatValue(overall, key),
       })),
     [overall],
   );
@@ -352,7 +411,8 @@ export default function DashboardConsole({
   return (
     <main className={styles.page} data-loading={loading ? "true" : "false"}>
       <header className={styles.hero}>
-        <div>
+        <div className={styles.heroHeading}>
+          <span className={styles.eyebrow}>Trading cockpit</span>
           <h1>Dashboard</h1>
           <p className={styles.heroCopy}>{subtitle}</p>
         </div>
@@ -372,7 +432,11 @@ export default function DashboardConsole({
           {kpis.map((kpi) => (
             <article key={kpi.label} className={styles.kpiCard}>
               <span className={styles.kpiLabel}>{kpi.label}</span>
-              <strong className={styles.kpiValue}>{kpi.value}</strong>
+              <strong className={`${styles.kpiValue} ${
+                kpi.tone === "profit"
+                  ? styles.profitValue
+                  : kpi.tone === "loss" ? styles.lossValue : ""
+              }`}>{kpi.value}</strong>
             </article>
           ))}
         </div>
@@ -380,7 +444,7 @@ export default function DashboardConsole({
 
       <section className={`${styles.section} ${styles.dataSection}`}>
         {insiderError ? <p className={styles.error} role="alert">zInsider is unavailable: {insiderError}</p> : null}
-          <article className={insiderOverview?.latest_daily ? styles.module : styles.researchStatus}>
+          <article className={insiderOverview?.latest_daily ? `${styles.module} ${styles.insiderModule}` : styles.researchStatus}>
             <div className={styles.moduleHeader}>
               <h2>zInsider</h2>
             </div>
@@ -432,7 +496,7 @@ export default function DashboardConsole({
       <section className={`${styles.section} ${styles.dataSection}`}>
         <span className={`${styles.sectionLabel} uppercase`}>Analytics</span>
         <div className={styles.analyticsGrid}>
-          <article className={`${styles.module} ${styles.primaryModule}`}>
+          <article className={`${styles.module} ${styles.primaryModule} ${styles.equityModule}`}>
             <div className={styles.moduleHeader}>
               <h2>Equity Curve</h2>
               <p className={styles.moduleCopy}>A compact view of cumulative net performance for the current visible scope.</p>
@@ -446,7 +510,7 @@ export default function DashboardConsole({
             </div>
           </article>
 
-          <article className={`${styles.module} ${styles.outcomesModule}`}>
+          <article className={`${styles.module} ${styles.outcomesModule} ${styles.violetModule}`}>
             <div className={styles.moduleHeader}>
               <h2>Trade Outcomes</h2>
               <p className={styles.moduleCopy}>Won and lost trades for the current visible scope.</p>
@@ -464,16 +528,16 @@ export default function DashboardConsole({
             </div>
           </article>
 
-          <article className={`${styles.module} ${styles.tradeStatsModule}`}>
+          <article className={`${styles.module} ${styles.tradeStatsModule} ${styles.tealModule}`}>
             <div className={styles.moduleHeader}>
               <h2>Per-Trade Stats</h2>
-              <p className={styles.moduleCopy}>Average and maximum results from the existing performance metrics.</p>
+              <p className={styles.moduleCopy}>Per-trade averages, extremes, and payoff efficiency for the current scope.</p>
             </div>
             <dl className={styles.tradeStatsGrid}>
-              {TRADE_STAT_KEYS.map(({ key, label }) => (
+              {tradeStats.map(({ key, label, format, value }) => (
                 <div key={key} className={`${styles.tradeStat} f-column`}>
                   <dt>{label}</dt>
-                  <dd>{formatMetric(asNumber(overall?.[key]), "pnl")}</dd>
+                  <dd>{formatMetric(value, format)}</dd>
                 </div>
               ))}
             </dl>

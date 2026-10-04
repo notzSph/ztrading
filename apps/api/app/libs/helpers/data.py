@@ -32,7 +32,7 @@ def slice_group(_df, _by, _key, _col):
     Returns:
         series (pd.Series): Filtered 'net_pnl' series for the given key, with NaNs dropped.
     """
-    if _key == 'All':
+    if not _by or _by not in _df.columns:
         return _df[_col].dropna()
 
     return _df.loc[_df[_by] == _key, _col].dropna()

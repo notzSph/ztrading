@@ -1,108 +1,63 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnalysisHeader, AnalysisSection, AnalysisState } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
-
+import SequenceChart, { type SequenceChartBar, type SequenceChartSession } from "./sequenceChart";
 import styles from "./sequence.module.scss";
 
-type LiveOpens = { now_ny: string; previous_open_ny: string; next_open_ny: string };
-type TimeRate = { minutes: number; hit_rate: number };
-type LevelRow = { side: "up" | "down"; label: string; offset: number; samples: number; hits: number; hit_rate: number; average_minutes_to_hit: number | null; median_minutes_to_hit: number | null; hit_rates_by_time: TimeRate[] };
-type Combo = { furthest_down: string; furthest_up: string; count: number; rate: number };
-type Result = { total_samples: number; rows: LevelRow[]; combinations: Combo[]; data_start: string; data_end: string };
+type LiveOpens={timezone:"America/New_York";now_ny:string;previous_open_ny:string;next_open_ny:string};
+type TimeRate={minutes:number;hit_rate:number|null;eligible?:number;touches?:number};
+type LevelRow={side:"up"|"down";label:string;offset:number;samples:number;hits:number;hit_rate:number;average_minutes_to_hit:number|null;median_minutes_to_hit:number|null;hit_rates_by_time:TimeRate[]};
+type Combo={furthest_down:string;furthest_up:string;count:number;rate:number};
+type Distribution={samples:number;average:number|null;median:number|null;minimum:number|null;maximum:number|null;p25:number|null;p75:number|null;p90:number|null};
+type ReferenceLevel={side:"up"|"down";eligible:number;touches:number;censored:number;truncated:number;unavailable:number;touch_rate:number|null;average_minutes_to_hit:number|null;median_minutes_to_hit:number|null;hit_rates_by_time:TimeRate[]};
+type SessionRow=SequenceChartSession&{reference_open:string;sequence_open:string;sequence_close:string;sequence_open_local:string;sequence_close_local:string;trading_date:string|null;status:"completed"|"truncated"|"unavailable";unavailable_reason:string|null;reference_bars:number;evaluation_bars:number;reference_range:number|null;up_state:"completed"|"censored"|"truncated"|"unavailable";down_state:"completed"|"censored"|"truncated"|"unavailable";up_touched:boolean|null;down_touched:boolean|null;up_minutes_to_hit:number|null;down_minutes_to_hit:number|null;touch_order:string|null;upper_excursion_range_units:number|null;lower_excursion_range_units:number|null};
+type ReferenceAnalysis={candidate_sessions:number;eligible_sessions:number;status_counts:Record<string,number>;observation_state_counts:Record<string,number>;projected_levels:ReferenceLevel[];excursions:{eligible:number;upper_range_units:Distribution;lower_range_units:Distribution};drilldown:{limit:number;total_count:number;returned_count:number;omitted_count:number;rows:SessionRow[]}};
+type SourceContract={timezone:"America/New_York";calendar:string;duration_units:string;completed_windows:number;truncated_windows:number;unavailable_windows:number;retained_rows:number;loaded_rows:number;excluded_duplicate_rows:number;excluded_non_finite_rows:number;excluded_invalid_ohlc_rows:number;excluded_incomplete_rows:number;gap_policy:string;input_boundary:string};
+type Result={total_samples:number;rows:LevelRow[];combinations:Combo[];data_start:string;data_end:string;source_contract:SourceContract;reference_range_analysis:ReferenceAnalysis};
+type ClockOption={index:number;label:string;start:string;end:string;available:boolean};
+type SessionDetail={symbol:string;timeframe:string;timezone:"America/New_York";session:SessionRow;clock_options:ClockOption[];bars_total:number;bars_returned:number;truncated:boolean;bars:SequenceChartBar[]};
+type DrillFilter="all"|"up"|"down"|"completed"|"censored"|"excluded";
 
-const DEFAULT_START = "2020-01-01";
-const DEFAULT_END = "2026-03-20";
-const fmt = new Intl.NumberFormat("en-US");
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DEFAULT_START="2020-01-01",DEFAULT_END="2026-03-20",SEQUENCE_TIMEZONE="America/New_York";
+const fmt=new Intl.NumberFormat("en-US"),num=new Intl.NumberFormat("en-US",{maximumFractionDigits:2});
+const nyClock=new Intl.DateTimeFormat("en-US",{timeZone:SEQUENCE_TIMEZONE,month:"short",day:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+const pct=(value:number|null)=>value==null?"—":`${value.toFixed(1)}%`;
+const elapsed=(value:number|null)=>value==null?"—":value>=60?`${(value/60).toFixed(1)}h elapsed`:`${value.toFixed(0)}m elapsed`;
+const formatNy=(value:string|null|undefined)=>{if(!value)return"—";const date=new Date(value);return Number.isNaN(date.getTime())?value:`${nyClock.format(date)} NY`;};
+function apiError(body:unknown,fallback:string){if(!body||typeof body!=="object"||!("detail" in body))return fallback;const detail=(body as {detail?:unknown}).detail;if(typeof detail==="string")return detail;if(detail&&typeof detail==="object"&&"message" in detail&&typeof(detail as {message?:unknown}).message==="string")return(detail as {message:string}).message;return fallback;}
 
-function pct(value: number) { return `${value.toFixed(1)}%`; }
-function minutes(value: number | null) { return value == null ? "—" : value >= 60 ? `${(value / 60).toFixed(1)}h` : `${value.toFixed(0)}m`; }
-function formatSequenceClock(value: string | null | undefined) {
-  if (!value) return "—";
-  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);
-  if (!match) return value;
-  const [, year, month, day, clock] = match;
-  return `${MONTHS[Number(month) - 1]} ${Number(day)}, ${year} · ${clock}`;
+export default function SequenceClient(){
+ const[symbol,setSymbol]=useState("NQ"),[start,setStart]=useState(DEFAULT_START),[end,setEnd]=useState(DEFAULT_END),[marketCalendar,setMarketCalendar]=useState("unknown");
+ const[mode,setMode]=useState<"points"|"percent">("points"),[live,setLive]=useState<LiveOpens|null>(null),[result,setResult]=useState<Result|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState("");
+ const[drillFilter,setDrillFilter]=useState<DrillFilter>("all"),[detail,setDetail]=useState<SessionDetail|null>(null),[detailLoading,setDetailLoading]=useState(false),[detailError,setDetailError]=useState(""),[clockIndex,setClockIndex]=useState("all");
+ const runAbort=useRef<AbortController|null>(null),detailAbort=useRef<AbortController|null>(null),apiBase=useMemo(()=>(process.env.NEXT_PUBLIC_API_URL??"").replace(/\/+$/,""),[]);
+ useEffect(()=>{const c=new AbortController(),q=new URLSearchParams({sequence_timezone:SEQUENCE_TIMEZONE});fetch(`${apiBase}/api/v1/ta/sequence/opens?${q}`,{credentials:"include",cache:"no-store",signal:c.signal}).then(async r=>{if(!r.ok)throw new Error();return r.json() as Promise<LiveOpens>}).then(setLive).catch(e=>{if(!(e instanceof DOMException&&e.name==="AbortError"))setLive(null)});return()=>c.abort()},[apiBase]);
+ useEffect(()=>{runAbort.current?.abort();detailAbort.current?.abort();setResult(null);setDetail(null);setError("");setDetailError("");setClockIndex("all")},[symbol,start,end,mode,marketCalendar]);
+ useEffect(()=>()=>{runAbort.current?.abort();detailAbort.current?.abort()},[]);
+ async function run(){runAbort.current?.abort();const c=new AbortController();runAbort.current=c;setLoading(true);setError("");setResult(null);setDetail(null);try{const url=new URL(`${apiBase}/api/v1/ta/sequence`,window.location.origin);url.search=new URLSearchParams({symbol,start_date:start,end_date:end,timeframe:"5m",level_mode:mode,sequence_timezone:SEQUENCE_TIMEZONE,market_calendar:marketCalendar}).toString();const r=await fetch(url,{credentials:"include",cache:"no-store",signal:c.signal}),body:unknown=await r.json();if(!r.ok)throw new Error(apiError(body,"Sequence backtest failed"));setResult(body as Result);setDrillFilter("all")}catch(e){if(!(e instanceof DOMException&&e.name==="AbortError"))setError(e instanceof Error?e.message:"Sequence backtest failed")}finally{if(runAbort.current===c){setLoading(false);runAbort.current=null}}}
+ async function openSession(row:SessionRow){detailAbort.current?.abort();const c=new AbortController();detailAbort.current=c;setDetailLoading(true);setDetailError("");setDetail(null);setClockIndex("all");try{const q=new URLSearchParams({symbol,session_open:row.sequence_open,timeframe:"5m",sequence_timezone:SEQUENCE_TIMEZONE,market_calendar:marketCalendar}),r=await fetch(`${apiBase}/api/v1/ta/sequence/session-detail?${q}`,{credentials:"include",cache:"no-store",signal:c.signal}),body:unknown=await r.json();if(!r.ok)throw new Error(apiError(body,"Session detail failed"));setDetail(body as SessionDetail)}catch(e){if(!(e instanceof DOMException&&e.name==="AbortError"))setDetailError(e instanceof Error?e.message:"Session detail failed")}finally{if(detailAbort.current===c){setDetailLoading(false);detailAbort.current=null}}}
+ function focusDrilldown(filter:DrillFilter){setDrillFilter(filter);requestAnimationFrame(()=>document.getElementById("sequence-session-drilldown")?.scrollIntoView({behavior:"smooth",block:"start"}))}
+ const up=result?.rows.filter(r=>r.side==="up")??[],down=result?.rows.filter(r=>r.side==="down")??[],reference=result?.reference_range_analysis;
+ const selectedClock=detail?.clock_options.find(o=>String(o.index)===clockIndex),chartBars=detail?.bars.filter(b=>!selectedClock||(b.time>=Date.parse(selectedClock.start)/1000&&b.time<Date.parse(selectedClock.end)/1000))??[];
+ const drillRows=(reference?.drilldown.rows??[]).filter(r=>drillFilter==="all"||drillFilter==="up"&&(r.up_touched===true||r.up_state!=="completed")||drillFilter==="down"&&(r.down_touched===true||r.down_state!=="completed")||drillFilter==="completed"&&r.status==="completed"||drillFilter==="censored"&&(r.up_state==="censored"||r.down_state==="censored")||drillFilter==="excluded"&&r.status!=="completed");
+ return <main className={styles.page}>
+  <AnalysisHeader eyebrow="Time + price model" title="Sequence" description="Legacy Sequence recurrence and an independent 08:30 New York +90-minute chart clock, both joined to completed source OHLC by aware UTC instants."/>
+  <AnalysisSection stage="configuration"><div className={styles.liveGrid}><article><small>Now — New York</small><strong>{live?formatNy(live.now_ny):"Loading…"}</strong></article><article><small>Previous legacy open — New York</small><strong>{formatNy(live?.previous_open_ny)}</strong></article><article><small>Next legacy open — New York</small><strong>{formatNy(live?.next_open_ny)}</strong></article></div>
+   <div className={styles.panel}><label className={styles.marketField}><span className={styles.srOnly}>Market</span><input aria-label="Market" value={symbol} onChange={e=>setSymbol(e.target.value.toUpperCase())}/></label><label className={styles.dateField}>From<input type="date" value={start} onChange={e=>setStart(e.target.value)}/></label><label className={styles.dateField}>To<input type="date" value={end} onChange={e=>setEnd(e.target.value)}/></label><label className={styles.levelField}><span className={styles.srOnly}>Level type</span><select aria-label="Level type" value={mode} onChange={e=>setMode(e.target.value as "points"|"percent")}><option value="points">Fixed price points</option><option value="percent">Percentage bands</option></select></label><label className={styles.levelField}>Market calendar<input aria-label="Market calendar" value={marketCalendar} onChange={e=>setMarketCalendar(e.target.value)}/></label><details className={styles.help}><summary>Definitions</summary><p className={styles.reading}>The legacy 31h 30m recurrence remains unchanged. Chart focus is a separate New York wall clock beginning at 08:30 and advancing by 90 minutes; 09:30 is not an option. DST changes UTC conversion only. Hit durations are actual UTC elapsed minutes.</p></details><button type="button" onClick={run} disabled={loading}>{loading?"Running…":"Run backtest"}</button></div>{error?<AnalysisState tone="error">{error}</AnalysisState>:null}
+  </AnalysisSection>
+  <AnalysisSection stage="results">{result&&reference?<>
+   <div className={styles.summary}><strong>{fmt.format(result.total_samples)} complete legacy windows</strong><span>{mode==="points"?"Fixed price bands":"Percentage bands"} · 5m source · New York · calendar {result.source_contract.calendar}</span></div>
+   <div className={styles.metricGrid}>{reference.projected_levels.map(level=><button type="button" key={level.side} className={styles.metricCard} onClick={()=>focusDrilldown(level.side)}> <small>{level.side==="up"?"+1R projection":"−1R projection"}</small><strong>{pct(level.touch_rate)}</strong><span>{fmt.format(level.touches)} hits / {fmt.format(level.eligible)} eligible</span><em>{fmt.format(level.censored)} censored · {fmt.format(level.truncated)} incomplete · {fmt.format(level.unavailable)} excluded</em></button>)}<button type="button" className={styles.metricCard} onClick={()=>focusDrilldown("completed")}> <small>Eligible sessions</small><strong>{fmt.format(reference.eligible_sessions)}</strong><span>of {fmt.format(reference.candidate_sessions)} candidates</span><em>{fmt.format(reference.status_counts.truncated??0)} incomplete · {fmt.format(reference.status_counts.unavailable??0)} excluded</em></button><button type="button" className={styles.metricCard} onClick={()=>focusDrilldown("censored")}> <small>Censored observations</small><strong>{fmt.format(reference.observation_state_counts.censored??0)}</strong><span>eligible, not touched</span><em>Click to inspect sessions</em></button></div>
+   <section className={styles.referenceSection}><SectionTitle title="Reference range outcomes" text="Prior legacy-window high/low projected one full observed range. No synthetic candles or intrabar path."/><div className={styles.tables}>{reference.projected_levels.map(level=><ReferenceTable key={level.side} level={level} onInspect={()=>focusDrilldown(level.side)}/>)}</div><div className={styles.distributionGrid}><DistributionCard title="Upper excursion (R)" distribution={reference.excursions.upper_range_units}/><DistributionCard title="Lower excursion (R)" distribution={reference.excursions.lower_range_units}/></div></section>
+   <section id="sequence-session-drilldown" className={styles.referenceSection}><div className={styles.sectionTitle}><div><h2>Session drilldown</h2><p>Completed, censored, incomplete and excluded candidates. Click a row for bounded authenticated source candles.</p></div><button type="button" className={styles.quietButton} onClick={()=>setDrillFilter("all")}>{fmt.format(drillRows.length)} shown · reset</button></div>{reference.drilldown.omitted_count>0?<AnalysisState tone="warning">Bounded to {fmt.format(reference.drilldown.limit)} rows; {fmt.format(reference.drilldown.omitted_count)} candidates are disclosed but not returned.</AnalysisState>:null}<div className={styles.tableWrap}><table><thead><tr><th>Sequence open (NY)</th><th>Status</th><th>Up</th><th>Down</th><th>Order</th><th>Bars ref / eval</th><th>Reason</th></tr></thead><tbody>{drillRows.map(row=><tr key={row.sequence_open}><th><button type="button" className={styles.rowButton} onClick={()=>openSession(row)}>{formatNy(row.sequence_open)}</button></th><td>{row.status}</td><td>{row.up_touched==null?row.up_state:row.up_touched?`hit · ${elapsed(row.up_minutes_to_hit)}`:"censored"}</td><td>{row.down_touched==null?row.down_state:row.down_touched?`hit · ${elapsed(row.down_minutes_to_hit)}`:"censored"}</td><td>{row.touch_order??"—"}</td><td>{fmt.format(row.reference_bars)} / {fmt.format(row.evaluation_bars)}</td><td>{row.unavailable_reason?.replaceAll("_"," ")??"—"}</td></tr>)}</tbody></table></div>{drillRows.length===0?<AnalysisState>No sessions match this metric filter.</AnalysisState>:null}</section>
+   <section className={styles.referenceSection}><div className={styles.sectionTitle}><div><h2>Selected session price</h2><p>Actual stored OHLC with observed range boundaries, ±1R projections and first-hit markers.</p></div>{detail?<span>{formatNy(detail.session.sequence_open)} · {detail.timeframe}</span>:null}</div>{detailLoading?<AnalysisState>Loading bounded session candles…</AnalysisState>:null}{detailError?<AnalysisState tone="error">{detailError}</AnalysisState>:null}{detail?<><div className={styles.clockBar}><label>Chart clock (New York)<select value={clockIndex} onChange={e=>setClockIndex(e.target.value)}><option value="all">Full legacy session</option>{detail.clock_options.map(o=><option key={o.index} value={o.index} disabled={!o.available}>{o.label} +90m{o.available?"":" — outside session"}</option>)}</select></label><span>Fixed 08:30 +90m · no 09:30 · {fmt.format(detail.bars_returned)}/{fmt.format(detail.bars_total)} bars{detail.truncated?" · truncated":""}</span></div>{chartBars.length?<div className={styles.chart}><SequenceChart bars={chartBars} session={detail.session}/></div>:<AnalysisState>No stored source bars fall inside this chart-clock interval.</AnalysisState>}<div className={styles.detailChips}><span>Reference {detail.session.reference_range==null?"—":num.format(detail.session.reference_range)}</span><span>Up {detail.session.upper_excursion_range_units==null?"—":`${num.format(detail.session.upper_excursion_range_units)}R`}</span><span>Down {detail.session.lower_excursion_range_units==null?"—":`${num.format(detail.session.lower_excursion_range_units)}R`}</span><span>{detail.session.status}</span></div></>:!detailLoading&&!detailError?<AnalysisState>Select a session row to load actual price detail.</AnalysisState>:null}</section>
+   <details className={styles.coverage}><summary>Source coverage and exclusions</summary><dl><div><dt>Loaded / retained</dt><dd>{fmt.format(result.source_contract.loaded_rows)} / {fmt.format(result.source_contract.retained_rows)}</dd></div><div><dt>Incomplete bars</dt><dd>{fmt.format(result.source_contract.excluded_incomplete_rows)}</dd></div><div><dt>Duplicate rows</dt><dd>{fmt.format(result.source_contract.excluded_duplicate_rows)}</dd></div><div><dt>Invalid / nonfinite</dt><dd>{fmt.format(result.source_contract.excluded_invalid_ohlc_rows)} / {fmt.format(result.source_contract.excluded_non_finite_rows)}</dd></div><div><dt>Windows</dt><dd>{fmt.format(result.source_contract.completed_windows)} complete · {fmt.format(result.source_contract.truncated_windows)} incomplete · {fmt.format(result.source_contract.unavailable_windows)} unavailable</dd></div></dl><p>{result.source_contract.gap_policy}</p><p>{result.source_contract.input_boundary}</p></details>
+   <section className={styles.legacySection}><SectionTitle title="Legacy Sequence recurrence" text="Original level study, intentionally separate from the 08:30 +90-minute chart clock."/><div className={styles.tables}><LevelTable title="Upside levels" side="up" rows={up}/><LevelTable title="Downside levels" side="down" rows={down}/></div><div className={styles.combinations}><div className={`${styles.comboHeader} f-row j-between a-baseline f-wrap`}><strong>Range outcome</strong><span>Furthest downside / upside in the same legacy window</span></div><div className={styles.comboRows}>{result.combinations.slice(0,12).map(c=><div key={`${c.furthest_down}-${c.furthest_up}`}><span>−{c.furthest_down} / +{c.furthest_up}</span><strong>{pct(c.rate)}</strong><small>{fmt.format(c.count)} windows</small></div>)}</div></div></section>
+  </>:loading?<AnalysisState tone="loading" live>Computing bounded source windows and exclusions…</AnalysisState>:<AnalysisState>Configure the study and run the backtest to populate source-derived outcomes.</AnalysisState>}</AnalysisSection>
+ </main>
 }
-
-export default function SequenceClient() {
-  const [symbol, setSymbol] = useState("NQ");
-  const [start, setStart] = useState(DEFAULT_START);
-  const [end, setEnd] = useState(DEFAULT_END);
-  const [mode, setMode] = useState<"points" | "percent">("points");
-  const [live, setLive] = useState<LiveOpens | null>(null);
-  const [result, setResult] = useState<Result | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const apiBase = useMemo(() => (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, ""), []);
-
-  useEffect(() => {
-    fetch(`${apiBase}/api/v1/ta/sequence/opens`, { credentials: "include", cache: "no-store" })
-      .then(async (res) => { if (!res.ok) throw new Error(`API error ${res.status}`); return res.json() as Promise<LiveOpens>; })
-      .then(setLive)
-      .catch(() => setLive(null));
-  }, [apiBase]);
-
-  async function run() {
-    setLoading(true); setError("");
-    try {
-      const url = new URL(`${apiBase}/api/v1/ta/sequence`, window.location.origin);
-      url.search = new URLSearchParams({ symbol, start_date: start, end_date: end, timeframe: "5m", level_mode: mode }).toString();
-      const res = await fetch(url, { credentials: "include" });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.detail ?? "Sequence backtest failed");
-      setResult(body as Result);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Sequence backtest failed");
-    } finally { setLoading(false); }
-  }
-
-  const up = result?.rows.filter((row) => row.side === "up") ?? [];
-  const down = result?.rows.filter((row) => row.side === "down") ?? [];
-  return <main className={styles.page}>
-    <AnalysisHeader
-      eyebrow="Time + price model"
-      title="Sequence"
-      description="Uses the existing Sequence clock: each open is 31h 30m after the prior one, with the weekend close skipped. It measures how far and how fast price travels from that open."
-    />
-    <AnalysisSection stage="configuration">
-      <div className={styles.liveGrid}>
-        <article><small>Now — Sequence clock</small><strong>{live ? formatSequenceClock(live.now_ny) : "Loading…"}</strong></article>
-        <article><small>Previous sequence open</small><strong>{formatSequenceClock(live?.previous_open_ny)}</strong></article>
-        <article><small>Next sequence open</small><strong>{formatSequenceClock(live?.next_open_ny)}</strong></article>
-      </div>
-      <div className={styles.panel}>
-        <label className={styles.marketField}><span className={styles.srOnly}>Market</span><input aria-label="Market" value={symbol} onChange={(event) => setSymbol(event.target.value.toUpperCase())} /></label>
-        <label className={styles.dateField}>From<input type="date" value={start} onChange={(event) => setStart(event.target.value)} /></label>
-        <label className={styles.dateField}>To<input type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label>
-        <label className={styles.levelField}><span className={styles.srOnly}>Level type</span><select aria-label="Level type" value={mode} onChange={(event) => setMode(event.target.value as "points" | "percent")}><option value="points">Fixed price points</option><option value="percent">Percentage bands</option></select></label>
-        <details className={styles.help}><summary>Definitions</summary><p className={styles.reading}>Hit rate is the share of levels touched before the next sequence open. Time hit rate is the share reached within 1h, 4h, 8h or 16h. Descriptive research only.</p></details>
-        <button type="button" onClick={run} disabled={loading}>{loading ? "Running…" : "Run backtest"}</button>
-      </div>
-      {error ? <AnalysisState tone="error">{error}</AnalysisState> : null}
-    </AnalysisSection>
-
-    <AnalysisSection stage="results">
-      {result ? <>
-        <div className={styles.summary}><strong>{fmt.format(result.total_samples)} complete sequence windows</strong><span>{mode === "points" ? "Fixed price bands" : "Percentage bands"} · 5m feed</span></div>
-        <div className={styles.tables}>
-          <LevelTable title="Upside levels" side="up" rows={up} />
-          <LevelTable title="Downside levels" side="down" rows={down} />
-        </div>
-        <div className={styles.combinations}>
-          <div className={`${styles.comboHeader} f-row j-between a-baseline f-wrap`}><strong>Range outcome</strong><span>Furthest downside / upside reached in the same window</span></div>
-          <div className={styles.comboRows}>{result.combinations.slice(0, 12).map((combo) => <div key={`${combo.furthest_down}-${combo.furthest_up}`}><span>−{combo.furthest_down} / +{combo.furthest_up}</span><strong>{pct(combo.rate)}</strong><small>{fmt.format(combo.count)} windows</small></div>)}</div>
-        </div>
-      </> : <AnalysisState>Configure the study and run the backtest to populate sequence outcomes.</AnalysisState>}
-    </AnalysisSection>
-  </main>;
-}
-
-function LevelTable({ title, side, rows }: { title: string; side: "up" | "down"; rows: LevelRow[] }) {
-  return <article className={`${styles.tableCard} ${side === "up" ? styles.up : styles.down}`}>
-    <h2>{title}</h2>
-    <div className={styles.tableWrap}><table><thead><tr><th>Level</th><th>Hit rate</th><th>Avg hit</th><th>Median hit</th><th>≤1h</th><th>≤4h</th><th>≤8h</th><th>≤16h</th></tr></thead><tbody>{rows.map((row) => <tr key={row.label}><th>{side === "up" ? "+" : "−"}{row.label}</th><td>{pct(row.hit_rate)} <small>{row.hits}/{row.samples}</small></td><td>{minutes(row.average_minutes_to_hit)}</td><td>{minutes(row.median_minutes_to_hit)}</td>{row.hit_rates_by_time.map((bucket) => <td key={bucket.minutes}>{pct(bucket.hit_rate)}</td>)}</tr>)}</tbody></table></div>
-  </article>;
-}
+function SectionTitle({title,text}:{title:string;text:string}){return <div className={styles.sectionTitle}><div><h2>{title}</h2><p>{text}</p></div></div>}
+function ReferenceTable({level,onInspect}:{level:ReferenceLevel;onInspect:()=>void}){return <article className={`${styles.tableCard} ${level.side==="up"?styles.up:styles.down}`}><div className={styles.cardHeading}><h2>{level.side==="up"?"+1R projection":"−1R projection"}</h2><button type="button" className={styles.quietButton} onClick={onInspect}>Sessions</button></div><div className={styles.tableWrap}><table><thead><tr><th>Elapsed</th><th>Hits / eligible</th><th>Hit rate</th></tr></thead><tbody>{level.hit_rates_by_time.map(b=><tr key={b.minutes}><th>≤{elapsed(b.minutes)}</th><td>{fmt.format(b.touches??0)} / {fmt.format(b.eligible??level.eligible)}</td><td>{pct(b.hit_rate)}</td></tr>)}</tbody></table></div><p className={styles.cardNote}>Avg {elapsed(level.average_minutes_to_hit)} · median {elapsed(level.median_minutes_to_hit)}</p></article>}
+function DistributionCard({title,distribution}:{title:string;distribution:Distribution}){return <article className={styles.distributionCard}><h3>{title}</h3><strong>{distribution.median==null?"—":`${num.format(distribution.median)}R median`}</strong><span>{fmt.format(distribution.samples)} samples</span><dl>{[["P25",distribution.p25],["P75",distribution.p75],["P90",distribution.p90],["Max",distribution.maximum]].map(([label,value])=><div key={String(label)}><dt>{label}</dt><dd>{value==null?"—":`${num.format(value as number)}R`}</dd></div>)}</dl></article>}
+function LevelTable({title,side,rows}:{title:string;side:"up"|"down";rows:LevelRow[]}){return <article className={`${styles.tableCard} ${side==="up"?styles.up:styles.down}`}><h2>{title}</h2><div className={styles.tableWrap}><table><thead><tr><th>Level</th><th>Hit rate</th><th>Avg elapsed</th><th>Median elapsed</th><th>≤1h</th><th>≤4h</th><th>≤8h</th><th>≤16h</th></tr></thead><tbody>{rows.map(r=><tr key={r.label}><th>{side==="up"?"+":"−"}{r.label}</th><td>{pct(r.hit_rate)} <small>{r.hits}/{r.samples}</small></td><td>{elapsed(r.average_minutes_to_hit)}</td><td>{elapsed(r.median_minutes_to_hit)}</td>{r.hit_rates_by_time.map(b=><td key={b.minutes}>{pct(b.hit_rate)}</td>)}</tr>)}</tbody></table></div></article>}

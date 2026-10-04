@@ -74,6 +74,30 @@ class TradeRead(TradeBase):
         return as_utc_datetime(value)
 
 
+class TradeSelectionIdentity(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    pk: int = Field(gt=0)
+    account_id: int = Field(gt=0)
+    trade_id: str = Field(min_length=1, max_length=255)
+
+
+class TradeReviewSelectionRequest(BaseModel):
+    """Bounded account-anchored identities produced by authorized analytics."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    members: list[TradeSelectionIdentity] = Field(min_length=1, max_length=250)
+    user_id: int | None = Field(default=None, gt=0)
+
+    @model_validator(mode="after")
+    def unique_identities(self):
+        identities = {(item.pk, item.account_id, item.trade_id) for item in self.members}
+        if len(identities) != len(self.members):
+            raise ValueError("selection members must be unique")
+        return self
+
+
 class TradeJournalUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

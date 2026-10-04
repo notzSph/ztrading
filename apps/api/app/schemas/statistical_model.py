@@ -152,6 +152,29 @@ class ModelJobCreate(BaseModel):
         return self
 
 
+class ModelChartPayload(BaseModel):
+    """Stable chart adapter envelope; model-specific sections remain additive."""
+
+    model_config = ConfigDict(extra="allow")
+    schema: Literal["ztrading.model_result.chart"]
+    version: Literal[1]
+    model: ModelName
+
+
+class ModelResultResponse(BaseModel):
+    """Version-compatible result wrapper retaining existing model-specific fields."""
+
+    model_config = ConfigDict(extra="allow")
+    model: ModelName
+    chart_payload: ModelChartPayload | None = None
+
+    @model_validator(mode="after")
+    def matching_chart_model(self):
+        if self.chart_payload is not None and self.chart_payload.model != self.model:
+            raise ValueError("chart payload model must match the result model")
+        return self
+
+
 class ModelJobResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str
@@ -162,5 +185,6 @@ class ModelJobResponse(BaseModel):
     finished_at: str | None
     cache_hit: bool
     cache: dict[str, Any]
-    result: dict[str, Any] | None
+    result: ModelResultResponse | None
     error: str | None
+    error_code: Literal["error", "no_data", "dependency_unavailable", "timed_out"] | None = None

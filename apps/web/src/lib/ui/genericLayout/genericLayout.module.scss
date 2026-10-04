@@ -6,7 +6,9 @@
   width: 100%;
   height: 100dvh;
   overflow: hidden;
-  background: var(--background-chrome);
+  background:
+    radial-gradient(circle at 16rem -8rem, var(--background-glow-primary), transparent 28rem),
+    var(--background-chrome);
 }
 
 .skipLink {
@@ -43,7 +45,10 @@
   overscroll-behavior: contain;
   padding: var.$mediumMargin;
   border-left: 1px solid var(--panel-border);
-  background: var(--background);
+  background:
+    radial-gradient(circle at 82% -12%, var(--background-glow-primary), transparent 34rem),
+    radial-gradient(circle at 18% 112%, var(--background-glow-secondary), transparent 38rem),
+    var(--background);
   scrollbar-gutter: stable;
 }
 
@@ -57,15 +62,13 @@
 
 @media only screen and (max-width: 980px) {
   .appShell {
-    --mobile-nav-height: 4.75rem;
-    --mobile-nav-offset: max(var.$smallMargin, env(safe-area-inset-bottom));
+    --mobile-nav-height: calc(4rem + env(safe-area-inset-bottom, 0px));
     grid-template-columns: 1fr;
     height: auto;
     min-height: 100dvh;
-    padding: max(var.$smallMargin, env(safe-area-inset-top)) max(var.$smallMargin, env(safe-area-inset-right)) 0 max(var.$smallMargin, env(safe-area-inset-left));
+    padding: 0 max(var.$smallMargin, env(safe-area-inset-right, 0px)) 0 max(var.$smallMargin, env(safe-area-inset-left, 0px));
     overflow: visible;
   }
-
 
   .content,
   .contentWrapper {
@@ -73,50 +76,66 @@
   }
 
   .contentWrapper {
-    padding: var.$mediumMargin 0 calc(var(--mobile-nav-height) + var(--mobile-nav-offset) + var.$mediumMargin);
+    padding: var.$mediumMargin 0 calc(var(--mobile-nav-height) + var.$mediumMargin);
     border: 0;
     border-radius: 0;
     scrollbar-gutter: auto;
-    scroll-padding-bottom: calc(var(--mobile-nav-height) + var(--mobile-nav-offset) + var.$mediumMargin);
+    scroll-padding-block-end: calc(var(--mobile-nav-height) + var.$mediumMargin);
   }
 
   .mobileNav {
     position: fixed;
     z-index: 30;
-    right: max(var.$smallMargin, env(safe-area-inset-right));
-    bottom: var(--mobile-nav-offset);
-    left: max(var.$smallMargin, env(safe-area-inset-left));
+    right: 0;
+    bottom: 0;
+    left: 0;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: 3.5rem;
+    align-items: stretch;
     gap: var.$tinyMargin;
+    width: 100%;
+    max-width: 100vw;
     min-height: var(--mobile-nav-height);
-    padding: var.$smallMargin;
-    border: 1px solid var(--panel-border-strong);
-    border-radius: var.$largeRadius;
-    background: var(--surface-1);
-    box-shadow: var(--shadow-panel);
+    overflow: hidden;
+    padding: var.$tinyMargin max(var.$smallMargin, env(safe-area-inset-right, 0px)) max(var.$tinyMargin, env(safe-area-inset-bottom, 0px)) max(var.$smallMargin, env(safe-area-inset-left, 0px));
+    background: color-mix(in srgb, var(--background-chrome) 94%, transparent);
+    box-shadow: inset 0 1px 0 var(--panel-border), 0 -12px 32px rgba(2, 3, 10, 0.22);
+    backdrop-filter: blur(18px);
   }
 
   .mobileNavLink {
+    display: grid;
+    grid-template-rows: 1.25rem 1rem;
+    align-content: center;
+    justify-items: center;
     min-width: 0;
+    min-height: 3.5rem;
     gap: var.$tinyMargin;
-    padding: var.$smallMargin var.$microMargin;
+    padding: var.$tinyMargin var.$microMargin;
     border: 1px solid transparent;
     border-radius: var.$smallRadius;
     color: var(--text-secondary);
     font-size: 0.62rem;
-    line-height: 1.2;
+    line-height: 1;
     text-align: center;
     text-decoration: none;
     font-family: var(--font-geist-mono), monospace;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
 
-  .mobileNavLink > svg {
+  .mobileNavIcon {
+    align-self: center;
+    width: 1.125rem;
+    height: 1.125rem;
     color: var(--signal-violet);
   }
 
-  .mobileNavLink span {
+  .mobileNavLabel {
+    display: block;
     width: 100%;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -128,15 +147,27 @@
     color: var(--text-primary);
   }
 
-  .mobileNavLinkActive > svg {
+  .mobileNavLinkActive .mobileNavIcon {
     color: var(--signal-cyan);
+  }
+
+  .mobileNavLink:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+}
+
+@supports (height: 100svh) {
+  @media only screen and (max-width: 980px) {
+    .appShell {
+      min-height: 100svh;
+    }
   }
 }
 
 @media only screen and (max-width: 420px) {
   .mobileNav {
     gap: 0;
-    padding-inline: var.$tinyMargin;
   }
 
   .mobileNavLink {

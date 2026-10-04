@@ -14,12 +14,53 @@
 }
 
 .hero {
+  position: relative;
   gap: var.$tinyMargin;
+  overflow: hidden;
+  padding: var.$largeMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$mediumRadius;
+  background:
+    linear-gradient(120deg, color-mix(in srgb, var(--signal-violet) 8%, transparent), transparent 46%),
+    linear-gradient(180deg, var(--surface-2), var(--surface-1));
+  box-shadow: var(--shadow-soft);
+}
+
+.hero::after {
+  position: absolute;
+  right: -5rem;
+  bottom: -8rem;
+  width: 17rem;
+  height: 17rem;
+  border-radius: var.$infiniteRadius;
+  background: color-mix(in srgb, var(--signal-cyan) 8%, transparent);
+  content: "";
+  pointer-events: none;
 }
 
 .hero h1,
 .heroCopy {
+  position: relative;
+  z-index: 1;
   margin: 0;
+}
+
+.eyebrow,
+.groupEyebrow,
+.controlLabel {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--signal-cyan);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.68rem;
+  font-weight: var.$fw700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.groupEyebrow {
+  color: var(--text-muted);
 }
 
 .heroCopy,
@@ -30,21 +71,51 @@
 }
 
 .analysisToolbar {
+  align-items: flex-end;
   gap: var.$mediumMargin;
   min-width: 0;
-  padding-bottom: var.$mediumMargin;
-  border-bottom: 1px solid var(--panel-border);
+  padding: calc(var.$smallMargin + var.$tinyMargin);
+  border: 1px solid var(--panel-border);
+  border-radius: var.$mediumRadius;
+  background: color-mix(in srgb, var(--surface-1) 92%, transparent);
+  box-shadow: var(--shadow-soft);
+}
+
+.controlCluster,
+.filterCluster {
+  display: flex;
+  flex-direction: column;
+  gap: var.$tinyMargin;
+  min-width: 0;
+}
+
+.controlCluster {
+  flex: 0 0 auto;
+}
+
+.filterCluster {
+  flex: 1 1 32rem;
+}
+
+.filterCluster > :last-child {
+  flex: 0 1 auto;
+  width: 100%;
 }
 
 .tabs {
   flex: 0 0 auto;
   gap: var.$tinyMargin;
+  padding: var.$tinyMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var.$smallRadius + var.$tinyMargin);
+  background: var(--surface-2);
 }
 
 .tab {
   min-height: 2.25rem;
   padding: var.$smallMargin var.$mediumMargin;
   border: 0;
+  border-radius: var.$smallRadius;
   background: transparent;
   color: var(--text-secondary);
   box-shadow: none;
@@ -65,8 +136,9 @@
 }
 
 .tab[aria-selected="true"] {
-  background: var(--interactive-active);
+  background: linear-gradient(135deg, var(--interactive-active), color-mix(in srgb, var(--signal-violet) 8%, transparent));
   color: var(--accent-strong);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 .tabPanel {
@@ -84,8 +156,11 @@
   flex-direction: column;
   gap: var.$mediumMargin;
   padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border);
   border-left: 3px solid var(--accent);
-  background: var(--surface-1);
+  border-radius: var.$mediumRadius;
+  background: linear-gradient(135deg, var(--accent-soft), transparent 38%), var(--surface-1);
+  box-shadow: var(--shadow-soft);
 }
 
 .error {
@@ -103,15 +178,23 @@
 .groupSection {
   gap: var.$mediumMargin;
   min-width: 0;
+  padding: var.$largeMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$mediumRadius;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--signal-violet) 4%, transparent), transparent 42%),
+    color-mix(in srgb, var(--surface-1) 94%, transparent);
+  box-shadow: var(--shadow-soft);
 }
 
 .groupSection + .groupSection {
   padding-top: var.$largeMargin;
-  border-top: 1px solid var(--panel-border);
 }
 
 .groupHeader {
   gap: var.$tinyMargin;
+  padding-bottom: var.$smallMargin;
+  border-bottom: 1px solid var(--panel-border);
 }
 
 .groupTitle,
@@ -132,7 +215,15 @@
 }
 
 .metricSectionTitle {
+  color: var(--signal-violet);
   font-size: 1rem;
+}
+
+.sectionDisclosure {
+  margin: var.$tinyMargin 0 0;
+  color: var(--text-muted);
+  font-size: var.$fsXS;
+  line-height: 1.45;
 }
 
 .cards,
@@ -159,6 +250,276 @@
   min-width: 0;
 }
 
+.metricCard {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+  min-width: 0;
+
+  > :first-child {
+    flex: 1 1 auto;
+  }
+}
+
+.metricChips,
+.summaryChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var.$tinyMargin;
+}
+
+.metricChips {
+  padding: var.$smallMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background: color-mix(in srgb, var(--surface-2) 82%, transparent);
+}
+
+.metricChip,
+.summaryChips span {
+  min-height: 1.9rem;
+  padding: var.$tinyMargin var.$smallMargin;
+  border: 1px solid color-mix(in srgb, var(--accent), transparent 58%);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent), transparent 91%);
+  color: var(--accent-strong);
+  font-size: var.$fsXS;
+  font-weight: var.$fw700;
+  line-height: 1.2;
+}
+
+.metricChip {
+  box-shadow: none;
+}
+
+.metricChip:hover:not(:disabled),
+.metricChip[aria-pressed="true"] {
+  transform: none;
+  border-color: var(--accent);
+  background: var(--interactive-active);
+  box-shadow: none;
+}
+
+.metricChip:focus-visible,
+.dismissButton:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.metricChip:disabled {
+  opacity: 0.68;
+}
+
+.reviewNotice,
+.reviewPanel {
+  min-width: 0;
+  padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$mediumRadius;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--signal-cyan) 5%, transparent), transparent 44%),
+    linear-gradient(180deg, var(--surface-2), var(--surface-1));
+  box-shadow: var(--shadow-soft);
+}
+
+.reviewNotice {
+  display: grid;
+  gap: var.$tinyMargin;
+  border-left: 3px solid var(--accent);
+}
+
+.reviewNotice p,
+.definition,
+.exactTotal,
+.disclosure,
+.reviewScope,
+.reviewActions span,
+.emptyReview p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.reviewPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+  scroll-margin-top: var.$largeMargin;
+}
+
+.reviewHeading,
+.subheading,
+.reviewActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var.$mediumMargin;
+}
+
+.reviewHeading h2,
+.subheading h3,
+.emptyReview h3 {
+  margin: 0;
+}
+
+.reviewEyebrow {
+  margin: 0 0 var.$tinyMargin;
+  color: var(--signal-cyan);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: var.$fsXS;
+  font-weight: var.$fw700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.reviewScope,
+.subheading span,
+.reviewActions span {
+  font-size: var.$fsSmall;
+}
+
+.dismissButton {
+  flex: 0 0 auto;
+  min-height: 2rem;
+  padding: var.$tinyMargin var.$smallMargin;
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+  font-size: var.$fsSmall;
+}
+
+.dismissButton:hover {
+  transform: none;
+  background: var(--interactive-hover);
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+.summaryChips span {
+  display: inline-flex;
+  align-items: center;
+  background: color-mix(in srgb, var(--surface-3) 82%, transparent);
+  color: var(--text-primary);
+}
+
+.exactTotal strong {
+  color: var(--text-primary);
+}
+
+.disclosure {
+  padding: var.$smallMargin;
+  border-left: 3px solid var(--signal-amber);
+  background: color-mix(in srgb, var(--signal-amber), transparent 92%);
+}
+
+.omissions {
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+}
+
+.omissions summary {
+  cursor: pointer;
+  color: var(--text-primary);
+  font-weight: var.$fw700;
+}
+
+.omissions ul {
+  margin: var.$smallMargin 0 0;
+  padding-left: var.$largeMargin;
+}
+
+.omissions li + li {
+  margin-top: var.$tinyMargin;
+}
+
+.contributorGrid {
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.2fr);
+  gap: var.$mediumMargin;
+  min-width: 0;
+}
+
+.contributorChart,
+.contributorTableSection,
+.emptyReview {
+  min-width: 0;
+  padding: var.$smallMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$smallRadius;
+  background: color-mix(in srgb, var(--surface-3) 48%, var(--surface-2));
+}
+
+.contributorChart {
+  min-height: 15rem;
+}
+
+.contributorTableSection {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+}
+
+.tableScroll {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.contributorTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var.$fsSmall;
+  white-space: nowrap;
+}
+
+.contributorTable th,
+.contributorTable td {
+  padding: var.$smallMargin;
+  border-bottom: 1px solid var(--panel-border);
+  text-align: left;
+}
+
+.contributorTable th {
+  color: var(--text-secondary);
+  font-size: var.$fsXS;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.contributorTable td:last-child,
+.contributorTable th:last-child {
+  text-align: right;
+}
+
+.contributorTable tbody tr:hover {
+  background: var(--table-row-hover);
+}
+
+.profitValue {
+  color: var(--color-profit);
+  font-weight: var.$fw700;
+}
+
+.lossValue {
+  color: var(--color-loss);
+  font-weight: var.$fw700;
+}
+
+.emptyReview {
+  display: grid;
+  gap: var.$tinyMargin;
+}
+
+.reviewActions {
+  align-items: flex-start;
+  padding-top: var.$smallMargin;
+  border-top: 1px solid var(--panel-border);
+}
+
+.reviewActions button {
+  flex: 0 0 auto;
+}
+
 @media only screen and (max-width: 1200px) {
   .cards,
   .overviewCards {
@@ -170,6 +531,16 @@
   .analysisToolbar {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .controlCluster,
+  .filterCluster {
+    flex: 0 1 auto;
+    width: 100%;
+  }
+
+  .contributorGrid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -193,7 +564,7 @@
 
   .analysisToolbar {
     gap: var.$smallMargin;
-    padding-bottom: var.$smallMargin;
+    padding: var.$smallMargin;
   }
 
   .tabs {
@@ -210,8 +581,40 @@
     gap: calc(var.$smallMargin + var.$tinyMargin);
   }
 
+  .hero,
+  .groupSection {
+    padding: var.$mediumMargin;
+  }
+
   .overviewCards,
   .cards {
     gap: calc(var.$smallMargin + var.$tinyMargin);
+  }
+
+  .reviewNotice,
+  .reviewPanel {
+    padding: calc(var.$smallMargin + var.$tinyMargin);
+  }
+
+  .reviewHeading,
+  .subheading,
+  .reviewActions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var.$smallMargin;
+  }
+
+  .dismissButton,
+  .reviewActions button {
+    width: 100%;
+  }
+
+  .contributorChart {
+    min-height: 13rem;
+  }
+
+  .contributorTable th,
+  .contributorTable td {
+    padding: var.$tinyMargin var.$smallMargin;
   }
 }

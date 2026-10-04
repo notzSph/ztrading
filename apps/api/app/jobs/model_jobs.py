@@ -36,8 +36,9 @@ LEASE_SECONDS = JOB_TIMEOUT_SECONDS + 30
 MAX_JOBS = 64
 MAX_RESULT_BYTES = 4_000_000
 MAX_RECOVERY_ATTEMPTS = 2
-CACHE_VERSION = 7
-JOB_SCHEMA_VERSION = 1
+CACHE_VERSION = 8
+# Version 2 persists compatibility with the versioned chart_payload result contract.
+JOB_SCHEMA_VERSION = 2
 TERMINAL = {"completed", "error", "no_data", "dependency_unavailable", "cancelled", "timed_out"}
 
 
@@ -170,6 +171,7 @@ class ModelJobManager:
             },
             "result": record.result,
             "error": record.error,
+            "error_code": record.status if record.error is not None and record.status in {"error", "no_data", "dependency_unavailable", "timed_out"} else None,
         }
 
     def _schedule(self, job_id: str) -> bool:

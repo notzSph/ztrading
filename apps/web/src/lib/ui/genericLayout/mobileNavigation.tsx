@@ -21,11 +21,11 @@ export default function MobileNavigation() {
             <Link
               key={href}
               href={href}
-              className={`${styles.mobileNavLink} ${active ? styles.mobileNavLinkActive : ""} f-column a-center`}
+              className={`${styles.mobileNavLink} ${active ? styles.mobileNavLinkActive : ""}`}
               aria-current={active ? "page" : undefined}
             >
-              <Icon size={17} aria-hidden="true" />
-              <span>{label}</span>
+              <Icon className={styles.mobileNavIcon} aria-hidden="true" />
+              <span className={styles.mobileNavLabel}>{label}</span>
             </Link>
           );
         },

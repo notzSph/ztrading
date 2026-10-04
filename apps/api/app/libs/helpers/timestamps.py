@@ -33,8 +33,13 @@ def get_iana_timezone(name: str) -> ZoneInfo:
         ) from exc
 
 
-def localize_trade_wall_time(value: datetime, source_timezone: str) -> datetime:
-    """Interpret one naive broker wall time in an explicitly selected timezone.
+def localize_wall_time(
+    value: datetime,
+    timezone_name: str,
+    *,
+    field_name: str = "timestamp",
+) -> datetime:
+    """Interpret one naive wall time in an explicitly selected timezone.
 
     Ambiguous and nonexistent DST wall times are rejected rather than guessed or
     shifted. Aware datetimes are already instants and are only converted to UTC.
@@ -42,7 +47,7 @@ def localize_trade_wall_time(value: datetime, source_timezone: str) -> datetime:
     if value.tzinfo is not None and value.utcoffset() is not None:
         return value.astimezone(UTC)
 
-    zone = get_iana_timezone(source_timezone)
+    zone = get_iana_timezone(timezone_name)
     candidates: list[datetime] = []
     for fold in (0, 1):
         candidate = value.replace(tzinfo=zone, fold=fold)
@@ -52,18 +57,27 @@ def localize_trade_wall_time(value: datetime, source_timezone: str) -> datetime:
 
     if not candidates:
         raise ValueError(
-            f"timestamp '{value.isoformat(sep=' ')}' does not exist in "
-            f"{source_timezone} because of a DST transition"
+            f"{field_name} '{value.isoformat(sep=' ')}' does not exist in "
+            f"{timezone_name} because of a DST transition"
         )
     if (
         len(candidates) == 2
         and candidates[0].utcoffset() != candidates[1].utcoffset()
     ):
         raise ValueError(
-            f"timestamp '{value.isoformat(sep=' ')}' is ambiguous in "
-            f"{source_timezone} because of a DST transition"
+            f"{field_name} '{value.isoformat(sep=' ')}' is ambiguous in "
+            f"{timezone_name} because of a DST transition"
         )
     return candidates[0].astimezone(UTC)
+
+
+def localize_trade_wall_time(value: datetime, source_timezone: str) -> datetime:
+    """Interpret one naive broker wall time in an explicitly selected timezone."""
+    return localize_wall_time(
+        value,
+        source_timezone,
+        field_name="timestamp",
+    )
 
 
 def parse_ohlc_timestamp(value: object) -> datetime:

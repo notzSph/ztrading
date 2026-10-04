@@ -28,17 +28,40 @@ test("mobile Performance cards pair compact chart slots with compact renderers",
   assert.match(barChart, /minHeight=\{compact \? 190 : 250\}/);
 });
 
-test("mobile navigation clearance and safe-area offset share one contract", async () => {
-  const [layoutStyles, rootLayout] = await Promise.all([
+test("mobile navigation is a bottom-fixed five-column safe-area bar", async () => {
+  const [layoutStyles, navigation, shell, rootLayout] = await Promise.all([
     readSource("../src/lib/ui/genericLayout/genericLayout.module.scss"),
+    readSource("../src/lib/ui/genericLayout/mobileNavigation.tsx"),
+    readSource("../src/lib/ui/genericLayout/genericLayout.tsx"),
     readSource("../src/app/layout.tsx"),
   ]);
 
-  assert.match(layoutStyles, /--mobile-nav-height:\s*4\.75rem;/);
-  assert.match(layoutStyles, /--mobile-nav-offset:\s*max\(var\.\$smallMargin, env\(safe-area-inset-bottom\)\);/);
-  assert.match(layoutStyles, /padding:\s*var\.\$mediumMargin 0 calc\(var\(--mobile-nav-height\) \+ var\(--mobile-nav-offset\) \+ var\.\$mediumMargin\);/);
-  assert.match(layoutStyles, /bottom:\s*var\(--mobile-nav-offset\);/);
+  assert.match(layoutStyles, /\.mobileNav\s*\{\s*display:\s*none;/);
+  assert.match(layoutStyles, /--mobile-nav-height:\s*calc\(4rem \+ env\(safe-area-inset-bottom, 0px\)\);/);
+  assert.match(layoutStyles, /\.mobileNav\s*\{[\s\S]*?position:\s*fixed;[\s\S]*?right:\s*0;[\s\S]*?bottom:\s*0;[\s\S]*?left:\s*0;[\s\S]*?grid-template-columns:\s*repeat\(5, minmax\(0, 1fr\)\);[\s\S]*?width:\s*100%;[\s\S]*?max-width:\s*100vw;/);
+  assert.match(layoutStyles, /padding:[^;]*env\(safe-area-inset-right, 0px\)[^;]*env\(safe-area-inset-bottom, 0px\)[^;]*env\(safe-area-inset-left, 0px\)[^;]*;/);
+  assert.match(navigation, /MOBILE_ROUTES = \["\/dashboard", "\/tradelog", "\/performance", "\/datafeed", "\/models"\]/);
+  assert.match(navigation, /aria-current=\{active \? "page" : undefined\}/);
+  assert.equal((shell.match(/<MobileNavigation\s*\/>/g) ?? []).length, 1);
   assert.match(rootLayout, /viewportFit:\s*"cover"/);
+});
+
+test("mobile navigation items share touch geometry, focus treatment, and content clearance", async () => {
+  const [layoutStyles, shell, topbarStyles] = await Promise.all([
+    readSource("../src/lib/ui/genericLayout/genericLayout.module.scss"),
+    readSource("../src/lib/ui/genericLayout/genericLayout.tsx"),
+    readSource("../src/lib/components/mobileTopbar/mobileTopbar.module.scss"),
+  ]);
+
+  assert.match(layoutStyles, /\.mobileNavLink\s*\{[\s\S]*?grid-template-rows:\s*1\.25rem 1rem;[\s\S]*?min-height:\s*3\.5rem;/);
+  assert.match(layoutStyles, /padding:\s*var\.\$mediumMargin 0 calc\(var\(--mobile-nav-height\) \+ var\.\$mediumMargin\);/);
+  assert.match(layoutStyles, /scroll-padding-block-end:\s*calc\(var\(--mobile-nav-height\) \+ var\.\$mediumMargin\);/);
+  assert.match(layoutStyles, /\.mobileNavLink:focus-visible\s*\{[\s\S]*?outline:/);
+  assert.doesNotMatch(layoutStyles.match(/\.mobileNavLinkActive\s*\{[^}]*\}/)?.[0] ?? "", /(?:height|padding|margin):/);
+  assert.match(layoutStyles, /@supports \(height: 100svh\)[\s\S]*?min-height:\s*100svh;/);
+  assert.match(layoutStyles, /\.appShell\s*\{[\s\S]*?padding:\s*0 max\(var\.\$smallMargin, env\(safe-area-inset-right, 0px\)\)/);
+  assert.match(topbarStyles, /@media \(max-width: 980px\)[\s\S]*?\.bar\s*\{[\s\S]*?top:\s*0;[\s\S]*?padding:\s*max\(var\.\$smallMargin, env\(safe-area-inset-top, 0px\)\)/);
+  assert.equal((shell.match(/<MobileTopbar\s*\/>/g) ?? []).length, 1);
 });
 
 test("protected candle palette and Seasonality 600px plot contract remain intact", async () => {

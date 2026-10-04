@@ -3,9 +3,11 @@
 .filterBar {
   gap: var.$largeMargin;
   padding: var.$mediumMargin;
-  border-radius: 0.75rem;
+  border-radius: var.$mediumRadius;
   border: 1px solid var(--panel-border);
-  background: var(--surface-1);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--signal-violet) 3%, transparent), transparent 44%),
+    var(--surface-1);
   box-shadow: var(--shadow-soft);
 }
 

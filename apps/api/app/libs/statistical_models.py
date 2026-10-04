@@ -25,6 +25,8 @@ from app.schemas.statistical_model import AR_MODELS, ArimaConfig
 MODEL_ALGORITHM_VERSION = 5
 FEATURE_VERSION = 5
 MAX_MODEL_BARS = 5_000
+CHART_PAYLOAD_VERSION = 1
+MAX_CHART_ROWS = 1_000
 
 
 def _json_float(value: Any) -> float | None:
@@ -33,6 +35,49 @@ def _json_float(value: Any) -> float | None:
     except (TypeError, ValueError):
         return None
     return result if math.isfinite(result) else None
+
+
+def _json_safe(value: Any) -> Any:
+    """Convert chart values to bounded JSON primitives and null non-finite numbers."""
+    if value is None or isinstance(value, (str, bool)):
+        return value
+    if isinstance(value, (datetime, pd.Timestamp)):
+        return value.isoformat()
+    if isinstance(value, (int, np.integer)):
+        return int(value)
+    if isinstance(value, (float, np.floating)):
+        return _json_float(value)
+    if isinstance(value, np.ndarray):
+        return [_json_safe(item) for item in value.tolist()]
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, dict):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    raise TypeError(f"chart payload contains unsupported value type: {type(value).__name__}")
+
+
+def bounded_chart_rows(rows: list[dict[str, Any]], max_rows: int = MAX_CHART_ROWS) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Deterministically retain ordered endpoints; full-sample statistics stay separate."""
+    if max_rows < 2:
+        raise ValueError("chart row bound must be at least 2")
+    input_rows = len(rows)
+    if input_rows <= max_rows:
+        selected = rows
+        indices = list(range(input_rows))
+    else:
+        indices = [(position * (input_rows - 1)) // (max_rows - 1) for position in range(max_rows)]
+        selected = [rows[index] for index in indices]
+    return _json_safe(selected), {
+        "input_rows": input_rows,
+        "output_rows": len(selected),
+        "max_rows": max_rows,
+        "downsampled": input_rows > max_rows,
+        "method": "ordered_even_index_endpoints_v1",
+        "first_source_index": indices[0] if indices else None,
+        "last_source_index": indices[-1] if indices else None,
+        "statistics_scope": "full_unsampled_rows",
+        "display_only": True,
+    }
 
 
 def prepare_model_frame(
@@ -289,7 +334,19 @@ def run_hmm(frame: pd.DataFrame, *, timeframe: str, as_of: datetime, config: dic
         subset = train[hard[:train_count] == state]
         profiles[labels[state]] = {column: {"mean": float(subset[:, idx].mean()), "std": float(subset[:, idx].std(ddof=0)), "unit": feature_contract["definitions"][column]["unit"]} for idx, column in enumerate(features.columns)}
     from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score
-    stability = [{"seed": seed, "adjusted_rand_vs_selected": float(adjusted_rand_score(hard[:train_count], candidate_probabilities[:train_count].argmax(axis=1)))} for _, seed, _candidate, candidate_probabilities in fitted]
+    stability = [
+        {
+            "seed": seed,
+            "adjusted_rand_vs_selected": float(
+                adjusted_rand_score(
+                    hard[:train_count],
+                    candidate_probabilities[:train_count].argmax(axis=1),
+                )
+            ),
+        }
+        for _, seed, _candidate, candidate_probabilities in fitted
+        if seed != selected_seed
+    ]
     heldout = all_scaled[train_count:]
     test_score = float(model.score(all_scaled) - model.score(train_scaled))
     baseline_variance = np.clip(train_scaled.var(axis=0), 1e-12, None)
@@ -298,14 +355,73 @@ def run_hmm(frame: pd.DataFrame, *, timeframe: str, as_of: datetime, config: dic
     benchmark_states, thresholds = deterministic_states(benchmark_features, train_count)
     benchmark = benchmark_states.iloc[train_count:].astype(str).to_numpy()
     rows = [{"timestamp": timestamp.isoformat(), "split": "calibration_ex_post" if pos < train_count else "held_out", "state": labels[int(hard[pos])], "probabilities": {labels[state]: float(probabilities[pos, state]) for state in range(states)}, "deterministic_regime": None if pd.isna(benchmark_states.iloc[pos]) else str(benchmark_states.iloc[pos])} for pos, timestamp in enumerate(features.index)]
+    train_diagnostics = _state_diagnostics(hard[:train_count], labels)
+    held_out_diagnostics = _state_diagnostics(hard[train_count:], labels)
+    chart_source_rows = []
+    for pos, timestamp in enumerate(features.index):
+        bar = clean.loc[timestamp]
+        chart_source_rows.append({
+            "timestamp": timestamp.isoformat(),
+            "split": "calibration_ex_post" if pos < train_count else "held_out_forward_filter",
+            "open": _json_float(bar["Open"]),
+            "high": _json_float(bar["High"]),
+            "low": _json_float(bar["Low"]),
+            "close": _json_float(bar["Close"]),
+            "price": _json_float(bar["Close"]),
+            "assigned_state": labels[int(hard[pos])],
+            "forward_filter_probabilities": {labels[state]: _json_float(probabilities[pos, state]) for state in range(states)},
+        })
+    chart_rows, chart_downsampling = bounded_chart_rows(chart_source_rows)
+    assignment_bounds = {
+        "calibration": {
+            "start_timestamp": features.index[0].isoformat(),
+            "end_timestamp": features.index[train_count - 1].isoformat(),
+            "rows": train_count,
+            "assignment_semantics": "ex_post_forward_filter_under_parameters_fit_on_the_complete_calibration_prefix",
+        },
+        "held_out": {
+            "start_timestamp": features.index[train_count].isoformat(),
+            "end_timestamp": features.index[-1].isoformat(),
+            "rows": len(features) - train_count,
+            "assignment_semantics": "strict_forward_filter_under_parameters_and_scaler_frozen_at_calibration_end",
+        },
+        "frozen_fit_boundary_timestamp": features.index[train_count - 1].isoformat(),
+    }
+    chart_payload = _json_safe({
+        "schema": "ztrading.model_result.chart",
+        "version": CHART_PAYLOAD_VERSION,
+        "model": "hmm",
+        "series": {
+            "kind": "completed_ohlc_with_forward_filter_state_probabilities",
+            "price_field": "close",
+            "price_unit": "source quote units",
+            "probability_unit": "probability [0,1]",
+            "rows": chart_rows,
+            "downsampling": chart_downsampling,
+        },
+        "state_profiles": {
+            "scope": "calibration_train_only",
+            "labels": [labels[state] for state in range(states)],
+            "features": profiles,
+        },
+        "state_dynamics": {
+            "calibration": train_diagnostics,
+            "held_out": held_out_diagnostics,
+            "transition_unit": "row-to-next-row probability/count",
+            "dwell_unit": "completed bars",
+        },
+        "assignment_bounds": assignment_bounds,
+        "probability_semantics": "causal forward-filter P(state_t | observations through t); calibration assignments remain ex-post because fitted parameters use the complete calibration prefix",
+    })
     return {
         "model": "hmm",
         "metadata": {"algorithm": "hmmlearn.GaussianHMM", "algorithm_version": MODEL_ALGORITHM_VERSION, "feature_version": FEATURE_VERSION, "library_versions": {"hmmlearn": hmmlearn.__version__, "scikit_learn": sklearn.__version__, "numpy": np.__version__}, "selected_seed": selected_seed, "as_of": require_aware(as_of, "as_of").isoformat(), "probability_semantics": "held-out rows are strict forward-filter P(state_t | observations through t) under parameters and scaling frozen on the calibration prefix; calibration rows are ex-post because fitted parameters use the full calibration prefix; no smoothing or Viterbi", "state_label_semantics": "ordered by train-only mean prior return; labels and profiles are descriptive"},
         "feature_contract": {**feature_contract, "market_continuity": continuity},
         "samples": {"completed_bars": len(clean), "feature_rows": len(features), "train": train_count, "held_out": len(features) - train_count},
-        "fit": {"states": states, "attempts": attempts, "seed_partition_stability": stability, "minimum_train_rows_per_state": minimum_state_rows, "train_scaler": {"columns": list(features.columns), "mean": mean.tolist(), "scale": scale.tolist(), "fit_rows": train_count}, "semantic_profiles_train_only": profiles},
-        "evaluation": {"held_out_conditional_log_likelihood": test_score, "held_out_conditional_log_likelihood_per_observation": test_score / len(heldout), "likelihood_semantics": "log P(calibration + held_out) - log P(calibration), preserving the online sequence boundary", "independent_gaussian_baseline_log_likelihood_per_observation": baseline_ll / len(heldout), "train_state_diagnostics": _state_diagnostics(hard[:train_count], labels), "held_out_state_diagnostics": _state_diagnostics(hard[train_count:], labels), "deterministic_benchmark": {"algorithm": "train_only_volatility_structure_grid", "thresholds": thresholds, "normalized_mutual_information_with_hmm": float(normalized_mutual_info_score(hard[train_count:], benchmark)), "purpose": "held-out descriptive state-structure comparator; no predictive-performance claim"}},
+        "fit": {"states": states, "attempts": attempts, "valid_candidate_count": len(fitted), "seed_partition_stability": stability, "seed_partition_stability_status": "assessable" if len(fitted) >= 2 else "not_assessable_fewer_than_two_valid_fits", "minimum_train_rows_per_state": minimum_state_rows, "train_scaler": {"columns": list(features.columns), "mean": mean.tolist(), "scale": scale.tolist(), "fit_rows": train_count}, "semantic_profiles_train_only": profiles},
+        "evaluation": {"held_out_conditional_log_likelihood": test_score, "held_out_conditional_log_likelihood_per_observation": test_score / len(heldout), "likelihood_semantics": "log P(calibration + held_out) - log P(calibration), preserving the online sequence boundary", "independent_gaussian_baseline_log_likelihood_per_observation": baseline_ll / len(heldout), "train_state_diagnostics": train_diagnostics, "held_out_state_diagnostics": held_out_diagnostics, "deterministic_benchmark": {"algorithm": "train_only_volatility_structure_grid", "thresholds": thresholds, "normalized_mutual_information_with_hmm": float(normalized_mutual_info_score(hard[train_count:], benchmark)), "purpose": "held-out descriptive state-structure comparator; no predictive-performance claim"}},
         "rows": rows,
+        "chart_payload": chart_payload,
         "warnings": ["Experimental statistical tool; not trading advice.", "Latent-state labels are train-derived descriptions and may not remain stable.", "Inputs and claims are limited to completed bar rows; no intrabar path or order-book behavior is inferred."],
     }
 
@@ -367,15 +483,20 @@ def run_arima(frame: pd.DataFrame, *, timeframe: str, as_of: datetime, config: d
         history = target.iloc[:origin]
         fitted = SARIMAX(history, order=(p, d, q), seasonal_order=seasonal_order, trend=trend, enforce_stationarity=True, enforce_invertibility=True).fit(disp=False, maxiter=100)
         forecast = fitted.get_forecast(steps=horizon)
+        forecast_confidence = forecast.conf_int(alpha=.05)
         if c["target"] == "log_return":
             predicted = float(forecast.predicted_mean.sum())
             actual = float(target.iloc[origin:origin + horizon].sum())
             train_mean = float(history.mean()) * horizon
+            lower_95 = None
+            upper_95 = None
         else:
             predicted = float(forecast.predicted_mean.iloc[-1])
             actual = float(target.iloc[origin + horizon - 1])
             train_mean = float(history.mean())
-        row = {"origin": target.index[origin - 1].isoformat(), "target_bar": target.index[origin + horizon - 1].isoformat(), "actual": actual, model_name: predicted, "train_mean": train_mean}
+            lower_95 = _json_float(forecast_confidence.iloc[-1, 0])
+            upper_95 = _json_float(forecast_confidence.iloc[-1, 1])
+        row = {"origin": target.index[origin - 1].isoformat(), "target_bar": target.index[origin + horizon - 1].isoformat(), "actual": actual, model_name: predicted, "train_mean": train_mean, "lower_95": lower_95, "upper_95": upper_95}
         if c["target"] == "log_return":
             row["evaluation_target"] = "cumulative_log_return_over_horizon"
             row["naive_zero"] = 0.0
@@ -402,6 +523,69 @@ def run_arima(frame: pd.DataFrame, *, timeframe: str, as_of: datetime, config: d
         else: row["predicted_close_point_path"] = _json_float(float(clean["Close"].iloc[-1]) * np.exp(cumulative))
         future_rows.append(row)
     residuals = pd.Series(final_fit.resid).dropna(); lag = min(10, max(1, len(residuals) // 5)); ljung = acorr_ljungbox(residuals, lags=[lag], return_df=True).iloc[0]
+    baseline_name = "seasonal_naive" if s else ("naive_zero" if c["target"] == "log_return" else "naive_last")
+    evaluation_chart_source = []
+    for row in evaluations:
+        baseline_names = ["train_mean", baseline_name]
+        evaluation_chart_source.append({
+            "series_role": "held_out_evaluation",
+            "origin_timestamp": row["origin"],
+            "target_timestamp": row["target_bar"],
+            "horizon_bars": horizon,
+            "actual": _json_float(row["actual"]),
+            "model": _json_float(row[model_name]),
+            "baseline": _json_float(row[baseline_name]),
+            "baseline_name": baseline_name,
+            "baselines": {name: _json_float(row[name]) for name in baseline_names},
+            "lower_95": row["lower_95"],
+            "upper_95": row["upper_95"],
+        })
+    evaluation_chart_rows, evaluation_downsampling = bounded_chart_rows(evaluation_chart_source)
+    future_chart_source = []
+    for row in future_rows:
+        future_chart_source.append({
+            "series_role": "future_forecast_not_evaluation",
+            "bar_offset": row["bar_offset"],
+            "point": row["predicted_target"],
+            "lower_95": row["lower_95_target"],
+            "upper_95": row["upper_95_target"],
+            "predicted_close": row.get("predicted_close"),
+            "lower_95_close": row.get("lower_95_close"),
+            "upper_95_close": row.get("upper_95_close"),
+            "predicted_close_point_path": row.get("predicted_close_point_path"),
+        })
+    future_chart_rows, future_downsampling = bounded_chart_rows(future_chart_source)
+    evaluation_unit = "cumulative log return over horizon" if c["target"] == "log_return" else "log source-price units at horizon endpoint"
+    future_unit = "one-bar log return at each offset" if c["target"] == "log_return" else "log source-price units at each offset"
+    chart_payload = _json_safe({
+        "schema": "ztrading.model_result.chart",
+        "version": CHART_PAYLOAD_VERSION,
+        "model": model_name,
+        "held_out": {
+            "kind": "walk_forward_origin_target_rows",
+            "rows": evaluation_chart_rows,
+            "downsampling": evaluation_downsampling,
+            "value_unit": evaluation_unit,
+            "horizon_semantics": "origin is the final observed target row; target is the horizon endpoint",
+            "uncertainty_semantics": "endpoint 95% target-scale interval for log-close models; null for cumulative log-return evaluation because marginal one-step intervals cannot be combined into a valid path interval",
+            "statistics_scope": "metrics use every held-out origin, never downsampled chart rows",
+        },
+        "future": {
+            "kind": "final_fit_future_forecast",
+            "distinct_from_held_out_evaluation": True,
+            "rows": future_chart_rows,
+            "downsampling": future_downsampling,
+            "target_unit": future_unit,
+            "index_unit": "completed-bar offset; not a wall-clock timestamp",
+            "uncertainty": {
+                "level": 0.95,
+                "kind": "conditional model forecast interval",
+                "target_scale": c["target"],
+                "close_scale_bounds_available": c["target"] == "log_close",
+                "close_path_note": "log-return models expose only a compounded point path; marginal target intervals are not valid close-path bounds" if c["target"] == "log_return" else None,
+            },
+        },
+    })
     return {
         "model": model_name,
         "market_continuity": continuity,
@@ -411,6 +595,7 @@ def run_arima(frame: pd.DataFrame, *, timeframe: str, as_of: datetime, config: d
         "evaluation": {"kind": "chronological expanding walk-forward", "horizon_bars": horizon, "scored_target": "cumulative log return over the forecast horizon" if c["target"] == "log_return" else "log close at the horizon endpoint", "metrics": metrics, "rows": evaluations},
         "residual_diagnostics": {"ljung_box_lag": lag, "ljung_box_statistic": _json_float(ljung["lb_stat"]), "ljung_box_pvalue": _json_float(ljung["lb_pvalue"]), "residual_count": len(residuals)},
         "future_forecast": {"distinct_from_held_out_scores": True, "rows": future_rows},
+        "chart_payload": chart_payload,
         "warnings": ["Experimental statistical tool; not trading advice.", "Intervals are conditional model intervals and do not represent trading risk bounds."],
     }
 

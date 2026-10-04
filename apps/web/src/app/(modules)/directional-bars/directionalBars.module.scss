@@ -17,7 +17,7 @@
 }
 
 .eyebrow {
-  color: #9dc8ff;
+  color: var(--accent-strong);
   font-size: 0.74rem;
   letter-spacing: 0.16rem;
 }
@@ -349,21 +349,21 @@
 
 .overallCard {
   background:
-    linear-gradient(120deg, rgba(71, 148, 255, 0.14), rgba(71, 148, 255, 0) 42%),
+    linear-gradient(120deg, color-mix(in srgb, var(--signal-violet) 14%, transparent), transparent 42%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
     linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
 }
 
 .alignedCard {
   background:
-    linear-gradient(120deg, rgba(92, 214, 154, 0.14), rgba(92, 214, 154, 0) 42%),
+    linear-gradient(120deg, color-mix(in srgb, var(--signal-cyan) 12%, transparent), transparent 42%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
     linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
 }
 
 .misalignedCard {
   background:
-    linear-gradient(120deg, rgba(255, 186, 108, 0.16), rgba(255, 186, 108, 0) 42%),
+    linear-gradient(120deg, color-mix(in srgb, var(--signal-amber) 13%, transparent), transparent 42%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
     linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
 }
@@ -472,6 +472,200 @@
   line-height: 1.45;
 }
 
+.cohortSection {
+  display: flex;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+  min-width: 0;
+  padding-top: var.$largeMargin;
+  border-top: 1px solid var(--panel-border);
+}
+
+.cohortHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var.$largeMargin;
+}
+
+.cohortHeader h2,
+.cohortHeader p,
+.drilldownHeader h3,
+.drilldownHeader p,
+.baselineNote {
+  margin: 0;
+}
+
+.cohortHeader h2 {
+  margin-top: var.$tinyMargin;
+  font-size: 1.15rem;
+}
+
+.cohortHeader p,
+.drilldownHeader p,
+.baselineNote {
+  margin-top: var.$tinyMargin;
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+  line-height: 1.5;
+}
+
+.regimeMeta,
+.cohortCounts {
+  display: grid;
+  margin: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-soft);
+}
+
+.regimeMeta {
+  grid-template-columns: repeat(3, minmax(7rem, 1fr));
+  flex: 0 1 auto;
+}
+
+.cohortCounts {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.regimeMeta > div,
+.cohortCounts > div {
+  min-width: 0;
+  padding: var.$smallMargin var.$mediumMargin;
+  border-right: 1px solid var(--panel-border);
+}
+
+.regimeMeta > div:last-child,
+.cohortCounts > div:last-child {
+  border-right: 0;
+}
+
+.regimeMeta dt,
+.cohortCounts dt {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.06rem;
+  text-transform: uppercase;
+}
+
+.regimeMeta dd,
+.cohortCounts dd {
+  margin: var.$tinyMargin 0 0;
+  color: var(--text-primary);
+  font-weight: var.$fw700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cohortPicker {
+  display: flex;
+  align-items: center;
+  gap: var.$smallMargin;
+  margin: 0;
+}
+
+.cohortPicker select {
+  width: min(100%, 34rem);
+  margin: 0;
+}
+
+.deltaCharts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var.$smallMargin;
+  min-width: 0;
+}
+
+.deltaChart {
+  min-width: 0;
+  min-height: 15rem;
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$largeRadius;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-soft);
+}
+
+.deltaChartHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var.$microMargin;
+  padding: var.$smallMargin var.$mediumMargin 0;
+}
+
+.deltaChartHeader span {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.cohortTable {
+  width: 100%;
+  min-width: 68rem;
+  border-collapse: collapse;
+}
+
+.cohortTable th,
+.cohortTable td {
+  padding: var.$smallMargin;
+  border-bottom: 1px solid var(--panel-border);
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cohortTable th:first-child {
+  text-align: left;
+}
+
+.cohortTable thead th {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.04rem;
+  text-transform: uppercase;
+}
+
+.cohortTable tbody th {
+  color: var(--text-primary);
+}
+
+.cohortTable tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.drilldown {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+  min-width: 0;
+}
+
+.drilldownHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var.$mediumMargin;
+}
+
+.drilldownHeader > span {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+}
+
+.disabledStudy {
+  display: flex;
+  align-items: center;
+  gap: var.$mediumMargin;
+  min-width: 0;
+  padding-top: var.$smallMargin;
+  border-top: 1px solid var(--panel-border);
+}
+
+.disabledStudy .inlineToggle {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
 @media (max-width: 1440px) {
   .controlsGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -481,6 +675,18 @@
 @media (max-width: 1200px) {
   .runContext,
   .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cohortHeader {
+    flex-direction: column;
+  }
+
+  .regimeMeta {
+    width: 100%;
+  }
+
+  .deltaCharts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -505,6 +711,45 @@
 
   .cardMeta {
     align-items: flex-start;
+  }
+
+  .cohortCounts,
+  .deltaCharts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .regimeMeta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .regimeMeta > div {
+    border-right: 0;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .regimeMeta > div:last-child {
+    border-bottom: 0;
+  }
+
+  .cohortCounts > div {
+    border-right: 0;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .cohortCounts > div:last-child {
+    border-bottom: 0;
+  }
+
+  .disabledStudy,
+  .drilldownHeader,
+  .cohortPicker {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cohortPicker,
+  .cohortPicker select {
+    width: 100%;
   }
 
   .buttonRow,

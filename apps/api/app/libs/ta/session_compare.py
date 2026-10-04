@@ -6,7 +6,8 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-NEW_YORK_TZ = ZoneInfo("America/New_York")
+NEW_YORK_TIMEZONE = "America/New_York"
+NEW_YORK_TZ = ZoneInfo(NEW_YORK_TIMEZONE)
 SESSION_CLOCK_START_MINUTE = 18 * 60
 SESSION_CLOCK_END_OFFSET_MINUTE = ((17 * 60) - SESSION_CLOCK_START_MINUTE) % 1440
 TRADING_DAY_SHIFT_HOURS = 6
@@ -104,6 +105,21 @@ def get_trading_date_query_bounds(start_date: date, end_date: date) -> tuple[dat
         tzinfo=NEW_YORK_TZ,
     )
     return start_local.astimezone(timezone.utc), end_local.astimezone(timezone.utc)
+
+
+def futures_trading_date(value: datetime) -> date:
+    """Attribute an aware instant to the canonical 18:00-17:00 New York futures day."""
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("futures trading-day attribution requires an aware timestamp")
+    local = value.astimezone(NEW_YORK_TZ)
+    session_minute = (
+        (local.hour * 60 + local.minute - SESSION_CLOCK_START_MINUTE) % 1440
+    )
+    if session_minute > SESSION_CLOCK_END_OFFSET_MINUTE:
+        raise ValueError(
+            "timestamp falls in the 17:00-18:00 America/New_York maintenance interval"
+        )
+    return (local + timedelta(hours=TRADING_DAY_SHIFT_HOURS)).date()
 
 
 def _prepare_trading_day_frame(df: pd.DataFrame) -> pd.DataFrame:
