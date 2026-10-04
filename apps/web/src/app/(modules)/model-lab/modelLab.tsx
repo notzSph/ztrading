@@ -19,6 +19,7 @@ import {
   HMM_PRESETS,
   estimatedStateDimension,
   isForecastFamily,
+  isMarketCalendar,
   MAX_MODEL_QUERY_SLOTS,
   modelQuerySlotCount,
   resetArimaConfig,
@@ -509,7 +510,7 @@ export default function ModelLab({
         <div className={styles.controls}>
           <label className={styles.field} htmlFor="model-symbol"><span>Instrument</span><select id="model-symbol" value={symbol} onChange={(event) => setSymbol(event.target.value)} disabled={feedsLoading || !symbols.length}>{symbols.map((option) => <option key={option}>{option}</option>)}</select></label>
           <label className={styles.field} htmlFor="model-timeframe"><span>Timeframe</span><select id="model-timeframe" value={timeframe} onChange={(event) => setTimeframe(event.target.value)} disabled={feedsLoading || !symbolFeeds.length}>{symbolFeeds.map((feed) => <option key={feed.timeframe}>{feed.timeframe}</option>)}</select></label>
-          <label className={styles.field} htmlFor="model-calendar"><span>Market calendar</span><select id="model-calendar" value={marketCalendar} onChange={(event) => setMarketCalendar(event.target.value)}><option value="unknown">Unknown · strict gaps</option><option value="24/7">24/7 UTC</option><option value="XNYS">XNYS cash session</option><option value="CMES">CMES futures session</option></select><small className={styles.fieldHelp}>Explicit metadata; never inferred from the symbol.</small></label>
+          <label className={styles.field} htmlFor="model-calendar"><span>Market calendar</span><select id="model-calendar" value={marketCalendar} onChange={(event) => { if (isMarketCalendar(event.target.value)) setMarketCalendar(event.target.value); }}><option value="unknown">Unknown · strict gaps</option><option value="24/7">24/7 UTC</option><option value="XNYS">XNYS cash session</option><option value="CMES">CMES futures session</option></select><small className={styles.fieldHelp}>Explicit metadata; never inferred from the symbol.</small></label>
           <label className={styles.field} htmlFor="model-start"><span>Analysis start</span><input id="model-start" type="date" value={startDate} min={selectedFeed ? dateInputValue(selectedFeed.first_bar) : undefined} max={endDate || undefined} onChange={(event) => setStartDate(event.target.value)} /></label>
           <label className={styles.field} htmlFor="model-end"><span>Analysis end</span><input id="model-end" type="date" value={endDate} min={startDate || undefined} max={selectedFeed ? dateInputValue(selectedFeed.last_bar) : undefined} onChange={(event) => setEndDate(event.target.value)} /></label>
           <label className={styles.field} htmlFor="model-as-of"><span>As of</span><input id="model-as-of" type="date" value={asOf} min={startDate || undefined} max={selectedFeed ? dateInputValue(selectedFeed.last_bar) : undefined} onChange={(event) => setAsOf(event.target.value)} /></label>

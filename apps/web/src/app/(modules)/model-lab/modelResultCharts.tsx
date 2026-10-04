@@ -185,10 +185,11 @@ function ForecastCharts({ payload }: { payload: RecordValue }) {
     const actual = number(row.actual);
     const model = number(row.model);
     const baseline = number(row.baseline);
+    const baselineName = text(row.baseline_name);
     if (!target || !origin || actual === null || model === null || baseline === null) return [];
     const lower = number(row.lower_95);
     const upper = number(row.upper_95);
-    return [{ ...row, target_timestamp: target, origin_timestamp: origin, actual, model, baseline, lower_95: lower, upper_95: upper, interval: lower !== null && upper !== null ? [lower, upper] : null }];
+    return [{ ...row, target_timestamp: target, origin_timestamp: origin, actual, model, baseline, baseline_name: baselineName, lower_95: lower, upper_95: upper, interval: lower !== null && upper !== null ? [lower, upper] : null }];
   });
   const rawFutureRows = records(future?.rows);
   const closeScaleAvailable = rawFutureRows.some((row) => number(row.predicted_close) !== null);

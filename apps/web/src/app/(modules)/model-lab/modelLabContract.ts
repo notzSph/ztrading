@@ -2,6 +2,13 @@ export type ModelFamily = "ar" | "ma" | "arma" | "arima" | "sarima" | "hmm" | "o
 export type ForecastFamily = Exclude<ModelFamily, "hmm" | "outcome_probability">;
 export type HmmFeaturePreset = "base" | "participation" | "flow";
 
+export const MARKET_CALENDARS = ["unknown", "24/7", "XNYS", "CMES"] as const;
+export type MarketCalendar = (typeof MARKET_CALENDARS)[number];
+
+export function isMarketCalendar(value: string): value is MarketCalendar {
+  return MARKET_CALENDARS.some((calendar) => calendar === value);
+}
+
 export type HmmConfig = {
   states: number;
   train_fraction: number;
@@ -42,7 +49,7 @@ export type ModelJobPayload = {
   end: string;
   as_of: string;
   timestamp_semantics: "bar_open";
-  market_calendar: string;
+  market_calendar: MarketCalendar;
   config: HmmConfig | ArimaConfig | OutcomeProbabilityConfig;
 };
 
@@ -190,7 +197,7 @@ export function buildModelJobPayload(args: {
   start: string;
   end: string;
   asOf: string;
-  marketCalendar: string;
+  marketCalendar: MarketCalendar;
   hmmConfig: HmmConfig;
   arimaConfig: ArimaConfig;
   outcomeProbabilityConfig: OutcomeProbabilityConfig;
