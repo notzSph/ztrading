@@ -1,4 +1,10 @@
-import { isForecastFamily, type ForecastFamily, type ModelFamily } from "./modelLabContract";
+import {
+  isForecastFamily,
+  isMarketCalendar,
+  type ForecastFamily,
+  type MarketCalendar,
+  type ModelFamily,
+} from "./modelLabContract";
 
 export type ModelLabScope = "hmm" | "ar-family" | "prediction";
 export type ModelSearchParams = Record<string, string | string[] | undefined>;
@@ -8,7 +14,7 @@ export type InitialModelScope = {
   startDate?: string;
   endDate?: string;
   asOf?: string;
-  marketCalendar?: "unknown" | "24/7" | "XNYS" | "CMES";
+  marketCalendar?: MarketCalendar;
 };
 
 export const AR_FAMILIES: ReadonlyArray<{ id: ForecastFamily; label: string }> = [
@@ -27,8 +33,6 @@ const MODEL_FAMILY_IDS = new Set<ModelFamily>([
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const SYMBOL_PATTERN = /^[A-Za-z0-9._:/-]{1,64}$/;
 const TIMEFRAME_PATTERN = /^[1-9][0-9]{0,5}[smhdw]$/;
-const MARKET_CALENDARS = new Set<InitialModelScope["marketCalendar"]>(["unknown", "24/7", "XNYS", "CMES"]);
-
 function first(value: string | string[] | undefined) {
   return typeof value === "string" ? value : undefined;
 }
@@ -60,9 +64,7 @@ export function extractInitialModelScope(params: ModelSearchParams): InitialMode
     startDate: validDate(startDate),
     endDate: validDate(endDate),
     asOf: validDate(asOf),
-    marketCalendar: MARKET_CALENDARS.has(marketCalendar as InitialModelScope["marketCalendar"])
-      ? marketCalendar as InitialModelScope["marketCalendar"]
-      : undefined,
+    marketCalendar: marketCalendar && isMarketCalendar(marketCalendar) ? marketCalendar : undefined,
   };
 }
 
