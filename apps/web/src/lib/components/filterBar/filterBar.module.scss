@@ -33,8 +33,8 @@
 
 .toolbar :is(select, input:not([type="checkbox"])),
 .toolbar .refreshButton {
-  min-height: 2rem;
-  padding-block: 0.35rem;
+  min-height: 3rem;
+  padding-block: 0;
   border-radius: var.$smallRadius;
 }
 
@@ -96,7 +96,7 @@
 
   .toolbar :is(select, input:not([type="checkbox"])),
   .toolbar .refreshButton {
-    min-height: 2.75rem;
+    min-height: 3rem;
   }
 
   .toolbar .refreshButton {

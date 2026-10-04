@@ -24,6 +24,7 @@ from app.libs.helpers.accounts import (
 )
 from app.libs.helpers.instruments import get_or_create_trade_instrument
 from app.libs.helpers.media import remove_managed_file, store_safe_journal_image
+from app.libs.helpers.trade_ledger import materialize_trade_ledger
 from app.libs.helpers.tradelog import parse_trades_from_csv
 from app.libs.helpers.users import apply_trade_scope
 from app.models.account import Account
@@ -737,18 +738,21 @@ def resolve_trade_review_selection(
     query = db.query(Trade).options(
         selectinload(Trade.instrument),
         selectinload(Trade.account_ref),
-    ).filter(Trade.pk.in_(requested_by_pk))
+    )
     query, _ = apply_trade_scope(
         db,
         query,
         current_user=current_user,
         selected_user_id=payload.user_id,
     )
-    authorized = query.all()
+    # Materialize cumulative values over the complete authorized scope before
+    # selecting rows. A bounded review selection must never reset the ledger.
+    authorized_ledger = materialize_trade_ledger(query.all())
     matches = {
         trade.pk: trade
-        for trade in authorized
-        if trade.account_id is not None
+        for trade in authorized_ledger
+        if trade.pk in requested_by_pk
+        and trade.account_id is not None
         and trade.account_id == requested_by_pk[trade.pk].account_id
         and trade.id == requested_by_pk[trade.pk].trade_id
     }
@@ -772,7 +776,7 @@ def list_trades(
         current_user=current_user,
         selected_user_id=user_id,
     )
-    return trades_query.order_by(Trade.entry_time.asc()).all()
+    return materialize_trade_ledger(trades_query.all())
 
 
 @router.get("/trades/{trade_pk}/journal-entries", response_model=TradeJournalEntriesRead)

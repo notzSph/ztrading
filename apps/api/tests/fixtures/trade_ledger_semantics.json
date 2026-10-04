@@ -1,0 +1,12 @@
+{
+  "rows": [
+    {"pk": 30, "id": "late-tie", "account": "Main", "entry_time": "2026-01-02T10:00:00Z", "exit_time": "2026-01-02T12:00:00Z", "gross_pnl": "10.00", "fees": "1.75", "swap": "0", "net_pnl": "8.25"},
+    {"pk": 40, "id": "latest", "account": "Main", "entry_time": "2026-01-02T12:30:00Z", "exit_time": "2026-01-02T13:00:00Z", "gross_pnl": 0.105, "fees": 0.1, "swap": 0, "net_pnl": "0.005"},
+    {"pk": 20, "id": "early-tie", "account": "Eval", "entry_time": "2026-01-02T10:00:00Z", "exit_time": "2026-01-02T12:00:00Z", "gross_pnl": "-2.00", "fees": "0.35", "swap": "0", "net_pnl": "-2.35"},
+    {"pk": 10, "id": "first", "account": "Main", "entry_time": "2026-01-02T09:00:00Z", "exit_time": "2026-01-02T11:00:00Z", "gross_pnl": 1.2, "fees": 0.1, "swap": 0, "net_pnl": 1.1}
+  ],
+  "chronological_ids": ["first", "early-tie", "late-tie", "latest"],
+  "cumulative_pnl": ["1.1", "-1.25", "7.00", "7.005"],
+  "filtered_main_ids": ["first", "late-tie", "latest"],
+  "newest_page_ids": ["latest", "late-tie"]
+}

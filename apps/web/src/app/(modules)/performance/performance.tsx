@@ -156,6 +156,24 @@ function pnlTone(value: string | number | null | undefined) {
   return numeric > 0 ? "profit" : "loss";
 }
 
+function formatReviewDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+function formatReviewDateTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 function parsePerformanceDrilldown(value: unknown): PerformanceDrilldown {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("Contributor response is invalid");
@@ -804,11 +822,15 @@ export default function PerformanceDashboard() {
     const { drilldown, trades } = contributorReview;
     const unresolvedCount = Math.max(0, drilldown.contributors_returned - trades.length);
     const tableTrades = trades.slice(0, CONTRIBUTOR_TABLE_LIMIT);
-    const chartData = trades
-      .filter((trade) => trade.net_pnl != null && trade.net_pnl !== "" && Number.isFinite(Number(trade.net_pnl)))
+    const chartableTrades = trades.filter(
+      (trade) => trade.net_pnl != null && trade.net_pnl !== "" && Number.isFinite(Number(trade.net_pnl)),
+    );
+    const chartData = chartableTrades
       .slice(0, CONTRIBUTOR_CHART_LIMIT)
-      .map((trade) => ({
+      .map((trade, index) => ({
         name: trade.id,
+        axisLabel: `#${index + 1}`,
+        tooltipLabel: `${trade.symbol ?? trade.ticker} · ${formatReviewDate(trade.entry_time)} · Trade ${trade.id}`,
         value: Number(trade.net_pnl),
         color: Number(trade.net_pnl) > 0
           ? "var(--color-profit)"
@@ -816,6 +838,7 @@ export default function PerformanceDashboard() {
             ? "var(--color-loss)"
             : "var(--z-text-muted)",
       }));
+    const coverageWarning = drilldown.truncated || unresolvedCount > 0;
 
     return (
       <section className={styles.reviewPanel} aria-live="polite">
@@ -823,22 +846,34 @@ export default function PerformanceDashboard() {
           <div>
             <p className={styles.reviewEyebrow}>Contributor review</p>
             <h2>{METRIC_LABELS[drilldown.metric] ?? drilldown.metric}</h2>
-            <p className={styles.reviewScope}>
-              {drilldown.group === "All" ? "Overall" : drilldown.group} · {drilldown.scope_mode.replace(/_/g, " ")}
-            </p>
           </div>
           <button type="button" className={styles.dismissButton} onClick={invalidateContributorReview}>Close</button>
         </div>
 
-        <div className={styles.summaryChips} aria-label="Contributor summary">
-          <span>{formatCount(drilldown.contributors_count)} defined</span>
-          <span>{formatCount(trades.length)} verified</span>
-          <span>{formatCount(drilldown.denominator_count)} denominator</span>
-          <span>{drilldown.membership.replace(/_/g, " ")}</span>
-          <span>Limit {DRILLDOWN_LIMIT}</span>
+        <div className={styles.metricContext}>
+          <div>
+            <span>Metric definition</span>
+            <p>{drilldown.definition}</p>
+          </div>
+          <dl className={styles.scopeDetails} aria-label="Selected contributor scope">
+            <div><dt>Group</dt><dd>{drilldown.group === "All" ? "Overall" : drilldown.group}</dd></div>
+            <div><dt>Owner scope</dt><dd>{drilldown.scope_mode.replace(/_/g, " ")}</dd></div>
+            <div><dt>Membership</dt><dd>{drilldown.membership.replace(/_/g, " ")}</dd></div>
+            <div><dt>Metric population</dt><dd>{formatCount(drilldown.denominator_count)}</dd></div>
+          </dl>
         </div>
 
-        <p className={styles.definition}>{drilldown.definition}</p>
+        <dl className={styles.coverageSummary} aria-label="Contributor coverage">
+          <div><dt>Defined contributors</dt><dd>{formatCount(drilldown.contributors_count)}</dd></div>
+          <div><dt>Verified for review</dt><dd>{formatCount(trades.length)}</dd></div>
+          <div>
+            <dt>Selection coverage</dt>
+            <dd>{drilldown.truncated ? `Limit-truncated at ${formatCount(drilldown.contributors_returned)}` : `${formatCount(drilldown.contributors_returned)} returned`}</dd>
+          </div>
+        </dl>
+        <p className={styles.coverageNote}>
+          Verified counts describe the owner-authorized returned selection{drilldown.truncated ? ", not the full defined contributor population" : ""}.
+        </p>
         {drilldown.exact_additive_total !== null ? (
           <p className={styles.exactTotal}>
             Exact contributor total: <strong>{drilldown.exact_additive_total}</strong> native P&amp;L units
@@ -852,20 +887,23 @@ export default function PerformanceDashboard() {
           </div>
         ) : null}
 
-        {drilldown.truncated ? (
-          <p className={styles.disclosure}>
-            The review selection is capped at {DRILLDOWN_LIMIT}; additional eligible contributors are omitted from this queue.
+        {coverageWarning ? (
+          <p className={styles.disclosure} role="status">
+            Coverage is incomplete: {drilldown.truncated
+              ? `${formatCount(drilldown.contributors_returned)} of ${formatCount(drilldown.contributors_count)} defined contributors were returned by the ${DRILLDOWN_LIMIT}-trade limit`
+              : `${formatCount(unresolvedCount)} returned ${unresolvedCount === 1 ? "identity does" : "identities do"} not resolve in this owner scope`}.
           </p>
         ) : null}
-        {unresolvedCount ? (
-          <p className={styles.disclosure}>
-            {formatCount(unresolvedCount)} returned {unresolvedCount === 1 ? "identity no longer resolves" : "identities no longer resolve"} in the same owner scope and {unresolvedCount === 1 ? "is" : "are"} not shown or queued.
-          </p>
-        ) : null}
-        {drilldown.omissions.length ? (
+        {drilldown.truncated || unresolvedCount || drilldown.omissions.length ? (
           <details className={styles.omissions}>
-            <summary>Attribution limits and omissions ({drilldown.omissions.length})</summary>
+            <summary>Coverage details and omissions</summary>
             <ul>
+              {drilldown.truncated ? (
+                <li>The API returned a maximum of {DRILLDOWN_LIMIT} identities; later eligible contributors are not represented in this chart, table, or review queue.</li>
+              ) : null}
+              {unresolvedCount ? (
+                <li>{formatCount(unresolvedCount)} returned {unresolvedCount === 1 ? "identity no longer resolves" : "identities no longer resolve"} in the same owner scope and {unresolvedCount === 1 ? "is" : "are"} excluded.</li>
+              ) : null}
               {drilldown.omissions.map((omission) => <li key={omission}>{omission}</li>)}
             </ul>
           </details>
@@ -876,13 +914,15 @@ export default function PerformanceDashboard() {
             <section className={styles.contributorChart} aria-label="Verified contributor net P and L context">
               <div className={styles.subheading}>
                 <h3>Net P&amp;L context</h3>
-                <span>First {formatCount(chartData.length)} verified</span>
+                <span>{formatCount(chartData.length)} of {formatCount(trades.length)} verified trades</span>
               </div>
+              <p className={styles.chartNote}>Signed net P&amp;L for the first chartable verified trades. Axis numbers match chart order; hover for instrument, date, and stable trade ID.</p>
               {chartData.length ? (
                 <div className={styles.contributorChartFrame}>
                   <GenericBarChart
                     data={chartData}
                     compact
+                    seriesLabel="Net P&L"
                     valueFormatter={(value) => formatPnl(value)}
                   />
                 </div>
@@ -894,18 +934,18 @@ export default function PerformanceDashboard() {
             <section className={styles.contributorTableSection}>
               <div className={styles.subheading}>
                 <h3>Verified trades</h3>
-                <span>First {formatCount(tableTrades.length)} of {formatCount(trades.length)}</span>
+                <span>Showing {formatCount(tableTrades.length)} of {formatCount(trades.length)} verified rows</span>
               </div>
               <div className={styles.tableScroll}>
                 <table className={styles.contributorTable}>
-                  <thead><tr><th>Trade</th><th>Account</th><th>Instrument</th><th>Entry</th><th>Net P&amp;L</th></tr></thead>
+                  <thead><tr><th>Trade</th><th>Instrument</th><th>Date</th><th>Account</th><th>P&amp;L</th></tr></thead>
                   <tbody>
                     {tableTrades.map((trade) => (
                       <tr key={`${trade.pk}-${trade.account_id}-${trade.id}`}>
                         <td>{trade.id}</td>
-                        <td>{trade.account}</td>
                         <td>{trade.symbol ?? trade.ticker}</td>
-                        <td>{new Date(trade.entry_time).toLocaleString()}</td>
+                        <td>{formatReviewDateTime(trade.entry_time)}</td>
+                        <td>{trade.account}</td>
                         <td className={
                           pnlTone(trade.net_pnl) === "profit"
                             ? styles.profitValue

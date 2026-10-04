@@ -2,8 +2,10 @@
 
 .sidebar {
   position: relative;
-  align-self: start;
+  display: flex;
+  align-self: stretch;
   width: 100%;
+  height: var(--shell-available-height);
   max-width: 100%;
   max-height: var(--shell-available-height);
   min-width: 0;
@@ -38,10 +40,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border: 1px solid var(--panel-border-strong);
-  border-radius: var.$smallRadius;
+  border-radius: var.$tinyRadius;
   background:
     radial-gradient(circle at 30% 20%, rgba(246, 246, 253, 0.16), transparent 40%),
     color-mix(in srgb, var(--accent) 20%, var(--surface-2));
@@ -128,7 +130,7 @@
 .contextSelect {
   width: 100%;
   min-width: 0;
-  min-height: 2.4rem;
+  min-height: 3rem;
   margin-bottom: 0;
   color: var(--text-primary);
   background: var(--input-background);
@@ -182,6 +184,7 @@
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
+  min-height: 2.75rem;
   padding: 0;
   border-radius: 0.85rem;
   border: 1px solid var(--panel-border);

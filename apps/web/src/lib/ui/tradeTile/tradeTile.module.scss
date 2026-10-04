@@ -118,14 +118,13 @@
 }
 
 .typeChip {
-  width: fit-content;
-  padding: var.$microMargin calc(var.$smallMargin + var.$microMargin);
-  border: 1px solid currentColor;
-  border-radius: var.$infiniteRadius;
-  background: color-mix(in srgb, currentColor, transparent 91%);
-  font-size: var.$fsXS;
-  font-weight: var.$fw700;
-  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--chip-tone), white 22%);
+  font-weight: var.$fw400;
+}
+
+.typeChip > strong,
+.typeChip > b {
+  font-weight: inherit;
 }
 
 .expandIndicator {

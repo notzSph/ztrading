@@ -463,11 +463,16 @@ def parse_trades_from_csv(
         if num_col in df_std.columns:
             df_std[num_col] = df_std[num_col].fillna(0.0)
     
-    # Cumulative PnL must be computed from finite net_pnl
+    # De-duplicate before aggregation so repeated broker rows cannot inflate the
+    # ledger. Realized P&L is chronological by exit; entry and external ID make
+    # equal-exit ordering deterministic without relying on CSV row order.
+    df_std = df_std.drop_duplicates(subset=["id"], keep="last")
+    df_std = df_std.sort_values(
+        ["exit_time", "entry_time", "id"],
+        kind="stable",
+    ).copy()
     df_std["cumulative_pnl"] = df_std["net_pnl"].fillna(0.0).cumsum().round(2)
     # guarantee market is never null/NaN → DB requires NOT NULL
     df_std["market"] = df_std["market"].fillna("Unknown")
-
-    df_std = df_std.drop_duplicates(subset=["id"], keep="last")
 
     return df_std[cols]

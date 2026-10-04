@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type ChipTone = "cyan" | "teal" | "amber" | "violet";
+export type ChipTone = "cyan" | "teal" | "amber" | "violet" | "profit" | "loss";
 
 export function Chip({
   children,

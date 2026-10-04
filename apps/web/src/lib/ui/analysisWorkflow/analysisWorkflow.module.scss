@@ -1,8 +1,9 @@
 @use "@/lib/styles/variables.scss" as var;
 
 .header {
-  gap: calc(var.$smallMargin + var.$tinyMargin);
-  padding: var.$smallMargin 0 var.$largeMargin;
+  gap: var.$veryLargeMargin;
+  width: min(100%, 1400px);
+  padding: 0 0 var.$maxMargin;
   border-bottom: 1px solid var(--panel-border);
 }
 
@@ -59,9 +60,15 @@
 }
 
 .titleGroup {
-  gap: var.$tinyMargin;
+  gap: var.$mediumMargin;
   flex: 1 1 34rem;
   max-width: 62rem;
+}
+
+.descriptionGroup {
+  gap: var.$mediumMargin;
+  min-width: 0;
+  color: var(--text-secondary);
 }
 
 .titleGroup h1,
@@ -72,13 +79,20 @@
 }
 
 .titleGroup p,
+.descriptionGroup p,
 .sectionHeader p {
   color: var(--text-secondary);
   line-height: 1.5;
 }
 
-.titleGroup p {
+.descriptionGroup p {
   font-size: 0.9rem;
+}
+
+.titleGroup h1 {
+  font-size: 2.25rem;
+  font-weight: var.$fw500;
+  line-height: 1.08;
 }
 
 .meta {
@@ -160,6 +174,27 @@
   font-size: var.$fsXS;
   letter-spacing: 0.055em;
   text-transform: uppercase;
+}
+
+@media only screen and (min-width: 768px) {
+  .titleRow {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+    gap: var.$veryLargeMargin;
+  }
+
+  .titleGroup {
+    grid-column: span 7;
+  }
+
+  .descriptionGroup {
+    grid-column: span 5;
+  }
+
+  .titleGroup h1 {
+    font-size: 3rem;
+  }
 }
 
 @keyframes analysis-spin {

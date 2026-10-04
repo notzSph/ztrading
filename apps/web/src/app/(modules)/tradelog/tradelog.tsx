@@ -37,6 +37,11 @@ import {
 } from "@/lib/utils/trade-review.utils";
 import { readReviewSelection } from "@/lib/utils/trade-comparison.utils";
 import {
+  cumulativeNetPnlByPk,
+  decimalToFiniteNumber,
+  type DecimalInput,
+} from "@/lib/utils/trade-ledger.utils";
+import {
   buildPresetCollectionUrl,
   buildPresetCreateRequest,
   buildPresetItemUrl,
@@ -81,14 +86,14 @@ type TradeRead = {
   type: string;
   entry_time: string;
   exit_time: string;
-  entry_price: number;
-  exit_price: number;
-  quantity: number;
-  fees?: number;
-  swap?: number;
-  gross_pnl?: number;
-  net_pnl?: number;
-  cumulative_pnl?: number;
+  entry_price: DecimalInput;
+  exit_price: DecimalInput;
+  quantity: DecimalInput;
+  fees?: DecimalInput;
+  swap?: DecimalInput;
+  gross_pnl?: DecimalInput;
+  net_pnl?: DecimalInput;
+  cumulative_pnl?: DecimalInput;
   journal_note?: string | null;
   setup_tags?: string[];
   mistake_tags?: string[];
@@ -116,7 +121,7 @@ const pnlClass = (value: number) => !Number.isFinite(value)
       ? styles.pnlLoss
       : styles.pnlZero;
 
-const mapApiTradeToTradeProps = (trade: TradeRead): JournalTrade => {
+const mapApiTradeToTradeProps = (trade: TradeRead, cumulativeOverride?: number): JournalTrade => {
   const entry = parseApiInstant(trade.entry_time, "entry_time");
   const exit = parseApiInstant(trade.exit_time, "exit_time");
   return {
@@ -133,14 +138,14 @@ const mapApiTradeToTradeProps = (trade: TradeRead): JournalTrade => {
     exitTime: exit.date,
     entryUnix: entry.unixSeconds,
     exitUnix: exit.unixSeconds,
-    entryPrice: Number(trade.entry_price),
-    exitPrice: Number(trade.exit_price),
-    qty: Number(trade.quantity),
-    fees: Number(trade.fees ?? 0),
-    swap: Number(trade.swap ?? 0),
-    grossPnl: Number(trade.gross_pnl ?? 0),
-    netPnl: Number(trade.net_pnl ?? 0),
-    cumulativePnl: Number(trade.cumulative_pnl ?? 0),
+    entryPrice: decimalToFiniteNumber(trade.entry_price, "entry_price"),
+    exitPrice: decimalToFiniteNumber(trade.exit_price, "exit_price"),
+    qty: decimalToFiniteNumber(trade.quantity, "quantity"),
+    fees: decimalToFiniteNumber(trade.fees, "fees"),
+    swap: decimalToFiniteNumber(trade.swap, "swap"),
+    grossPnl: decimalToFiniteNumber(trade.gross_pnl, "gross_pnl"),
+    netPnl: decimalToFiniteNumber(trade.net_pnl, "net_pnl"),
+    cumulativePnl: cumulativeOverride ?? decimalToFiniteNumber(trade.cumulative_pnl, "cumulative_pnl"),
     journalNote: trade.journal_note ?? "",
     setupTags: trade.setup_tags ?? [],
     mistakeTags: trade.mistake_tags ?? [],
@@ -287,13 +292,13 @@ function TradeJournalEditor({
         updatedBody = body as TradeRead;
       }
       if (!updatedBody) return;
-      const updated = mapApiTradeToTradeProps(updatedBody);
+      const updated = mapApiTradeToTradeProps(updatedBody, trade.cumulativePnl);
       onSaved(updated);
       setFeedback({ kind: "saved", text: "Review saved" });
     } catch (error) {
       setFeedback({ kind: "error", text: `Save failed: ${(error as Error).message}` });
     } finally { setSaving(false); }
-  }, [apiBase, journalDirty, mistakeTags, note, onSaved, planAdherence, reviewDirty, reviewed, setupTags, trade.pk]);
+  }, [apiBase, journalDirty, mistakeTags, note, onSaved, planAdherence, reviewDirty, reviewed, setupTags, trade.cumulativePnl, trade.pk]);
 
   useEffect(() => {
     if (!dirty || saving) return;
@@ -518,7 +523,16 @@ export default function TradelogClient() {
         : await fetch(url.toString(), { credentials: "include", cache: "no-store" });
       if (response.status === 401) { window.location.href = "/login"; return; }
       if (!response.ok) throw new Error(await response.text() || response.statusText);
-      const mapped = ((await response.json()) as TradeRead[]).map(mapApiTradeToTradeProps);
+      const rows = (await response.json()) as TradeRead[];
+      // The ordinary list is the complete authorized scope, so derive its exact
+      // ledger once before display filters/order/paging. A bounded comparison
+      // selection keeps the backend's full-scope cumulative values instead.
+      const cumulative = selection ? null : cumulativeNetPnlByPk(rows.map((trade) => {
+        const entry = parseApiInstant(trade.entry_time, "entry_time");
+        const exit = parseApiInstant(trade.exit_time, "exit_time");
+        return { pk: trade.pk, entryUnix: entry.unixSeconds, exitUnix: exit.unixSeconds, netPnl: trade.net_pnl };
+      }));
+      const mapped = rows.map((trade) => mapApiTradeToTradeProps(trade, cumulative?.get(trade.pk)?.numeric));
       setTrades(mapped);
       if (selection && mapped.length) {
         comparisonLoadedRef.current = true;
