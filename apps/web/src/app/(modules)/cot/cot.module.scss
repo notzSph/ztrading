@@ -52,11 +52,6 @@
 .historyFilter select {
   min-height: 2rem;
   margin: 0;
-  padding: var.$tinyMargin calc(var.$smallMargin + var.$microMargin);
-  border: 1px solid var(--panel-border);
-  border-radius: var.$tinyRadius;
-  background: var(--surface-2);
-  color: var(--text-primary);
   font: inherit;
   line-height: 1.25;
   letter-spacing: normal;
@@ -72,9 +67,9 @@
 .card {
   overflow: hidden;
   border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
   background: var(--surface-1);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-panel);
 }
 
 .cardHeader {
@@ -125,7 +120,7 @@
 }
 
 .chart :global(.chartWrapper) {
-  padding: var.$mediumMargin !important;
+  padding: var.$mediumMargin;
 }
 
 .statePanel {
@@ -133,10 +128,10 @@
   margin: var.$largeMargin auto;
   padding: var.$largeMargin;
   border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
   background: var(--surface-1);
   color: var(--text-secondary);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-panel);
 }
 
 .errorState {
@@ -172,4 +167,21 @@
   .cardHeader {
     flex-direction: column;
   }
+}
+
+
+/* zSpinach route surface contract */
+.eyebrow,
+.updated,
+.historyFilter,
+.metrics span,
+.date {
+  font-family: var(--font-mono), monospace;
+}
+
+.card,
+.statePanel {
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--panel-border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 60%, transparent), color-mix(in srgb, var(--background) 68%, transparent));
+  box-shadow: var(--shadow-panel);
 }

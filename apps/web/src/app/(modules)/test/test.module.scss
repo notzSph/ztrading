@@ -44,7 +44,7 @@
   padding: 0.7rem 1rem;
   border-radius: var.$infiniteRadius;
   border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.035);
+  background: color-mix(in srgb, var(--foreground) 3.5%, transparent);
   color: var(--text-secondary);
 }
 
@@ -74,9 +74,9 @@
 .summaryCard {
   border: 1px solid var(--panel-border);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(180deg, color-mix(in srgb, var(--foreground) 3%, transparent) 0%, transparent 18%),
     linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-panel);
 }
 
 .configPanel {
@@ -84,7 +84,7 @@
   flex-direction: column;
   gap: var.$largeMargin;
   padding: var.$largeMargin;
-  border-radius: calc(var.$largeRadius + 0.1rem);
+  border-radius: calc(var.$mediumRadius + 0.1rem);
 }
 
 .controlsGrid,
@@ -152,13 +152,13 @@
   padding: 0.95rem 1rem;
   border-radius: 1rem;
   border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, var(--foreground) 3%, transparent);
   color: var(--text-secondary);
 }
 
 .error {
-  border-color: rgba(255, 122, 162, 0.22);
-  background: rgba(255, 122, 162, 0.08);
+  border-color: color-mix(in srgb, var(--color-loss) 22%, transparent);
+  background: color-mix(in srgb, var(--color-loss) 8%, transparent);
   color: var(--color-loss);
 }
 
@@ -167,7 +167,7 @@
   flex-direction: column;
   gap: 0.5rem;
   padding: 1rem 1.05rem;
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
 }
 
 .summaryLabel {
@@ -187,7 +187,7 @@
   overflow-x: auto;
   min-width: 0;
   padding: var.$mediumMargin;
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
 }
 
 .table {
@@ -208,12 +208,12 @@
     letter-spacing: 0.12rem;
     text-transform: uppercase;
     text-align: left;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
   }
 
   td {
     color: var(--text-primary);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid color-mix(in srgb, var(--foreground) 5%, transparent);
     font-variant-numeric: tabular-nums;
   }
 
@@ -244,38 +244,38 @@
 
 .metaPillInline {
   color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
   border: 1px solid var(--panel-border);
 }
 
 .hotPill {
-  color: #ffe3ae;
-  background: rgba(255, 190, 92, 0.12);
-  border: 1px solid rgba(255, 190, 92, 0.2);
+  color: var(--signal-amber);
+  background: color-mix(in srgb, var(--signal-amber) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--signal-amber) 20%, transparent);
 }
 
 .lotPill {
-  color: #b8ddff;
-  background: rgba(104, 174, 255, 0.12);
-  border: 1px solid rgba(104, 174, 255, 0.2);
+  color: var(--z-blue);
+  background: color-mix(in srgb, var(--z-blue) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--z-blue) 20%, transparent);
 }
 
 .bullishPill {
-  color: #b7f1c6;
-  background: rgba(93, 191, 122, 0.12);
-  border: 1px solid rgba(93, 191, 122, 0.2);
+  color: var(--z-green);
+  background: color-mix(in srgb, var(--z-green) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--z-green) 20%, transparent);
 }
 
 .bearishPill {
-  color: #ffbec7;
-  background: rgba(232, 104, 128, 0.12);
-  border: 1px solid rgba(232, 104, 128, 0.2);
+  color: var(--z-pink);
+  background: color-mix(in srgb, var(--z-pink) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--z-pink) 20%, transparent);
 }
 
 .neutralPill {
-  color: #d9deff;
-  background: rgba(143, 154, 255, 0.12);
-  border: 1px solid rgba(143, 154, 255, 0.2);
+  color: var(--z-lavender);
+  background: color-mix(in srgb, var(--z-lavender) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--z-lavender) 20%, transparent);
 }
 
 @media only screen and (max-width: 1200px) {
@@ -292,4 +292,25 @@
   .tableFilters {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+
+/* zSpinach route surface contract */
+.eyebrow,
+.sectionLabel,
+.fieldLabel,
+.summaryLabel,
+.table th,
+.typePill,
+.directionPill {
+  font-family: var(--font-mono), monospace;
+}
+
+.configPanel,
+.tableWrap,
+.summaryCard,
+.callout {
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--panel-border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 60%, transparent), color-mix(in srgb, var(--background) 68%, transparent));
+  box-shadow: var(--shadow-panel);
 }

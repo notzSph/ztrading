@@ -2,86 +2,39 @@
 
 .page {
   display: grid;
-  min-height: 100vh;
-  padding: clamp(1.25rem, 5vw, 4rem);
+  min-height: 100dvh;
+  padding: clamp(1rem, 5vw, 3.25rem);
   place-items: center;
   background:
-    radial-gradient(circle at 20% 10%, var(--accent-soft), transparent 32rem),
+    radial-gradient(circle at 18% 12%, var(--background-glow-secondary), transparent 24rem),
+    radial-gradient(circle at 82% 8%, var(--background-glow-primary), transparent 28rem),
     var(--background);
 }
-
 .card {
+  position: relative;
   display: flex;
+  width: min(100%, 40rem);
   flex-direction: column;
-  gap: var.$largeMargin;
-  width: min(100%, 42rem);
-  padding: clamp(1.5rem, 5vw, 3.5rem);
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 5vw, 3rem);
   border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
-  background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
-  box-shadow: var(--shadow-soft);
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--surface-1), transparent 12%);
+  box-shadow: var(--shadow-panel), inset 0 1px 0 color-mix(in srgb, var(--foreground), transparent 95%);
 }
-
-.eyebrow {
-  color: var(--accent-strong);
-  font-size: var.$fsSmall;
-  font-weight: 700;
-  letter-spacing: 0.14rem;
-  text-transform: uppercase;
-}
-
-.identity {
-  display: flex;
-  align-items: center;
-  gap: var.$largeMargin;
-}
-
-.identity h1 {
-  margin: 0 0 var.$tinyMargin;
-  font-size: clamp(2rem, 8vw, 3.75rem);
-}
-
+.card::before { position: absolute; top: 0; right: 1.25rem; left: 1.25rem; height: 1px; background: linear-gradient(to right, transparent, color-mix(in srgb, var(--accent), transparent 42%), transparent); content: ""; pointer-events: none; }
+.eyebrow { color: var(--accent-strong); font-family: var(--font-mono), monospace; font-size: 0.625rem; font-weight: var.$fw500; letter-spacing: 0.18em; text-transform: uppercase; }
+.identity { display: flex; align-items: center; gap: 1.25rem; }
+.identity h1 { margin: 0 0 0.25rem; font-size: clamp(2rem, 8vw, 3.75rem); line-height: 1; }
 .identity p,
 .muted,
-.card footer,
-.highlight p {
-  color: var(--text-secondary);
-}
-
+.card footer { color: var(--text-secondary); }
 .avatar,
-.avatarFallback {
-  width: clamp(5rem, 16vw, 7.5rem);
-  height: clamp(5rem, 16vw, 7.5rem);
-  flex: 0 0 auto;
-  border: 1px solid var(--panel-border-strong);
-  border-radius: 50%;
-}
-
+.avatarFallback { width: clamp(4.5rem, 16vw, 6.5rem); height: clamp(4.5rem, 16vw, 6.5rem); flex: 0 0 auto; border: 1px solid var(--panel-border-strong); border-radius: 50%; }
 .avatar { object-fit: cover; }
-
-.avatarFallback {
-  display: grid;
-  place-items: center;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: 1.65rem;
-  font-weight: 800;
-}
-
-.highlight {
-  display: flex;
-  flex-direction: column;
-  gap: var.$smallMargin;
-  padding: var.$largeMargin;
-  border: 1px solid var(--panel-border-strong);
-  border-radius: var.$smallRadius;
-  background: var(--accent-soft);
-}
-
-.highlight span { color: var(--text-secondary); font-size: var.$fsSmall; text-transform: uppercase; letter-spacing: 0.1rem; }
-.highlight strong { color: var(--accent-strong); font-size: clamp(2rem, 8vw, 3.5rem); }
-.card footer { padding-top: var.$mediumMargin; border-top: 1px solid var(--panel-border); font-size: var.$fsSmall; line-height: 1.5; }
-
-@media only screen and (max-width: 520px) {
-  .identity { align-items: flex-start; flex-direction: column; }
-}
+.avatarFallback { display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-strong); font-family: var(--font-mono), monospace; font-size: 1.25rem; font-weight: var.$fw600; letter-spacing: 0.08em; }
+.highlight { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; border: 1px solid var(--panel-border); border-radius: 0.75rem; background: color-mix(in srgb, var(--accent), transparent 93%); }
+.highlight span { color: var(--text-secondary); font-family: var(--font-mono), monospace; font-size: 0.625rem; letter-spacing: 0.16em; text-transform: uppercase; }
+.highlight strong { color: var(--accent-strong); font-size: clamp(2rem, 8vw, 3.5rem); font-weight: var.$fw500; }
+.card footer { padding-top: 1rem; border-top: 1px solid var(--panel-border); font-size: 0.8rem; line-height: 1.5; }
+@media only screen and (max-width: 520px) { .identity { align-items: flex-start; flex-direction: column; } }

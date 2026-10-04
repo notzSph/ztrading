@@ -9,8 +9,8 @@
 
 .fieldLabel {
   color: var(--text-muted);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.72rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.625rem;
   letter-spacing: 0.12rem;
   text-transform: uppercase;
 }
@@ -19,19 +19,19 @@
 .select {
   width: 100%;
   height: auto;
-  min-height: 2.5rem;
+  min-height: 2rem;
   margin-bottom: 0;
-  padding: 0.8rem 1rem;
+  padding: 0.35rem 0.625rem;
   border-radius: var.$smallRadius;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, var(--input-background) 100%);
+  background: var(--input-background);
 }
 
 .checkboxField {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  min-height: 2.5rem;
-  padding: 0.25rem 0;
+  min-height: 2rem;
+  padding: 0.125rem 0;
   color: var(--text-secondary);
 }
 
@@ -45,7 +45,7 @@
 }
 
 .checkboxLabel {
-  font-size: 0.9rem;
+  font-size: 0.8rem;
 }
 
 .chipField .select {

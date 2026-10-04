@@ -119,6 +119,11 @@ function formatMetric(value: number | null, format: "integer" | "percent" | "pnl
   return `${prefix}${value.toFixed(2)}`;
 }
 
+function pnlClassName(value: number | null) {
+  if (value == null || value === 0) return undefined;
+  return value > 0 ? styles.profitValue : styles.lossValue;
+}
+
 function getTradeStatValue(metrics: PerformanceMetrics | null, key: string): number | null {
   const wonTrades = asNumber(metrics?.["Won Trades"]);
   const lostTrades = asNumber(metrics?.["Lost Trades"]);
@@ -537,7 +542,7 @@ export default function DashboardConsole({
               {tradeStats.map(({ key, label, format, value }) => (
                 <div key={key} className={`${styles.tradeStat} f-column`}>
                   <dt>{label}</dt>
-                  <dd>{formatMetric(value, format)}</dd>
+                  <dd className={format === "pnl" ? pnlClassName(value) : undefined}>{formatMetric(value, format)}</dd>
                 </div>
               ))}
             </dl>
@@ -560,7 +565,7 @@ export default function DashboardConsole({
                     <Link href={row.href} className={styles.entityLink}>
                       <TickerLabel ticker={row.name} />
                     </Link>
-                    <span className={styles.entityMeta}>
+                    <span className={`${styles.entityMeta} ${pnlClassName(row.netPnl) ?? ""}`}>
                       {row.totalTrades} trades · {formatMetric(row.netPnl, "pnl")}
                     </span>
                   </li>
@@ -583,7 +588,7 @@ export default function DashboardConsole({
                     <Link href={row.href} className={styles.entityLink}>
                       {row.name}
                     </Link>
-                    <span className={styles.entityMeta}>
+                    <span className={`${styles.entityMeta} ${pnlClassName(row.netPnl) ?? ""}`}>
                       {row.totalTrades} trades · {formatMetric(row.netPnl, "pnl")}
                     </span>
                   </li>
@@ -606,7 +611,7 @@ export default function DashboardConsole({
                     <Link href={row.href} className={styles.entityLink}>
                       {row.name}
                     </Link>
-                    <span className={styles.entityMeta}>
+                    <span className={`${styles.entityMeta} ${pnlClassName(row.netPnl) ?? ""}`}>
                       {row.totalTrades} trades · {formatMetric(row.netPnl, "pnl")}
                     </span>
                   </li>

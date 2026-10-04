@@ -14,6 +14,7 @@ import {
 } from "lightweight-charts";
 
 import { resolveTradeChartTheme, type TradeChartThemeMode } from "@/lib/utils/chart-theme.utils";
+import styles from "./sequence.module.scss";
 
 export type SequenceChartBar = {
   time: number;
@@ -48,12 +49,21 @@ export default function SequenceChart({ bars, session }: { bars: SequenceChartBa
     const rect = container.getBoundingClientRect();
     const themeMode: TradeChartThemeMode = document.documentElement.dataset.theme === "light" ? "light" : "night";
     const colors = resolveTradeChartTheme(themeMode);
+    const css = getComputedStyle(document.documentElement);
+    const zColor = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
+    const chartBackground = zColor("--z-bg-1", "#1f1d30");
+    const chartText = zColor("--z-text-soft", "#c5c2d6");
+    const chartLine = zColor("--z-line", "#bbb3ff29");
+    const referenceColor = zColor("--z-text-muted", "#8d88ad");
+    const profitColor = zColor("--color-profit", "#49e9a6");
+    const lossColor = zColor("--color-loss", "#f94144");
     const chart = createChart(container, {
       width: rect.width || 800,
       height: rect.height || 360,
-      layout: { textColor: colors.text, background: { type: ColorType.Solid, color: colors.background } },
-      grid: { vertLines: { visible: false }, horzLines: { visible: false } },
-      timeScale: { timeVisible: true },
+      layout: { textColor: chartText, background: { type: ColorType.Solid, color: chartBackground } },
+      grid: { vertLines: { visible: true, color: chartLine }, horzLines: { visible: true, color: chartLine } },
+      timeScale: { timeVisible: true, borderColor: chartLine },
+      rightPriceScale: { borderColor: chartLine },
     });
     const candles = chart.addSeries(CandlestickSeries, colors.candles);
     candles.setData(bars.map((bar): CandlestickData => ({
@@ -65,10 +75,10 @@ export default function SequenceChart({ bars, session }: { bars: SequenceChartBa
     })));
 
     const lines: Array<[number | null, string, string, LineStyle]> = [
-      [session.reference_high, "Reference high", "#64748b", LineStyle.Solid],
-      [session.reference_low, "Reference low", "#64748b", LineStyle.Solid],
-      [session.projected_up_level, "+1R projection", "#16a34a", LineStyle.Dashed],
-      [session.projected_down_level, "−1R projection", "#dc2626", LineStyle.Dashed],
+      [session.reference_high, "Reference high", referenceColor, LineStyle.Solid],
+      [session.reference_low, "Reference low", referenceColor, LineStyle.Solid],
+      [session.projected_up_level, "+1R projection", profitColor, LineStyle.Dashed],
+      [session.projected_down_level, "−1R projection", lossColor, LineStyle.Dashed],
     ];
     lines.forEach(([price, title, color, lineStyle]) => {
       if (price == null) return;
@@ -90,8 +100,8 @@ export default function SequenceChart({ bars, session }: { bars: SequenceChartBa
     const markers: SeriesMarker<Time>[] = [];
     const upTime = unix(session.up_touch_at);
     const downTime = unix(session.down_touch_at);
-    if (upTime != null && bars.some((bar) => bar.time === upTime)) markers.push({ time: upTime as Time, position: "aboveBar", color: "#16a34a", shape: "arrowDown", text: "+1R hit" });
-    if (downTime != null && bars.some((bar) => bar.time === downTime)) markers.push({ time: downTime as Time, position: "belowBar", color: "#dc2626", shape: "arrowUp", text: "−1R hit" });
+    if (upTime != null && bars.some((bar) => bar.time === upTime)) markers.push({ time: upTime as Time, position: "aboveBar", color: profitColor, shape: "arrowDown", text: "+1R hit" });
+    if (downTime != null && bars.some((bar) => bar.time === downTime)) markers.push({ time: downTime as Time, position: "belowBar", color: lossColor, shape: "arrowUp", text: "−1R hit" });
     markers.sort((left, right) => Number(left.time) - Number(right.time));
     if (markers.length) createSeriesMarkers(candles, markers);
     chart.timeScale().fitContent();
@@ -105,5 +115,5 @@ export default function SequenceChart({ bars, session }: { bars: SequenceChartBa
     return () => { window.removeEventListener("resize", resize); chart.remove(); };
   }, [bars, session]);
 
-  return <div ref={containerRef} style={{ width: "100%", height: "100%" }} />;
+  return <div ref={containerRef} className={styles.chartCanvas} />;
 }

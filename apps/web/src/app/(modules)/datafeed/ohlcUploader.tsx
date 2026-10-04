@@ -3,6 +3,7 @@
 import React, { useRef, useState } from "react";
 import UploadFileComponent from "@/lib/components/uploadFile/uploadFile";
 import { apiUrl } from "@/lib/utils/api.utils";
+import styles from "./datafeed.module.scss";
 
 interface OhlcUploaderProps {
   symbol: string;
@@ -77,13 +78,13 @@ export default function OhlcUploader({
   };
 
   return (
-    <div className="w-100 f-column">
+    <div className={styles.uploader}>
       <input
         ref={fileInputRef}
         type="file"
         accept=".csv"
         onChange={handleFile}
-        style={{ display: "none" }}
+        className={styles.hiddenInput}
       />
 
       <UploadFileComponent
@@ -92,8 +93,8 @@ export default function OhlcUploader({
         onUpdate={handleUpload}
       />
 
-      {status && <p style={{ marginTop: 8 }}>{status}</p>}
-      {error && <p style={{ marginTop: 8, color: "red" }}>{error}</p>}
+      {status && <p className={styles.uploadStatus}>{status}</p>}
+      {error && <p className={styles.uploadError}>{error}</p>}
     </div>
   );
 }

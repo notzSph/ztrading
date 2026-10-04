@@ -2,34 +2,123 @@
 
 .page {
   display: flex;
-  flex-direction: column;
-  gap: var.$largeMargin;
   width: 100%;
   min-width: 0;
+  flex-direction: column;
+  gap: var.$largeMargin;
 }
 
-.metaRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.sectionLabel {
-  color: var(--text-muted);
-  font-size: 0.76rem;
-  letter-spacing: 0.16rem;
+.sectionLabel,
+.summaryLabel,
+.controlGroup legend {
+  color: var(--z-text-muted);
+  font-family: var(--font-mono), monospace;
+  font-size: var.$fsMIN;
+  font-weight: var.$fw600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.tableWrap,
-.summaryCard,
-.windowCard {
-  border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
-  box-shadow: var(--shadow-soft);
+.metaRow,
+.actionRow,
+.configurationRow,
+.controlPair {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.metaRow {
+  gap: var.$smallMargin;
+}
+
+.metaPill {
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  gap: var.$tinyMargin;
+  padding: var.$tinyMargin var.$smallMargin;
+  border: 1px solid var(--z-line);
+  border-radius: var.$infiniteRadius;
+  background: color-mix(in srgb, var(--z-bg-3) 72%, transparent);
+  color: var(--z-text-soft);
+  font-family: var(--font-mono), monospace;
+  font-size: var.$fsMIN;
+  letter-spacing: 0.08em;
+}
+
+.configPanel {
+  display: grid;
+  gap: var.$mediumMargin;
+  min-width: 0;
+}
+
+.configurationRow {
+  align-items: flex-end;
+  gap: var.$smallMargin var.$mediumMargin;
+}
+
+.controlGroup {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: flex-end;
+  gap: var.$smallMargin;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dateGroup { flex-basis: 14.5rem; }
+
+.controlGroup legend {
+  padding: 0;
+  white-space: nowrap;
+}
+
+.controlPair {
+  gap: var.$smallMargin;
+}
+
+.controlPair span {
+  color: var(--z-text-muted);
+  font-family: var(--font-mono), monospace;
+  font-size: var.$fsMIN;
+  text-transform: uppercase;
+}
+
+.controlPair :is(input, select) {
+  width: auto;
+  min-width: 0;
+  min-height: 2.4rem;
+  margin: 0;
+  border-color: var(--z-line);
+  background-color: var(--z-bg-1);
+  box-shadow: none;
+}
+
+.controlPair input[type="date"] { width: 9.5rem; }
+.controlPair input[type="time"] { width: 7.25rem; }
+.symbolInput { width: 5.5rem; }
+.timeframeInput { width: 5rem; }
+
+.actionRow {
+  justify-content: space-between;
+  gap: var.$mediumMargin;
+  padding-top: var.$smallMargin;
+  border-top: 1px solid var(--z-line);
+}
+
+.warning,
+.dataLimit {
+  margin: 0;
+  padding: var.$smallMargin var.$mediumMargin;
+  border-left: 2px solid var(--z-orange);
+  background: color-mix(in srgb, var(--z-orange) 7%, transparent);
+  color: var(--z-orange);
+  font-size: var.$fsXS;
+  line-height: 1.45;
 }
 
 .summaryGrid,
@@ -39,118 +128,20 @@
   min-width: 0;
 }
 
-.configurationRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: calc(var.$smallMargin + var.$tinyMargin);
-  min-width: 0;
-}
+.summaryGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.analysisGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-.controlGroup {
-  flex: 1 1 11rem;
-  min-width: 10.5rem;
-  margin: 0;
-  padding: calc(var.$smallMargin + var.$tinyMargin);
-  border: 1px solid var(--panel-border);
+.summaryCard,
+.windowCard,
+.tableWrap,
+.resultDisclosure {
+  min-width: 0;
+  border: 1px solid var(--z-line);
   border-radius: var.$mediumRadius;
-  background: var(--input-background);
-}
-
-.dateGroup {
-  flex-basis: 14.5rem;
-}
-
-.controlGroup legend {
-  padding: 0 var.$smallMargin;
-  color: var(--text-primary);
-  font-weight: var.$fw700;
-}
-
-.controlGroup > p {
-  margin: 0 0 calc(var.$smallMargin + var.$tinyMargin);
-  color: var(--text-secondary);
-  font-size: var.$fsSmall;
-  line-height: 1.35;
-}
-
-.controlPair {
-  display: flex;
-  align-items: flex-end;
-  gap: calc(var.$smallMargin + var.$tinyMargin);
-  min-width: 0;
-}
-
-.summaryGrid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.analysisGrid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: var.$tinyMargin;
-  min-width: 4.5rem;
-  margin-bottom: 0;
-}
-
-.fieldLabel {
-  color: var(--text-muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.12rem;
-  text-transform: uppercase;
-}
-
-.fieldInput {
-  width: auto;
-  min-width: 4.5rem;
-  max-width: 100%;
-  margin-bottom: 0;
-}
-
-.fieldInput[type="date"] {
-  width: 9.25rem;
-}
-
-.fieldInput[type="time"] {
-  width: 7.25rem;
-}
-
-.statusActions {
-  display: flex;
-  flex: 1 1 13rem;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: calc(var.$smallMargin + var.$tinyMargin);
-  min-width: 12rem;
-}
-
-.buttonRow {
-  display: flex;
-  flex: 0 0 auto;
-  gap: var.$smallMargin;
-}
-
-.feedStatus,
-.warning {
-  flex: 1 1 10rem;
-  min-width: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-  font-size: 0.8rem;
-  line-height: 1.4;
-}
-
-.feedStatus {
-  color: var(--text-secondary);
-}
-
-.warning {
-  color: #ffd79d;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--z-lavender) 4%, transparent), transparent 42%),
+    var(--z-bg-1);
+  box-shadow: 0 18px 45px -34px color-mix(in srgb, var(--z-violet) 55%, transparent);
 }
 
 .summaryCard,
@@ -158,29 +149,29 @@
   display: flex;
   flex-direction: column;
   gap: var.$smallMargin;
-  padding: calc(var.$smallMargin + var.$tinyMargin);
-  border-radius: var.$largeRadius;
-  min-width: 0;
+  padding: var.$mediumMargin;
 }
 
-.summaryLabel {
-  color: var(--text-muted);
-  font-size: 0.78rem;
-  letter-spacing: 0.12rem;
-  text-transform: uppercase;
+.summaryCard {
+  border-top: 2px solid var(--z-lavender);
 }
 
 .summaryValue {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--text-primary);
+  color: var(--z-text);
+  font-size: var.$fsMid;
+  font-weight: var.$fw700;
+  font-variant-numeric: tabular-nums;
 }
 
 .cardHeader {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: var.$tinyMargin;
+  padding-bottom: var.$smallMargin;
+  border-bottom: 1px solid var(--z-line);
 }
+
+.cardHeader strong { color: var(--z-text); }
 
 .statList {
   display: flex;
@@ -192,154 +183,31 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  color: var(--text-secondary);
+  gap: var.$largeMargin;
+  color: var(--z-text-soft);
   font-variant-numeric: tabular-nums;
-
-  strong {
-    color: var(--text-primary);
-    text-align: right;
-  }
 }
 
-.tableWrap {
-  overflow-x: auto;
-  min-width: 0;
-  padding: var.$smallMargin;
-  border-radius: var.$largeRadius;
+.statRow strong {
+  color: var(--z-text);
+  text-align: right;
 }
 
-.table {
-  width: 100%;
-  min-width: 30rem;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: calc(var.$smallMargin + var.$tinyMargin);
-    white-space: nowrap;
-  }
-
-  th {
-    color: var(--text-secondary);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.12rem;
-    text-transform: uppercase;
-    text-align: left;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  td {
-    color: var(--text-primary);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    font-variant-numeric: tabular-nums;
-  }
-
-  tbody tr:last-child td {
-    border-bottom: 0;
-  }
-}
-
-.directionPill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.35rem 0.7rem;
-  border-radius: var.$infiniteRadius;
-  font-size: 0.74rem;
-  letter-spacing: 0.08rem;
-  text-transform: uppercase;
-}
-
-.bullishPill {
-  color: #ccffd9;
-  background: rgba(92, 214, 131, 0.12);
-  border: 1px solid rgba(92, 214, 131, 0.2);
-}
-
-.bearishPill {
-  color: #ffd0d8;
-  background: rgba(255, 112, 139, 0.12);
-  border: 1px solid rgba(255, 112, 139, 0.2);
-}
-
-.definitions {
-  color: var(--text-secondary);
-  font-size: 0.78rem;
-}
-
-.definitions summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.definitions p {
-  margin: var.$smallMargin 0 0;
-  line-height: 1.45;
-}
-
-.resultDisclosures {
-  display: flex;
-  flex-direction: column;
-  gap: var.$mediumMargin;
-}
-
+.resultDisclosures,
 .taxonomyBody {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: var.$mediumMargin;
-}
-
-.taxonomySummary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var.$smallMargin var.$mediumMargin;
-  padding: var.$smallMargin 0;
-  color: var(--text-secondary);
-  border-block: 1px solid var(--panel-border);
-  font-size: var.$fsSmall;
-  font-variant-numeric: tabular-nums;
-
-  strong {
-    color: var(--text-primary);
-  }
-}
-
-.dataLimit {
-  margin: 0;
-  color: #ffd79d;
-  font-size: var.$fsSmall;
-  line-height: 1.45;
-}
-
-.dayDrilldown {
-  color: var(--text-secondary);
-
-  > summary {
-    cursor: pointer;
-    color: var(--text-primary);
-    font-weight: var.$fw700;
-  }
-
-  > :not(summary) {
-    margin-top: var.$smallMargin;
-  }
-}
-
-.drilldownTable {
-  min-width: 68rem;
 }
 
 .resultDisclosure {
-  min-width: 0;
-  border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
-  background: var(--surface-1);
-  box-shadow: var(--shadow-soft);
+  overflow: hidden;
 }
 
 .resultDisclosure > summary {
   display: flex;
+  min-height: 3.5rem;
   align-items: center;
   justify-content: space-between;
   gap: var.$mediumMargin;
@@ -349,168 +217,156 @@
 }
 
 .resultDisclosure > summary span {
-  color: var(--text-primary);
+  color: var(--z-text);
   font-weight: var.$fw700;
 }
 
 .resultDisclosure > summary small {
-  color: var(--text-secondary);
-  font-weight: var.$fw400;
+  color: var(--z-text-soft);
   text-align: right;
 }
 
 .resultDisclosure[open] > summary {
-  border-bottom: 1px solid var(--panel-border);
+  border-bottom: 1px solid var(--z-line);
+  background: color-mix(in srgb, var(--z-bg-2) 70%, transparent);
 }
 
 .resultDisclosure > :not(summary) {
   margin: var.$mediumMargin;
 }
 
-.page :is(input, select, button, summary):focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.tableWrap {
-  scrollbar-width: thin;
-  scrollbar-color: var(--panel-border-strong) transparent;
-}
-
-@media (max-width: 1200px) {
-  .summaryGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 900px) {
-  .analysisGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 720px) {
-  .summaryGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .statRow,
-  .resultDisclosure > summary {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .resultDisclosure > summary small {
-    text-align: left;
-  }
-
-  .statRow strong {
-    text-align: left;
-  }
-
-  .buttonRow,
-  .buttonRow button {
-    width: 100%;
-  }
-
-  .configurationRow,
-  .controlPair,
-  .statusActions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .controlGroup,
-  .dateGroup,
-  .statusActions {
-    flex: 0 1 auto;
-    width: 100%;
-    min-width: 0;
-  }
-
-  .field,
-  .fieldInput,
-  .fieldInput[type="date"],
-  .fieldInput[type="time"] {
-    width: 100%;
-  }
-
-  .fieldInput,
-  .buttonRow button {
-    min-height: 2.75rem;
-  }
-}
-
-/* Compact, opt-in configuration row. Result cards keep their existing treatment. */
-.configPanel {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.configurationRow {
+.taxonomySummary {
   display: flex;
-  align-items: flex-end;
   flex-wrap: wrap;
   gap: var.$smallMargin var.$mediumMargin;
-  min-width: 0;
+  padding: var.$smallMargin 0;
+  border-block: 1px solid var(--z-line);
+  color: var(--z-text-soft);
+  font-size: var.$fsXS;
+  font-variant-numeric: tabular-nums;
 }
 
-.controlGroup {
-  display: flex;
-  align-items: flex-end;
-  flex: 0 1 auto;
-  gap: var.$smallMargin;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+.taxonomySummary strong { color: var(--z-text); }
+
+.tableWrap {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: var.$smallMargin;
+  scrollbar-color: var(--z-line-strong) transparent;
+  scrollbar-width: thin;
 }
 
-.controlGroup legend {
-  padding: 0;
-  color: var(--text-muted);
-  font-size: var.$fsSmall;
-  font-weight: var.$fw700;
+.table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: calc(var.$smallMargin + var.$tinyMargin);
+  border-bottom: 1px solid var(--z-line);
   white-space: nowrap;
 }
 
-.controlPair {
-  display: flex;
+.table th {
+  background: var(--z-bg-2);
+  color: var(--z-text-soft);
+  font-family: var(--font-mono), monospace;
+  font-size: var.$fsMIN;
+  font-weight: var.$fw600;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.table td {
+  color: var(--z-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.table tbody tr:hover td {
+  background: color-mix(in srgb, var(--z-lavender) 7%, transparent);
+}
+
+.table tbody tr:last-child td { border-bottom: 0; }
+.drilldownTable { width: max-content; min-width: 68rem; }
+
+.directionPill {
+  display: inline-flex;
+  min-height: 1.75rem;
   align-items: center;
-  gap: var.$smallMargin;
+  padding: var.$tinyMargin var.$smallMargin;
+  border-radius: var.$infiniteRadius;
+  font-family: var(--font-mono), monospace;
+  font-size: var.$fsMIN;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
-.controlPair :is(input, select) {
-  width: auto;
-  min-width: 0;
-  min-height: 2.4rem;
-  margin: 0;
-  box-shadow: none;
+.bullishPill {
+  border: 1px solid color-mix(in srgb, var(--color-profit) 30%, transparent);
+  background: color-mix(in srgb, var(--color-profit) 10%, transparent);
+  color: var(--color-profit);
 }
 
-.controlPair input[type="date"] { width: 9.5rem; }
-.controlPair input[type="time"] { width: 7.25rem; }
-.symbolInput { width: 5.5rem !important; }
-.timeframeInput { width: 5rem !important; }
+.bearishPill {
+  border: 1px solid color-mix(in srgb, var(--color-loss) 30%, transparent);
+  background: color-mix(in srgb, var(--color-loss) 10%, transparent);
+  color: var(--color-loss);
+}
 
-.warning {
-  margin: 0;
-  padding: var.$smallMargin 0;
-  border: 0;
-  background: transparent;
+.definitions,
+.dayDrilldown {
+  color: var(--z-text-soft);
+  font-size: var.$fsXS;
+}
+
+.definitions summary,
+.dayDrilldown > summary {
+  min-height: 2.5rem;
+  cursor: pointer;
+  color: var(--z-text);
+  font-weight: var.$fw600;
+}
+
+.definitions p,
+.dayDrilldown > :not(summary) {
+  margin-top: var.$smallMargin;
+  line-height: 1.45;
+}
+
+.page :is(input, select, button, summary):focus-visible {
+  outline: 3px solid var(--z-cyan);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1200px) {
+  .summaryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .analysisGrid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 720px) {
+  .summaryGrid { grid-template-columns: minmax(0, 1fr); }
   .configurationRow { align-items: stretch; }
-  .controlGroup { align-items: flex-start; flex-direction: column; }
+  .controlGroup { width: 100%; align-items: flex-start; flex-direction: column; }
+  .controlPair { width: 100%; }
+  .controlPair :is(input, select) { flex: 1 1 9rem; width: auto; }
+  .actionRow,
+  .statRow,
+  .resultDisclosure > summary { align-items: flex-start; flex-direction: column; }
+  .resultDisclosure > summary small,
+  .statRow strong { text-align: left; }
 }
 
 @media (max-width: 480px) {
-  .controlGroup { flex-basis: 100%; }
-  .controlPair { width: 100%; flex-wrap: wrap; }
+  .controlPair { align-items: stretch; flex-direction: column; }
+  .controlPair :is(input, select),
+  .controlPair input[type="date"],
+  .controlPair input[type="time"],
+  .symbolInput,
+  .timeframeInput { width: 100%; min-height: 2.75rem; }
 }

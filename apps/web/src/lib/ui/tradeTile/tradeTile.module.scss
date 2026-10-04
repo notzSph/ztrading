@@ -86,7 +86,7 @@
   align-items: center;
   gap: var.$smallMargin;
   min-width: 0;
-  font-weight: 700;
+  font-weight: var.$fw700;
 }
 
 .logoMask {
@@ -99,7 +99,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(198, 205, 243, 0.08);
 }
 
 .logoImage {
@@ -137,7 +137,7 @@
   border: 1px solid color-mix(in srgb, var(--signal-cyan), transparent 48%);
   border-radius: var.$infiniteRadius;
   color: var(--signal-cyan);
-  font-weight: 800;
+  font-weight: var.$fw800;
 }
 
 .detailPanel {
@@ -189,13 +189,13 @@
   gap: calc(var.$tinyMargin + var.$microMargin);
   min-width: 0;
   color: var(--text-primary);
-  font-weight: 650;
+  font-weight: var.$fw600;
   line-height: 1.4;
 }
 
 .detailMuted {
   color: var(--text-secondary);
-  font-weight: 500;
+  font-weight: var.$fw500;
 }
 
 .summaryStat.profit,

@@ -21,9 +21,9 @@
 .quality,
 .runMeta {
   border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
   background: var(--surface-1);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-panel);
 }
 
 .panel {
@@ -263,7 +263,7 @@
   border-radius: var.$tinyRadius;
   background: var(--accent-soft);
   color: var(--accent-strong);
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-mono), monospace;
   font-size: var.$fsXS;
 }
 
@@ -314,4 +314,22 @@
   .table :is(th, td) {
     padding: var.$smallMargin;
   }
+}
+
+
+/* zSpinach route surface contract */
+.field > span:first-child,
+.runMeta dt,
+.qualityGrid dt,
+.table thead th,
+.regimeKey {
+  font-family: var(--font-mono), monospace;
+}
+
+.panel,
+.quality,
+.runMeta {
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--panel-border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 60%, transparent), color-mix(in srgb, var(--background) 68%, transparent));
+  box-shadow: var(--shadow-panel);
 }

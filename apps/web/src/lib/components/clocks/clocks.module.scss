@@ -26,7 +26,7 @@
   content: "";
 }
 .zoneLabel { color: var(--text-muted); font-size: 0.68rem; letter-spacing: 0.07em; text-transform: uppercase; }
-.zoneValue { color: var(--text-secondary); font-family: var(--font-geist-mono), monospace; font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+.zoneValue { color: var(--text-secondary); font-family: var(--font-mono), monospace; font-size: 0.72rem; font-variant-numeric: tabular-nums; }
 @media (max-width: 980px) {
   .header { display: none; }
 }

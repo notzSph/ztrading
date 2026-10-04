@@ -24,44 +24,24 @@
 }
 
 .page {
-  --seasonality-positive: #2f8f83;
-  --seasonality-negative: #b77a42;
-  --seasonality-neutral: #283340;
-  --seasonality-cell-base: #101925;
-  --seasonality-cell-text: #f7fafc;
-  --seasonal-3: #68c5b9;
-  --seasonal-5: #78a9d1;
-  --seasonal-10: #dfad70;
-  --seasonal-15: #d38d84;
-  --seasonal-25: #b49bd2;
-  --seasonal-30: #c990ad;
-  --seasonal-50: #a5adb8;
-  --seasonal-all: #d2d8df;
-  --seasonal-actual: #ffffff;
-  --seasonal-actual-2: #b9d8ee;
-  --seasonal-actual-3: #f2d4a8;
-  --seasonal-actual-4: #dbc6e9;
+  --seasonality-positive: var(--color-profit);
+  --seasonality-negative: var(--color-loss);
+  --seasonality-neutral: var(--text-muted);
+  --seasonality-cell-base: var(--surface-1);
+  --seasonality-cell-text: var(--foreground);
+  --seasonal-3: var(--z-green);
+  --seasonal-5: var(--z-blue);
+  --seasonal-10: var(--z-orange);
+  --seasonal-15: var(--z-warm);
+  --seasonal-25: var(--z-lavender);
+  --seasonal-30: var(--z-pink);
+  --seasonal-50: var(--text-muted);
+  --seasonal-all: var(--text-secondary);
+  --seasonal-actual: var(--foreground);
+  --seasonal-actual-2: var(--z-cyan);
+  --seasonal-actual-3: var(--z-orange);
+  --seasonal-actual-4: var(--z-violet);
   gap: var.$largeMargin;
-}
-
-:global(html[data-theme="light"]) .page {
-  --seasonality-positive: #08796f;
-  --seasonality-negative: #a95718;
-  --seasonality-neutral: #dfe5eb;
-  --seasonality-cell-base: #f7f9fb;
-  --seasonality-cell-text: #14202c;
-  --seasonal-3: #08796f;
-  --seasonal-5: #2f6392;
-  --seasonal-10: #955710;
-  --seasonal-15: #a34b42;
-  --seasonal-25: #70529a;
-  --seasonal-30: #925170;
-  --seasonal-50: #586574;
-  --seasonal-all: #38475b;
-  --seasonal-actual: #111827;
-  --seasonal-actual-2: #185f85;
-  --seasonal-actual-3: #85520f;
-  --seasonal-actual-4: #6f4d88;
 }
 
 .hero {
@@ -94,13 +74,18 @@
   font-size: 0.75rem;
 }
 
-.controls select,
+.controls select {
+  min-height: 2.25rem;
+}
+
 .windows button {
+  min-height: 2.25rem;
   padding: var.$smallMargin calc(var.$smallMargin + var.$microMargin);
   border: 1px solid var(--panel-border);
-  border-radius: var.$tinyRadius;
+  border-radius: var.$infiniteRadius;
   background: var(--surface-2);
   color: var(--text-primary);
+  box-shadow: none;
 }
 
 .windows {
@@ -109,9 +94,9 @@
 
 .windows .active,
 .mode .active {
-  background: var(--accent-strong);
-  color: #071014;
   border-color: var(--accent-strong);
+  background: var(--accent-strong);
+  color: var(--button-foreground);
 }
 
 .card {
@@ -136,12 +121,12 @@
 .chart :global(.recharts-cartesian-axis-tick text),
 .chart :global(.recharts-legend-item-text) {
   fill: var(--text-secondary);
-  color: var(--text-secondary) !important;
+  color: var(--text-secondary);
 }
 
 .chart :global(.recharts-default-tooltip) {
-  background: var(--chart-tooltip) !important;
-  color: var(--text-primary) !important;
+  background: var(--chart-tooltip);
+  color: var(--text-primary);
 }
 
 .mode {
@@ -156,7 +141,7 @@
   background: var(--surface-2);
   color: var(--text-secondary);
   box-shadow: none;
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 0.75rem;
 }
 
@@ -184,7 +169,7 @@
   font-size: 0.75rem;
   cursor: pointer;
   list-style: none;
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-mono), monospace;
 }
 
 .filters summary::-webkit-details-marker {
@@ -202,7 +187,7 @@
   border: 1px solid var(--panel-border);
   border-radius: calc(var.$smallRadius + var.$tinyRadius);
   background: var(--surface-1);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-panel);
 }
 
 .heatmap {
@@ -320,7 +305,7 @@
       color-mix(in srgb, var(--text-muted) 10%, transparent) 0.45rem
     ),
     var(--seasonality-cell-base);
-  color: var(--text-muted) !important;
+  color: var(--text-muted);
 }
 
 .heatRow > b {
@@ -335,7 +320,7 @@
   margin: 0;
   padding: var.$mediumMargin;
   border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
   background: var(--surface-1);
   color: var(--text-secondary);
 }
@@ -373,4 +358,24 @@
     margin-top: var.$smallMargin;
   }
 
+}
+
+
+/* zSpinach route surface contract */
+.hero span,
+.windows button,
+.mode button,
+.filters summary,
+.heatLegend,
+.heatHead {
+  font-family: var(--font-mono), monospace;
+}
+
+.card,
+.filterBody,
+.errorState,
+.loadingState {
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--panel-border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 60%, transparent), color-mix(in srgb, var(--background) 68%, transparent));
+  box-shadow: var(--shadow-panel);
 }

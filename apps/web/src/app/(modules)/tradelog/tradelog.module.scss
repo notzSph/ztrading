@@ -11,19 +11,19 @@
 
 .pageHeader {
   padding-bottom: var.$mediumMargin;
-  border-bottom: 1px solid var(--panel-border);
+  border-bottom: 1px solid var(--z-line);
 }
 
 .pageHeader p,
 .helperText,
 .statePanel p,
 .emptyState p {
-  color: var(--text-secondary);
+  color: var(--z-text-soft);
   line-height: 1.55;
 }
 
 .eyebrow {
-  color: var(--signal-emerald);
+  color: var(--z-green);
   font-size: var.$fsXS;
   font-weight: var.$fw700;
   letter-spacing: 0.14rem;
@@ -54,7 +54,7 @@
 .scopeBar {
   justify-content: flex-start;
   padding-bottom: var.$smallMargin;
-  border-bottom: 1px solid var(--panel-border);
+  border-bottom: 1px solid var(--z-line);
 }
 
 .scopeBar label,
@@ -67,7 +67,7 @@
   flex-direction: column;
   gap: var.$mediumMargin;
   padding-block: var.$smallMargin;
-  border-block: 1px solid var(--panel-border);
+  border-block: 1px solid var(--z-line);
   background: transparent;
 }
 
@@ -118,9 +118,9 @@
 .secondaryButton,
 .backButton,
 .dangerButton {
-  border: 1px solid var(--panel-border);
-  background: var(--surface-1);
-  color: var(--text-secondary);
+  border: 1px solid var(--z-line);
+  background: var(--z-bg-1);
+  color: var(--z-text-soft);
   box-shadow: none;
 }
 
@@ -131,15 +131,15 @@
 .presetBar {
   justify-content: flex-start;
   padding-top: var.$smallMargin;
-  border-top: 1px solid var(--panel-border);
+  border-top: 1px solid var(--z-line);
 }
 
 .presetBar label {
   flex: 0 1 auto;
 }
 
-.presetName {
-  flex: 1 1 14rem !important;
+.presetBar .presetName {
+  flex: 1 1 14rem;
   max-width: 28rem;
 }
 
@@ -148,7 +148,7 @@
 }
 
 .presetFeedback {
-  color: var(--text-secondary);
+  color: var(--z-text-soft);
   font-size: var.$fsSmall;
 }
 
@@ -165,12 +165,12 @@
 
 .resultBar {
   justify-content: flex-start;
-  color: var(--text-muted);
+  color: var(--z-text-muted);
   font-size: var.$fsSmall;
 }
 
 .resultBar strong {
-  color: var(--signal-emerald);
+  color: var(--z-green);
   font-size: var.$fsMid;
 }
 
@@ -212,23 +212,23 @@
 }
 
 .reviewStatus.isReviewed {
-  border-color: color-mix(in srgb, var(--signal-emerald), transparent 62%);
-  background: color-mix(in srgb, var(--signal-emerald), transparent 90%);
-  color: var(--signal-emerald);
+  border-color: color-mix(in srgb, var(--z-green), transparent 62%);
+  background: color-mix(in srgb, var(--z-green), transparent 90%);
+  color: var(--z-green);
 }
 
 .reviewStatus.isReviewed:hover,
 .reviewStatus.isReviewed:focus-visible {
-  background: color-mix(in srgb, var(--signal-emerald), transparent 84%);
+  background: color-mix(in srgb, var(--z-green), transparent 84%);
 }
 
 .error,
 .emptyState,
 .statePanel {
   padding: var.$largeMargin;
-  border: 1px solid var(--panel-border);
+  border: 1px solid var(--z-line);
   border-radius: var.$largeRadius;
-  background: var(--surface-1);
+  background: var(--z-bg-1);
 }
 
 .error {
@@ -254,8 +254,8 @@
   z-index: 4;
   top: 0;
   padding: var.$smallMargin 0;
-  border-bottom: 1px solid var(--panel-border);
-  background: color-mix(in srgb, var(--background), transparent 6%);
+  border-bottom: 1px solid var(--z-line);
+  background: color-mix(in srgb, var(--z-bg-1), transparent 6%);
   backdrop-filter: blur(12px);
 }
 
@@ -265,7 +265,7 @@
 }
 
 .reviewNav > span {
-  color: var(--text-secondary);
+  color: var(--z-text-soft);
   font-size: var.$fsSmall;
 }
 
@@ -299,7 +299,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var.$smallMargin var.$mediumMargin;
-  color: var(--signal-emerald);
+  color: var(--z-green);
   font-size: var.$fsSmall;
 }
 
@@ -316,26 +316,35 @@
 }
 
 .factsGrid dt {
-  color: var(--text-muted);
+  color: var(--z-text-muted);
   font-size: var.$fsXS;
   text-transform: uppercase;
 }
 
 .factsGrid dd {
   margin: var.$microMargin 0 0;
-  color: var(--text-primary);
+  color: var(--z-text);
   font-size: var.$fsSmall;
   overflow-wrap: anywhere;
 }
+
+.factsGrid dd.pnlProfit,
+.pnlProfit { color: var(--color-profit); }
+.factsGrid dd.pnlLoss,
+.pnlLoss { color: var(--color-loss); }
+.factsGrid dd.pnlZero,
+.pnlZero { color: var(--z-text-soft); }
+.factsGrid dd.pnlMissing,
+.pnlMissing { color: var(--z-text-muted); }
 
 .chartFrame {
   grid-area: chart;
   min-width: 0;
   min-height: 34rem;
   overflow: hidden;
-  border: 1px solid var(--panel-border);
+  border: 1px solid var(--z-line);
   border-radius: var.$mediumRadius;
-  background: var(--surface-1);
+  background: var(--z-bg-1);
 }
 
 .journalEditor {
@@ -359,8 +368,8 @@
   margin: 0;
   padding: var.$smallMargin;
   border-radius: var.$smallRadius;
-  background: color-mix(in srgb, var(--signal-emerald), transparent 90%);
-  color: var(--signal-emerald);
+  background: color-mix(in srgb, var(--z-green), transparent 90%);
+  color: var(--z-green);
   cursor: pointer;
 }
 
@@ -391,14 +400,14 @@
   padding: var.$smallMargin;
   border-color: transparent;
   border-radius: var.$tinyRadius;
-  background: color-mix(in srgb, var(--surface-2), transparent 25%);
+  background: color-mix(in srgb, var(--z-bg-2), transparent 25%);
   box-shadow: none;
 }
 
 .journalFields :is(textarea, input, select):focus-visible,
 .commentComposer textarea:focus-visible {
   border-color: transparent;
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--z-cyan);
   outline-offset: 1px;
   box-shadow: none;
 }
@@ -418,9 +427,9 @@
   font-size: var.$fsSmall;
 }
 
-.feedbackSaved { color: var(--signal-emerald); }
+.feedbackSaved { color: var(--z-green); }
 .feedbackError { color: var(--color-loss); }
-.tagHint { margin-left: auto; color: var(--text-muted); }
+.tagHint { margin-left: auto; color: var(--z-text-muted); }
 
 .journalTimeline {
   display: flex;
@@ -455,7 +464,7 @@
 .statsHeader p,
 .commentList time,
 .attachmentItem figcaption {
-  color: var(--text-muted);
+  color: var(--z-text-muted);
   font-size: var.$fsSmall;
 }
 
@@ -498,7 +507,7 @@
   aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: var.$tinyRadius;
-  background: var(--surface-2);
+  background: var(--z-bg-2);
 }
 
 .attachmentItem figcaption {
@@ -511,7 +520,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--z-text-soft);
   box-shadow: none;
   font-size: var.$fsSmall;
 }
@@ -572,7 +581,7 @@
 
 .statsGrid article > span,
 .statsGrid dt {
-  color: var(--text-muted);
+  color: var(--z-text-muted);
   font-size: var.$fsXS;
   text-transform: uppercase;
 }
@@ -607,12 +616,12 @@
   flex-direction: column;
   gap: var.$largeMargin;
   padding-block: var.$largeMargin;
-  border-block: 1px solid var(--panel-border);
+  border-block: 1px solid var(--z-line);
 }
 
 .previewExpiry,
 .helperText {
-  color: var(--text-muted);
+  color: var(--z-text-muted);
   font-size: var.$fsSmall;
 }
 
@@ -625,10 +634,10 @@
 
 .reconciliationGrid > div {
   padding-bottom: var.$smallMargin;
-  border-bottom: 1px solid var(--panel-border);
+  border-bottom: 1px solid var(--z-line);
 }
 
-.reconciliationGrid dt { color: var(--text-muted); font-size: var.$fsSmall; }
+.reconciliationGrid dt { color: var(--z-text-muted); font-size: var.$fsSmall; }
 .reconciliationGrid dd { margin: var.$tinyMargin 0 0; font-weight: var.$fw700; }
 .previewActions { display: flex; flex-wrap: wrap; gap: var.$smallMargin; }
 

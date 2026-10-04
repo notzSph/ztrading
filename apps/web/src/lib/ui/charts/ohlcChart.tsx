@@ -170,7 +170,7 @@ export default function GenericOhlcChart({
           {
             time: points.entry.time as Time,
             position: "atPriceMiddle",
-            color: "#f68410",
+            color: "#e4b781",
             shape: "circle",
             text: "Entry",
             price: points.entry.value,
@@ -178,7 +178,7 @@ export default function GenericOhlcChart({
           {
             time: points.exit.time as Time,
             position: "atPriceMiddle",
-            color: "#f68410",
+            color: "#e4b781",
             shape: "square",
             text: "Exit",
             price: points.exit.value,
@@ -191,7 +191,7 @@ export default function GenericOhlcChart({
       overlays.forEach((points) => {
         if (!points || points.entry.time === points.exit.time) return;
         const lineSeries = chart.addSeries(LineSeries, {
-          color: "#3c3c3c",
+          color: "#bbb3ff29",
           lineStyle: LineStyle.Dotted,
           lineWidth: 1,
           crosshairMarkerVisible: false,

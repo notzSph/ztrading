@@ -18,12 +18,12 @@
   gap: var.$smallMargin var.$mediumMargin;
   overflow: hidden;
   padding: var.$largeMargin;
-  border: 1px solid var(--panel-border);
+  border: 1px solid var(--z-line);
   border-radius: var.$mediumRadius;
   background:
-    linear-gradient(120deg, color-mix(in srgb, var(--signal-cyan) 7%, transparent), transparent 42%),
-    linear-gradient(180deg, var(--surface-2), var(--surface-1));
-  box-shadow: var(--shadow-soft);
+    linear-gradient(120deg, color-mix(in srgb, var(--z-cyan) 7%, transparent), transparent 42%),
+    linear-gradient(180deg, var(--z-bg-2), var(--z-bg-1));
+  box-shadow: 0 18px 45px -34px color-mix(in srgb, var(--z-violet) 55%, transparent);
 }
 
 .hero::after {
@@ -33,7 +33,7 @@
   width: 15rem;
   height: 15rem;
   border-radius: var.$infiniteRadius;
-  background: color-mix(in srgb, var(--signal-violet) 9%, transparent);
+  background: color-mix(in srgb, var(--z-lavender) 9%, transparent);
   content: "";
   pointer-events: none;
 }
@@ -53,8 +53,8 @@
 
 .eyebrow,
 .sectionLabel {
-  color: var(--signal-cyan);
-  font-family: var(--font-geist-mono), monospace;
+  color: var(--z-cyan);
+  font-family: var(--font-mono), monospace;
   font-size: 0.7rem;
   font-weight: var.$fw700;
   letter-spacing: 0.14em;
@@ -63,7 +63,7 @@
 
 .heroCopy {
   max-width: 58rem;
-  color: var(--text-secondary);
+  color: var(--z-text-soft);
   line-height: 1.6;
 }
 
@@ -82,13 +82,13 @@
   display: flex;
   align-items: center;
   gap: var.$smallMargin;
-  color: var(--text-muted);
+  color: var(--z-text-muted);
 }
 
 .sectionLabel::after {
   width: 2.5rem;
   height: 1px;
-  background: linear-gradient(90deg, var(--signal-violet), transparent);
+  background: linear-gradient(90deg, var(--z-lavender), transparent);
   content: "";
 }
 
@@ -104,9 +104,9 @@
   position: relative;
   overflow: hidden;
   border-radius: var.$mediumRadius;
-  border: 1px solid var(--panel-border);
-  background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
-  box-shadow: var(--shadow-soft);
+  border: 1px solid var(--z-line);
+  background: linear-gradient(180deg, var(--z-bg-2), var(--z-bg-1));
+  box-shadow: 0 18px 45px -34px color-mix(in srgb, var(--z-violet) 55%, transparent);
 }
 
 .kpiCard {
@@ -121,12 +121,12 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 2px;
-  background: linear-gradient(180deg, var(--signal-cyan), var(--signal-violet));
+  background: linear-gradient(180deg, var(--z-cyan), var(--z-lavender));
   content: "";
 }
 
 .kpiLabel {
-  color: var(--text-secondary);
+  color: var(--z-text-soft);
   font-size: 0.82rem;
   letter-spacing: 0.03em;
 }
@@ -165,7 +165,7 @@
   justify-content: space-between;
   gap: var.$largeMargin;
   padding-bottom: var.$mediumMargin;
-  border-bottom: 1px solid var(--panel-border);
+  border-bottom: 1px solid var(--z-line);
 
   > div:first-child {
     display: flex;
@@ -181,7 +181,7 @@
 .insiderStatus,
 .signalModel,
 .levelGrid small {
-  color: var(--text-secondary);
+  color: var(--z-text-soft);
   font-size: 0.74rem;
   letter-spacing: 0.08em;
 }
@@ -194,8 +194,8 @@
   span {
     padding: var.$smallMargin calc(var.$smallMargin + var.$tinyMargin);
     border-radius: var.$infiniteRadius;
-    background: var(--table-row);
-    color: var(--text-secondary);
+    background: color-mix(in srgb, var(--z-bg-3) 76%, transparent);
+    color: var(--z-text-soft);
     font-size: 0.84rem;
   }
 }
@@ -212,11 +212,11 @@
   flex-direction: column;
   gap: var.$mediumMargin;
   padding: var.$mediumMargin;
-  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--panel-border));
+  border: 1px solid color-mix(in srgb, var(--z-violet) 24%, var(--z-line));
   border-radius: var.$mediumRadius;
   background:
-    linear-gradient(145deg, color-mix(in srgb, var(--signal-cyan) 4%, transparent), transparent 45%),
-    var(--surface-2);
+    linear-gradient(145deg, color-mix(in srgb, var(--z-cyan) 4%, transparent), transparent 45%),
+    var(--z-bg-2);
 }
 
 .signalHeader {
@@ -238,9 +238,9 @@
 .timeframe {
   padding: var.$tinyMargin var.$smallMargin;
   height: fit-content;
-  border: 1px solid var(--panel-border);
+  border: 1px solid var(--z-line);
   border-radius: 0.5rem;
-  color: var(--accent-strong);
+  color: var(--z-lavender);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -308,11 +308,11 @@
 .insiderModule,
 .equityModule,
 .tealModule {
-  --module-tone: var(--signal-cyan);
+  --module-tone: var(--z-cyan);
 }
 
 .violetModule {
-  --module-tone: var(--signal-violet);
+  --module-tone: var(--z-lavender);
 }
 
 .insiderModule .moduleHeader,
@@ -330,7 +330,7 @@
 }
 
 .moduleCopy {
-  color: var(--text-secondary);
+  color: var(--z-text-soft);
   line-height: 1.6;
 }
 
@@ -366,12 +366,12 @@
   gap: var.$smallMargin;
   min-width: 0;
   padding: var.$mediumMargin;
-  border: 1px solid color-mix(in srgb, var(--panel-border) 76%, transparent);
+  border: 1px solid color-mix(in srgb, var(--z-line) 76%, transparent);
   border-radius: var.$smallRadius;
-  background: color-mix(in srgb, var(--surface-2) 76%, transparent);
+  background: color-mix(in srgb, var(--z-bg-2) 76%, transparent);
 
   dt {
-    color: var(--text-secondary);
+    color: var(--z-text-soft);
     font-size: var.$fsSmall;
   }
 
@@ -402,33 +402,36 @@
   gap: var.$tinyMargin;
   padding: calc(var.$smallMargin + var.$tinyMargin + var.$microMargin) var.$mediumMargin;
   border-radius: var.$smallRadius;
-  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
-  border: 1px solid var(--panel-border);
+  background: color-mix(in srgb, var(--z-bg-2) 72%, transparent);
+  border: 1px solid var(--z-line);
   transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
 .entityRow:hover {
-  border-color: var(--panel-border-strong);
-  background: var(--interactive-hover);
+  border-color: var(--z-line-strong);
+  background: color-mix(in srgb, var(--z-lavender) 7%, transparent);
 }
 
 .entityLink {
-  color: var(--text-primary);
+  color: var(--z-text);
   font-weight: 700;
 }
 
 .entityLink:hover {
-  color: var(--accent-strong);
+  color: var(--z-lavender);
 }
 
 .entityMeta {
-  color: var(--text-secondary);
+  color: var(--z-text-soft);
   font-size: 0.86rem;
 }
 
+.entityMeta.profitValue { color: var(--color-profit); }
+.entityMeta.lossValue { color: var(--color-loss); }
+
 .stateMessage,
 .emptyState {
-  color: var(--text-secondary);
+  color: var(--z-text-soft);
   line-height: 1.6;
 }
 
@@ -502,17 +505,17 @@
     align-items: center;
     min-height: 2.25rem;
     padding: var.$tinyMargin calc(var.$smallMargin + var.$tinyMargin);
-    border: 1px solid var(--panel-border);
+    border: 1px solid var(--z-line);
     border-radius: var.$infiniteRadius;
-    background: color-mix(in srgb, var(--surface-3) 70%, transparent);
-    color: var(--text-secondary);
+    background: color-mix(in srgb, var(--z-bg-3) 70%, transparent);
+    color: var(--z-text-soft);
     font-size: var.$fsSmall;
     font-weight: var.$fw700;
   }
 
   a:hover {
-    border-color: var(--panel-border-strong);
-    color: var(--accent-strong);
+    border-color: var(--z-line-strong);
+    color: var(--z-lavender);
   }
 }
 .researchStatus {
@@ -521,10 +524,10 @@
   align-items: baseline;
   gap: var.$smallMargin var.$mediumMargin;
   padding: var.$mediumMargin;
-  border: 1px solid var(--panel-border);
+  border: 1px solid var(--z-line);
   border-radius: var.$mediumRadius;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--signal-cyan) 5%, transparent), transparent 42%), var(--surface-1);
-  box-shadow: var(--shadow-soft);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--z-cyan) 5%, transparent), transparent 42%), var(--z-bg-1);
+  box-shadow: 0 18px 45px -34px color-mix(in srgb, var(--z-violet) 55%, transparent);
 
   h2 {
     font-size: 1rem;

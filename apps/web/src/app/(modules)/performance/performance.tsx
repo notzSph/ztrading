@@ -750,7 +750,7 @@ export default function PerformanceDashboard() {
               type="file"
               accept=".csv"
               onChange={handleFile}
-              style={{ display: "none" }}
+              className={styles.hiddenInput}
             />
             <UploadFileComponent
               src={fileName}
@@ -814,7 +814,7 @@ export default function PerformanceDashboard() {
           ? "var(--color-profit)"
           : Number(trade.net_pnl) < 0
             ? "var(--color-loss)"
-            : "var(--text-secondary)",
+            : "var(--z-text-muted)",
       }));
 
     return (

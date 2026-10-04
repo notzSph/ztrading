@@ -107,6 +107,14 @@ type JournalTrade = TradeProps & {
 
 const normalizeSelectorLabel = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
 const money = (value: number) => Number.isFinite(value) ? value.toFixed(2) : "0.00";
+const signedPnl = (value: number) => Number.isFinite(value) ? `${value > 0 ? "+" : ""}${value.toFixed(2)}` : "—";
+const pnlClass = (value: number) => !Number.isFinite(value)
+  ? styles.pnlMissing
+  : value > 0
+    ? styles.pnlProfit
+    : value < 0
+      ? styles.pnlLoss
+      : styles.pnlZero;
 
 const mapApiTradeToTradeProps = (trade: TradeRead): JournalTrade => {
   const entry = parseApiInstant(trade.entry_time, "entry_time");
@@ -149,15 +157,15 @@ async function readResponseBody(response: Response): Promise<unknown> {
 
 function TradeFacts({ trade, userId }: { trade: JournalTrade; userId: number | null }) {
   const duration = Math.max(0, trade.exitUnix - trade.entryUnix);
-  const facts = [
-    ["Direction", trade.type],
-    ["Quantity", String(trade.qty)],
-    ["Entry", `${money(trade.entryPrice)} · ${trade.entryTime.toLocaleString()}`],
-    ["Exit", `${money(trade.exitPrice)} · ${trade.exitTime.toLocaleString()}`],
-    ["Duration", `${Math.floor(duration / 60)}m ${duration % 60}s`],
-    ["Gross PnL", money(trade.grossPnl)],
-    ["Fees + swap", money(trade.fees + trade.swap)],
-    ["Net PnL", money(trade.netPnl)],
+  const facts: Array<{ label: string; value: string; className?: string }> = [
+    { label: "Direction", value: trade.type },
+    { label: "Quantity", value: String(trade.qty) },
+    { label: "Entry", value: `${money(trade.entryPrice)} · ${trade.entryTime.toLocaleString()}` },
+    { label: "Exit", value: `${money(trade.exitPrice)} · ${trade.exitTime.toLocaleString()}` },
+    { label: "Duration", value: `${Math.floor(duration / 60)}m ${duration % 60}s` },
+    { label: "Gross PnL", value: signedPnl(trade.grossPnl), className: pnlClass(trade.grossPnl) },
+    { label: "Fees + swap", value: money(trade.fees + trade.swap) },
+    { label: "Net PnL", value: signedPnl(trade.netPnl), className: pnlClass(trade.netPnl) },
   ];
   return (
     <section className={styles.tradeFacts} aria-label="Trade facts">
@@ -173,7 +181,7 @@ function TradeFacts({ trade, userId }: { trade: JournalTrade; userId: number | n
         </div>
       </div>
       <dl className={styles.factsGrid}>
-        {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        {facts.map(({ label, value, className }) => <div key={label}><dt>{label}</dt><dd className={className}>{value}</dd></div>)}
       </dl>
     </section>
   );
@@ -404,7 +412,7 @@ function TradeReviewStats({ trades, selected, scopeLabel }: { trades: JournalTra
       <div className={styles.statsHeader}><div><span className={`${styles.eyebrow} uppercase`}>Scoped performance</span><h2 id="trade-review-stats-title">Related trade stats</h2></div><p>Authorized scope: {scopeLabel} · {trades.length} loaded {trades.length === 1 ? "trade" : "trades"}</p></div>
       <div className={styles.statsGrid}>{stats.map((stat) => <article key={stat.dimension}>
         <span>{stat.dimension}</span><h3>{stat.label}</h3>
-        <dl><div><dt>Trades</dt><dd>{stat.count}</dd></div><div><dt>Net P&amp;L</dt><dd>{money(stat.netPnl)}</dd></div><div><dt>Win rate</dt><dd>{stat.winRate.toFixed(1)}%</dd></div><div><dt>Avg P&amp;L</dt><dd>{money(stat.averagePnl)}</dd></div></dl>
+        <dl><div><dt>Trades</dt><dd>{stat.count}</dd></div><div><dt>Net P&amp;L</dt><dd className={pnlClass(stat.netPnl)}>{signedPnl(stat.netPnl)}</dd></div><div><dt>Win rate</dt><dd>{stat.winRate.toFixed(1)}%</dd></div><div><dt>Avg P&amp;L</dt><dd className={pnlClass(stat.averagePnl)}>{signedPnl(stat.averagePnl)}</dd></div></dl>
       </article>)}</div>
     </section>
   );

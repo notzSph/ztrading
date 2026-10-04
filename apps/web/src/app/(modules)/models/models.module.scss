@@ -38,7 +38,7 @@
 
 .categoryEyebrow {
   color: var(--accent-strong);
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -85,7 +85,7 @@
   transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--card-accent) 52%, var(--panel-border));
   background-color: var(--surface-2);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-panel);
 }
 
 .card:focus-visible {
@@ -116,7 +116,7 @@
 
 .index {
   color: var(--card-accent);
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -322,7 +322,7 @@
   border-radius: var.$infiniteRadius;
   background: color-mix(in srgb, var(--card-accent) 7%, transparent);
   color: var(--card-accent);
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 0.56rem;
   font-weight: 700;
   letter-spacing: 0.07em;
@@ -406,6 +406,20 @@
   }
 
   .serviceIcon * {
-    animation: none !important;
+    animation: none;
   }
+}
+
+
+/* zSpinach route surface contract */
+.categoryEyebrow,
+.index,
+.tags > span {
+  font-family: var(--font-mono), monospace;
+}
+
+.card {
+  border-radius: var.$mediumRadius;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 60%, transparent), color-mix(in srgb, var(--background) 68%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--card-accent) 18%, transparent), var(--shadow-panel);
 }
