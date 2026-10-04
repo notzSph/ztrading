@@ -17,7 +17,7 @@
 .sectionHeading h2,
 .statePanel h1,
 .emptyPanel h2 { margin: 0; }
-.eyebrow { color: var(--accent-strong); font-family: var(--font-mono), monospace; font-size: 0.625rem; font-weight: var.$fw500; letter-spacing: 0.18em; text-transform: uppercase; }
+.eyebrow { color: var(--accent-strong); font-family: var(--font-mono), monospace; font-size: 0.625rem; font-weight: var.$fw400; letter-spacing: 0.18em; text-transform: uppercase; }
 .tradeCount,
 .metaRow span { display: inline-flex; min-height: 1.75rem; align-items: center; padding: 0.4rem 0.7rem; border-radius: 999px; background: color-mix(in srgb, var(--accent), transparent 91%); color: var(--text-secondary); font-family: var(--font-mono), monospace; font-size: 0.625rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .tradeCount { flex: 0 0 auto; color: var(--accent-strong); }
@@ -40,7 +40,7 @@
 .table td { padding: 0.75rem 0.875rem; border-bottom: 1px solid var(--panel-border); text-align: right; white-space: nowrap; }
 .table th:first-child,
 .table td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface-1); text-align: left; }
-.table th { color: var(--text-muted); font-family: var(--font-mono), monospace; font-size: 0.625rem; font-weight: var.$fw500; letter-spacing: 0.14em; text-transform: uppercase; }
+.table th { color: var(--text-muted); font-family: var(--font-mono), monospace; font-size: 0.625rem; font-weight: var.$fw400; letter-spacing: 0.14em; text-transform: uppercase; }
 .table tbody tr:nth-child(even) td { background-color: var(--table-row); }
 .table tbody tr:hover td { background-color: var(--table-row-hover); }
 .table tbody tr:last-child td { border-bottom: 0; }
@@ -51,3 +51,9 @@
   .filterGroup { width: 100%; grid-template-columns: 1fr; gap: 0.5rem; }
   .metaRow span { width: 100%; overflow-wrap: anywhere; }
 }
+
+/* Flat detail canvas. */
+.header, .statePanel, .tableWrap { border: 0; background: transparent; box-shadow: none; }
+.header { border-bottom: 1px solid var(--panel-border); }
+.header::before { content: none; }
+.tableWrap { border-top: 1px solid var(--panel-border); }

@@ -13,7 +13,7 @@
   box-shadow: var(--shadow-panel), inset 0 1px 0 color-mix(in srgb, var(--foreground), transparent 95%);
 }
 .hero::before { position: absolute; top: 0; right: 1.25rem; left: 1.25rem; height: 1px; background: linear-gradient(to right, transparent, color-mix(in srgb, var(--accent), transparent 44%), transparent); content: ""; pointer-events: none; }
-.eyebrow { color: var(--accent-strong); font-family: var(--font-mono), monospace; font-size: 0.625rem; font-weight: var.$fw500; letter-spacing: 0.2em; text-transform: uppercase; }
+.eyebrow { color: var(--accent-strong); font-family: var(--font-mono), monospace; font-size: 0.625rem; font-weight: var.$fw400; letter-spacing: 0.2em; text-transform: uppercase; }
 .heroCopy { max-width: 56rem; color: var(--text-secondary); line-height: 1.65; }
 .metaRow { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .metaPill { display: inline-flex; min-height: 1.75rem; align-items: center; padding: 0.4rem 0.7rem; border-radius: 999px; background: color-mix(in srgb, var(--accent), transparent 91%); color: var(--text-secondary); font-family: var(--font-mono), monospace; font-size: 0.625rem; letter-spacing: 0.1em; text-transform: uppercase; }

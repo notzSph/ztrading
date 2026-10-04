@@ -4,13 +4,8 @@
   gap: var.$mediumMargin;
   min-width: 0;
   overflow: hidden;
-  padding: var.$mediumMargin;
-  border: 1px solid var(--panel-border);
-  border-radius: var.$mediumRadius;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--signal-violet) 3%, transparent), transparent 42%),
-    var(--surface-1);
-  box-shadow: inset 0 1px 0 rgba(198, 205, 243, 0.025);
+  padding: var.$smallMargin 0;
+  background: transparent;
 }
 
 .header {
@@ -116,7 +111,7 @@
 .chartLabel {
   color: var(--text-muted);
   font-size: var.$fsXS;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }

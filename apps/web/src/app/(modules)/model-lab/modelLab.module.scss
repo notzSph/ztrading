@@ -20,19 +20,16 @@
 
 .selectorBlock {
   gap: var.$smallMargin;
-  padding: var.$smallMargin;
-  border: 1px solid var(--panel-border);
-  border-radius: var.$smallRadius;
-  background:
-    linear-gradient(120deg, color-mix(in srgb, var(--signal-violet) 5%, transparent), transparent 42%),
-    var(--surface-1);
+  padding: 0 0 var.$mediumMargin;
+  border-bottom: 1px solid var(--panel-border);
+  background: transparent;
 }
 
 .selectorLabel,
 .field > span:first-child {
   color: var(--text-muted);
   font-size: var.$fsXS;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -63,7 +60,7 @@
   color: var(--text-secondary);
   box-shadow: none;
   font-size: var.$fsSmall;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
 }
 
 .modelTab:hover:not(:disabled) {
@@ -76,7 +73,7 @@
 .modelTab small {
   color: var(--text-muted);
   font-size: 0.58rem;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
   text-transform: uppercase;
 }
 
@@ -112,67 +109,59 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: var.$smallMargin;
-  padding: var.$mediumMargin;
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--signal-cyan) 3%, transparent), transparent 40%),
-    var(--surface-1);
+  gap: var.$mediumMargin;
+  padding: 0;
+  background: transparent;
 }
 
 .controls {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: calc(var.$smallMargin + var.$tinyMargin) var.$smallMargin;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(8rem, 1fr));
+  align-items: start;
+  gap: var.$mediumMargin var.$smallMargin;
 }
 
 .field {
   display: flex;
-  flex: 0 1 auto;
   flex-direction: column;
   gap: var.$tinyMargin;
+  width: 100%;
   min-width: 0;
   margin: 0;
 }
 
 .field :is(input, select) {
-  width: auto;
+  width: 100%;
   min-width: 0;
   min-height: 2.75rem;
   margin: 0;
+  color-scheme: dark;
 }
 
 .field select {
-  max-width: min(15rem, calc(100vw - 3rem));
-  border-radius: var.$infiniteRadius;
+  max-width: none;
+  border-radius: var.$smallRadius;
 }
 
-.field:has(select) {
-  max-width: 15rem;
+.field:has(#model-calendar),
+.field:has(#hmm-preset) {
+  grid-column: span 2;
 }
 
-.field:has(input[type="date"]) {
-  width: 10rem;
+.field input[type="number"] {
+  appearance: textfield;
 }
 
-.field:has(input[type="date"]) input {
-  width: 100%;
+.field input[type="number"]::-webkit-inner-spin-button,
+.field input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
 }
 
-.field:has(input[type="number"]) {
-  width: 9rem;
-}
-
-.field:has(input[type="number"]) input {
-  width: 6.75rem;
-}
-
-.field:has(input:not([type])) {
-  width: 10rem;
-}
-
-.field:has(input:not([type])) input {
-  width: 9.5rem;
+.field input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: invert(0.72) sepia(0.12) saturate(0.7) hue-rotate(195deg);
+  opacity: 0.78;
 }
 
 .fieldHelp,
@@ -188,7 +177,12 @@
 
 .fieldHelp {
   color: var(--text-muted);
+  font-family: var(--font-sans), sans-serif;
   font-size: var.$fsXS;
+  font-weight: var.$fw400;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
 }
 
 .targetNote {
@@ -196,10 +190,10 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: var.$smallMargin;
   align-items: baseline;
-  padding: var.$smallMargin;
-  border: 1px solid var(--panel-border);
+  padding: var.$smallMargin 0 var.$smallMargin var.$mediumMargin;
+  border: 0;
   border-left: 2px solid var(--signal-violet);
-  background: var(--surface-2);
+  background: transparent;
 }
 
 .targetNote strong {
@@ -265,7 +259,7 @@
   background: var(--surface-2);
   color: var(--accent-strong);
   font-size: 0.62rem;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -303,7 +297,32 @@
 .featureDisclosure {
   gap: 0;
   overflow: hidden;
+  border: 0;
+  border-block: 1px solid var(--panel-border);
+  border-radius: 0;
   background: transparent;
+}
+
+.methodologyDisclosure {
+  border-top: 1px solid var(--panel-border);
+  color: var(--text-secondary);
+}
+
+.methodologyDisclosure summary {
+  min-height: 2.75rem;
+  padding: var.$smallMargin 0;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: var.$fsSmall;
+  font-weight: var.$fw500;
+}
+
+.methodologyDisclosure p {
+  max-width: 64rem;
+  margin: 0;
+  padding: 0 0 var.$mediumMargin;
+  font-size: var.$fsSmall;
+  line-height: 1.55;
 }
 
 .featureDisclosure summary {
@@ -380,7 +399,7 @@
 .metricGrid dt {
   color: var(--text-muted);
   font-size: var.$fsXS;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -443,7 +462,7 @@
   color: var(--text-muted);
   font-family: var(--font-mono), monospace;
   font-size: 0.62rem;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -475,7 +494,7 @@
   background: var(--surface-2);
   color: var(--text-muted);
   font-size: var.$fsXS;
-  font-weight: var.$fw700;
+  font-weight: var.$fw400;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -516,6 +535,12 @@
   outline-offset: 2px;
 }
 
+@media (min-width: 1180px) {
+  .controls {
+    grid-template-columns: repeat(6, minmax(8.5rem, 1fr));
+  }
+}
+
 @media (max-width: 1000px) {
   .runMeta {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -532,6 +557,15 @@
 }
 
 @media (max-width: 520px) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field:has(#model-calendar),
+  .field:has(#hmm-preset) {
+    grid-column: auto;
+  }
+
   .runMeta,
   .metricGrid,
   .missingGrid,
@@ -585,14 +619,10 @@
   font-family: var(--font-mono), monospace;
 }
 
-.selectorBlock,
-.panel,
-.runMeta,
-.resultSection,
-.unavailableCard,
-.featureDisclosure,
-.targetNote {
-  border-color: color-mix(in srgb, var(--accent) 24%, var(--panel-border));
-  background: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 60%, transparent), color-mix(in srgb, var(--background) 68%, transparent));
-  box-shadow: var(--shadow-panel);
+/* Flat canvas: spacing and functional separators replace nested shells. */
+.panel, .results, .resultSection, .unavailableCard, .runMeta {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
+.resultSection, .unavailableCard, .runMeta { border-top: 1px solid var(--panel-border); }

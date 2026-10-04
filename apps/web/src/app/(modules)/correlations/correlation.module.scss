@@ -458,3 +458,11 @@
 .callout {
   border-radius: var.$smallRadius;
 }
+
+/* Flat canvas: controls and matrices remain one continuous workspace. */
+.configPanel, .tableWrap {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.tableWrap { border-top: 1px solid var(--panel-border); }

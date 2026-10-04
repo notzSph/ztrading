@@ -2,10 +2,10 @@
 
 :root {
   // Exact zSpinach palette.
-  --z-bg-0: #181726;
-  --z-bg-1: #1f1d30;
-  --z-bg-2: #232136;
-  --z-bg-3: #2f2c49;
+  --z-bg-0: #02030b;
+  --z-bg-1: #02030b;
+  --z-bg-2: #02030b;
+  --z-bg-3: #02030b;
   --z-line: #bbb3ff29;
   --z-line-strong: #bbb3ff52;
   --z-text: #f4f1ff;
@@ -26,11 +26,11 @@
   --background-chrome: #02030b;
   --background-glow-primary: #7e63f01a;
   --background-glow-secondary: #523bd014;
-  --surface-1: #0a0b23;
-  --surface-2: #161739;
-  --surface-3: #171939;
+  --surface-1: #02030b;
+  --surface-2: #02030b;
+  --surface-3: #02030b;
   --surface-overlay: #0f102ccc;
-  --sidebar-surface: #0a0b23;
+  --sidebar-surface: #02030b;
   --topbar-surface: #02030b99;
   --panel-border: #c6cdf31a;
   --panel-border-strong: #c6cdfb33;
@@ -44,11 +44,11 @@
   --interactive-active: #a05aff24;
   --button-background: #f6f6fd;
   --button-foreground: #050614;
-  --button-shadow: 0 10px 40px -10px rgba(220, 180, 255, 0.5);
+  --button-shadow: 0 6px 18px -12px rgba(152, 122, 255, 0.32);
   --input-background: rgba(2, 3, 11, 0.48);
   --input-border: rgba(198, 205, 251, 0.13);
-  --shadow-soft: 0 8px 24px rgba(2, 3, 11, 0.2);
-  --shadow-panel: 0 24px 70px -42px rgba(152, 122, 255, 0.55);
+  --shadow-soft: none;
+  --shadow-panel: none;
   --chart-grid: rgba(198, 205, 243, 0.1);
   --chart-tooltip: #0f102c;
   --focus-ring: rgba(152, 122, 255, 0.16);
@@ -148,7 +148,7 @@ label {
   color: var(--text-secondary);
   font-family: var(--font-mono), monospace;
   font-size: 0.625rem;
-  font-weight: var.$fw500;
+  font-weight: var.$fw400;
   letter-spacing: 0.16em;
   line-height: 1.2;
   text-transform: uppercase;
@@ -284,7 +284,7 @@ button {
   cursor: pointer;
   font-family: var(--font-mono), monospace;
   font-size: 0.6875rem;
-  font-weight: var.$fw500;
+  font-weight: var.$fw400;
   letter-spacing: 0.14em;
   line-height: 1;
   text-transform: uppercase;
@@ -309,7 +309,7 @@ button:focus-visible { outline: 2px solid var(--signal-cyan); outline-offset: 3p
   color: color-mix(in srgb, var(--chip-tone), white 22%);
   font-family: var(--font-mono), monospace;
   font-size: 0.625rem;
-  font-weight: var.$fw500;
+  font-weight: var.$fw400;
   letter-spacing: 0.16em;
   line-height: 1.2;
   text-transform: uppercase;
@@ -329,7 +329,7 @@ th {
   color: var(--text-muted);
   font-family: var(--font-mono), monospace;
   font-size: 0.625rem;
-  font-weight: var.$fw500;
+  font-weight: var.$fw400;
   letter-spacing: 0.16em;
   text-align: left;
   text-transform: uppercase;

@@ -40,7 +40,7 @@
   color: var(--accent-strong);
   font-family: var(--font-mono), monospace;
   font-size: 0.62rem;
-  font-weight: 700;
+  font-weight: var.$fw400;
   letter-spacing: 0.15em;
 }
 
@@ -60,13 +60,9 @@
   gap: var.$smallMargin;
   min-width: 0;
   min-height: 12.25rem;
-  padding: calc(var.$mediumMargin + var.$tinyMargin);
-  border: 1px solid color-mix(in srgb, var(--card-accent) 28%, var(--panel-border));
-  border-radius: var.$smallRadius;
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--card-accent) 4%, transparent), transparent 48%),
-    var(--surface-1);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--card-accent) 10%, transparent);
+  padding: calc(var.$mediumMargin + var.$tinyMargin) 0;
+  border-top: 1px solid color-mix(in srgb, var(--card-accent) 32%, var(--panel-border));
+  background: transparent;
   color: var(--text-primary);
   transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
@@ -83,9 +79,9 @@
 
 .card:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--card-accent) 52%, var(--panel-border));
-  background-color: var(--surface-2);
-  box-shadow: var(--shadow-panel);
+  border-color: color-mix(in srgb, var(--card-accent) 60%, var(--panel-border));
+  background-color: transparent;
+  box-shadow: none;
 }
 
 .card:focus-visible {
@@ -106,7 +102,7 @@
 }
 
 .accentAmber {
-  --card-accent: var(--signal-violet);
+  --card-accent: var(--signal-amber);
 }
 
 .cardTop {
@@ -118,16 +114,13 @@
   color: var(--card-accent);
   font-family: var(--font-mono), monospace;
   font-size: 0.64rem;
-  font-weight: 700;
+  font-weight: var.$fw500;
   letter-spacing: 0.14em;
 }
 
 .iconWrap {
-  width: 1.75rem;
+  width: 2.5rem;
   height: 1.75rem;
-  border: 1px solid color-mix(in srgb, var(--card-accent) 30%, transparent);
-  border-radius: var.$tinyRadius;
-  background: color-mix(in srgb, var(--card-accent) 8%, transparent);
   color: var(--card-accent);
 }
 
@@ -324,7 +317,7 @@
   color: var(--card-accent);
   font-family: var(--font-mono), monospace;
   font-size: 0.56rem;
-  font-weight: 700;
+  font-weight: var.$fw400;
   letter-spacing: 0.07em;
   line-height: 1;
   text-transform: uppercase;
@@ -408,18 +401,4 @@
   .serviceIcon * {
     animation: none;
   }
-}
-
-
-/* zSpinach route surface contract */
-.categoryEyebrow,
-.index,
-.tags > span {
-  font-family: var(--font-mono), monospace;
-}
-
-.card {
-  border-radius: var.$mediumRadius;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 60%, transparent), color-mix(in srgb, var(--background) 68%, transparent));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--card-accent) 18%, transparent), var(--shadow-panel);
 }

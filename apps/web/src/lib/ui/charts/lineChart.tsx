@@ -50,11 +50,12 @@ export default function GenericLineChart({
     x: pt.x,
     value: pt.value <= 0 ? pt.value : null,
   }));
-  // inside your component, after you build `clean`:
-  const totalPoints = clean.length;
+  // Sample labels from real trades only. Synthetic zero-crossing points may be fractional.
   const desired = 10;
-  const step = Math.max(1, Math.floor(totalPoints / (desired - 1)));
-  const ticks = clean.filter((_, idx) => idx % step === 0).map((pt) => pt.x);
+  const step = Math.max(1, Math.floor(baseSeries.length / (desired - 1)));
+  const ticks = baseSeries.filter((_, idx) => idx % step === 0).map((pt) => pt.x);
+  const lastTradeIndex = baseSeries.at(-1)?.x;
+  if (lastTradeIndex !== undefined && ticks.at(-1) !== lastTradeIndex) ticks.push(lastTradeIndex);
 
   return (
     <div className={chartClass}>
@@ -91,7 +92,7 @@ export default function GenericLineChart({
           <YAxis
             tickMargin={10}
             type="number"
-            allowDecimals={false}
+            allowDecimals
             allowDataOverflow={false}
             padding={{ top: 20, bottom: 15 }}
             interval="preserveStartEnd"

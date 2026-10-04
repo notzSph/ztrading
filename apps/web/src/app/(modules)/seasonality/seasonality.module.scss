@@ -379,3 +379,11 @@
   background: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 60%, transparent), color-mix(in srgb, var(--background) 68%, transparent));
   box-shadow: var(--shadow-panel);
 }
+
+/* Flat canvas: retain controls while removing decorative containers. */
+.hero, .controls, .filters, .card, .stats {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.card, .stats { border-top: 1px solid var(--panel-border); }

@@ -879,11 +879,13 @@ export default function PerformanceDashboard() {
                 <span>First {formatCount(chartData.length)} verified</span>
               </div>
               {chartData.length ? (
-                <GenericBarChart
-                  data={chartData}
-                  compact
-                  valueFormatter={(value) => formatPnl(value)}
-                />
+                <div className={styles.contributorChartFrame}>
+                  <GenericBarChart
+                    data={chartData}
+                    compact
+                    valueFormatter={(value) => formatPnl(value)}
+                  />
+                </div>
               ) : (
                 <p className={styles.stateMessage}>Net P&amp;L is unavailable for the verified contributors.</p>
               )}

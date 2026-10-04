@@ -17,7 +17,7 @@
 .page header span {
   color: var(--accent-strong);
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: var.$fw400;
   letter-spacing: 0.1rem;
   text-transform: uppercase;
 }
@@ -49,7 +49,7 @@
   min-width: 0;
   color: var(--text-muted);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: var.$fw400;
   letter-spacing: 0.08rem;
   text-transform: uppercase;
 }
