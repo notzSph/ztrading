@@ -22,7 +22,7 @@
   background: var(--background-elevated);
   color: var(--text-primary);
   box-shadow: var(--shadow-panel);
-  font-weight: 700;
+  font-weight: var.$fw700;
   transform: translateY(calc(-100% - var.$largeMargin));
   transition: transform 0.18s ease;
 }
@@ -120,7 +120,7 @@
     line-height: 1;
     text-align: center;
     text-decoration: none;
-    font-family: var(--font-geist-mono), monospace;
+    font-family: var(--font-mono), monospace;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }

@@ -188,7 +188,7 @@ export default function DatafeedClient() {
           ref={fileInputRef}
           type="file"
           accept=".csv"
-          style={{ display: "none" }}
+          className={styles.hiddenInput}
           onChange={handleFileChange}
         />
 

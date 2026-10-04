@@ -13,10 +13,10 @@
   flex-direction: column;
   gap: var.$largeMargin;
   padding: var.$mediumMargin;
-  border: 1px solid var(--panel-border);
+  border: 1px solid var(--z-line);
   border-radius: var.$smallRadius;
-  background: var(--surface-1);
-  box-shadow: var(--shadow-soft);
+  background: var(--z-bg-1);
+  box-shadow: 0 18px 45px -34px color-mix(in srgb, var(--z-violet) 55%, transparent);
 }
 
 .pageHeader {
@@ -24,7 +24,7 @@
   flex-direction: column;
   gap: var.$mediumMargin;
   padding-bottom: var.$largeMargin;
-  border-bottom: 1px solid var(--panel-border);
+  border-bottom: 1px solid var(--z-line);
 }
 
 .moduleHeader,
@@ -52,7 +52,7 @@
 }
 
 .eyebrow {
-  color: var(--accent-strong);
+  color: var(--z-lavender);
   font-size: 0.74rem;
   letter-spacing: 0.16rem;
 }
@@ -68,7 +68,7 @@
 .fileName {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--text-secondary);
+  color: var(--z-text-soft);
   line-height: 1.6;
 }
 
@@ -96,27 +96,27 @@
 }
 
 .secondaryButton {
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-primary);
-  border-color: var(--panel-border);
+  background: var(--z-bg-2);
+  color: var(--z-text);
+  border-color: var(--z-line);
   box-shadow: none;
 }
 
 .dangerModule {
-  border-color: rgba(255, 122, 162, 0.22);
+  border-color: color-mix(in srgb, var(--z-warm) 30%, var(--z-line));
 }
 
 .dangerButton {
-  background: rgba(255, 122, 162, 0.12);
-  color: var(--color-loss);
-  border-color: rgba(255, 122, 162, 0.28);
+  background: color-mix(in srgb, var(--z-warm) 12%, transparent);
+  color: var(--z-orange);
+  border-color: color-mix(in srgb, var(--z-warm) 38%, transparent);
   box-shadow: none;
 }
 
 .ghostButton {
   background: transparent;
-  color: var(--text-secondary);
-  border-color: var(--panel-border);
+  color: var(--z-text-soft);
+  border-color: var(--z-line);
   box-shadow: none;
 }
 
@@ -124,12 +124,12 @@
   gap: var.$mediumMargin;
   padding: var.$mediumMargin;
   border-radius: var.$smallRadius;
-  border: 1px solid rgba(255, 191, 116, 0.22);
-  background: rgba(255, 191, 116, 0.06);
+  border: 1px solid color-mix(in srgb, var(--z-orange) 30%, transparent);
+  background: color-mix(in srgb, var(--z-orange) 7%, transparent);
 }
 
 .confirmCopy {
-  color: var(--text-secondary);
+  color: var(--z-text-soft);
   line-height: 1.6;
 }
 
@@ -145,16 +145,37 @@
 }
 
 .success {
-  border: 1px solid rgba(71, 208, 180, 0.22);
-  background: rgba(71, 208, 180, 0.08);
+  border: 1px solid color-mix(in srgb, var(--color-profit) 30%, transparent);
+  background: color-mix(in srgb, var(--color-profit) 8%, transparent);
   color: var(--color-profit);
 }
 
 .error {
-  border: 1px solid rgba(255, 122, 162, 0.22);
-  background: rgba(255, 122, 162, 0.08);
+  border: 1px solid color-mix(in srgb, var(--color-loss) 30%, transparent);
+  background: color-mix(in srgb, var(--color-loss) 8%, transparent);
   color: var(--color-loss);
 }
+
+.hiddenInput {
+  display: none;
+}
+
+.uploader {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var.$smallMargin;
+}
+
+.uploadStatus,
+.uploadError {
+  margin-top: var.$smallMargin;
+  font-family: var(--font-mono), monospace;
+  font-size: var.$fsXS;
+}
+
+.uploadStatus { color: var(--z-green); }
+.uploadError { color: var(--color-loss); }
 
 @media only screen and (max-width: 900px) {
   .fieldGrid {

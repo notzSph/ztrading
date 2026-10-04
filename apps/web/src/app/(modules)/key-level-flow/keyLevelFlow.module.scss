@@ -28,9 +28,9 @@
 .panel,
 .comparisonSection {
   border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
   background: linear-gradient(145deg, var(--surface-2), var(--surface-1) 68%);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-panel);
 }
 
 .panel {
@@ -95,13 +95,19 @@
   align-items: center;
   justify-content: space-between;
   gap: var.$mediumMargin;
-  max-width: none !important;
-  padding: var.$mediumMargin !important;
-  border-bottom: 1px solid var(--panel-border) !important;
+  max-width: none;
+  padding: var.$mediumMargin;
+  border-bottom: 1px solid var(--panel-border);
 }
 
 .comparisonHeader h3 { margin: 0; }
-.comparisonHeader span { color: var(--text-secondary) !important; font-size: var.$fsSmall !important; font-weight: var.$fw400 !important; letter-spacing: 0 !important; text-transform: none !important; }
+.comparisonHeader span {
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+  font-weight: var.$fw400;
+  letter-spacing: 0;
+  text-transform: none;
+}
 .tableWrap { overflow-x: auto; min-width: 0; }
 
 .comparisonTable {
@@ -126,7 +132,7 @@
 .setupDefinitions {
   padding: var.$mediumMargin;
   border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
   background: var(--surface-1);
   color: var(--text-secondary);
 }
@@ -182,4 +188,20 @@
   .panel,
   .setupDefinitions dl { grid-template-columns: 1fr; }
   .comparisonHeader { align-items: flex-start; flex-direction: column; }
+}
+
+
+/* zSpinach route surface contract */
+.page header span,
+.panel label,
+.comparisonTable thead th {
+  font-family: var(--font-mono), monospace;
+}
+
+.panel,
+.comparisonSection,
+.setupDefinitions {
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--panel-border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 60%, transparent), color-mix(in srgb, var(--background) 68%, transparent));
+  box-shadow: var(--shadow-panel);
 }

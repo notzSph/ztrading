@@ -1,157 +1,49 @@
 @use "@/lib/styles/variables.scss" as var;
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var.$veryLargeMargin;
-}
-
+.page { display: flex; flex-direction: column; gap: 2rem; }
 .hero {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var.$mediumMargin;
-  padding: calc(var.$veryLargeMargin + 0.25rem);
-  border-radius: calc(var.$largeRadius + 0.4rem);
-  border: 1px solid var(--panel-border-strong);
-  background:
-    radial-gradient(circle at 0% 0%, var(--background-glow-primary), transparent 35%),
-    radial-gradient(circle at 100% 20%, var(--background-glow-secondary), transparent 30%),
-    linear-gradient(140deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 24%, rgba(255, 255, 255, 0) 100%),
-    linear-gradient(180deg, var(--surface-3) 0%, var(--surface-2) 100%);
-  box-shadow: var(--shadow-panel);
-}
-
-.eyebrow {
-  color: var(--accent-strong);
-  font-size: var.$fsSmall;
-  letter-spacing: 0.2rem;
-  text-transform: uppercase;
-}
-
-.heroCopy {
-  max-width: 60rem;
-  color: var(--text-secondary);
-  line-height: 1.65;
-}
-
-.metaRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var.$smallMargin;
-}
-
-.metaPill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.7rem 1rem;
-  border-radius: var.$infiniteRadius;
+  gap: 0.75rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
   border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-secondary);
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--surface-1), transparent 18%);
+  box-shadow: var(--shadow-panel), inset 0 1px 0 color-mix(in srgb, var(--foreground), transparent 95%);
 }
-
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: var.$largeMargin;
-}
-
-.sectionHeader {
-  display: flex;
-  flex-direction: column;
-  gap: var.$smallMargin;
-}
-
-.sectionCopy {
-  color: var(--text-secondary);
-  line-height: 1.6;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var.$largeMargin;
-}
-
+.hero::before { position: absolute; top: 0; right: 1.25rem; left: 1.25rem; height: 1px; background: linear-gradient(to right, transparent, color-mix(in srgb, var(--accent), transparent 44%), transparent); content: ""; pointer-events: none; }
+.eyebrow { color: var(--accent-strong); font-family: var(--font-mono), monospace; font-size: 0.625rem; font-weight: var.$fw500; letter-spacing: 0.2em; text-transform: uppercase; }
+.heroCopy { max-width: 56rem; color: var(--text-secondary); line-height: 1.65; }
+.metaRow { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.metaPill { display: inline-flex; min-height: 1.75rem; align-items: center; padding: 0.4rem 0.7rem; border-radius: 999px; background: color-mix(in srgb, var(--accent), transparent 91%); color: var(--text-secondary); font-family: var(--font-mono), monospace; font-size: 0.625rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.section { display: flex; flex-direction: column; gap: 1rem; }
+.sectionHeader { display: flex; flex-direction: column; gap: 0.5rem; }
+.sectionCopy { color: var(--text-secondary); line-height: 1.6; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 .card {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var.$mediumMargin;
   min-height: 100%;
-  padding: calc(var.$largeMargin + 0.15rem);
-  border-radius: calc(var.$largeRadius + 0.1rem);
-  border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 16%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
-  box-shadow: var(--shadow-soft);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.card:hover {
-  transform: translateY(-3px);
-  border-color: var(--panel-border-strong);
-  box-shadow: var(--shadow-panel);
-}
-
-.cardHeader {
-  display: flex;
-  align-items: center;
-  gap: var.$mediumMargin;
-}
-
-.iconWrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.8rem;
-  height: 2.8rem;
-  border-radius: 1rem;
-  background: linear-gradient(135deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.03) 100%);
-  color: var(--accent-strong);
-}
-
-.cardCta {
-  margin-top: auto;
-  color: var(--accent-strong);
-  font-size: var.$fsSmall;
-  letter-spacing: 0.05rem;
-  text-transform: uppercase;
-}
-
-.note {
-  display: flex;
   flex-direction: column;
-  gap: var.$smallMargin;
-  padding: var.$largeMargin;
-  border-radius: var.$largeRadius;
+  gap: 0.75rem;
+  padding: 1.25rem;
   border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-secondary);
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--surface-1), transparent 22%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground), transparent 96%);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
-
-@media only screen and (max-width: 1400px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
+.card:hover { transform: translateY(-0.125rem); border-color: color-mix(in srgb, var(--accent), transparent 42%); box-shadow: var(--shadow-panel); }
+.cardHeader { display: flex; align-items: center; gap: 0.75rem; }
+.iconWrap { display: inline-flex; width: 2.25rem; height: 2.25rem; align-items: center; justify-content: center; border: 1px solid color-mix(in srgb, var(--accent), transparent 58%); border-radius: 50%; background: var(--accent-soft); color: var(--accent-strong); }
+.card p { color: var(--text-secondary); line-height: 1.625; }
+.cardCta { margin-top: auto; color: var(--accent-strong); font-family: var(--font-mono), monospace; font-size: 0.625rem; letter-spacing: 0.16em; text-transform: uppercase; }
+.note { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem; border-top: 1px solid var(--panel-border); color: var(--text-secondary); }
+.note h2 { margin: 0; font-size: 1rem; }
+@media only screen and (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
 @media only screen and (max-width: 640px) {
-  .page {
-    gap: var.$largeMargin;
-  }
-
-  .hero,
-  .card,
-  .note {
-    padding: var.$mediumMargin;
-  }
-
-  .hero {
-    border-radius: var.$largeRadius;
-  }
-
-  .metaPill {
-    width: 100%;
-  }
+  .page { gap: 1.25rem; }
+  .hero, .card, .note { padding: 1rem; }
+  .metaPill { width: 100%; }
 }

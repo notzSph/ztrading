@@ -42,7 +42,7 @@
   padding: var.$tinyMargin calc(var.$smallMargin + var.$tinyMargin);
   border-radius: var.$infiniteRadius;
   border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.035);
+  background: color-mix(in srgb, var(--foreground) 3.5%, transparent);
   color: var(--text-secondary);
 }
 
@@ -72,7 +72,7 @@
 .callout {
   border: 1px solid var(--panel-border);
   background: var(--surface-1);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-panel);
 }
 
 .configPanel {
@@ -80,7 +80,7 @@
   flex-direction: column;
   gap: calc(var.$smallMargin + var.$tinyMargin);
   padding: calc(var.$smallMargin + var.$tinyMargin);
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
 }
 
 .controlsGrid,
@@ -106,7 +106,7 @@
   margin: 0;
   padding: var.$mediumMargin;
   border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
   background: var(--surface-1);
 }
 
@@ -174,19 +174,19 @@
 
 .callout {
   padding: calc(var.$smallMargin + var.$tinyMargin) var.$mediumMargin;
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
   color: var(--text-secondary);
 }
 
 .warning {
-  border-color: rgba(255, 210, 123, 0.24);
-  background: rgba(255, 210, 123, 0.08);
+  border-color: color-mix(in srgb, var(--signal-amber) 24%, transparent);
+  background: color-mix(in srgb, var(--signal-amber) 8%, transparent);
   color: var(--color-warning);
 }
 
 .error {
-  border-color: rgba(255, 122, 162, 0.22);
-  background: rgba(255, 122, 162, 0.08);
+  border-color: color-mix(in srgb, var(--color-loss) 22%, transparent);
+  background: color-mix(in srgb, var(--color-loss) 8%, transparent);
   color: var(--color-loss);
 }
 
@@ -196,7 +196,7 @@
   flex-direction: column;
   gap: var.$smallMargin;
   padding: calc(var.$smallMargin + var.$tinyMargin);
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
   min-width: 0;
 }
 
@@ -215,9 +215,9 @@
 .bucketOverview {
   min-width: 0;
   border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
   background: var(--surface-1);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-panel);
 }
 
 .bucketOverviewHeader {
@@ -278,9 +278,9 @@
 .bucketDisclosure {
   min-width: 0;
   border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
   background: var(--surface-1);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-panel);
 }
 
 .bucketDisclosure > summary {
@@ -350,21 +350,21 @@
 .overallCard {
   background:
     linear-gradient(120deg, color-mix(in srgb, var(--signal-violet) 14%, transparent), transparent 42%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(180deg, color-mix(in srgb, var(--foreground) 3%, transparent) 0%, transparent 18%),
     linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
 }
 
 .alignedCard {
   background:
     linear-gradient(120deg, color-mix(in srgb, var(--signal-cyan) 12%, transparent), transparent 42%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(180deg, color-mix(in srgb, var(--foreground) 3%, transparent) 0%, transparent 18%),
     linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
 }
 
 .misalignedCard {
   background:
     linear-gradient(120deg, color-mix(in srgb, var(--signal-amber) 13%, transparent), transparent 42%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(180deg, color-mix(in srgb, var(--foreground) 3%, transparent) 0%, transparent 18%),
     linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
 }
 
@@ -389,12 +389,12 @@
     font-size: 0.72rem;
     letter-spacing: 0.12rem;
       text-align: left;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
   }
 
   td {
     color: var(--text-primary);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid color-mix(in srgb, var(--foreground) 5%, transparent);
   }
 
   tbody tr:last-child td {
@@ -466,7 +466,7 @@
   flex: 1 1 30rem;
   margin: 0;
   padding: var.$smallMargin var.$mediumMargin;
-  border: 1px solid rgba(255, 210, 123, 0.24);
+  border: 1px solid color-mix(in srgb, var(--signal-amber) 24%, transparent);
   border-radius: var.$mediumRadius;
   font-size: var.$fsSmall;
   line-height: 1.45;
@@ -515,9 +515,9 @@
   display: grid;
   margin: 0;
   border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
   background: var(--surface-1);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-panel);
 }
 
 .regimeMeta {
@@ -581,9 +581,9 @@
   min-height: 15rem;
   overflow: hidden;
   border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
+  border-radius: var.$mediumRadius;
   background: var(--surface-1);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-panel);
 }
 
 .deltaChartHeader {
@@ -802,4 +802,30 @@ input.fieldInput[type="date"] { width: 9.5rem; }
 @media (max-width: 480px) {
   .field { flex: 1 1 9rem; }
   input.fieldInput[type="date"] { width: 100%; }
+}
+
+
+/* zSpinach route surface contract */
+.eyebrow,
+.sectionLabel,
+.fieldLabel,
+.summaryLabel,
+.runContext dt,
+.metricTable th,
+.comparisonTable th {
+  font-family: var(--font-mono), monospace;
+}
+
+.configPanel,
+.summaryCard,
+.statsCard,
+.bucketOverview,
+.featuredCard,
+.metricTableWrap,
+.deltaChart,
+.drilldown,
+.disabledStudy {
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--panel-border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 60%, transparent), color-mix(in srgb, var(--background) 68%, transparent));
+  box-shadow: var(--shadow-panel);
 }

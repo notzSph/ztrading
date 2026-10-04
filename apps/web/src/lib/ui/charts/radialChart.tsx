@@ -42,16 +42,16 @@ const RadialChart: React.FC<RadialChartProps> = ({
         <PolarAngleAxis type="number" domain={[0, maxValue]} tick={false} />
         <RadialBar
           dataKey="value"
-          background={{ fill: "#c3c3c3" }} // represents the “max”
-          fill={"#ff00a3"} // represents the “max”
+          background={{ fill: "var(--z-line-strong)" }} // represents the “max”
+          fill={"var(--accent)"} // represents the “max”
           cornerRadius={8}
         />
         <Tooltip
           contentStyle={{
-            backgroundColor: "#000",
-            border: "1px solid #333",
+            backgroundColor: "var(--popover, #0f102c)",
+            border: "1px solid var(--panel-border-strong)",
             borderRadius: 8,
-            color: "#fff",
+            color: "var(--foreground)",
           }}
           content={
             <div

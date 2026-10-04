@@ -34,9 +34,9 @@
   gap: var.$largeMargin;
   padding: var.$largeMargin;
   border: 1px solid var(--panel-border);
-  border-radius: var.$largeRadius;
-  background: var(--surface-1);
-  box-shadow: var(--shadow-soft);
+  border-radius: var.$mediumRadius;
+  background: linear-gradient(135deg, rgba(10, 11, 35, 0.6), rgba(2, 3, 11, 0.6));
+  box-shadow: inset 0 1px 0 rgba(246, 246, 253, 0.06);
 }
 
 .timeGrid {
@@ -57,7 +57,7 @@
 
 .value {
   overflow-wrap: anywhere;
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-mono), monospace;
   font-size: var.$fsSmall;
 }
 

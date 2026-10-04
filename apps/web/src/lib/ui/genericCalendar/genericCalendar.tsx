@@ -618,7 +618,7 @@ export default function DailyCalendar({
         return {
           name: label,
           value,
-          color: value >= 0 ? "#53d7c1" : "#ff7da8",
+          color: value >= 0 ? "var(--color-profit)" : "var(--color-loss)",
           drilldown: {
             group: "hour",
             title: `Trades for ${label}`,
@@ -636,7 +636,7 @@ export default function DailyCalendar({
         return {
           name: day.slice(0, 3),
           value,
-          color: value >= 0 ? "#53d7c1" : "#ff7da8",
+          color: value >= 0 ? "var(--color-profit)" : "var(--color-loss)",
           drilldown: {
             group: "dayofweek",
             title: `Trades for ${day}`,
@@ -654,7 +654,7 @@ export default function DailyCalendar({
         return {
           name: month.slice(0, 3),
           value,
-          color: value >= 0 ? "#53d7c1" : "#ff7da8",
+          color: value >= 0 ? "var(--color-profit)" : "var(--color-loss)",
           drilldown: {
             group: "month",
             title: `Trades for ${month}`,
@@ -673,7 +673,7 @@ export default function DailyCalendar({
           name: bucket,
           value: Math.abs(value),
           displayValue: value,
-          color: value >= 0 ? "#53d7c1" : "#ff7da8",
+          color: value >= 0 ? "var(--color-profit)" : "var(--color-loss)",
           drilldown: {
             group: "duration_bucket",
             title: `Trades for ${bucket}`,

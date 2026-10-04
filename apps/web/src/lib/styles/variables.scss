@@ -1,53 +1,67 @@
-// Colors
-$transparent: rgba(255, 255, 255, 0);
+// Exact zSpinach design tokens. Keep aliases here so feature modules share one source.
 
-$foreground: #cbd5e1;            // A light gray-blue for text
-$background: #151920;            // A dark blue-gray background
-$accent: #6366f1;               // A medium purple-blue accent
-$cardBackground: #040414af;     
+// Heights
+$headerHeight: 75px;
+$inputHeight: 25px;
+$textareaHeight: 70px;
+$textareaMinHeight: 50px;
 
-$statsBackground: #07031ae5;     
+// Radius
+$tinyRadius: 0.25rem;
+$smallRadius: 0.5rem;
+$mediumRadius: 1rem;
+$largeRadius: 1.5625rem;
+$veryLargeRadius: 3.125rem;
+$infiniteRadius: 50rem;
 
-$black: black;
-$notBlack: rgb(38, 38, 38);
-
-$white: white;
-$notWhite: rgb(240, 240, 240);
-
-// Box Shadows
-$containerShadow: 0 0 16px 1px #3a2b62a1;
-$defaultShadow: 0 0 6px 1px #305c7875;
-
-
-// Font Weights
-$fw300: 320;
-$fw400: 471;
+// Font weights
+$fw100: 100;
+$fw200: 205;
+$fw300: 310;
+$fw400: 420;
 $fw500: 524;
-$fw700: 720;
+$fw600: 630;
+$fw700: 738;
+$fw800: 846;
 
-// Font Sizes
-$fsMIN: 0.579rem;
-$fsXS: 0.694rem;
-$fsSmall: 0.833rem;
-$fsMid: 1rem;
-$fsLarge: 1.2rem;
-$fsXL: 1.44rem;
-$fsMAX: 1.728rem;
+// Type scale
+$fsMIN: 0.64rem;
+$fsXS: 0.8rem;
+$fsSmall: 1rem;
+$fsMid: 1.25rem;
+$fsLarge: 1.563rem;
+$fsXL: 1.953rem;
+$fsXXL: 4.75rem;
+$fsMAX: 6.5rem;
 
-// Margins & Paddings
+// Space
 $microMargin: 0.125rem;
 $tinyMargin: 0.25rem;
 $smallMargin: 0.5rem;
-$mediumMargin: 1rem;
-$largeMargin: 1.25rem;
-$veryLargeMargin: 1.5625rem;
-$ultraLargeMargin: 3.125rem;
-$maxMargin: 6.25rem;
+$mediumMargin: 0.75rem;
+$largeMargin: 1rem;
+$veryLargeMargin: 1.75rem;
+$ultraLargeMargin: 3.25rem;
+$maxMargin: 3.25rem;
 
-// Border Radius
-$tinyRadius:$tinyMargin;
-$smallRadius:$smallMargin;
-$mediumRadius:$mediumMargin;
-$largeRadius:$largeMargin;
-$veryLargeRadius:$veryLargeMargin;
-$infiniteRadius: 10000px;
+// Line height and motion
+$defaultLineHeight: 1.625em;
+$mobileLineHeight: 1.75em;
+$transitionTimeInstant: 0.12s;
+$transitionTimeLow: 0.25s;
+$transitionTimeMid: 0.45s;
+$transitionTimeLong: 0.85s;
+
+// Compatibility aliases: exact zSpinach palette is exposed as CSS variables in globals.scss.
+$transparent: #ffffff00;
+$foreground: #f6f6fd;
+$background: #02030b;
+$accent: #987aff;
+$cardBackground: #0a0b23;
+$statsBackground: #13152f;
+$black: #000000;
+$notBlack: #262626;
+$white: #ffffff;
+$notWhite: #f0f0f0;
+$containerShadow: 0 20px 60px -20px rgba(112, 84, 228, 0.36);
+$defaultShadow: 0 0 24px -14px #bca7ff99;

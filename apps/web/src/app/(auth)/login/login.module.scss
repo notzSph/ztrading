@@ -1,320 +1,179 @@
 @use "@/lib/styles/variables.scss" as var;
 
 .authPage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  padding: clamp(1.5rem, 4vw, 4rem);
+  display: grid;
+  min-height: 100dvh;
+  padding: clamp(1rem, 4vw, 3.25rem);
+  place-items: center;
+  background:
+    radial-gradient(circle at 14% 18%, var(--background-glow-secondary), transparent 24rem),
+    radial-gradient(circle at 82% 8%, var(--background-glow-primary), transparent 28rem),
+    var(--background);
 }
 
 .shell {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(20rem, 0.9fr) minmax(22rem, 1fr);
-  width: min(72rem, 100%);
-  min-height: 38rem;
+  grid-template-columns: minmax(18rem, 0.88fr) minmax(20rem, 1fr);
+  width: min(64rem, 100%);
+  min-height: 34rem;
   overflow: hidden;
   border: 1px solid var(--panel-border);
-  border-radius: calc(var.$largeRadius + 0.6rem);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 18%),
-    var(--surface-1);
-  box-shadow: var(--shadow-panel);
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--surface-1), transparent 8%);
+  box-shadow: var(--shadow-panel), inset 0 1px 0 color-mix(in srgb, var(--foreground), transparent 94%);
+}
+
+.shell::before {
+  position: absolute;
+  top: 0;
+  right: 1.25rem;
+  left: 1.25rem;
+  z-index: 2;
+  height: 1px;
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--accent), transparent 42%), transparent);
+  content: "";
+  pointer-events: none;
 }
 
 .brandPanel,
-.formPanel {
-  padding: clamp(1.5rem, 4vw, 3.5rem);
-}
+.formPanel { padding: clamp(1.5rem, 4vw, 3rem); }
 
 .brandPanel {
-  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 2rem;
-  background:
-    radial-gradient(circle at 12% 14%, var(--background-glow-primary), transparent 35%),
-    radial-gradient(circle at 90% 10%, var(--background-glow-secondary), transparent 30%),
-    linear-gradient(160deg, var(--surface-3) 0%, var(--surface-2) 55%, var(--surface-1) 100%);
   border-right: 1px solid var(--panel-border);
+  background:
+    radial-gradient(circle at 18% 10%, var(--background-glow-primary), transparent 52%),
+    color-mix(in srgb, var(--surface-2), transparent 28%);
 }
 
 .brand {
   display: inline-flex;
-  align-items: center;
-  gap: 0.9rem;
   width: fit-content;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-.brand span:last-child {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.brand small {
-  color: var(--text-muted);
-  font-size: var.$fsXS;
-  letter-spacing: 0.14rem;
+.brand span:last-child { display: flex; flex-direction: column; gap: 0.125rem; }
+.brand small,
+.eyebrow {
+  color: var(--accent-strong);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.625rem;
+  font-weight: var.$fw500;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 }
+.brand small { color: var(--text-muted); }
 
 .brandMark {
   display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
   align-items: center;
   justify-content: center;
-  width: 3.1rem;
-  height: 3.1rem;
-  border-radius: 1rem;
-  background: var(--button-background);
-  color: var(--button-foreground);
-  font-weight: 800;
-  letter-spacing: 0.12rem;
-  box-shadow: var(--button-shadow);
-}
-
-.brandCopy {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  max-width: 28rem;
-}
-
-.brandCopy h1 {
-  font-size: clamp(2.5rem, 4vw, 4.75rem);
-  line-height: 0.96;
-}
-
-.brandCopy p:last-child,
-.formHeader p {
-  color: var(--text-secondary);
-  line-height: 1.65;
-}
-
-.eyebrow {
+  border: 1px solid var(--panel-border-strong);
+  border-radius: 50%;
+  background: var(--accent-soft);
   color: var(--accent-strong);
-  font-size: var.$fsSmall;
-  font-weight: 700;
-  letter-spacing: 0.16rem;
-  text-transform: uppercase;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  font-weight: var.$fw600;
+  letter-spacing: 0.1em;
 }
 
-.metricsStrip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.8rem;
-}
+.brandCopy { display: flex; max-width: 28rem; flex-direction: column; gap: 1rem; }
+.brandCopy h1 { font-size: clamp(2.25rem, 5vw, 4.75rem); line-height: 0.98; }
+.brandCopy p:last-child,
+.formHeader p { color: var(--text-secondary); line-height: 1.65; }
 
+.metricsStrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
 .metricsStrip span {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  padding: 0.9rem;
+  padding: 0.75rem;
   border: 1px solid var(--panel-border);
-  border-radius: var.$mediumRadius;
-  background: rgba(255, 255, 255, 0.04);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--surface-2), transparent 50%);
   color: var(--text-muted);
-  font-size: var.$fsXS;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
-
-.metricsStrip strong {
-  color: var(--text-primary);
-  font-size: var.$fsMid;
-}
+.metricsStrip strong { color: var(--text-primary); font-family: var(--font-sans), sans-serif; font-size: 0.875rem; letter-spacing: 0; text-transform: none; }
 
 .formPanel {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   justify-content: center;
   gap: 1.25rem;
-  min-width: 0;
-  background: var(--surface-2);
+  background: color-mix(in srgb, var(--surface-1), transparent 22%);
 }
-
-.formHeader {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.formHeader h2 {
-  margin: 0;
-}
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
+.formHeader { display: flex; flex-direction: column; gap: 0.625rem; }
+.formHeader h2 { margin: 0; }
+.form { display: flex; flex-direction: column; gap: 0.625rem; }
 .form input,
-.form select {
-  width: 100%;
-  height: 2.9rem;
-  margin-bottom: 0;
-}
+.form select { width: 100%; min-height: 3rem; margin: 0; }
+.form button { width: fit-content; min-height: 3rem; margin-top: 0.5rem; }
 
-.form button {
-  margin-top: 0.6rem;
-}
-
-.buttonRow {
-  display: grid;
-  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
-  gap: 0.75rem;
-}
-
+.buttonRow { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); gap: 0.75rem; }
+.buttonRow button { width: 100%; }
 .secondaryButton,
 .secondaryAction {
-  background: var(--input-background);
-  color: var(--text-primary);
   border: 1px solid var(--input-border);
+  background: transparent;
+  color: var(--text-primary);
   box-shadow: none;
 }
-
 .secondaryAction {
   display: inline-flex;
+  min-height: 3rem;
   align-items: center;
   justify-content: center;
-  min-height: 2.625rem;
-  padding: calc(var.$smallMargin + var.$microMargin) var.$mediumMargin;
-  border-radius: var.$smallRadius;
-  font-weight: 600;
-  text-align: center;
-}
-
-.linkRow {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  color: var(--text-secondary);
-  font-size: var.$fsSmall;
-}
-
-.linkRow span {
-  width: 0.25rem;
-  height: 0.25rem;
+  padding: 0.5rem 1rem;
   border-radius: 999px;
-  background: var(--text-muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6875rem;
+  font-weight: var.$fw500;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
 }
+.secondaryAction:hover { border-color: var(--panel-border-strong); background: var(--interactive-hover); }
 
-.linkRow a {
-  color: var(--accent-strong);
-}
+.linkRow { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; color: var(--text-secondary); font-size: 0.8rem; }
+.linkRow span { width: 0.2rem; height: 0.2rem; border-radius: 50%; background: var(--text-muted); }
+.linkRow a { color: var(--accent-strong); }
+.linkRow a:hover { color: var(--foreground); }
 
 .notice,
 .error,
-.loadingState {
-  padding: 0.85rem 1rem;
-  border-radius: var.$smallRadius;
-  line-height: 1.45;
-}
-
-.loadingState {
-  display: flex;
-  align-items: center;
-  gap: var.$smallMargin;
-  border: 1px solid var(--panel-border);
-  background: var(--surface-1);
-  color: var(--text-secondary);
-}
-
-.loadingState span {
-  width: 0.85rem;
-  height: 0.85rem;
-  border: 2px solid var(--panel-border-strong);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: auth-spin 0.8s linear infinite;
-}
-
-@keyframes auth-spin {
-  to { transform: rotate(360deg); }
-}
-
-.notice {
-  color: var(--color-profit);
-  border: 1px solid color-mix(in srgb, var(--color-profit), transparent 72%);
-  background: color-mix(in srgb, var(--color-profit), transparent 90%);
-}
-
-.error {
-  color: var(--color-loss);
-  border: 1px solid color-mix(in srgb, var(--color-loss), transparent 72%);
-  background: color-mix(in srgb, var(--color-loss), transparent 90%);
-}
+.loadingState { padding: 0.75rem 0.875rem; border-radius: 0.625rem; font-size: 0.8rem; line-height: 1.5; }
+.loadingState { display: flex; align-items: center; gap: 0.625rem; border: 1px solid var(--panel-border); background: var(--surface-1); color: var(--text-secondary); }
+.loadingState span { width: 0.75rem; height: 0.75rem; border: 2px solid var(--panel-border-strong); border-top-color: var(--accent); border-radius: 50%; animation: auth-spin 0.8s linear infinite; }
+.notice { border: 1px solid color-mix(in srgb, var(--color-profit), transparent 74%); background: color-mix(in srgb, var(--color-profit), transparent 92%); color: var(--color-profit); }
+.error { border: 1px solid color-mix(in srgb, var(--color-loss), transparent 74%); background: color-mix(in srgb, var(--color-loss), transparent 92%); color: var(--color-loss); }
+@keyframes auth-spin { to { transform: rotate(360deg); } }
 
 @media only screen and (max-width: 900px) {
-  .authPage {
-    align-items: flex-start;
-  }
-
-  .shell {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
-
-  .brandPanel {
-    min-height: 20rem;
-    border-right: none;
-    border-bottom: 1px solid var(--panel-border);
-  }
+  .authPage { align-items: start; }
+  .shell { grid-template-columns: 1fr; min-height: 0; }
+  .brandPanel { min-height: 18rem; border-right: 0; border-bottom: 1px solid var(--panel-border); }
 }
 
 @media only screen and (max-width: 560px) {
-  .authPage {
-    min-height: 100dvh;
-    padding: var.$smallMargin;
-  }
-
-  .shell {
-    border-radius: var.$largeRadius;
-  }
-
-  .brandPanel,
-  .formPanel {
-    padding: var.$largeMargin;
-  }
-
-  .brandPanel {
-    min-height: 0;
-  }
-
-  .brandCopy h1 {
-    font-size: clamp(2rem, 12vw, 3rem);
-  }
-
-  .metricsStrip {
-    grid-template-columns: 1fr;
-  }
-
-  .metricsStrip span {
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: space-between;
-  }
-
-  .buttonRow {
-    grid-template-columns: 1fr;
-  }
-
-  .linkRow {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .linkRow span {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .authPage *,
-  .authPage *::before,
-  .authPage *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
+  .authPage { padding: 0.5rem; }
+  .brandPanel, .formPanel { padding: 1.25rem; }
+  .brandPanel { min-height: 0; }
+  .metricsStrip { grid-template-columns: 1fr; }
+  .metricsStrip span { flex-direction: row; align-items: baseline; justify-content: space-between; }
+  .buttonRow { grid-template-columns: 1fr; }
+  .linkRow { align-items: flex-start; flex-direction: column; }
+  .linkRow span { display: none; }
 }

@@ -42,11 +42,11 @@
 
 .fallback {
   background:
-    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.14), transparent 36%),
+    radial-gradient(circle at 30% 30%, rgba(246, 246, 253, 0.14), transparent 36%),
     linear-gradient(135deg, var(--surface-3), var(--accent-soft));
   color: var(--accent-strong);
   font-size: 0.85em;
-  font-weight: 800;
+  font-weight: var.$fw800;
   letter-spacing: 0.08rem;
 }
 

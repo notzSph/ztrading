@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, JetBrains_Mono, Manrope } from "next/font/google";
 
 /* Core Style */
 import "@/lib/styles/globals.scss";
@@ -27,6 +27,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const manropeSans = Manrope({
+  variable: "--font-sans",
+  subsets: ["latin"],
+});
+
+const jetBrainsMono = JetBrains_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   title: "zTrading",
   description: "Trading research and analytics platform",
@@ -45,7 +55,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-theme="night">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${manropeSans.variable} ${jetBrainsMono.variable}`}>
         <LayoutListener>{children}</LayoutListener>
       </body>
     </html>

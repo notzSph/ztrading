@@ -76,7 +76,7 @@
   padding: var.$largeMargin;
   border-radius: calc(var.$largeRadius + 0.1rem);
   border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(198, 205, 243, 0.025);
   box-shadow: none;
 }
 
@@ -96,7 +96,7 @@
   background: var(--button-background);
   color: var(--button-foreground);
   box-shadow: var(--button-shadow);
-  font-weight: 600;
+  font-weight: var.$fw600;
   letter-spacing: 0.01em;
 }
 
@@ -160,7 +160,7 @@
 .analyticsModule {
   border-radius: calc(var.$largeRadius + 0.1rem);
   border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(198, 205, 243, 0.025);
   box-shadow: none;
 }
 
@@ -223,12 +223,12 @@
 }
 
 .calendar {
-  width: 100% !important;
+  width: 100%;
   min-width: 0;
   max-width: none;
-  border: 1px solid var(--panel-border) !important;
-  border-radius: calc(var.$largeRadius + 0.1rem) !important;
-  background: rgba(255, 255, 255, 0.02) !important;
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var.$largeRadius + 0.1rem);
+  background: rgba(198, 205, 243, 0.025);
   box-shadow: none;
   padding: var.$largeMargin;
   color: var(--text-primary);
@@ -248,7 +248,7 @@
 }
 
 .pnl {
-  font-weight: 700;
+  font-weight: var.$fw700;
 }
 
 .profit {
@@ -420,14 +420,14 @@
 }
 
 .calendar :global(button) {
-  color: var(--text-primary) !important;
+  color: var(--text-primary);
 }
 
 .calendar :global(button:hover),
 .calendar :global(button:focus-visible),
 .calendar :global(button:active) {
   transform: none;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
 .calendar :global(.react-calendar__navigation button) {
@@ -445,7 +445,7 @@
 }
 
 .calendar :global(.react-calendar__month-view__weekdays) {
-  display: grid !important;
+  display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.35rem;
   margin-bottom: 0.4rem;
@@ -453,7 +453,7 @@
 }
 
 .calendar :global(.react-calendar__month-view__weekdays__weekday) {
-  width: auto !important;
+  width: auto;
   padding: 0.45rem 0.2rem;
   color: var(--text-muted);
   font-size: 0.68rem;
@@ -466,7 +466,7 @@
 }
 
 .calendar :global(.react-calendar__month-view__days) {
-  display: grid !important;
+  display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.35rem;
 }
@@ -476,44 +476,44 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
-  width: auto !important;
-  max-width: none !important;
+  width: auto;
+  max-width: none;
   min-height: 5.5rem;
-  padding: 0.55rem !important;
-  border-radius: 0.85rem !important;
-  border: 1px solid var(--panel-border) !important;
-  background: var(--surface-1) !important;
+  padding: 0.55rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--panel-border);
+  background: var(--surface-1);
   font-size: 0.8rem;
-  color: var(--text-primary) !important;
-  box-shadow: none !important;
-  transform: none !important;
-  text-shadow: none !important;
+  color: var(--text-primary);
+  box-shadow: none;
+  transform: none;
+  text-shadow: none;
 }
 
 .calendar :global(.react-calendar__tile:hover) {
-  background: var(--interactive-hover) !important;
-  color: var(--text-primary) !important;
-  box-shadow: none !important;
-  transform: none !important;
+  background: var(--interactive-hover);
+  color: var(--text-primary);
+  box-shadow: none;
+  transform: none;
 }
 
 .calendar :global(.react-calendar__tile:focus),
 .calendar :global(.react-calendar__tile:focus-visible),
 .calendar :global(.react-calendar__tile:enabled:hover),
 .calendar :global(.react-calendar__tile:enabled:focus) {
-  color: var(--text-primary) !important;
-  box-shadow: none !important;
-  transform: none !important;
+  color: var(--text-primary);
+  box-shadow: none;
+  transform: none;
 }
 
 .calendar :global(.react-calendar__tile--now) {
-  background: var(--interactive-hover) !important;
-  border-color: var(--panel-border-strong) !important;
+  background: var(--interactive-hover);
+  border-color: var(--panel-border-strong);
 }
 
 .calendar :global(.react-calendar__tile--active) {
-  background: var(--interactive-active) !important;
-  border-color: var(--accent) !important;
+  background: var(--interactive-active);
+  border-color: var(--accent);
 }
 
 .calendar :global(.react-calendar__month-view__days__day--neighboringMonth) {

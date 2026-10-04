@@ -1,46 +1,20 @@
 @use "@/lib/styles/variables.scss" as var;
 @use "@/lib/styles/breakpoints.scss" as bp;
 
-.page {
-  gap: var.$largeMargin;
-  width: 100%;
-  min-width: 0;
-}
-
-.hero {
-  gap: var.$largeMargin;
-  padding-bottom: var.$mediumMargin;
-  border-bottom: 1px solid var(--panel-border);
-}
-
-.panel {
-  border: 1px solid var(--panel-border);
-  background: var(--surface-1);
-}
-
-.heroCopy {
-  gap: var.$tinyMargin;
-  max-width: 48rem;
-  min-width: 0;
-}
-
-.heroCopy h1 {
-  margin: 0;
-  font-size: clamp(1.5rem, 2.4vw, 1.875rem);
-}
-
+.page { gap: 1.5rem; width: 100%; min-width: 0; }
+.hero { gap: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--panel-border); }
+.heroCopy { gap: 0.375rem; max-width: 48rem; min-width: 0; }
+.heroCopy h1 { margin: 0; }
 .heroCopy p,
-.muted {
-  color: var(--text-secondary);
-  line-height: 1.65;
-}
+.muted { color: var(--text-secondary); line-height: 1.65; }
 
 .eyebrow,
 .panelKicker {
   color: var(--accent-strong);
-  font-size: var.$fsSmall;
-  font-weight: 700;
-  letter-spacing: 0.14rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.625rem;
+  font-weight: var.$fw500;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
@@ -48,309 +22,105 @@
 .panelIndex,
 .badge {
   display: inline-flex;
-  align-items: center;
   width: fit-content;
-  border: 1px solid var(--panel-border-strong);
-  background: var(--accent-soft);
+  align-items: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent), transparent 91%);
   color: var(--accent-strong);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.625rem;
+  font-weight: var.$fw500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
+.statusBadge { flex: 0 0 auto; min-height: 1.75rem; padding: 0.4rem 0.75rem; }
 
-.statusBadge {
-  flex: 0 0 auto;
-  padding: var.$smallMargin var.$mediumMargin;
-  border-radius: var.$infiniteRadius;
-  font-size: var.$fsSmall;
-  font-weight: 700;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var.$mediumMargin;
-  align-items: start;
-}
-
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; align-items: start; }
 .panel {
-  gap: var.$mediumMargin;
+  position: relative;
+  gap: 1rem;
   min-width: 0;
-  padding: var.$mediumMargin;
-  border-radius: var.$mediumRadius;
+  padding: 1.25rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--surface-1), transparent 18%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground), transparent 96%);
 }
-
-.panelHeader {
-  padding-bottom: var.$smallMargin;
-  border-bottom: 1px solid var(--panel-border);
+.panel::before {
+  position: absolute;
+  top: 0;
+  right: 1rem;
+  left: 1rem;
+  height: 1px;
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--accent), transparent 56%), transparent);
+  content: "";
+  pointer-events: none;
 }
+.panelHeader { padding-bottom: 0.75rem; border-bottom: 1px solid var(--panel-border); }
+.panelHeader h2 { margin: 0; font-size: 1rem; }
+.panelIndex { display: none; }
 
-.panelHeader h2 {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.panelIndex {
-  display: none;
-}
-
-.list {
-  display: grid;
-  gap: 0.65rem;
-  margin: 0;
-}
-
-.row {
-  gap: var.$mediumMargin;
-  min-width: 0;
-  padding: var.$smallMargin 0;
-  border-bottom: 1px solid var(--panel-border);
-}
-
-.row:last-child {
-  border-bottom: 0;
-}
-
+.list { display: grid; gap: 0; margin: 0; }
+.row { gap: 0.75rem; min-width: 0; min-height: 2.75rem; padding: 0.625rem 0; border-bottom: 1px solid var(--panel-border); }
+.row:last-child { border-bottom: 0; }
 .row dt,
-.row span:first-child {
-  color: var(--text-secondary);
-}
-
+.row span:first-child { color: var(--text-secondary); }
 .row dd,
-.row strong {
-  min-width: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-  text-align: right;
-  font-weight: 700;
-}
+.row strong { min-width: 0; margin: 0; overflow-wrap: anywhere; text-align: right; font-weight: var.$fw500; }
+.row[href] { transition: color 0.2s ease, padding-left 0.2s ease; }
+.row[href]:hover { padding-left: 0.5rem; color: var(--foreground); }
+.row[href] strong { color: var(--accent-strong); font-family: var(--font-mono), monospace; font-size: 0.625rem; letter-spacing: 0.12em; text-transform: uppercase; }
 
-.row[href] {
-  min-height: 3.25rem;
-}
-
-.row[href] strong {
-  color: var(--accent-strong);
-}
-
-.badgeRow {
-  gap: 0.6rem;
-  margin-top: auto;
-}
-
-.badge {
-  padding: 0.55rem 0.75rem;
-  border-color: var(--panel-border);
-  border-radius: var.$infiniteRadius;
-  color: var(--text-secondary);
-  font-size: var.$fsSmall;
-}
-
+.badgeRow { gap: 0.5rem; margin-top: auto; }
+.badge { padding: 0.35rem 0.625rem; color: var(--text-secondary); }
 .profileHero,
 .memberIdentity,
-.settingActions {
-  gap: var.$mediumMargin;
-}
-
-.profileHero {
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-}
-
-.bestAsset {
-  gap: var.$tinyMargin;
-  padding: var.$smallMargin 0;
-}
-
-.assetSymbol {
-  color: var(--accent-strong);
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-
-.bestAsset strong {
-  font-size: var.$fsLarge;
-}
-
+.settingActions { gap: 0.75rem; }
+.profileHero { position: relative; z-index: 1; min-width: 0; }
+.bestAsset { gap: 0.25rem; padding: 0.5rem 0; }
+.assetSymbol { color: var(--accent-strong); font-size: clamp(1.35rem, 3vw, 1.75rem); font-weight: var.$fw600; letter-spacing: -0.04em; }
+.bestAsset strong { font-size: 1rem; }
 .bestAsset span:last-child,
 .criterion,
 .memberIdentity span,
-.memberRole span {
-  color: var(--text-secondary);
-  font-size: var.$fsSmall;
-}
+.memberRole span { color: var(--text-secondary); font-size: 0.8rem; }
+.criterion { margin-top: auto; line-height: 1.55; }
+.widePanel { grid-column: 1 / -1; }
 
-.criterion {
-  margin-top: auto;
-  line-height: 1.55;
-}
+.memberRoster { display: flex; flex-direction: column; gap: 0.5rem; list-style: none; }
+.memberCard { gap: 0.75rem; padding: 0.75rem; border: 1px solid var(--panel-border); border-radius: 0.625rem; background: transparent; }
+.memberIdentity { min-width: 0; }
+.memberIdentity > div { gap: 0.25rem; min-width: 0; }
+.memberIdentity span { overflow-wrap: anywhere; }
+.memberRole { flex: 0 0 auto; gap: 0.25rem; text-align: right; }
 
-.widePanel {
-  grid-column: 1 / -1;
-}
+.settingActions button { min-width: 7rem; }
+.secondaryButton { border: 1px solid var(--input-border); background: transparent; color: var(--text-primary); box-shadow: none; }
+.activeButton { border-color: color-mix(in srgb, var(--accent), transparent 58%); background: var(--accent-soft); color: var(--accent-strong); box-shadow: none; }
+.form { display: flex; flex-direction: column; gap: 0.5rem; }
+.form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) { width: 100%; min-height: 2.75rem; margin: 0 0 0.25rem; }
+.form input[type="file"] { width: auto; margin: 0; }
+.form button { width: fit-content; margin-top: 0.25rem; }
 
-.memberRoster {
-  display: flex;
-  flex-direction: column;
-  gap: var.$smallMargin;
-  list-style: none;
-}
-
-.memberCard {
-  gap: var.$mediumMargin;
-  padding: var.$mediumMargin;
-  border: 1px solid var(--panel-border);
-  border-radius: var.$smallRadius;
-  background: var(--surface-1);
-}
-
-.memberIdentity {
-  min-width: 0;
-}
-
-.memberIdentity > div {
-  gap: var.$tinyMargin;
-  min-width: 0;
-}
-
-.memberIdentity span {
-  overflow-wrap: anywhere;
-}
-
-.memberRole {
-  flex: 0 0 auto;
-  gap: var.$tinyMargin;
-  text-align: right;
-}
-
-.settingActions button {
-  min-width: 7rem;
-  border-radius: var.$smallRadius;
-}
-
-.secondaryButton {
-  border: 1px solid var(--panel-border);
-  background: var(--input-background);
-  color: var(--text-primary);
-  box-shadow: none;
-}
-
-.activeButton {
-  border-color: var(--panel-border-strong);
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-}
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.form label {
-  color: var(--text-primary);
-  font-weight: 650;
-}
-
-.form input {
-  width: 100%;
-  margin-bottom: 0.35rem;
-}
-
-.form button {
-  width: fit-content;
-  margin-top: 0.35rem;
-  border-radius: var.$smallRadius;
-}
-
-.toggleRow {
-  gap: var.$mediumMargin;
-  padding: var.$smallMargin 0;
-  border-bottom: 1px solid var(--panel-border);
-}
-
-.toggleRow span {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.toggleRow small {
-  color: var(--text-secondary);
-}
-
-.toggleRow input {
-  flex: 0 0 auto;
-  width: 1.1rem;
-  height: 1.1rem;
-  margin: 0;
-}
+.toggleRow { gap: 0.75rem; padding: 0.625rem 0; border-bottom: 1px solid var(--panel-border); }
+.toggleRow span { display: flex; flex-direction: column; gap: 0.25rem; }
+.toggleRow small { color: var(--text-secondary); }
+.toggleRow input[type="checkbox"] { flex: 0 0 auto; width: 1rem; height: 1rem; margin: 0; padding: 0; }
 
 .error,
-.success {
-  padding: 0.9rem 1rem;
-  border-radius: var.$smallRadius;
-}
+.success { padding: 0.75rem 0.875rem; border-radius: 0.625rem; font-size: 0.8rem; }
+.error { border: 1px solid color-mix(in srgb, var(--color-loss), transparent 74%); background: color-mix(in srgb, var(--color-loss), transparent 92%); color: var(--color-loss); }
+.success { border: 1px solid color-mix(in srgb, var(--color-profit), transparent 74%); background: color-mix(in srgb, var(--color-profit), transparent 92%); color: var(--color-profit); }
 
-.error {
-  border: 1px solid rgba(255, 122, 162, 0.22);
-  background: rgba(255, 122, 162, 0.08);
-  color: var(--color-loss);
-}
-
-.success {
-  border: 1px solid rgba(83, 215, 193, 0.26);
-  background: rgba(83, 215, 193, 0.08);
-  color: var(--color-profit);
-}
-
-@media only screen and (max-width: bp.$mqTabletMax) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-}
-
+@media only screen and (max-width: bp.$mqTabletMax) { .grid { grid-template-columns: 1fr; } }
 @media only screen and (max-width: bp.$mqPhoneMax) {
-  .page {
-    gap: var.$largeMargin;
-  }
-
-  .hero {
-    align-items: flex-start;
-    flex-direction: column;
-    padding: var.$largeMargin;
-  }
-
-  .profileHero {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .panel {
-    padding: var.$mediumMargin;
-  }
-
-  .row {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: var.$tinyMargin;
-  }
-
-  .row dd,
-  .row strong {
-    width: 100%;
-    text-align: left;
-  }
-
-  .memberCard {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .memberRole {
-    text-align: left;
-  }
-
-  .settingActions button {
-    flex: 1 1 8rem;
-  }
+  .page { gap: 1rem; }
+  .hero { align-items: flex-start; flex-direction: column; }
+  .profileHero { align-items: flex-start; flex-direction: column; }
+  .panel { padding: 1rem; }
+  .row { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
+  .row dd, .row strong { width: 100%; text-align: left; }
+  .memberCard { align-items: flex-start; flex-direction: column; }
+  .memberRole { text-align: left; }
+  .settingActions button { flex: 1 1 8rem; }
 }
