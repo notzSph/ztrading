@@ -16,6 +16,8 @@ export interface GenericBarChartDatum {
   value: number;
   color?: string;
   displayValue?: number;
+  axisLabel?: string;
+  tooltipLabel?: string;
 }
 
 export interface GenericBarChartProps {
@@ -25,6 +27,7 @@ export interface GenericBarChartProps {
   valueFormatter?: (value: number) => string;
   yAxisWidth?: number;
   compact?: boolean;
+  seriesLabel?: string;
 }
 
 export default function GenericBarChart({
@@ -34,6 +37,7 @@ export default function GenericBarChart({
   valueFormatter,
   yAxisWidth = 72,
   compact = false,
+  seriesLabel,
 }: GenericBarChartProps) {
   const isHorizontal = orientation === "horizontal";
   const formatTooltipValue = (value: number) =>
@@ -53,7 +57,11 @@ export default function GenericBarChart({
             barSize={25}
             margin={{ top: 8, right: 8, bottom: 8, left: 8 }}
           >
-            <XAxis dataKey="name" tick={{ fontSize: 12, fill: "var(--text-secondary)" }} />
+            <XAxis
+              dataKey="name"
+              tick={{ fontSize: 12, fill: "var(--text-secondary)" }}
+              tickFormatter={(value: string, index: number) => data[index]?.axisLabel ?? value}
+            />
             <YAxis width={58} tick={{ fontSize: 12, fill: "var(--text-secondary)" }} />
             <Tooltip
               contentStyle={{
@@ -64,10 +72,14 @@ export default function GenericBarChart({
               }}
               labelStyle={{ color: "var(--text-primary)" }}
               itemStyle={{ color: "var(--text-primary)" }}
+              labelFormatter={(
+                label: string,
+                payload: Array<{ payload?: GenericBarChartDatum }>,
+              ) => payload[0]?.payload?.tooltipLabel ?? label}
               formatter={(val: number) => formatTooltipValue(val)}
               cursor={false}
             />
-            <Bar dataKey="value" radius={[10, 10, 0, 0]}>
+            <Bar dataKey="value" name={seriesLabel} radius={[10, 10, 0, 0]}>
               {data.map((entry, idx) => (
                 <Cell
                   key={`cell-${idx}`}
@@ -104,6 +116,7 @@ export default function GenericBarChart({
             type="category"
             tick={{ fontSize: 12, fill: "var(--text-secondary)" }}
             width={Math.max(yAxisWidth, 88)}
+            tickFormatter={(value: string, index: number) => data[index]?.axisLabel ?? value}
           />
           <Tooltip
             contentStyle={{
@@ -114,6 +127,10 @@ export default function GenericBarChart({
             }}
             labelStyle={{ color: "var(--text-primary)" }}
             itemStyle={{ color: "var(--text-primary)" }}
+            labelFormatter={(
+              label: string,
+              payload: Array<{ payload?: GenericBarChartDatum }>,
+            ) => payload[0]?.payload?.tooltipLabel ?? label}
             formatter={(
               val: number,
               _name: string,
@@ -127,7 +144,7 @@ export default function GenericBarChart({
             }
             cursor={false}
           />
-          <Bar dataKey="value" radius={[0, 8, 8, 0]}>
+          <Bar dataKey="value" name={seriesLabel} radius={[0, 8, 8, 0]}>
             {data.map((entry, idx) => (
               <Cell
                 key={`cell-${idx}`}

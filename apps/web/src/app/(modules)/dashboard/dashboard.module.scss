@@ -9,13 +9,11 @@
 }
 
 .hero {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var.$smallMargin var.$mediumMargin;
-  padding: var.$smallMargin 0 var.$largeMargin;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: var.$veryLargeMargin;
+  padding: 0 0 var.$maxMargin;
   border-bottom: 1px solid var(--panel-border);
 }
 
@@ -30,6 +28,12 @@
 .heroHeading h1,
 .heroCopy {
   margin: 0;
+}
+
+.heroHeading h1 {
+  font-size: 2.25rem;
+  font-weight: var.$fw500;
+  line-height: 1.08;
 }
 
 .eyebrow,
@@ -128,6 +132,113 @@
   .moduleHeader {
     min-height: 4.75rem;
   }
+}
+
+// Ported from zSpinach GenericCard's `.card.capability` source structure.
+// Dashboard sizing stays local so catalogue/list surfaces remain intentionally flat.
+.card {
+  --generic-card-signal: var(--module-tone, var(--z-cyan));
+
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 2.5rem;
+  overflow: hidden;
+  padding: 1.5rem;
+  border: 1px solid oklch(from var(--generic-card-signal) l c h / 0.42);
+  border-radius: 1rem;
+  background: linear-gradient(
+    135deg,
+    oklch(from var(--surface) l c h / 0.6),
+    oklch(from var(--surface) l c h / 0.3),
+    oklch(from var(--background) l c h / 0.6)
+  );
+  backdrop-filter: blur(4px);
+  transition: border-color 0.5s ease;
+}
+
+.capability:hover {
+  border-color: oklch(from var(--generic-card-signal) l c h / 0.8);
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 80% 0%,
+    oklch(from var(--generic-card-signal) l c h / 0.14),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.card:hover .glow {
+  opacity: 1;
+}
+
+.rail {
+  position: absolute;
+  top: 0;
+  right: 1rem;
+  left: 1rem;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    transparent,
+    oklch(from var(--generic-card-signal) l c h / 0.85),
+    transparent
+  );
+  opacity: 0.58;
+}
+
+.signal {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--generic-card-signal);
+  box-shadow: 0 0 8px var(--generic-card-signal);
+  pointer-events: none;
+}
+
+.topline {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.index {
+  color: oklch(from var(--generic-card-signal) l c h / 0.78);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.625rem;
+  font-weight: var.$fw400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+}
+
+.title {
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: var.$fw500;
+  line-height: 1.375;
 }
 
 .insiderSummary {
@@ -249,6 +360,10 @@
   padding: var.$mediumMargin;
 }
 
+.module.card {
+  padding: 1.5rem;
+}
+
 .insiderModule,
 .equityModule,
 .violetModule,
@@ -301,6 +416,7 @@
 }
 
 .chartShell {
+  flex: 1;
   min-height: 19rem;
   min-width: 0;
 }
@@ -538,5 +654,24 @@
       justify-content: center;
       min-height: 2.75rem;
     }
+  }
+}
+
+@media only screen and (min-width: 768px) {
+  .hero {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .heroHeading {
+    grid-column: span 7;
+  }
+
+  .shortcuts {
+    grid-column: span 5;
+    justify-content: flex-end;
+  }
+
+  .heroHeading h1 {
+    font-size: 3rem;
   }
 }

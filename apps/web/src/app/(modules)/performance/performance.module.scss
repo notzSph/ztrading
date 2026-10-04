@@ -238,8 +238,7 @@
   }
 }
 
-.metricChips,
-.summaryChips {
+.metricChips {
   display: flex;
   flex-wrap: wrap;
   gap: var.$tinyMargin;
@@ -249,8 +248,7 @@
   padding-top: var.$tinyMargin;
 }
 
-.metricChip,
-.summaryChips span {
+.metricChip {
   min-height: 1.9rem;
   padding: var.$tinyMargin var.$smallMargin;
   border: 1px solid color-mix(in srgb, var(--z-violet), transparent 58%);
@@ -287,9 +285,10 @@
 .reviewNotice,
 .reviewPanel {
   min-width: 0;
-  padding: var.$mediumMargin 0;
-  border-block: 1px solid var(--panel-border);
-  background: transparent;
+  padding: var.$mediumMargin;
+  border: 1px solid var(--panel-border);
+  border-radius: var.$mediumRadius;
+  background: color-mix(in srgb, var(--z-bg-2) 72%, transparent);
 }
 
 .reviewNotice {
@@ -299,10 +298,10 @@
 }
 
 .reviewNotice p,
-.definition,
 .exactTotal,
 .disclosure,
-.reviewScope,
+.coverageNote,
+.chartNote,
 .reviewActions span,
 .emptyReview p {
   margin: 0;
@@ -342,7 +341,6 @@
   text-transform: uppercase;
 }
 
-.reviewScope,
 .subheading span,
 .reviewActions span {
   font-size: var.$fsSmall;
@@ -366,11 +364,79 @@
   box-shadow: none;
 }
 
-.summaryChips span {
-  display: inline-flex;
-  align-items: center;
-  background: color-mix(in srgb, var(--z-bg-3) 82%, transparent);
+.metricContext {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.75fr);
+  gap: var.$mediumMargin;
+  padding: var.$smallMargin 0 var.$mediumMargin;
+  border-bottom: 1px solid var(--z-line);
+}
+
+.metricContext span,
+.coverageSummary dt,
+.scopeDetails dt {
+  color: var(--z-text-muted);
+  font-family: var(--font-mono), monospace;
+  font-size: var.$fsXS;
+  font-weight: var.$fw400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.metricContext p {
+  margin: var.$tinyMargin 0 0;
   color: var(--z-text);
+  line-height: 1.45;
+}
+
+.scopeDetails,
+.coverageSummary {
+  margin: 0;
+}
+
+.scopeDetails {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var.$smallMargin;
+}
+
+.scopeDetails div,
+.coverageSummary div {
+  min-width: 0;
+}
+
+.scopeDetails dd,
+.coverageSummary dd {
+  margin: var.$tinyMargin 0 0;
+  color: var(--z-text);
+}
+
+.coverageSummary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--z-line);
+}
+
+.coverageSummary div {
+  padding: var.$smallMargin var.$mediumMargin;
+}
+
+.coverageSummary div:first-child {
+  padding-left: 0;
+}
+
+.coverageSummary div + div {
+  border-left: 1px solid var(--z-line);
+}
+
+.coverageSummary dd {
+  font-size: 1.05rem;
+  font-weight: var.$fw700;
+}
+
+.coverageNote,
+.chartNote {
+  font-size: var.$fsXS;
 }
 
 .exactTotal strong {
@@ -405,7 +471,7 @@
 
 .contributorGrid {
   display: grid;
-  grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(18rem, 0.95fr) minmax(0, 1.35fr);
   align-items: start;
   gap: var.$mediumMargin;
   min-width: 0;
@@ -429,10 +495,10 @@
 
 .contributorChartFrame {
   width: 100%;
-  height: 15rem;
+  height: 16rem;
   min-width: 0;
-  min-height: 15rem;
-  max-height: 15rem;
+  min-height: 0;
+  max-height: 16rem;
   overflow: hidden;
 }
 
@@ -444,8 +510,10 @@
 
 .tableScroll {
   min-width: 0;
-  max-height: 28rem;
+  height: 16rem;
+  max-height: 16rem;
   overflow: auto;
+  border-block: 1px solid var(--z-line);
 }
 
 .contributorTable {
@@ -463,6 +531,10 @@
 }
 
 .contributorTable th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--z-bg-2);
   color: var(--z-text-soft);
   font-size: var.$fsXS;
   letter-spacing: 0.04em;
@@ -523,6 +595,10 @@
   }
 
   .contributorGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .metricContext {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -592,10 +668,29 @@
     width: 100%;
   }
 
+  .coverageSummary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .coverageSummary div,
+  .coverageSummary div:first-child {
+    padding: var.$smallMargin 0;
+  }
+
+  .coverageSummary div + div {
+    border-top: 1px solid var(--z-line);
+    border-left: 0;
+  }
+
   .contributorChartFrame {
-    height: 13rem;
-    min-height: 13rem;
-    max-height: 13rem;
+    height: 14rem;
+    min-height: 0;
+    max-height: 14rem;
+  }
+
+  .tableScroll {
+    height: 18rem;
+    max-height: 18rem;
   }
 
   .contributorTable th,

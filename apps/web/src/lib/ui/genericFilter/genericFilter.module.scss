@@ -19,10 +19,10 @@
 .select {
   width: 100%;
   height: auto;
-  min-height: 2rem;
+  min-height: 3rem;
   margin-bottom: 0;
-  padding: 0.35rem 0.625rem;
-  border-radius: var.$smallRadius;
+  padding: 0 1rem;
+  border-radius: 0.625rem;
   background: var(--input-background);
 }
 

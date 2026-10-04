@@ -33,9 +33,11 @@ export function AnalysisHeader({
       <div className={`${styles.titleRow} f-row j-between a-end f-wrap`}>
         <div className={`${styles.titleGroup} f-column`}>
           <h1>{title}</h1>
-          <p>{description}</p>
         </div>
-        {meta ? <div className={`${styles.meta} f-row f-wrap`}>{meta}</div> : null}
+        <div className={`${styles.descriptionGroup} f-column`}>
+          <p>{description}</p>
+          {meta ? <div className={`${styles.meta} f-row f-wrap`}>{meta}</div> : null}
+        </div>
       </div>
     </header>
   );

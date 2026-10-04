@@ -501,51 +501,69 @@ export default function DashboardConsole({
       <section className={`${styles.section} ${styles.dataSection}`}>
         <span className={`${styles.sectionLabel} uppercase`}>Analytics</span>
         <div className={styles.analyticsGrid}>
-          <article className={`${styles.module} ${styles.primaryModule} ${styles.equityModule}`}>
-            <div className={styles.moduleHeader}>
-              <h2>Equity Curve</h2>
-              <p className={styles.moduleCopy}>A compact view of cumulative net performance for the current visible scope.</p>
-            </div>
-            <div className={styles.chartShell}>
-              {equityCurve ? (
-                <GenericLineChart data={equityCurve} />
-              ) : (
-                <p className={styles.emptyState}>No equity curve is available yet for the current scope.</p>
-              )}
-            </div>
-          </article>
-
-          <article className={`${styles.module} ${styles.outcomesModule} ${styles.violetModule}`}>
-            <div className={styles.moduleHeader}>
-              <h2>Trade Outcomes</h2>
-              <p className={styles.moduleCopy}>Won and lost trades for the current visible scope.</p>
-            </div>
-            <div className={`${styles.outcomesChart} flex-center-all`}>
-              {overall ? (
-                <TradesDonut
-                  wonTrades={overall["Won Trades"]}
-                  lostTrades={overall["Lost Trades"]}
-                  winRate={overall["Win Rate (%)"]}
-                />
-              ) : (
-                <p className={styles.emptyState}>No outcome summary is available yet for the current scope.</p>
-              )}
+          <article className={`${styles.card} ${styles.capability} ${styles.module} ${styles.primaryModule} ${styles.equityModule}`}>
+            <div className={styles.glow} aria-hidden="true" />
+            <span className={styles.rail} aria-hidden="true" />
+            <span className={styles.signal} aria-hidden="true" />
+            <div className={styles.topline}><span className={styles.index}>01 / Performance</span></div>
+            <div className={styles.content}>
+              <div className={styles.moduleHeader}>
+                <h2 className={styles.title}>Equity Curve</h2>
+                <p className={styles.moduleCopy}>Cumulative net performance for the full current analytics scope.</p>
+              </div>
+              <div className={styles.chartShell}>
+                {equityCurve ? (
+                  <GenericLineChart data={equityCurve} />
+                ) : (
+                  <p className={styles.emptyState}>No equity curve is available yet for the current scope.</p>
+                )}
+              </div>
             </div>
           </article>
 
-          <article className={`${styles.module} ${styles.tradeStatsModule} ${styles.tealModule}`}>
-            <div className={styles.moduleHeader}>
-              <h2>Per-Trade Stats</h2>
-              <p className={styles.moduleCopy}>Per-trade averages, extremes, and payoff efficiency for the current scope.</p>
+          <article className={`${styles.card} ${styles.capability} ${styles.module} ${styles.outcomesModule} ${styles.violetModule}`}>
+            <div className={styles.glow} aria-hidden="true" />
+            <span className={styles.rail} aria-hidden="true" />
+            <span className={styles.signal} aria-hidden="true" />
+            <div className={styles.topline}><span className={styles.index}>02 / Outcomes</span></div>
+            <div className={styles.content}>
+              <div className={styles.moduleHeader}>
+                <h2 className={styles.title}>Trade Outcomes</h2>
+                <p className={styles.moduleCopy}>Won and lost trades for the full current analytics scope.</p>
+              </div>
+              <div className={`${styles.outcomesChart} flex-center-all`}>
+                {overall ? (
+                  <TradesDonut
+                    wonTrades={overall["Won Trades"]}
+                    lostTrades={overall["Lost Trades"]}
+                    winRate={overall["Win Rate (%)"]}
+                  />
+                ) : (
+                  <p className={styles.emptyState}>No outcome summary is available yet for the current scope.</p>
+                )}
+              </div>
             </div>
-            <dl className={styles.tradeStatsGrid}>
-              {tradeStats.map(({ key, label, format, value }) => (
-                <div key={key} className={`${styles.tradeStat} f-column`}>
-                  <dt>{label}</dt>
-                  <dd className={format === "pnl" ? pnlClassName(value) : undefined}>{formatMetric(value, format)}</dd>
-                </div>
-              ))}
-            </dl>
+          </article>
+
+          <article className={`${styles.card} ${styles.capability} ${styles.module} ${styles.tradeStatsModule} ${styles.tealModule}`}>
+            <div className={styles.glow} aria-hidden="true" />
+            <span className={styles.rail} aria-hidden="true" />
+            <span className={styles.signal} aria-hidden="true" />
+            <div className={styles.topline}><span className={styles.index}>03 / Per trade</span></div>
+            <div className={styles.content}>
+              <div className={styles.moduleHeader}>
+                <h2 className={styles.title}>Per-Trade Stats</h2>
+                <p className={styles.moduleCopy}>Averages, extremes, and payoff efficiency for the full current analytics scope.</p>
+              </div>
+              <dl className={styles.tradeStatsGrid}>
+                {tradeStats.map(({ key, label, format, value }) => (
+                  <div key={key} className={`${styles.tradeStat} f-column`}>
+                    <dt>{label}</dt>
+                    <dd className={format === "pnl" ? pnlClassName(value) : undefined}>{formatMetric(value, format)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </article>
         </div>
       </section>

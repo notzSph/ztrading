@@ -8,6 +8,31 @@
     display: none;
 }
 
+.d-inblock {
+    display: inline-block;
+}
+
+
+.grid,
+.ga-center {
+    display: grid;
+}
+
+.grid-2-md {
+    display: grid;
+    gap: 2rem;
+}
+
+@media (min-width: 768px) {
+    .grid-2-md {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.ga-center{
+    align-items: center;
+}
+
 .bg-none {
     background: none;
 }
@@ -16,7 +41,17 @@
     border: none;
 }
 
+.ifa-center {
+    display: inline-flex;
+    align-items: center;
+}
+
 .uppercase {
-    text-transform: uppercase;
-    font-weight: 400 !important;
+  text-transform: uppercase;
+}
+.lowercase {
+  text-transform: lowercase;
+}
+.capitalize {
+  text-transform: capitalize;
 }

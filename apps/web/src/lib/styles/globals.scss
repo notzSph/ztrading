@@ -2,10 +2,10 @@
 
 :root {
   // Exact zSpinach palette.
-  --z-bg-0: #02030b;
-  --z-bg-1: #02030b;
-  --z-bg-2: #02030b;
-  --z-bg-3: #02030b;
+  --z-bg-0: #181726;
+  --z-bg-1: #1f1d30;
+  --z-bg-2: #232136;
+  --z-bg-3: #2f2c49;
   --z-line: #bbb3ff29;
   --z-line-strong: #bbb3ff52;
   --z-text: #f4f1ff;
@@ -26,9 +26,9 @@
   --background-chrome: #02030b;
   --background-glow-primary: #7e63f01a;
   --background-glow-secondary: #523bd014;
-  --surface-1: #02030b;
-  --surface-2: #02030b;
-  --surface-3: #02030b;
+  --surface-1: #0a0b23;
+  --surface-2: #161739;
+  --surface-3: #13152f;
   --surface-overlay: #0f102ccc;
   --sidebar-surface: #02030b;
   --topbar-surface: #02030b99;
@@ -71,6 +71,13 @@
   color-scheme: light;
   --foreground: #262626;
   --background: #f0f0f0;
+  --surface: #ffffff;
+  --surface-raised: #f7f6fc;
+  --silver: #595762;
+  --primary-foreground: #ffffff;
+  --accent-foreground: #ffffff;
+  --border: rgba(112, 96, 235, 0.13);
+  --border-strong: rgba(112, 96, 235, 0.28);
   --background-elevated: #ffffff;
   --background-chrome: #f0f0f0;
   --surface-1: #ffffff;
@@ -178,8 +185,8 @@ textarea {
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
 select {
-  min-height: 2rem;
-  padding: 0.35rem 0.625rem;
+  min-height: 3rem;
+  padding: 0 1rem;
 }
 
 textarea {
@@ -271,11 +278,11 @@ input[type="file"]::file-selector-button {
 
 button {
   display: inline-flex;
-  min-height: 2.25rem;
+  min-height: 3rem;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  padding: 0 1.25rem;
   border: 1px solid rgba(198, 205, 251, 0.1);
   border-radius: 999px;
   background: var(--button-background);
@@ -317,6 +324,10 @@ button:focus-visible { outline: 2px solid var(--signal-cyan); outline-offset: 3p
 .ui-chip--teal { --chip-tone: var(--signal-emerald); }
 .ui-chip--amber { --chip-tone: var(--signal-amber); }
 .ui-chip--violet { --chip-tone: var(--signal-violet); }
+.ui-chip--profit { --chip-tone: var(--color-profit); }
+.ui-chip--loss { --chip-tone: var(--color-loss); }
+.ui-chip :is(strong, b),
+button.ui-chip :is(strong, b) { font-weight: inherit; }
 
 table {
   width: 100%;

@@ -217,8 +217,10 @@ def get_equity_curve(
     if by and grp != "All":
         df = df[df[by] == grp]
 
-    # 3) Build cumulative PnL in time order
-    df = df.sort_values("exit_time").copy()
+    # 3) Build cumulative PnL in deterministic realized-P&L order. Keep
+    # distinct equal-time rows; only use available identity tie-breakers.
+    chronology = [column for column in ("exit_time", "entry_time", "pk") if column in df]
+    df = df.sort_values(chronology, kind="stable").copy()
     df["cumulative_pnl"] = df["net_pnl"].cumsum()
     df["trade_number"]  = range(1, len(df) + 1)
 

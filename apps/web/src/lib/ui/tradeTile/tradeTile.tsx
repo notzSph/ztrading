@@ -7,6 +7,7 @@ import {
   buildMarketHref,
 } from "@/lib/utils/instrument.utils";
 import TickerLabel from "@/lib/ui/tickerLabel/tickerLabel";
+import { Chip } from "@/lib/ui/chip/chip";
 import styles from "./tradeTile.module.scss";
 
 export interface TradeTileProps {
@@ -142,7 +143,12 @@ export default function TradeTile({
                 {trade.account}
               </Link>
             </p>
-            <p className={`${typeClass} ${styles.typeChip} ${statsClass}`}>{direction}</p>
+            <Chip
+              tone={trade.type === "Long" ? "profit" : "loss"}
+              className={`${styles.typeChip} ${statsClass}`}
+            >
+              {direction}
+            </Chip>
             <p className={statsClass}>{fmt(trade.qty)}</p>
             <p className={`${statsClass} ${pnlClass}`}>{fmt(trade.netPnl)}</p>
             <p className={statsClass}>{fmt(trade.cumulativePnl)}</p>

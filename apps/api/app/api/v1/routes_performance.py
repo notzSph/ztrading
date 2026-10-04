@@ -147,7 +147,12 @@ def _performance_frame(trades: list[Trade]) -> pd.DataFrame:
     frame["dayofweek"] = frame["entry_time"].dt.day_name()
     frame["month"] = frame["entry_time"].dt.strftime("%B")
     frame["hour"] = frame["entry_time"].dt.hour
-    return frame
+    # Realized P&L chronology is exit-first. Stable identity tie-breakers keep
+    # equal-time, equal-value trades distinct and deterministic.
+    return frame.sort_values(
+        ["exit_time", "entry_time", "pk"],
+        kind="stable",
+    ).reset_index(drop=True)
 
 
 def _group_frame(frame: pd.DataFrame, by: str | None, group: str) -> pd.DataFrame:
