@@ -12,7 +12,10 @@ function numericValue(value: unknown) {
 }
 
 function formatWinRate(value: unknown) {
-  return typeof value === "number" && Number.isFinite(value) ? `${value.toFixed(2)}%` : "—";
+  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+
+  const rounded = Number(value.toFixed(2));
+  return `${Object.is(rounded, -0) ? 0 : rounded}%`;
 }
 
 export default function TradesDonut({
@@ -25,15 +28,16 @@ export default function TradesDonut({
     { name: "Lost Trades", value: numericValue(lostTrades), color: "var(--color-loss)" },
   ];
   const displayedWinRate = formatWinRate(winRate);
+  const accessibleWinRate = displayedWinRate === "—" ? "unavailable" : displayedWinRate;
 
   return (
     <div
-      className={`${styles.donutShell} f-column a-center`}
+      className={styles.donutShell}
       role="img"
-      aria-label={`Won trades: ${String(wonTrades ?? "—")}. Lost trades: ${String(lostTrades ?? "—")}. Win rate: ${String(winRate ?? "—")} percent.`}
+      aria-label={`Won trades: ${String(wonTrades ?? "—")}. Lost trades: ${String(lostTrades ?? "—")}. Win rate: ${accessibleWinRate}.`}
     >
       <div className={styles.donutChart}>
-        <ResponsiveContainer width="100%" height="100%" minWidth={180} minHeight={160}>
+        <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
               data={data}
@@ -60,12 +64,12 @@ export default function TradesDonut({
             />
           </PieChart>
         </ResponsiveContainer>
-        <div className={`${styles.donutCenter} f-column a-center`} aria-hidden="true">
+        <div className={styles.donutCenter} aria-hidden="true">
           <strong>{displayedWinRate}</strong>
           <span>Win Rate</span>
         </div>
       </div>
-      <div className={`${styles.donutLegend} flex j-center f-wrap`} aria-hidden="true">
+      <div className={styles.donutLegend} aria-hidden="true">
         <span><i className={styles.profitDot} />Won Trades</span>
         <span><i className={styles.lossDot} />Lost Trades</span>
       </div>

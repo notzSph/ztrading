@@ -11,7 +11,6 @@
 
 .pageHeader {
   padding-bottom: var.$mediumMargin;
-  border-bottom: 1px solid var(--z-line);
 }
 
 .pageHeader p,
@@ -25,7 +24,7 @@
 .eyebrow {
   color: var(--z-green);
   font-size: var.$fsXS;
-  font-weight: var.$fw700;
+  font-weight: var.$fw300;
   letter-spacing: 0.14rem;
 }
 
@@ -54,7 +53,6 @@
 .scopeBar {
   justify-content: flex-start;
   padding-bottom: var.$smallMargin;
-  border-bottom: 1px solid var(--z-line);
 }
 
 .scopeBar label,
@@ -67,7 +65,6 @@
   flex-direction: column;
   gap: var.$mediumMargin;
   padding-block: var.$smallMargin;
-  border-block: 1px solid var(--z-line);
   background: transparent;
 }
 
@@ -131,7 +128,6 @@
 .presetBar {
   justify-content: flex-start;
   padding-top: var.$smallMargin;
-  border-top: 1px solid var(--z-line);
 }
 
 .presetBar label {
@@ -177,49 +173,63 @@
 .tradeList {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: var.$tinyMargin;
   min-width: 0;
 }
 
+.tradeListHeader {
+  display: flex;
+  align-items: center;
+  gap: var.$mediumMargin;
+  min-width: 0;
+  padding: 0 calc(var.$smallMargin + var.$tinyMargin) var.$tinyMargin;
+  color: var(--z-text-muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.625rem;
+  font-weight: var.$fw300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tradeIdentityHeader {
+  flex: 1 1 30%;
+  min-width: 0;
+}
+
+.tradeStatsHeader {
+  display: grid;
+  flex: 2 1 60%;
+  grid-template-columns: minmax(7rem, 1fr) max-content minmax(7ch, max-content) minmax(9ch, max-content) minmax(13ch, max-content);
+  gap: var.$smallMargin;
+  min-width: 0;
+}
+
+.numericHeader {
+  text-align: right;
+}
+
+.reviewHeader {
+  width: 7rem;
+  flex: 0 0 7rem;
+  min-width: 7rem;
+  text-align: right;
+}
+
+.actionHeader {
+  flex: 0 0 2rem;
+}
+
 .tradeListItem {
-  position: relative;
   min-width: 0;
 }
 
 .reviewStatus {
-  position: absolute;
-  z-index: 1;
-  top: var.$smallMargin;
-  right: 3.25rem;
   min-height: 1.75rem;
   margin: 0;
   padding: var.$microMargin var.$smallMargin;
-  border: 1px solid color-mix(in srgb, var(--color-warning), transparent 62%);
-  border-radius: var.$infiniteRadius;
-  background: color-mix(in srgb, var(--color-warning), transparent 90%);
-  color: var(--color-warning);
   box-shadow: none;
-  font-size: var.$fsXS;
-  font-weight: var.$fw700;
   cursor: pointer;
-}
-
-.reviewStatus:hover,
-.reviewStatus:focus-visible {
-  border-color: currentColor;
-  background: color-mix(in srgb, var(--color-warning), transparent 84%);
-  box-shadow: none;
-}
-
-.reviewStatus.isReviewed {
-  border-color: color-mix(in srgb, var(--z-green), transparent 62%);
-  background: color-mix(in srgb, var(--z-green), transparent 90%);
-  color: var(--z-green);
-}
-
-.reviewStatus.isReviewed:hover,
-.reviewStatus.isReviewed:focus-visible {
-  background: color-mix(in srgb, var(--z-green), transparent 84%);
+  white-space: nowrap;
 }
 
 .error,
@@ -646,6 +656,10 @@
   .journalEditor { padding: var.$mediumMargin 0 0; }
 }
 
+@media (max-width: 920px) {
+  .tradeListHeader { display: none; }
+}
+
 @media (max-width: 760px) {
   .titleRow,
   .previewHeader { align-items: stretch; flex-direction: column; }
@@ -657,7 +671,7 @@
   .factsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chartFrame { min-height: 28rem; }
   .statsGrid { grid-template-columns: 1fr; gap: var.$mediumMargin; }
-  .reviewStatus { position: static; display: inline-flex; margin: 0 0 var.$tinyMargin var.$smallMargin; }
+  .reviewStatus { display: inline-flex; }
   .tagHint { width: 100%; margin-left: 0; }
 }
 

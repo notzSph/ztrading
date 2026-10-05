@@ -368,7 +368,7 @@
   .controlPair input[type="date"],
   .controlPair input[type="time"],
   .symbolInput,
-  .timeframeInput { width: 100%; min-height: 2.75rem; }
+  .timeframeInput { width: 100%; max-height: 2.5rem; min-height: 0; }
 }
 
 /* Flat canvas: remove panel-on-panel presentation. */

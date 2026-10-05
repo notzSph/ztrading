@@ -18,12 +18,16 @@
 .input,
 .select {
   width: 100%;
-  height: auto;
-  min-height: 3rem;
+  height: 2.5rem;
+  max-height: 2.5rem;
+  min-height: 0;
   margin-bottom: 0;
-  padding: 0 1rem;
+  padding: 0 0.75rem;
+  border: 0;
   border-radius: 0.625rem;
   background: var(--input-background);
+  box-shadow: none;
+  font-weight: var.$fw300;
 }
 
 .checkboxField {
@@ -49,7 +53,7 @@
 }
 
 .chipField .select {
-  border-color: color-mix(in srgb, var(--signal-cyan), transparent 55%);
+  border: 0;
   border-radius: var.$infiniteRadius;
   background-color: color-mix(in srgb, var(--signal-cyan), var(--input-background) 92%);
   box-shadow: none;

@@ -17,6 +17,7 @@ import {
   buildMarketHref,
 } from "@/lib/utils/instrument.utils";
 import { storeReviewSelection } from "@/lib/utils/trade-comparison.utils";
+import { Chip } from "@/lib/ui/chip/chip";
 import { buildTradePnlSeries, type EquityCurvePoint } from "./performanceChartData";
 import styles from "./performance.module.scss";
 
@@ -1069,8 +1070,10 @@ export default function PerformanceDashboard() {
                                   && contributorReview.metric === metric
                                   && contributorReview.group === group;
                                 return (
-                                  <button
+                                  <Chip
                                     key={metric}
+                                    as="button"
+                                    tone="violet"
                                     type="button"
                                     className={styles.metricChip}
                                     aria-pressed={selected}
@@ -1078,7 +1081,7 @@ export default function PerformanceDashboard() {
                                     onClick={() => void openContributorReview(metric, group)}
                                   >
                                     {loadingMetric ? "Loading…" : `Review ${stat.title}`}
-                                  </button>
+                                  </Chip>
                                 );
                               })}
                             </div>

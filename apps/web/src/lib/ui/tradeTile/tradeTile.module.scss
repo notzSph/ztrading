@@ -11,7 +11,6 @@
 .tile {
   overflow: hidden;
   border: 0;
-  border-bottom: 1px solid var(--panel-border);
   border-radius: 0;
   background: transparent;
   transition:
@@ -51,7 +50,7 @@
 .summaryStats {
   display: grid;
   flex: 2 1 60%;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: minmax(7rem, 1fr) max-content minmax(7ch, max-content) minmax(9ch, max-content) minmax(13ch, max-content);
   gap: var.$smallMargin;
   min-width: 0;
 }
@@ -65,6 +64,24 @@
   color: var(--text-secondary);
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryNumeric {
+  min-width: max-content;
+  overflow: visible;
+  text-overflow: clip;
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.summaryAccessory {
+  display: inline-flex;
+  width: 7rem;
+  flex: 0 0 7rem;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 7rem;
 }
 
 .summaryAction {
@@ -86,7 +103,7 @@
   align-items: center;
   gap: var.$smallMargin;
   min-width: 0;
-  font-weight: var.$fw700;
+  font-weight: var.$fw500;
 }
 
 .logoMask {
@@ -117,16 +134,6 @@
   color: var(--accent-strong);
 }
 
-.typeChip {
-  color: color-mix(in srgb, var(--chip-tone), white 22%);
-  font-weight: var.$fw400;
-}
-
-.typeChip > strong,
-.typeChip > b {
-  font-weight: inherit;
-}
-
 .expandIndicator {
   display: inline-flex;
   align-items: center;
@@ -144,7 +151,6 @@
   flex-direction: column;
   gap: var.$mediumMargin;
   padding: var.$mediumMargin calc(var.$smallMargin + var.$tinyMargin);
-  border-top: 1px solid var(--panel-border);
 }
 
 .detailHeader {
@@ -234,6 +240,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .summaryAccessory {
+    justify-content: flex-start;
+  }
+
   .summaryAction {
     position: absolute;
     top: var.$smallMargin;
@@ -246,6 +256,16 @@
 }
 
 @media only screen and (max-width: 560px) {
+
+  .summaryStats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summaryNumeric {
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
 
   .detailRow {
     grid-template-columns: minmax(0, 1fr);

@@ -16,7 +16,6 @@
 .hero {
   gap: var.$tinyMargin;
   padding: var.$smallMargin 0 var.$largeMargin;
-  border-bottom: 1px solid var(--panel-border);
 }
 
 .hero h1,
@@ -56,7 +55,6 @@
   gap: var.$mediumMargin;
   min-width: 0;
   padding: 0 0 var.$mediumMargin;
-  border-bottom: 1px solid var(--panel-border);
 }
 
 .controlCluster,
@@ -161,7 +159,6 @@
   gap: var.$mediumMargin;
   min-width: 0;
   padding: 0 0 var.$largeMargin;
-  border-bottom: 1px solid var(--panel-border);
 }
 
 .groupSection + .groupSection {
@@ -171,7 +168,6 @@
 .groupHeader {
   gap: var.$tinyMargin;
   padding-bottom: var.$smallMargin;
-  border-bottom: 1px solid var(--z-line);
 }
 
 .groupTitle,
@@ -245,30 +241,12 @@
 }
 
 .metricChips {
-  padding-top: var.$tinyMargin;
+  padding-top: var.$smallMargin;
 }
 
 .metricChip {
-  min-height: 1.9rem;
+  min-height: 1.75rem;
   padding: var.$tinyMargin var.$smallMargin;
-  border: 1px solid color-mix(in srgb, var(--z-violet), transparent 58%);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--z-violet), transparent 91%);
-  color: var(--z-lavender);
-  font-size: var.$fsXS;
-  font-weight: var.$fw400;
-  line-height: 1.2;
-}
-
-.metricChip {
-  box-shadow: none;
-}
-
-.metricChip:hover:not(:disabled),
-.metricChip[aria-pressed="true"] {
-  transform: none;
-  border-color: var(--z-violet);
-  background: color-mix(in srgb, var(--z-violet) 16%, transparent);
   box-shadow: none;
 }
 

@@ -1,6 +1,9 @@
 @use "@/lib/styles/variables" as var;
 
 .donutShell {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
   width: min(100%, 20rem);
   height: 100%;
   max-height: 16rem;
@@ -11,45 +14,74 @@
 
 .donutChart {
   position: relative;
-  width: 100%;
+  container-type: inline-size;
+  align-self: center;
+  width: min(100%, 11rem);
+  max-height: 100%;
+  aspect-ratio: 1;
+  min-width: 0;
   min-height: 0;
-  flex: 1;
 }
 
 .donutCenter {
   position: absolute;
   top: 50%;
   left: 50%;
-  gap: var.$tinyMargin;
-  width: 7rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: min(var.$tinyMargin, 2cqi);
+  width: 66cqi;
+  height: 66cqi;
+  padding-inline: 3cqi;
   transform: translate(-50%, -50%);
+  box-sizing: border-box;
   text-align: center;
+}
+
+.donutCenter strong,
+.donutCenter span {
+  max-width: 100%;
+  white-space: nowrap;
 }
 
 .donutCenter strong {
   color: var(--text-primary);
-  font-size: var.$fsXL;
+  font-size: clamp(var.$fsSmall, 14cqi, var.$fsXL);
   line-height: 1;
 }
 
-.donutCenter span,
-.donutLegend {
+.donutCenter span {
   color: var(--text-secondary);
   font-size: var.$fsSmall;
+  line-height: 1.15;
 }
 
 .donutLegend {
-  gap: var.$mediumMargin;
-  flex: 0 0 auto;
+  display: flex;
+  color: var(--text-secondary);
+  font-size: var.$fsSmall;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: var.$smallMargin var.$mediumMargin;
+  box-sizing: border-box;
+  text-align: center;
 }
 
 .donutLegend span {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   gap: var.$smallMargin;
+  white-space: nowrap;
 }
 
 .donutLegend i {
+  flex: 0 0 auto;
   width: var.$smallMargin;
   height: var.$smallMargin;
   border-radius: var.$infiniteRadius;
@@ -68,12 +100,8 @@
     height: 11.875rem;
   }
 
-  .donutCenter {
-    width: 5.5rem;
-  }
-
-  .donutCenter strong {
-    font-size: var.$fsLarge;
+  .donutChart {
+    width: min(100%, 9rem);
   }
 
   .donutLegend {

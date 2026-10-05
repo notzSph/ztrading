@@ -92,11 +92,12 @@
   min-width: 8.5rem;
   margin-bottom: 0;
   padding: calc(var.$smallMargin + var.$microMargin);
-  border: 1px solid var(--panel-border);
+  border: 0;
   border-radius: var.$smallRadius;
   background: var(--surface-2);
   color: var(--text-primary);
-  font: inherit;
+  box-shadow: none;
+  font-weight: var.$fw300;
   letter-spacing: normal;
   text-transform: none;
 }

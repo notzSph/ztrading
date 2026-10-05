@@ -127,7 +127,8 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans), sans-serif;
   font-size: 0.875rem;
-  font-weight: var.$fw400;
+  font-weight: var.$fw300;
+  font-synthesis: none;
   font-feature-settings: "ss01", "cv11";
   font-variant-numeric: tabular-nums;
   line-height: var.$defaultLineHeight;
@@ -155,7 +156,7 @@ label {
   color: var(--text-secondary);
   font-family: var(--font-mono), monospace;
   font-size: 0.625rem;
-  font-weight: var.$fw400;
+  font-weight: var.$fw300;
   letter-spacing: 0.16em;
   line-height: 1.2;
   text-transform: uppercase;
@@ -166,11 +167,43 @@ input,
 select,
 textarea { font: inherit; }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-select,
+:is(
+  input:not([type]),
+  input[type="text"],
+  input[type="search"],
+  input[type="number"],
+  input[type="date"],
+  input[type="datetime"],
+  input[type="datetime-local"],
+  input[type="time"],
+  input[type="password"],
+  input[type="email"],
+  select:not([multiple])
+) {
+  width: 100%;
+  height: 2.5rem;
+  max-height: 2.5rem;
+  max-block-size: 2.5rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background-color: var(--input-background);
+  color: var(--foreground);
+  font-size: 0.8rem;
+  font-weight: var.$fw300;
+  line-height: 1.25;
+  outline: none;
+  box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease, outline-color 0.2s ease;
+}
+
 textarea {
   width: 100%;
   margin: 0;
+  min-height: var.$textareaMinHeight;
+  padding: 0.5rem 0.625rem;
   border: 1px solid var(--input-border);
   border-radius: 0.625rem;
   background-color: var(--input-background);
@@ -179,20 +212,9 @@ textarea {
   font-weight: var.$fw400;
   line-height: 1.5;
   outline: none;
-  box-shadow: inset 0 1px 0 rgba(246, 246, 253, 0.025);
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-select {
-  min-height: 3rem;
-  padding: 0 1rem;
-}
-
-textarea {
-  min-height: var.$textareaMinHeight;
-  padding: 0.5rem 0.625rem;
+  box-shadow: none;
   resize: vertical;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 select:not([multiple]) {
@@ -206,33 +228,45 @@ select:not([multiple]) {
 }
 
 input::placeholder,
-textarea::placeholder { color: rgba(185, 189, 212, 0.46); }
-option { background: var(--background-elevated); color: var(--foreground); font-weight: var.$fw400; }
+textarea::placeholder { color: rgba(185, 189, 212, 0.46); font-weight: var.$fw300; }
+option { background: var(--background-elevated); color: var(--foreground); font-weight: var.$fw300; }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):hover:not(:disabled):not([readonly]),
-select:hover:not(:disabled),
+:is(
+  input:not([type]),
+  input[type="text"],
+  input[type="search"],
+  input[type="number"],
+  input[type="date"],
+  input[type="datetime"],
+  input[type="datetime-local"],
+  input[type="time"],
+  input[type="password"],
+  input[type="email"],
+  select:not([multiple])
+):hover:not(:disabled):not([readonly]),
 textarea:hover:not(:disabled):not([readonly]) {
-  border-color: rgba(152, 122, 255, 0.42);
   background-color: rgba(2, 3, 11, 0.62);
 }
 
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: rgba(152, 122, 255, 0.72);
+:is(input, select, textarea):focus {
   background-color: rgba(2, 3, 11, 0.7);
-  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+:is(input, select, textarea):focus-visible {
+  outline: 3px solid var(--signal-cyan);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"],
 input:invalid:not(:placeholder-shown), textarea:invalid:not(:placeholder-shown) {
-  border-color: rgba(249, 65, 68, 0.72);
+  outline: 2px solid rgba(249, 65, 68, 0.82);
+  outline-offset: 1px;
 }
 
 input:disabled, select:disabled, textarea:disabled,
 input[readonly], textarea[readonly] {
   cursor: not-allowed;
-  border-color: rgba(198, 205, 243, 0.08);
   background: rgba(19, 21, 47, 0.42);
   color: var(--text-muted);
   opacity: 0.72;
@@ -245,7 +279,7 @@ textarea:-webkit-autofill,
 select:-webkit-autofill {
   -webkit-text-fill-color: var(--foreground);
   caret-color: var(--foreground);
-  box-shadow: 0 0 0 1000px #02030b inset, 0 0 0 3px var(--focus-ring);
+  box-shadow: 0 0 0 1000px #02030b inset;
   transition: background-color 9999s ease-out;
 }
 
@@ -291,8 +325,8 @@ button {
   cursor: pointer;
   font-family: var(--font-mono), monospace;
   font-size: 0.6875rem;
-  font-weight: var.$fw400;
-  letter-spacing: 0.14em;
+  font-weight: var.$fw300;
+  letter-spacing: 0.12em;
   line-height: 1;
   text-transform: uppercase;
   transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
@@ -316,8 +350,8 @@ button:focus-visible { outline: 2px solid var(--signal-cyan); outline-offset: 3p
   color: color-mix(in srgb, var(--chip-tone), white 22%);
   font-family: var(--font-mono), monospace;
   font-size: 0.625rem;
-  font-weight: var.$fw400;
-  letter-spacing: 0.16em;
+  font-weight: var.$fw300;
+  letter-spacing: 0.1em;
   line-height: 1.2;
   text-transform: uppercase;
 }
@@ -326,8 +360,26 @@ button:focus-visible { outline: 2px solid var(--signal-cyan); outline-offset: 3p
 .ui-chip--violet { --chip-tone: var(--signal-violet); }
 .ui-chip--profit { --chip-tone: var(--color-profit); }
 .ui-chip--loss { --chip-tone: var(--color-loss); }
-.ui-chip :is(strong, b),
-button.ui-chip :is(strong, b) { font-weight: inherit; }
+button.ui-chip {
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+button.ui-chip:hover:not(:disabled),
+button.ui-chip[aria-pressed="true"] {
+  transform: none;
+  background: color-mix(in srgb, var(--chip-tone), transparent 84%);
+  color: color-mix(in srgb, var(--chip-tone), white 22%);
+  box-shadow: none;
+}
+button.ui-chip:focus-visible {
+  outline: 2px solid var(--signal-cyan);
+  outline-offset: 2px;
+}
+.ui-chip,
+.ui-chip * {
+  font-weight: var.$fw300 !important;
+}
 
 table {
   width: 100%;
