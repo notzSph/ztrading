@@ -611,6 +611,90 @@
   }
 }
 
+/* Quiet dashboard chrome with a living signal marker. */
+.sectionLabel::after {
+  display: none;
+}
+
+.insiderModule .moduleHeader,
+.equityModule .moduleHeader,
+.violetModule .moduleHeader,
+.tealModule .moduleHeader {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.researchStatus {
+  border-left: 0;
+  border-radius: var.$mediumRadius;
+  background: var(--surface-2);
+}
+
+.hero,
+.kpiCard,
+.tradeStat,
+.entityRow {
+  border-top: 0;
+}
+
+.hero {
+  padding-bottom: 0;
+}
+
+.entityRow:hover {
+  border-color: transparent;
+}
+
+.rail {
+  display: none;
+}
+
+.signal {
+  display: grid;
+  place-items: center;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 1px solid var(--generic-card-signal);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  animation: dashboard-signal-pulse 2.2s ease-in-out infinite;
+}
+
+.signal::before {
+  width: 0.22rem;
+  height: 0.22rem;
+  border-radius: 50%;
+  background: var(--generic-card-signal);
+  content: "";
+}
+
+.signal::after {
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--generic-card-signal) 42%, transparent);
+  border-radius: 50%;
+  content: "";
+  animation: dashboard-signal-ring 2.2s ease-out infinite;
+}
+
+@keyframes dashboard-signal-pulse {
+  0%,
+  100% { opacity: 0.58; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes dashboard-signal-ring {
+  0% { opacity: 0.55; transform: scale(0.55); }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal,
+  .signal::after { animation: none; }
+}
+
 .kpiValue,
 .entityMeta,
 .levelGrid strong {

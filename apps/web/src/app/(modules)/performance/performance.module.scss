@@ -7,7 +7,6 @@
 .metricSection {
   min-width: 0;
 }
-
 .page {
   gap: var.$largeMargin;
   width: 100%;
@@ -675,4 +674,221 @@
   .contributorTable td {
     padding: var.$tinyMargin var.$smallMargin;
   }
+}
+
+/* zSpinach performance system: hierarchy from surfaces, spacing, and type. */
+.page {
+  --performance-surface: linear-gradient(135deg, color-mix(in srgb, var(--surface-2) 88%, var(--accent) 12%), color-mix(in srgb, var(--background) 72%, var(--surface-1)));
+  --performance-soft: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 92%, var(--accent) 8%), color-mix(in srgb, var(--background) 78%, var(--surface-1)));
+  gap: var.$veryLargeMargin;
+  max-width: 1400px;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var.$smallMargin;
+  padding: 0;
+}
+
+.hero h1,
+.heroCopy,
+.groupTitle,
+.groupCopy,
+.metricSectionTitle {
+  position: static;
+  margin: 0;
+}
+
+.eyebrow,
+.groupEyebrow,
+.controlLabel,
+.metricSectionTitle,
+.reviewEyebrow,
+.scopeDetails dt,
+.coverageSummary dt,
+.contributorTable th {
+  color: var(--text-muted);
+  font-family: var(--font-mono), monospace;
+  font-size: var.$fsXS;
+  font-weight: var.$fw400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.eyebrow,
+.reviewEyebrow { color: var(--signal-cyan); }
+.groupEyebrow { color: var(--text-muted); }
+.heroCopy,
+.groupCopy,
+.stateMessage,
+.reviewNotice p,
+.exactTotal,
+.disclosure,
+.coverageNote,
+.chartNote,
+.reviewActions span,
+.emptyReview p { color: var(--text-secondary); }
+
+.analysisToolbar {
+  align-items: flex-end;
+  gap: var.$mediumMargin;
+  padding: 0;
+}
+
+.controlCluster,
+.filterCluster { gap: var.$tinyMargin; }
+.filterCluster { flex: 1 1 32rem; }
+
+.tabs {
+  gap: var.$tinyMargin;
+  padding: var.$tinyMargin;
+  border: 0;
+  border-radius: var.$infiniteRadius;
+  background: var(--surface-2);
+}
+
+.tab {
+  min-height: 2.25rem;
+  padding: var.$smallMargin var.$mediumMargin;
+  border: 0;
+  border-radius: var.$infiniteRadius;
+  background: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tab:hover { transform: none; background: var(--surface-3); color: var(--text-primary); box-shadow: none; }
+.tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; box-shadow: none; }
+.tab[aria-selected="true"] { background: var(--surface-3); color: var(--text-primary); box-shadow: none; }
+.tabPanel { gap: var.$veryLargeMargin; }
+.tabPanel:focus-visible { border-radius: var.$mediumRadius; box-shadow: 0 0 0 2px var(--focus-ring); }
+
+.statePanel,
+.reviewNotice,
+.reviewPanel,
+.metricCard,
+.distributionCard,
+.referenceSection,
+.legacySection,
+.coverage {
+  border: 0;
+  border-radius: var.$largeRadius;
+  background: var(--performance-surface);
+  box-shadow: none;
+}
+
+.statePanel { gap: var.$mediumMargin; padding: var.$mediumMargin; }
+.error { border: 0; border-radius: var.$mediumRadius; background: color-mix(in srgb, var(--color-loss) 9%, var(--surface-2)); color: var(--color-loss); }
+
+.groups,
+.sectionStack,
+.groupSection,
+.metricSection { gap: var.$largeMargin; }
+.groupSection { padding: 0; }
+.groupSection + .groupSection { padding-top: var.$largeMargin; }
+.groupHeader { gap: var.$tinyMargin; padding: 0; }
+.groupLink { color: var(--text-primary); }
+.groupLink:hover { color: var(--accent-strong); }
+
+.cards,
+.overviewCards { gap: var.$mediumMargin; }
+.metricCard { gap: var.$smallMargin; padding: var.$largeMargin; }
+.metricCard strong { color: var(--text-primary); font-size: 1.3rem; }
+.metricChips { gap: var.$tinyMargin; padding-top: var.$smallMargin; }
+.metricChip { min-height: 1.75rem; padding: var.$tinyMargin var.$smallMargin; border: 0; border-radius: var.$infiniteRadius; background: var(--surface-3); box-shadow: none; }
+.metricChip:focus-visible,
+.dismissButton:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.reviewNotice,
+.reviewPanel { padding: var.$largeMargin; }
+.reviewNotice { display: grid; gap: var.$tinyMargin; }
+.reviewPanel { gap: var.$largeMargin; scroll-margin-top: var.$largeMargin; }
+.reviewHeading,
+.subheading,
+.reviewActions { gap: var.$mediumMargin; }
+.dismissButton { border: 0; border-radius: var.$infiniteRadius; background: var(--surface-3); color: var(--text-secondary); }
+.dismissButton:hover { transform: none; background: var(--surface-1); color: var(--text-primary); box-shadow: none; }
+
+.metricContext {
+  gap: var.$mediumMargin;
+  padding: 0 0 var.$mediumMargin;
+  border-bottom: 0;
+}
+
+.metricContext span,
+.coverageSummary dt,
+.scopeDetails dt { color: var(--text-muted); }
+.metricContext p { margin: var.$tinyMargin 0 0; color: var(--text-primary); }
+.scopeDetails,
+.coverageSummary { gap: var.$smallMargin; }
+.scopeDetails dd,
+.coverageSummary dd { margin: var.$tinyMargin 0 0; color: var(--text-primary); }
+
+.coverageSummary {
+  gap: var.$tinyMargin;
+  border: 0;
+}
+
+.coverageSummary div {
+  padding: var.$mediumMargin;
+  border-radius: var.$mediumRadius;
+  background: var(--surface-2);
+}
+
+.coverageSummary div:first-child { padding-left: var.$mediumMargin; }
+.coverageSummary div + div { border-left: 0; }
+.coverageSummary dd { font-size: 1.05rem; }
+.disclosure { padding: var.$mediumMargin; border-left: 0; background: color-mix(in srgb, var(--signal-amber) 9%, var(--surface-2)); }
+.omissions { color: var(--text-secondary); }
+.omissions summary { color: var(--text-primary); }
+
+.contributorGrid { gap: var.$mediumMargin; }
+.contributorChart,
+.contributorTableSection,
+.emptyReview { background: transparent; }
+.contributorChart,
+.contributorTableSection { gap: var.$smallMargin; }
+.contributorChartFrame,
+.tableScroll { border-radius: var.$mediumRadius; background: var(--surface-1); }
+.tableScroll { border: 0; }
+.contributorTable { border-collapse: separate; border-spacing: 0 var.$tinyMargin; }
+.contributorTable th,
+.contributorTable td { padding: var.$smallMargin; border: 0; }
+.contributorTable th { background: var(--surface-3); color: var(--text-muted); }
+.contributorTable td { background: var(--surface-2); color: var(--text-secondary); }
+.contributorTable tbody tr:hover { background: transparent; }
+.contributorTable tbody tr:hover td { background: var(--surface-3); }
+.reviewActions { padding-top: var.$mediumMargin; border-top: 0; }
+
+.page :is(input, select, button, summary):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media only screen and (max-width: 900px) {
+  .analysisToolbar { align-items: stretch; padding: 0; }
+  .controlCluster,
+  .filterCluster { width: 100%; }
+}
+
+@media only screen and (max-width: 600px) {
+  .page,
+  .tabPanel,
+  .groups,
+  .sectionStack { gap: var.$mediumMargin; }
+  .analysisToolbar { gap: var.$smallMargin; }
+  .tabs { width: 100%; }
+  .tab { flex: 1 1 50%; min-height: 2.75rem; }
+  .reviewNotice,
+  .reviewPanel,
+  .metricCard,
+  .distributionCard,
+  .referenceSection,
+  .legacySection,
+  .coverage { padding: var.$mediumMargin; }
 }
