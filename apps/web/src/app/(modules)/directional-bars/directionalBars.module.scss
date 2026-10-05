@@ -13,7 +13,6 @@
   flex-direction: column;
   gap: var.$mediumMargin;
   padding: 0 0 var.$largeMargin;
-  border-bottom: 1px solid var(--panel-border);
 }
 
 .eyebrow {
@@ -42,8 +41,8 @@
   align-items: center;
   padding: 0.7rem 1rem;
   border-radius: var.$infiniteRadius;
-  border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.035);
+  border: 0;
+  background: var(--surface-2);
   color: var(--text-secondary);
 }
 
@@ -72,11 +71,24 @@
 .summaryCard,
 .statsCard,
 .callout {
-  border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
-  box-shadow: var(--shadow-soft);
+  border: 0;
+  background: var(--surface-2);
+}
+
+.configPanel,
+.summaryCard,
+.statsCard {
+  transition: background-color 160ms ease;
+}
+
+.configPanel:focus-within {
+  outline: 2px solid rgba(157, 200, 255, 0.7);
+  outline-offset: 3px;
+}
+
+.summaryCard:hover,
+.statsCard:hover {
+  background: var(--surface-3);
 }
 
 .configPanel {
@@ -134,7 +146,6 @@
   gap: var.$largeMargin;
   flex-wrap: wrap;
   padding-top: var.$largeMargin;
-  border-top: 1px solid var(--panel-border);
 }
 
 .actionText,
@@ -156,13 +167,11 @@
 }
 
 .warning {
-  border-color: rgba(255, 210, 123, 0.24);
   background: rgba(255, 210, 123, 0.08);
   color: #ffd79d;
 }
 
 .error {
-  border-color: rgba(255, 122, 162, 0.22);
   background: rgba(255, 122, 162, 0.08);
   color: var(--color-loss);
 }
@@ -225,24 +234,15 @@
 }
 
 .overallCard {
-  background:
-    linear-gradient(120deg, rgba(71, 148, 255, 0.14), rgba(71, 148, 255, 0) 42%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: var(--surface-3);
 }
 
 .alignedCard {
-  background:
-    linear-gradient(120deg, rgba(92, 214, 154, 0.14), rgba(92, 214, 154, 0) 42%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: rgba(92, 214, 154, 0.08);
 }
 
 .misalignedCard {
-  background:
-    linear-gradient(120deg, rgba(255, 186, 108, 0.16), rgba(255, 186, 108, 0) 42%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: rgba(255, 186, 108, 0.08);
 }
 
 .metricTableWrap {
@@ -267,21 +267,23 @@
     letter-spacing: 0.12rem;
     text-transform: uppercase;
     text-align: left;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   td {
     color: var(--text-primary);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  }
-
-  tbody tr:last-child td {
-    border-bottom: 0;
   }
 
   td:not(:first-child),
   th:not(:first-child) {
     text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .configPanel,
+  .summaryCard,
+  .statsCard {
+    transition: none;
   }
 }
 
