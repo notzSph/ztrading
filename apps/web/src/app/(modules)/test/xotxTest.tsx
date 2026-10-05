@@ -401,7 +401,7 @@ export default function XotxTestClient() {
   };
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} aria-busy={loading}>
       <header className={styles.hero}>
         <span className={styles.eyebrow}>Test</span>
         <div>
@@ -555,10 +555,16 @@ export default function XotxTestClient() {
       </section>
 
       {availableFeedsError ? (
-        <div className={`${styles.callout} ${styles.error}`}>{availableFeedsError}</div>
+        <div className={`${styles.callout} ${styles.error}`} role="alert">
+          {availableFeedsError}
+        </div>
       ) : null}
 
-      {error ? <div className={`${styles.callout} ${styles.error}`}>{error}</div> : null}
+      {error ? (
+        <div className={`${styles.callout} ${styles.error}`} role="alert">
+          {error}
+        </div>
+      ) : null}
 
       <section className={styles.resultsSection}>
         <div className={styles.sectionHeader}>
@@ -627,7 +633,7 @@ export default function XotxTestClient() {
                 </select>
               </label>
 
-              <label className={styles.field} htmlFor="xotx-search">
+              <label className={`${styles.field} ${styles.searchField}`} htmlFor="xotx-search">
                 <span className={styles.fieldLabel}>Search</span>
                 <input
                   id="xotx-search"
@@ -664,15 +670,18 @@ export default function XotxTestClient() {
               </label>
             </div>
 
-            <div className={styles.tableWrap}>
+            <div className={styles.tableWrap} tabIndex={0} aria-label="XOTX distribution results">
               <table className={styles.table}>
+                <caption className={styles.tableCaption}>
+                  XOTX distribution results for the selected filters
+                </caption>
                 <thead>
                   <tr>
-                    <th>Period</th>
-                    <th>XOTX</th>
-                    <th>Bucket</th>
-                    <th>Count</th>
-                    <th>Percentage</th>
+                    <th scope="col">Period</th>
+                    <th scope="col">XOTX</th>
+                    <th scope="col">Bucket</th>
+                    <th scope="col">Count</th>
+                    <th scope="col">Percentage</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -712,12 +721,16 @@ export default function XotxTestClient() {
             </div>
 
             {!filteredRows.length ? (
-              <p className={styles.emptyState}>No rows match the current table filters.</p>
+              <p className={styles.emptyState} role="status">
+                No rows match the current table filters.
+              </p>
             ) : null}
           </>
         ) : (
-          <p className={styles.emptyState}>
-            Choose a stored feed and run the analysis to populate the XOTX distribution table.
+          <p className={styles.emptyState} role="status">
+            {loading
+              ? "Running XOTX analysis. Results will appear here when ready."
+              : "Choose a stored feed and run the analysis to populate the XOTX distribution table."}
           </p>
         )}
       </section>
