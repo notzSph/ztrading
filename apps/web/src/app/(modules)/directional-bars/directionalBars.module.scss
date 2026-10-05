@@ -79,6 +79,24 @@
   box-shadow: var(--shadow-soft);
 }
 
+.configPanel,
+.summaryCard,
+.statsCard {
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.configPanel:focus-within {
+  border-color: rgba(157, 200, 255, 0.42);
+  box-shadow: 0 0 0 3px rgba(157, 200, 255, 0.08), var(--shadow-soft);
+}
+
+.summaryCard:hover,
+.statsCard:hover {
+  border-color: rgba(157, 200, 255, 0.28);
+  box-shadow: 0 0.8rem 2rem rgba(0, 0, 0, 0.14), var(--shadow-soft);
+  transform: translateY(-1px);
+}
+
 .configPanel {
   display: flex;
   flex-direction: column;
@@ -282,6 +300,14 @@
   td:not(:first-child),
   th:not(:first-child) {
     text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .configPanel,
+  .summaryCard,
+  .statsCard {
+    transition: none;
   }
 }
 
