@@ -758,6 +758,70 @@
   }
 }
 
+/* Flat surface contract: hierarchy comes from spacing and surface tiers. */
+.page {
+  .hero,
+  .actionRow,
+  .volumeHeader,
+  .cohortSection,
+  .disabledStudy {
+    border-top: 0;
+    border-bottom: 0;
+  }
+
+  .metaPill,
+  .configPanel,
+  .summaryCard,
+  .statsCard,
+  .callout,
+  .regimeMeta,
+  .cohortCounts,
+  .deltaChart,
+  .compactWarning {
+    border: 0;
+    box-shadow: none;
+    background: var(--surface-2);
+  }
+
+  .configPanel:focus-within,
+  :is(input, select, button, summary):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .summaryCard:hover,
+  .statsCard:hover {
+    border: 0;
+    background: var(--surface-3);
+    box-shadow: none;
+    transform: none;
+  }
+
+  .overallCard {
+    background: var(--surface-3);
+  }
+
+  .alignedCard {
+    background: color-mix(in srgb, var(--signal-cyan) 8%, var(--surface-2));
+  }
+
+  .misalignedCard {
+    background: color-mix(in srgb, var(--signal-amber) 8%, var(--surface-2));
+  }
+
+  .cohortTable th,
+  .cohortTable td,
+  .metricTable th,
+  .metricTable td {
+    border-bottom: 0;
+  }
+
+  .regimeMeta > div,
+  .cohortCounts > div {
+    border-right: 0;
+  }
+}
+
 /* Compact configuration controls without changing result-card styling. */
 .configPanel {
   padding: 0;
