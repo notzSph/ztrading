@@ -13,7 +13,6 @@
   flex-direction: column;
   gap: var.$mediumMargin;
   padding: 0 0 var.$largeMargin;
-  border-bottom: 1px solid var(--panel-border);
 }
 
 .eyebrow {
@@ -70,9 +69,7 @@
 .summaryCard,
 .statsCard,
 .callout {
-  border: 1px solid var(--panel-border);
   background: var(--surface-1);
-  box-shadow: var(--shadow-panel);
 }
 
 .configPanel {
@@ -105,7 +102,6 @@
   gap: var.$smallMargin var.$mediumMargin;
   margin: 0;
   padding: var.$mediumMargin;
-  border: 1px solid var(--panel-border);
   border-radius: var.$mediumRadius;
   background: var(--surface-1);
 }
@@ -157,7 +153,6 @@
   gap: var.$mediumMargin;
   flex-wrap: wrap;
   padding-top: calc(var.$smallMargin + var.$tinyMargin);
-  border-top: 1px solid var(--panel-border);
 }
 
 .actionText,
@@ -214,15 +209,12 @@
 
 .bucketOverview {
   min-width: 0;
-  border: 1px solid var(--panel-border);
   border-radius: var.$mediumRadius;
   background: var(--surface-1);
-  box-shadow: var(--shadow-panel);
 }
 
 .bucketOverviewHeader {
   padding: var.$mediumMargin;
-  border-bottom: 1px solid var(--panel-border);
 }
 
 .bucketOverviewHeader h3,
@@ -249,7 +241,6 @@
   th,
   td {
     padding: var.$smallMargin var.$mediumMargin;
-    border-bottom: 1px solid var(--panel-border);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
     text-align: right;
@@ -277,10 +268,8 @@
 
 .bucketDisclosure {
   min-width: 0;
-  border: 1px solid var(--panel-border);
   border-radius: var.$mediumRadius;
   background: var(--surface-1);
-  box-shadow: var(--shadow-panel);
 }
 
 .bucketDisclosure > summary {
@@ -303,7 +292,6 @@
 }
 
 .bucketDisclosure[open] > summary {
-  border-bottom: 1px solid var(--panel-border);
 }
 
 .bucketDetails {
@@ -348,24 +336,15 @@
 }
 
 .overallCard {
-  background:
-    linear-gradient(120deg, color-mix(in srgb, var(--signal-violet) 14%, transparent), transparent 42%),
-    linear-gradient(180deg, color-mix(in srgb, var(--foreground) 3%, transparent) 0%, transparent 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: var(--surface-3);
 }
 
 .alignedCard {
-  background:
-    linear-gradient(120deg, color-mix(in srgb, var(--signal-cyan) 12%, transparent), transparent 42%),
-    linear-gradient(180deg, color-mix(in srgb, var(--foreground) 3%, transparent) 0%, transparent 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: color-mix(in srgb, var(--signal-cyan) 8%, var(--surface-2));
 }
 
 .misalignedCard {
-  background:
-    linear-gradient(120deg, color-mix(in srgb, var(--signal-amber) 13%, transparent), transparent 42%),
-    linear-gradient(180deg, color-mix(in srgb, var(--foreground) 3%, transparent) 0%, transparent 18%),
-    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  background: color-mix(in srgb, var(--signal-amber) 8%, var(--surface-2));
 }
 
 .metricTableWrap {
@@ -389,12 +368,10 @@
     font-size: 0.72rem;
     letter-spacing: 0.12rem;
       text-align: left;
-    border-bottom: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
   }
 
   td {
     color: var(--text-primary);
-    border-bottom: 1px solid color-mix(in srgb, var(--foreground) 5%, transparent);
   }
 
   tbody tr:last-child td {
@@ -436,7 +413,6 @@
 .volumeHeader {
   gap: var.$smallMargin var.$mediumMargin;
   padding-bottom: var.$smallMargin;
-  border-bottom: 1px solid var(--panel-border);
 }
 
 .volumeHeader span {
@@ -478,7 +454,6 @@
   gap: var.$mediumMargin;
   min-width: 0;
   padding-top: var.$largeMargin;
-  border-top: 1px solid var(--panel-border);
 }
 
 .cohortHeader {
@@ -514,10 +489,8 @@
 .cohortCounts {
   display: grid;
   margin: 0;
-  border: 1px solid var(--panel-border);
   border-radius: var.$mediumRadius;
   background: var(--surface-1);
-  box-shadow: var(--shadow-panel);
 }
 
 .regimeMeta {
@@ -533,7 +506,6 @@
 .cohortCounts > div {
   min-width: 0;
   padding: var.$smallMargin var.$mediumMargin;
-  border-right: 1px solid var(--panel-border);
 }
 
 .regimeMeta > div:last-child,
@@ -580,10 +552,8 @@
   min-width: 0;
   min-height: 15rem;
   overflow: hidden;
-  border: 1px solid var(--panel-border);
   border-radius: var.$mediumRadius;
   background: var(--surface-1);
-  box-shadow: var(--shadow-panel);
 }
 
 .deltaChartHeader {
@@ -607,7 +577,6 @@
 .cohortTable th,
 .cohortTable td {
   padding: var.$smallMargin;
-  border-bottom: 1px solid var(--panel-border);
   white-space: nowrap;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -658,7 +627,6 @@
   gap: var.$mediumMargin;
   min-width: 0;
   padding-top: var.$smallMargin;
-  border-top: 1px solid var(--panel-border);
 }
 
 .disabledStudy .inlineToggle {
@@ -724,7 +692,6 @@
 
   .regimeMeta > div {
     border-right: 0;
-    border-bottom: 1px solid var(--panel-border);
   }
 
   .regimeMeta > div:last-child {
@@ -733,7 +700,6 @@
 
   .cohortCounts > div {
     border-right: 0;
-    border-bottom: 1px solid var(--panel-border);
   }
 
   .cohortCounts > div:last-child {
@@ -758,22 +724,38 @@
   }
 }
 
-/* Flat surface contract: hierarchy comes from spacing and surface tiers. */
+/* Flat route contract: use spacing and surface tiers instead of decoration. */
 .page {
   .hero,
   .actionRow,
   .volumeHeader,
   .cohortSection,
-  .disabledStudy {
-    border-top: 0;
-    border-bottom: 0;
+  .disabledStudy,
+  .summaryCard,
+  .statsCard,
+  .featuredCard,
+  .drilldown,
+  .comparisonWrap,
+  .metricTableWrap {
+    border: 0;
+    box-shadow: none;
   }
 
-  .metaPill,
+  .hero {
+    padding-bottom: 0;
+  }
+
+  .metaPill {
+    border: 0;
+    background: var(--surface-2);
+  }
+
   .configPanel,
   .summaryCard,
   .statsCard,
   .callout,
+  .bucketOverview,
+  .bucketDisclosure,
   .regimeMeta,
   .cohortCounts,
   .deltaChart,
@@ -783,18 +765,45 @@
     background: var(--surface-2);
   }
 
-  .configPanel:focus-within,
-  :is(input, select, button, summary):focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+  .runContext,
+  .comparisonWrap,
+  .metricTableWrap {
+    border: 0;
+    background: var(--surface-1);
+    box-shadow: none;
   }
 
-  .summaryCard:hover,
-  .statsCard:hover {
-    border: 0;
-    background: var(--surface-3);
-    box-shadow: none;
-    transform: none;
+  .actionRow,
+  .volumeHeader,
+  .disabledStudy {
+    padding-top: 0;
+  }
+
+  .bucketOverviewHeader,
+  .bucketDisclosure[open] > summary {
+    border-bottom: 0;
+  }
+
+  .comparisonTable,
+  .metricTable,
+  .cohortTable {
+    border-collapse: separate;
+    border-spacing: 0 var.$tinyMargin;
+  }
+
+  .comparisonTable th,
+  .comparisonTable td,
+  .metricTable th,
+  .metricTable td,
+  .cohortTable th,
+  .cohortTable td {
+    border-bottom: 0;
+  }
+
+  .regimeMeta > div,
+  .cohortCounts > div {
+    border-right: 0;
+    border-bottom: 0;
   }
 
   .overallCard {
@@ -809,99 +818,9 @@
     background: color-mix(in srgb, var(--signal-amber) 8%, var(--surface-2));
   }
 
-  .cohortTable th,
-  .cohortTable td,
-  .metricTable th,
-  .metricTable td {
-    border-bottom: 0;
+  :is(input, select, button, summary):focus-visible,
+  .configPanel:focus-within {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
-
-  .regimeMeta > div,
-  .cohortCounts > div {
-    border-right: 0;
-  }
-}
-
-/* Compact configuration controls without changing result-card styling. */
-.configPanel {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.controlsGrid {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: var.$smallMargin;
-}
-
-.field {
-  flex: 0 1 auto;
-  gap: var.$tinyMargin;
-  margin: 0;
-}
-
-.fieldInput {
-  width: auto;
-  min-width: 0;
-  min-height: 2.4rem;
-  margin: 0;
-  box-shadow: none;
-}
-
-select.fieldInput { max-width: 12rem; }
-input.fieldInput[type="date"] { width: 9.5rem; }
-
-.actionRow {
-  padding-top: var.$smallMargin;
-}
-
-@media (max-width: 960px) {
-  .controlsGrid { align-items: flex-end; }
-}
-
-@media (max-width: 480px) {
-  .field { flex: 1 1 9rem; }
-  input.fieldInput[type="date"] { width: 100%; }
-}
-
-
-/* zSpinach route surface contract */
-.eyebrow,
-.sectionLabel,
-.fieldLabel,
-.summaryLabel,
-.runContext dt,
-.metricTable th,
-.comparisonTable th {
-  font-family: var(--font-mono), monospace;
-}
-
-.configPanel,
-.summaryCard,
-.statsCard,
-.bucketOverview,
-.featuredCard,
-.metricTableWrap,
-.deltaChart,
-.drilldown,
-.disabledStudy {
-  border-color: color-mix(in srgb, var(--accent) 24%, var(--panel-border));
-  background: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 60%, transparent), color-mix(in srgb, var(--background) 68%, transparent));
-  box-shadow: var(--shadow-panel);
-}
-
-/* Flat canvas: analytical groups use separators rather than stacked cards. */
-.hero, .configPanel, .summaryCard, .statsCard, .overallCard, .alignedCard,
-.misalignedCard, .featuredCard, .cohortSection, .drilldown, .comparisonWrap,
-.metricTableWrap {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.summaryCard, .statsCard, .cohortSection, .drilldown, .comparisonWrap, .metricTableWrap {
-  border-top: 1px solid var(--panel-border);
 }
