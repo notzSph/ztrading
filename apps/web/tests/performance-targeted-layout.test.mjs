@@ -33,7 +33,7 @@ test("profitability grouping remains stateful and shares the overview with the c
   assert.doesNotMatch(performance, /content="calendar"/);
 });
 
-test("compact calendar shares width and performance metrics remain two-column", async () => {
+test("compact calendar uses the wide column and performance metrics remain two-column", async () => {
   const [calendarStyles, statsStyles, performanceStyles, categories] = await Promise.all([
     readSource("../src/lib/ui/genericCalendar/genericCalendar.module.scss"),
     readSource("../src/lib/ui/genericStats/genericStats.module.scss"),
@@ -109,10 +109,23 @@ test("overview keeps the requested calendar composition and metric order", async
   assert.match(calendar, /\{isCompact \? null : <span className=\{styles\.sectionLabel\}>Calendar<\/span>\}/);
   assert.match(calendar, /id=\{showCalendar \? "daily-calendar" : "profitability"\}/);
   assert.match(calendarStyles, /\.compact \.calendarOverview\s*\{[\s\S]*?row-gap:\s*var\.\$mediumMargin;/);
-  assert.match(calendarStyles, /\.compact \.calendarOverview \.calendarSection\s*\{[\s\S]*?grid-row:\s*1 \/ span 2;[\s\S]*?height:\s*100%;/);
-  assert.match(calendarStyles, /\.compact \.calendarSection \.calendarPanel,[\s\S]*?height:\s*100%;/);
+  assert.match(calendarStyles, /\.compact \.calendarOverview \.calendarSection\s*\{[\s\S]*?grid-row:\s*1 \/ span 2;[\s\S]*?height:\s*auto;/);
+  assert.doesNotMatch(calendarStyles, /\.compact \.calendarSection \.calendarPanel,[\s\S]*?height:\s*100%;/);
   assert.match(performance, /"Trades Overview",\s*"P&L Stats",\s*"Returns",\s*"Drawdown Stats"/);
   assert.ok(categories.indexOf('title: "Returns"') < categories.indexOf('title: "Drawdown Stats"'));
+});
+
+test("react-calendar inline flex geometry is replaced by one responsive seven-column contract", async () => {
+  const calendarStyles = await readSource("../src/lib/ui/genericCalendar/genericCalendar.module.scss");
+
+  assert.match(calendarStyles, /\.calendar\s*\{[\s\S]*?width:\s*100% !important;[\s\S]*?min-width:\s*0;[\s\S]*?max-width:\s*none !important;/);
+  assert.match(calendarStyles, /react-calendar__month-view__weekdays\)\s*\{[\s\S]*?display:\s*grid !important;[\s\S]*?repeat\(7, minmax\(0, 1fr\)\)/);
+  assert.match(calendarStyles, /react-calendar__month-view__days\)\s*\{[\s\S]*?display:\s*grid !important;[\s\S]*?repeat\(7, minmax\(0, 1fr\)\)/);
+  assert.match(calendarStyles, /react-calendar__tile\)\s*\{[\s\S]*?flex:\s*0 0 auto !important;[\s\S]*?width:\s*100% !important;[\s\S]*?padding:\s*var\.\$smallMargin !important;/);
+  assert.match(calendarStyles, /@media only screen and \(max-width: 900px\)[\s\S]*?\.calendar\s*\{[\s\S]*?min-width:\s*0;/);
+  assert.doesNotMatch(calendarStyles, /min-width:\s*44rem/);
+  assert.match(calendarStyles, /react-calendar__navigation__prev2-button[\s\S]*?display:\s*none;/);
+  assert.match(calendarStyles, /\.analyticsChartShell\s*\{[\s\S]*?height:\s*18rem;[\s\S]*?max-height:\s*18rem;/);
 });
 
 test("toolbar group and compact controls use scoped soft-glow chip styling", async () => {
