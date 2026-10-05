@@ -19,8 +19,7 @@
   grid-template-columns: minmax(15rem, 0.85fr) minmax(20rem, 1.15fr);
   gap: calc(var.$ultraLargeMargin + var.$mediumMargin);
   align-items: end;
-  padding-bottom: var.$mediumMargin;
-  border-bottom: 1px solid var(--panel-border);
+  padding-bottom: 0;
 }
 
 .categoryHeader h2 {
@@ -34,6 +33,32 @@
   color: var(--text-secondary);
   font-size: 0.82rem;
   line-height: 1.55;
+}
+
+/* Models uses surface hierarchy and spacing; the cards keep their selection border. */
+.page :global([class*="analysisWorkflow_header"]) {
+  border-bottom: 0;
+}
+
+.page :global([class*="genericCard_card"]) {
+  background: var(--surface-2);
+  background-image: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  transform: none !important;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.page :global([class*="genericCard_card"]:hover) {
+  background: var(--surface-3);
+  box-shadow: none;
+  transform: none !important;
+}
+
+.page :global([class*="genericCard_glow"]),
+.page :global([class*="genericCard_rail"]),
+.page :global([class*="genericCard_signal"]) {
+  display: none;
 }
 
 .categoryEyebrow {
@@ -82,7 +107,7 @@
   }
 
   .categoryHeader {
-    padding-bottom: calc(var.$smallMargin + var.$tinyMargin);
+    padding-bottom: 0;
   }
 
   .categoryHeader p {
