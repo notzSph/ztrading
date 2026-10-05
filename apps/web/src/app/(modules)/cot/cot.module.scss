@@ -52,7 +52,9 @@
 .historyFilter select {
   min-height: 2rem;
   margin: 0;
-  font: inherit;
+  border: 0;
+  box-shadow: none;
+  font-weight: var.$fw300;
   line-height: 1.25;
   letter-spacing: normal;
   text-transform: none;

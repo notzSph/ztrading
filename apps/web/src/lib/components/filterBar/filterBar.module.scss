@@ -31,15 +31,20 @@
   min-width: 8rem;
 }
 
-.toolbar :is(select, input:not([type="checkbox"])),
-.toolbar .refreshButton {
-  min-height: 3rem;
+.toolbar :is(select, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"])) {
+  height: 2.5rem;
+  max-height: 2.5rem;
+  min-height: 0;
   padding-block: 0;
+  border: 0;
   border-radius: var.$smallRadius;
+  box-shadow: none;
+  font-weight: var.$fw300;
 }
 
 .toolbar .refreshButton {
   min-width: auto;
+  min-height: 3rem;
   padding-inline: var.$mediumMargin;
 }
 
@@ -94,7 +99,6 @@
     min-width: 0;
   }
 
-  .toolbar :is(select, input:not([type="checkbox"])),
   .toolbar .refreshButton {
     min-height: 3rem;
   }

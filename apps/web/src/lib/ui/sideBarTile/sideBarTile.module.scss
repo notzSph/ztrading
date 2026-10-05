@@ -21,18 +21,16 @@
 
 .link:hover {
   color: var(--text-primary);
-  background: var(--interactive-hover);
-  border-color: var(--panel-border);
+  background: color-mix(in srgb, var(--surface-2) 24%, transparent);
+  border-color: transparent;
   transform: none;
 }
 
 .active {
   color: var(--text-primary);
-  background: var(--interactive-active);
-  border-color: var(--panel-border-strong);
-  box-shadow:
-    inset 2px 0 0 var(--signal-cyan),
-    inset 0 1px 0 rgba(198, 205, 243, 0.04);
+  background: color-mix(in srgb, var(--surface-2) 34%, transparent);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .iconWrap {
@@ -45,7 +43,7 @@
 
 .active .iconWrap {
   background: rgba(198, 205, 243, 0.06);
-  color: var(--signal-cyan);
+  color: color-mix(in srgb, var(--signal-cyan) 72%, var(--text-secondary));
 }
 
 .icon {

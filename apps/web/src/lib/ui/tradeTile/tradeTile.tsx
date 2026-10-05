@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { type KeyboardEvent, type MouseEvent, useState } from "react";
+import { type KeyboardEvent, type MouseEvent, type ReactNode, useState } from "react";
 import { TradeProps } from "../charts/ohlcChart";
 import {
   buildAccountHref,
@@ -18,6 +18,7 @@ export interface TradeTileProps {
   instrumentHref?: string;
   marketHref?: string;
   accountHref?: string;
+  summaryAccessory?: ReactNode;
 }
 
 const fmt = (value: number | null | undefined) => {
@@ -56,6 +57,7 @@ export default function TradeTile({
   instrumentHref,
   marketHref,
   accountHref,
+  summaryAccessory,
 }: TradeTileProps) {
   const [expanded, setExpanded] = useState(false);
 
@@ -143,16 +145,19 @@ export default function TradeTile({
                 {trade.account}
               </Link>
             </p>
-            <Chip
-              tone={trade.type === "Long" ? "profit" : "loss"}
-              className={`${styles.typeChip} ${statsClass}`}
-            >
+            <Chip tone={trade.type === "Long" ? "profit" : "loss"} className={statsClass}>
               {direction}
             </Chip>
-            <p className={statsClass}>{fmt(trade.qty)}</p>
-            <p className={`${statsClass} ${pnlClass}`}>{fmt(trade.netPnl)}</p>
-            <p className={statsClass}>{fmt(trade.cumulativePnl)}</p>
+            <p className={`${statsClass} ${styles.summaryNumeric}`}>{fmt(trade.qty)}</p>
+            <p className={`${statsClass} ${styles.summaryNumeric} ${pnlClass}`}>{fmt(trade.netPnl)}</p>
+            <p className={`${statsClass} ${styles.summaryNumeric}`}>{fmt(trade.cumulativePnl)}</p>
           </div>
+
+          {summaryAccessory ? (
+            <span className={styles.summaryAccessory} onClick={stopRowToggle}>
+              {summaryAccessory}
+            </span>
+          ) : null}
 
           <span className={styles.summaryAction}>
             <span className={styles.expandIndicator} aria-hidden="true">

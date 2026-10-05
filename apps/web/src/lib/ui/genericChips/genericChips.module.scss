@@ -1,0 +1,15 @@
+.chips {
+  --generic-chips-signal: var(--accent);
+  max-width: 28rem;
+}
+
+.chip {
+  padding: 0.35rem 0.67rem;
+  border-radius: 999px;
+  background: oklch(from var(--generic-chips-signal) l c h / 0.09);
+  color: oklch(from var(--generic-chips-signal) l c h / 0.78);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}

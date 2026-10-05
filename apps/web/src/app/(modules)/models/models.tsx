@@ -1,82 +1,80 @@
-import Link from "next/link";
-
 import { AnalysisHeader } from "@/lib/ui/analysisWorkflow/analysisWorkflow";
+import { GenericCard, type GenericCardVisualKind } from "@/lib/ui/genericCard/genericCard";
 
 import styles from "./models.module.scss";
-import { ZspinachCardVisual, type ZspinachCardVisualKind } from "./zspinachCardVisual";
 
 const MARKET_STUDIES = [
   {
     title: "Sequence",
     description: "Study the 31h 30m recurrence through cycle opens, projected price bands, hit rates, and time-to-hit evidence.",
     href: "/sequence",
-    icon: "graph" as ZspinachCardVisualKind,
+    icon: "graph" as GenericCardVisualKind,
     tags: ["Cycle study", "Price bands", "Hit timing"],
-    accentClass: styles.accentCyan,
+    color: "var(--signal-cyan)",
   },
   {
     title: "Sessions",
     description: "Compare performance, direction, magnitude, and hand-offs across defined trading-session windows.",
     href: "/sessions",
-    icon: "pulse" as ZspinachCardVisualKind,
+    icon: "pulse" as GenericCardVisualKind,
     tags: ["Session windows", "Direction", "Hand-offs"],
-    accentClass: styles.accentViolet,
+    color: "var(--signal-violet)",
   },
   {
     title: "PO3",
     description: "Measure directional-bar timing, completed excursions, and outcome distributions without inferring unavailable flow semantics.",
     href: "/directional-bars",
-    icon: "bars" as ZspinachCardVisualKind,
+    icon: "bars" as GenericCardVisualKind,
     tags: ["Directional bars", "Timing", "Descriptive"],
-    accentClass: styles.accentAmber,
+    color: "var(--signal-amber)",
   },
   {
     title: "Regime Explorer",
     description: "Describe deterministic volatility and structure states, then compare occupancy, persistence, transitions, and forward returns.",
     href: "/regimes",
-    icon: "grid" as ZspinachCardVisualKind,
+    icon: "grid" as GenericCardVisualKind,
     tags: ["Deterministic", "Volatility", "Transitions"],
-    accentClass: styles.accentTeal,
+    color: "var(--signal-emerald)",
   },
   {
     title: "Seasonal Tendencies",
     description: "Compare normalized calendar-year return paths across historical lookbacks and higher-timeframe samples.",
     href: "/seasonality",
-    icon: "graph" as ZspinachCardVisualKind,
+    icon: "graph" as GenericCardVisualKind,
     tags: ["Calendar paths", "Historical", "Higher timeframe"],
-    accentClass: styles.accentViolet,
+    color: "var(--signal-violet)",
   },
   {
     title: "COT Positioning",
     description: "Review commercial positioning, weekly changes, and historical extremes in reported market participation.",
     href: "/cot",
-    icon: "bars" as ZspinachCardVisualKind,
+    icon: "bars" as GenericCardVisualKind,
     tags: ["Weekly", "Positioning", "Extremes"],
-    accentClass: styles.accentAmber,
+    color: "var(--signal-amber)",
   },
   {
     title: "Correlation",
     description: "Inspect cross-market relationships to identify co-movement and duplicated portfolio exposure.",
     href: "/correlations",
-    icon: "matrix" as ZspinachCardVisualKind,
+    icon: "matrix" as GenericCardVisualKind,
     tags: ["Cross-market", "Co-movement", "Exposure"],
-    accentClass: styles.accentCyan,
+    color: "var(--signal-cyan)",
   },
   {
     title: "Key-Level Order Flow",
     description: "Compare confirmation, rejection, and divergence outcomes around completed prior highs and lows.",
     href: "/key-level-flow",
-    icon: "scan" as ZspinachCardVisualKind,
+    icon: "scan" as GenericCardVisualKind,
     tags: ["Prior extremes", "Confirmation", "Divergence"],
-    accentClass: styles.accentTeal,
+    color: "var(--signal-emerald)",
   },
   {
     title: "Liquidity Sweep / Reclaim",
     description: "Measure first sweeps of completed daily or weekly extremes and the forward outcomes that follow.",
     href: "/sweep-reclaim",
-    icon: "pulse" as ZspinachCardVisualKind,
+    icon: "pulse" as GenericCardVisualKind,
     tags: ["Event study", "First sweep", "Forward outcomes"],
-    accentClass: styles.accentAmber,
+    color: "var(--signal-amber)",
   },
 ];
 
@@ -85,45 +83,45 @@ const MACHINE_LEARNING = [
     title: "Hidden Markov Model",
     description: "Fit anonymous latent states from causal completed-bar features, then inspect stability, occupancy, and assignments.",
     href: "/models/hmm",
-    icon: "matrix" as ZspinachCardVisualKind,
+    icon: "matrix" as GenericCardVisualKind,
     tags: ["Experimental", "Latent states", "Diagnostics"],
-    accentClass: styles.accentTeal,
+    color: "var(--signal-emerald)",
   },
   {
     title: "AR Family",
     description: "Run AR, MA, ARMA, ARIMA, or SARIMA forecasts with supported targets, intervals, walk-forward evaluation, and residual diagnostics.",
     href: "/models/ar-family?family=arima",
-    icon: "graph" as ZspinachCardVisualKind,
+    icon: "graph" as GenericCardVisualKind,
     tags: ["Experimental", "Forecasting", "Walk-forward"],
-    accentClass: styles.accentViolet,
+    color: "var(--signal-violet)",
   },
   {
     title: "Prediction",
     description: "Compare calibrated logistic regression and histogram gradient boosting probabilities on the same purged completed-bar target.",
     href: "/models/prediction",
-    icon: "bars" as ZspinachCardVisualKind,
+    icon: "bars" as GenericCardVisualKind,
     tags: ["Experimental", "Probability", "Calibration"],
-    accentClass: styles.accentCyan,
+    color: "var(--signal-cyan)",
   },
 ];
 
 type ModelCard = (typeof MARKET_STUDIES)[number] | (typeof MACHINE_LEARNING)[number];
 
-function ModelGrid({ items, startIndex, ariaLabel, balanced = false }: { items: readonly ModelCard[]; startIndex: number; ariaLabel: string; balanced?: boolean }) {
+function ModelGrid({ items, startIndex, ariaLabel }: { items: readonly ModelCard[]; startIndex: number; ariaLabel: string }) {
   return (
-    <nav className={`${styles.grid} ${balanced ? styles.balancedGrid : ""}`} aria-label={ariaLabel}>
-      {items.map(({ title, description, href, icon, tags, accentClass }, itemIndex) => (
-        <Link key={href} href={href} className={`${styles.card} ${accentClass}`}>
-          <span className={`${styles.cardTop} f-row a-center j-between`}>
-            <span className={styles.index}>/{String(startIndex + itemIndex).padStart(2, "0")}</span>
-            <span className={`${styles.iconWrap} flex-center-all`} aria-hidden="true"><ZspinachCardVisual kind={icon} /></span>
-          </span>
-          <strong className={styles.cardTitle}>{title}</strong>
-          <span className={styles.tags} aria-label={`${title} characteristics`}>
-            {tags.map((tag) => <span key={tag}>{tag}</span>)}
-          </span>
-          <span className={styles.description}>{description}</span>
-        </Link>
+    <nav className={`${styles.wrapper} grid g-3`} aria-label={ariaLabel}>
+      {items.map(({ title, description, href, icon, tags, color }, itemIndex) => (
+        <GenericCard
+          key={href}
+          href={href}
+          index={`/${String(startIndex + itemIndex).padStart(2, "0")}`}
+          title={title}
+          body={description}
+          chips={tags}
+          visual={icon}
+          color={color}
+          animationDelay={(itemIndex % 5) * 0.3}
+        />
       ))}
     </nav>
   );
@@ -158,7 +156,7 @@ export default function ModelsClient() {
           </div>
           <p>Model families with explicit targets, causal data boundaries, validation evidence, and dedicated configuration routes.</p>
         </header>
-        <ModelGrid items={MACHINE_LEARNING} startIndex={10} ariaLabel="Machine learning and forecasting models" balanced />
+        <ModelGrid items={MACHINE_LEARNING} startIndex={10} ariaLabel="Machine learning and forecasting models" />
       </section>
     </main>
   );

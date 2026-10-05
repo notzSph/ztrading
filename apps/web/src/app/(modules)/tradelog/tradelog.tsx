@@ -36,6 +36,7 @@ import {
   type TradeReviewFilters,
 } from "@/lib/utils/trade-review.utils";
 import { readReviewSelection } from "@/lib/utils/trade-comparison.utils";
+import { Chip } from "@/lib/ui/chip/chip";
 import {
   cumulativeNetPnlByPk,
   decimalToFiniteNumber,
@@ -702,7 +703,50 @@ export default function TradelogClient() {
       </section>
       <div className={styles.resultBar}><strong>{visibleTrades.length}</strong><span>of {trades?.length ?? 0} trades</span>{visibleTrades.length ? <span>· select a trade to review</span> : null}</div>
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
-      {!trades?.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No trade history</span><h2>Import your first executions</h2><p>No trades are available in this scope yet.</p><button type="button" onClick={openImportScreen}>Import CSV</button></section> : !visibleTrades.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No matches</span><h2>Try a broader review</h2><p>No trades match the current search and tag filters. Your data is unchanged.</p><button type="button" onClick={() => { setFilters(DEFAULT_TRADE_REVIEW_FILTERS); setSelectedPresetId(null); }}>Clear filters</button></section> : <div className={styles.tradeList}>{visibleTrades.map((trade) => <div className={styles.tradeListItem} key={trade.pk}><button type="button" className={`${styles.reviewStatus} ${trade.reviewed ? styles.isReviewed : ""}`} onClick={(event) => { event.stopPropagation(); openTrade(trade); }} aria-label={`${trade.reviewed ? "Open reviewed trade" : "Review trade"} ${trade.id}`}>{trade.reviewed ? "Reviewed" : "Needs review"}</button><TradeTile key={trade.pk} trade={trade} label="Review trade" instrumentHref={buildInstrumentHref(trade.ticker, selectedUserId)} marketHref={trade.market ? buildMarketHref(trade.market, selectedUserId) : undefined} accountHref={buildAccountHref(trade.account, selectedUserId)} onClick={() => openTrade(trade)} /></div>)}</div>}
+      {!trades?.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No trade history</span><h2>Import your first executions</h2><p>No trades are available in this scope yet.</p><button type="button" onClick={openImportScreen}>Import CSV</button></section> : !visibleTrades.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No matches</span><h2>Try a broader review</h2><p>No trades match the current search and tag filters. Your data is unchanged.</p><button type="button" onClick={() => { setFilters(DEFAULT_TRADE_REVIEW_FILTERS); setSelectedPresetId(null); }}>Clear filters</button></section> : (
+        <div className={styles.tradeList}>
+          <div className={styles.tradeListHeader} aria-hidden="true">
+            <span className={styles.tradeIdentityHeader}>Trade</span>
+            <div className={styles.tradeStatsHeader}>
+              <span>Account</span>
+              <span>Direction</span>
+              <span className={styles.numericHeader}>Quantity</span>
+              <span className={styles.numericHeader}>Net P&amp;L</span>
+              <span className={styles.numericHeader}>Aggregate P&amp;L</span>
+            </div>
+            <span className={styles.reviewHeader}>Review</span>
+            <span className={styles.actionHeader} />
+          </div>
+          {visibleTrades.map((trade) => (
+            <div className={styles.tradeListItem} key={trade.pk}>
+              <TradeTile
+                key={trade.pk}
+                trade={trade}
+                label="Review trade"
+                instrumentHref={buildInstrumentHref(trade.ticker, selectedUserId)}
+                marketHref={trade.market ? buildMarketHref(trade.market, selectedUserId) : undefined}
+                accountHref={buildAccountHref(trade.account, selectedUserId)}
+                onClick={() => openTrade(trade)}
+                summaryAccessory={(
+                  <Chip
+                    as="button"
+                    type="button"
+                    tone={trade.reviewed ? "teal" : "amber"}
+                    className={styles.reviewStatus}
+                    onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+                      event.stopPropagation();
+                      openTrade(trade);
+                    }}
+                    aria-label={`${trade.reviewed ? "Open reviewed trade" : "Review trade"} ${trade.id}`}
+                  >
+                    {trade.reviewed ? "Reviewed" : "Needs review"}
+                  </Chip>
+                )}
+              />
+            </div>
+          ))}
+        </div>
+      )}
     </main>
   );
 
