@@ -1,9 +1,12 @@
 @use "@/lib/styles/variables.scss" as var;
 
+/* Calendar visual system: layered surfaces, deliberate spacing, quiet chrome. */
 .page {
+  --calendar-surface: linear-gradient(135deg, color-mix(in srgb, var(--surface-2) 88%, var(--accent) 12%), color-mix(in srgb, var(--background) 72%, var(--surface-1)));
+  --calendar-surface-soft: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 92%, var(--accent) 8%), color-mix(in srgb, var(--background) 78%, var(--surface-1)));
   display: flex;
   flex-direction: column;
-  gap: var.$largeMargin;
+  gap: var.$veryLargeMargin;
   width: 100%;
   min-width: 0;
 }
@@ -13,30 +16,25 @@
   display: flex;
   flex-direction: column;
   gap: var.$mediumMargin;
-  padding: 0 0 var.$largeMargin;
-  border-bottom: 1px solid var(--panel-border);
+  padding: 0;
 }
 
-.embedded {
-  padding-top: var.$veryLargeMargin;
-  border-top: 1px solid var(--panel-border);
-}
+.embedded { padding-top: var.$veryLargeMargin; }
+.compact.embedded { padding-top: 0; }
+.embeddedHeader h2,
+.moduleHeader h2 { margin: 0; }
 
-.compact.embedded {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.embeddedHeader h2 {
-  margin: 0;
-}
-
-.eyebrow {
-  color: var(--accent-strong);
-  font-size: 0.74rem;
-  letter-spacing: 0.16rem;
+.eyebrow,
+.sectionLabel,
+.summaryLabel,
+.modalMeta,
+.tradeHeader {
+  font-family: var(--font-mono), monospace;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+
+.eyebrow { color: var(--signal-cyan); font-size: 0.72rem; }
 
 .heroCopy {
   max-width: 58rem;
@@ -47,39 +45,30 @@
 .metaRow {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var.$smallMargin + var.$tinyMargin);
+  gap: var.$tinyMargin;
 }
 
 .statePanel,
-.calendarPanel {
-  display: flex;
-  flex-direction: column;
-  gap: var.$largeMargin;
-  min-width: 0;
-}
-
+.calendarPanel,
 .section {
   display: flex;
-  flex-direction: column;
-  gap: var.$mediumMargin;
   min-width: 0;
+  flex-direction: column;
 }
 
-.sectionLabel {
-  color: var(--text-muted);
-  font-size: 0.76rem;
-  letter-spacing: 0.16rem;
-  text-transform: uppercase;
-}
+.statePanel,
+.calendarPanel { gap: var.$largeMargin; }
+.section { gap: var.$mediumMargin; }
 
 .statePanel {
   padding: var.$largeMargin;
-  border-left: 2px solid var(--panel-border-strong);
-  background: transparent;
-  box-shadow: none;
+  border-radius: var.$largeRadius;
+  background: var(--calendar-surface-soft);
+  color: var(--text-secondary);
 }
 
-.stateMessage {
+.stateMessage,
+.emptyState {
   color: var(--text-secondary);
   line-height: 1.6;
 }
@@ -88,26 +77,29 @@
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  min-height: 2.625rem;
-  padding: calc(var.$smallMargin + var.$microMargin) var.$mediumMargin;
-  border: 1px solid transparent;
-  border-radius: var.$smallRadius;
+  min-height: 2.75rem;
+  padding: var.$smallMargin var.$mediumMargin;
+  border: 0;
+  border-radius: var.$mediumRadius;
   background: var(--button-background);
   color: var(--button-foreground);
-  box-shadow: var(--button-shadow);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
   font-weight: var.$fw600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .error {
-  padding: 0.9rem 1rem;
-  border-radius: 1rem;
-  border: 1px solid rgba(255, 122, 162, 0.22);
-  background: rgba(255, 122, 162, 0.08);
+  padding: var.$smallMargin var.$mediumMargin;
+  border-radius: var.$mediumRadius;
+  background: color-mix(in srgb, var(--color-loss) 9%, var(--surface-2));
   color: var(--color-loss);
+  line-height: 1.5;
 }
 
-.calendarOverview {
+.calendarOverview,
+.workspaceGrid {
   display: grid;
   grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr);
   align-items: start;
@@ -115,39 +107,13 @@
   min-width: 0;
 }
 
-.calendarOverview .summaryGrid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.compact .calendarOverview {
-  grid-template-columns: minmax(22rem, 2fr) minmax(0, 3fr);
-  align-items: start;
-  row-gap: var.$mediumMargin;
-}
-
-.compact .calendarOverview > .section {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.compact .calendarOverview > .workspaceGrid {
-  display: contents;
-}
-
-.compact .calendarOverview .timingSection {
-  grid-column: 1;
-  grid-row: 2;
-}
-
-.compact .calendarOverview .calendarSection {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  height: auto;
-}
-
-.compact .calendarOverview .summaryGrid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
+.calendarOverview .summaryGrid,
+.compact .calendarOverview .summaryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.compact .calendarOverview { grid-template-columns: minmax(22rem, 2fr) minmax(0, 3fr); row-gap: var.$mediumMargin; }
+.compact .calendarOverview > .section { grid-column: 1; grid-row: 1; }
+.compact .calendarOverview > .workspaceGrid { display: contents; }
+.compact .calendarOverview .timingSection { grid-column: 1; grid-row: 2; }
+.compact .calendarOverview .calendarSection { grid-column: 2; grid-row: 1 / span 2; }
 
 .summaryGrid {
   display: grid;
@@ -155,63 +121,30 @@
   gap: var.$mediumMargin;
 }
 
-.summaryCard,
-.analyticsModule {
-  background: transparent;
-  box-shadow: none;
-}
-
 .summaryCard {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: var.$smallMargin;
-  min-width: 0;
-  padding: var.$smallMargin 0;
-  border-top: 1px solid var(--panel-border);
+  padding: var.$mediumMargin;
+  border-radius: var.$largeRadius;
+  background: var(--calendar-surface);
 }
 
-.embedded .summaryCard {
-  padding: var.$smallMargin 0;
-}
-
-.summaryLabel {
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-  letter-spacing: 0.03em;
-}
-
-.summaryValue {
-  font-size: 1.35rem;
-  line-height: 1.1;
-}
-
-.summaryMeta {
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
-.workspaceGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: var.$largeMargin;
-  align-items: start;
-  min-width: 0;
-}
-
+.embedded .summaryCard { padding: var.$mediumMargin; }
+.summaryLabel { color: var(--text-muted); font-size: 0.68rem; }
+.summaryValue { color: var(--text-primary); font-size: 1.5rem; font-weight: var.$fw600; line-height: 1; }
+.summaryMeta { color: var(--text-secondary); font-size: 0.78rem; line-height: 1.5; }
 .calendarSection,
-.timingSection {
-  min-width: 0;
-}
-
+.timingSection { min-width: 0; }
 .timingOnly,
-.calendarOnly {
-  grid-template-columns: minmax(0, 1fr);
-}
+.calendarOnly { grid-template-columns: minmax(0, 1fr); }
 
 .calendarFrame {
   width: 100%;
   min-width: 0;
   overflow: hidden;
+  border-radius: var.$largeRadius;
 }
 
 .calendar {
@@ -219,206 +152,24 @@
   width: 100% !important;
   min-width: 0;
   max-width: none !important;
-  padding: var.$mediumMargin 0;
+  padding: var.$mediumMargin;
   border: 0 !important;
-  border-block: 1px solid var(--z-line) !important;
-  border-radius: 0;
-  background: transparent !important;
-  box-shadow: none;
-  color: var(--z-text);
+  border-radius: var.$largeRadius;
+  background: var(--calendar-surface-soft) !important;
+  color: var(--text-primary);
   font-family: var(--font-sans), sans-serif;
   line-height: 1.25;
-}
-
-.summary {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  margin-top: 0.55rem;
-  font-size: 0.78rem;
-  line-height: 1.35;
-}
-
-.count {
-  color: var(--text-secondary);
-}
-
-.pnl {
-  font-weight: var.$fw700;
-}
-
-.profit {
-  color: var(--color-profit);
-}
-
-.loss {
-  color: var(--color-loss);
-}
-
-.analyticsGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var.$largeMargin;
-}
-
-.analyticsModule {
-  display: flex;
-  flex-direction: column;
-  gap: var.$largeMargin;
-  min-width: 0;
-  padding: var.$smallMargin 0;
-}
-
-.moduleHeader {
-  gap: var.$mediumMargin;
-}
-
-.moduleHeader > h2 {
-  margin: 0;
-}
-
-.timingChip {
-  flex: 0 0 auto;
-  width: auto;
-  min-width: 0;
-  min-height: 2.25rem;
-  margin: 0;
-  padding: var.$smallMargin calc(var.$veryLargeMargin + var.$smallMargin) var.$smallMargin var.$mediumMargin;
-  border: 1px solid var(--panel-border);
-  border-radius: var.$infiniteRadius;
-  background-color: var(--surface-1);
-  color: var(--text-primary);
-  font-size: 0.8rem;
-}
-
-.emptyState {
-  color: var(--text-secondary);
-  line-height: 1.6;
-}
-
-.analyticsChartShell {
-  height: 18rem;
-  min-width: 0;
-  min-height: 0;
-  max-height: 18rem;
-  overflow: hidden;
-}
-
-.compact .analyticsChartShell {
-  height: 14rem;
-  min-height: 14rem;
-}
-
-.compact .analyticsModule {
-  gap: var.$mediumMargin;
-  padding: var.$mediumMargin;
-}
-
-.timingCard,
-.timingCard .timingSection,
-.timingCard .analyticsModule {
-  height: 100%;
-}
-
-.timingCard .analyticsModule {
-  background: transparent;
-}
-
-.compact .moduleHeader > h2 {
-  font-size: 1rem;
-}
-
-.modalOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(3, 7, 16, 0.72);
-  backdrop-filter: blur(8px);
-}
-
-.modal {
-  display: flex;
-  flex-direction: column;
-  width: min(1100px, calc(100vw - 2rem));
-  height: auto;
-  max-height: min(760px, calc(100dvh - 2rem));
-  padding: 1rem;
-  border-radius: calc(var.$largeRadius + 0.1rem);
-  border: 1px solid var(--panel-border);
-  background: var(--background-elevated);
-  box-shadow: var(--shadow-panel);
-}
-
-.modalHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var.$largeMargin;
-  margin-bottom: var.$mediumMargin;
-}
-
-.modalMeta {
-  color: var(--text-secondary);
-}
-
-.modalBody {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-}
-
-.closeButton,
-.backButton {
-  min-height: 2.25rem;
-  padding: 0.4rem 0.75rem;
-  background: var(--surface-1);
-  color: var(--text-secondary);
-  border-color: var(--panel-border);
-  box-shadow: none;
-}
-
-.tradeListShell {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-}
-
-.tradeListContent {
-  min-width: 70rem;
-}
-
-.tradeHeader {
-  border-bottom: 1px solid var(--panel-border);
-  color: var(--text-secondary);
-}
-
-.emptyState {
-  margin-top: var.$mediumMargin;
-  color: var(--text-secondary);
-}
-
-.chartView {
-  display: flex;
-  flex-direction: column;
-  gap: var.$mediumMargin;
-  flex: 1;
-  min-height: 0;
-}
-
-.chartShell {
-  flex: 1;
-  min-height: 0;
 }
 
 .calendar :global(.react-calendar__navigation) {
   display: grid;
   grid-template-columns: 2.75rem 2.75rem minmax(0, 1fr) 2.75rem 2.75rem;
   height: auto;
-  margin-bottom: var.$smallMargin;
-  border-bottom: 1px solid var(--z-line);
+  gap: var.$tinyMargin;
+  margin-bottom: var.$mediumMargin;
+  padding: var.$tinyMargin;
+  border-radius: var.$mediumRadius;
+  background: var(--surface-2);
 }
 
 .calendar :global(button) {
@@ -427,237 +178,155 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
-  background-color: transparent !important;
-  color: var(--z-text) !important;
+  border-radius: var.$mediumRadius;
+  background: transparent !important;
+  color: var(--text-secondary) !important;
   box-shadow: none;
   text-transform: none;
 }
 
 .calendar :global(button:hover),
 .calendar :global(button:focus-visible),
-.calendar :global(button:active) {
-  transform: none;
-  box-shadow: none;
-}
+.calendar :global(button:active) { transform: none; box-shadow: none; }
 
 .calendar :global(.react-calendar__navigation button) {
   width: 100%;
-  min-width: 0;
   height: 2.75rem;
-  padding: 0;
-  border-radius: var.$smallRadius;
-  background-color: transparent !important;
-  box-shadow: none;
-  color: var(--z-text-soft) !important;
+  border-radius: var.$mediumRadius;
   font-family: var(--font-mono), monospace;
   font-size: 0.72rem;
   letter-spacing: 0.04em;
 }
 
-.calendar :global(.react-calendar__navigation button:hover) {
-  background-color: color-mix(in srgb, var(--z-lavender) 7%, transparent) !important;
-  color: var(--z-text) !important;
+.calendar :global(.react-calendar__navigation button:hover),
+.calendar :global(.react-calendar__navigation button:focus-visible) {
+  background: var(--surface-3) !important;
+  color: var(--text-primary) !important;
 }
 
 .calendar :global(.react-calendar__navigation__label) {
   overflow: hidden;
-  color: var(--z-lavender) !important;
+  color: var(--accent-strong) !important;
   font-size: 0.78rem !important;
   letter-spacing: 0.1em !important;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.calendar :global(.react-calendar__month-view__weekdays) {
+.calendar :global(.react-calendar__month-view__weekdays),
+.calendar :global(.react-calendar__month-view__days) {
   display: grid !important;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0;
-  margin-bottom: 0;
-  text-align: center;
+  gap: var.$tinyMargin;
 }
 
+.calendar :global(.react-calendar__month-view__weekdays) { margin-bottom: var.$tinyMargin; text-align: center; }
 .calendar :global(.react-calendar__month-view__weekdays__weekday) {
-  flex: 0 0 auto !important;
   width: auto !important;
   min-width: 0;
   padding: var.$smallMargin var.$tinyMargin;
-  color: var(--z-text-muted);
+  color: var(--text-muted);
   font-family: var(--font-mono), monospace;
   font-size: 0.64rem;
   font-weight: var.$fw400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-
-.calendar :global(.react-calendar__month-view__weekdays__weekday abbr) {
-  text-decoration: none;
-}
-
-.calendar :global(.react-calendar__month-view__days) {
-  display: grid !important;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0;
-}
+.calendar :global(.react-calendar__month-view__weekdays__weekday abbr) { text-decoration: none; }
 
 .calendar :global(.react-calendar__tile) {
-  flex: 0 0 auto !important;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0;
-  min-height: 4.5rem;
+  min-height: 4.75rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
   padding: var.$smallMargin !important;
   border: 0 !important;
-  border-top: 1px solid var(--z-line) !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  font-size: 0.8rem;
-  color: var(--z-text) !important;
-  box-shadow: none !important;
-  transform: none !important;
+  border-radius: var.$smallRadius !important;
+  background: var(--surface-2) !important;
+  color: var(--text-primary) !important;
   text-align: left;
   text-shadow: none !important;
 }
 
-.calendar :global(.react-calendar__tile:hover) {
-  background: color-mix(in srgb, var(--z-lavender) 7%, transparent) !important;
-  color: var(--z-text) !important;
+.calendar :global(.react-calendar__tile:hover),
+.calendar :global(.react-calendar__tile:focus-visible) {
+  background: var(--surface-3) !important;
+  color: var(--text-primary) !important;
   box-shadow: none !important;
   transform: none !important;
 }
+.calendar :global(.react-calendar__tile--now) { background: color-mix(in srgb, var(--signal-cyan) 12%, var(--surface-2)) !important; box-shadow: none !important; }
+.calendar :global(.react-calendar__tile--active) { background: color-mix(in srgb, var(--signal-violet) 18%, var(--surface-2)) !important; box-shadow: none !important; color: var(--text-primary) !important; }
+.calendar :global(.react-calendar__month-view__days__day--neighboringMonth) { color: var(--text-muted) !important; opacity: 0.48; }
+.calendar :global(.react-calendar__month-view__days__day--weekend) { color: var(--text-secondary) !important; }
 
-.calendar :global(.react-calendar__tile:focus),
-.calendar :global(.react-calendar__tile:focus-visible),
-.calendar :global(.react-calendar__tile:enabled:hover),
-.calendar :global(.react-calendar__tile:enabled:focus) {
-  color: var(--z-text) !important;
-  box-shadow: none !important;
-  transform: none !important;
-}
+.summary { display: flex; flex-direction: column; gap: var.$microMargin; margin-top: var.$smallMargin; font-size: 0.78rem; line-height: 1.35; }
+.count { color: var(--text-secondary); }
+.pnl { font-weight: var.$fw700; }
+.profit { color: var(--color-profit); }
+.loss { color: var(--color-loss); }
 
-.calendar :global(.react-calendar__tile--now) {
-  background: color-mix(in srgb, var(--z-cyan) 9%, transparent) !important;
-  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--z-cyan) 58%, transparent) !important;
-}
+.analyticsGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var.$largeMargin; }
+.analyticsModule { display: flex; min-width: 0; flex-direction: column; gap: var.$largeMargin; padding: var.$largeMargin; border-radius: var.$largeRadius; background: var(--calendar-surface); }
+.moduleHeader { gap: var.$mediumMargin; }
+.timingChip { flex: 0 0 auto; width: auto; min-width: 0; min-height: 2.25rem; margin: 0; padding: var.$smallMargin var.$mediumMargin; border: 0; border-radius: var.$infiniteRadius; background: var(--surface-3); color: var(--text-primary); font-family: var(--font-mono), monospace; font-size: 0.72rem; letter-spacing: 0.06em; }
+.analyticsChartShell { height: 18rem; min-width: 0; min-height: 0; max-height: 18rem; overflow: hidden; border-radius: var.$mediumRadius; background: color-mix(in srgb, var(--surface-1) 82%, var(--background)); }
+.compact .analyticsChartShell { height: 14rem; min-height: 14rem; }
+.compact .analyticsModule { gap: var.$mediumMargin; padding: var.$mediumMargin; }
+.compact .moduleHeader > h2 { font-size: 1rem; }
+.timingCard,
+.timingCard .timingSection,
+.timingCard .analyticsModule { height: 100%; }
+.chartView { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: var.$mediumMargin; }
+.chartShell { min-height: 0; flex: 1; }
 
-.calendar :global(.react-calendar__tile--active) {
-  background: color-mix(in srgb, var(--z-violet) 16%, transparent) !important;
-  box-shadow: inset 0 2px 0 var(--z-violet) !important;
-  color: var(--z-lavender) !important;
-}
-
-.calendar :global(.react-calendar__month-view__days__day--neighboringMonth) {
-  color: var(--z-text-muted) !important;
-  opacity: 0.42;
-}
-
-.calendar :global(.react-calendar__month-view__days__day--weekend) {
-  color: var(--z-text-soft) !important;
-}
-
-.compact .calendar {
-  padding: var.$smallMargin 0;
-}
-
-.compact .calendar :global(.react-calendar__navigation) {
-  margin-bottom: var.$mediumMargin;
-}
-
-.compact .calendar :global(.react-calendar__tile) {
-  height: 4rem;
-  min-height: 4rem;
-  max-height: 4rem;
-  overflow: hidden;
-}
+.modalOverlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(3, 7, 16, 0.72); backdrop-filter: blur(8px); }
+.modal { display: flex; width: min(1100px, calc(100vw - 2rem)); height: auto; max-height: min(760px, calc(100dvh - 2rem)); flex-direction: column; padding: var.$mediumMargin; border-radius: var.$largeRadius; background: var(--calendar-surface); }
+.modalHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: var.$largeMargin; margin-bottom: var.$mediumMargin; }
+.modalMeta { color: var(--text-muted); font-size: 0.68rem; }
+.modalBody,
+.tradeListShell { min-height: 0; overflow: auto; }
+.tradeListShell { flex: 1; }
+.tradeListContent { min-width: 70rem; }
+.tradeHeader { padding: var.$smallMargin; border-radius: var.$mediumRadius; background: var(--surface-2); color: var(--text-secondary); font-size: 0.68rem; }
+.closeButton,
+.backButton { min-height: 2.25rem; padding: var.$smallMargin var.$mediumMargin; border: 0; border-radius: var.$infiniteRadius; background: var(--surface-2); color: var(--text-secondary); box-shadow: none; }
+.page :is(a, button, select, summary):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.compact .calendar { padding: var.$smallMargin; }
 
 @media only screen and (max-width: 1400px) {
   .summaryGrid,
-  .analyticsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .analyticsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media only screen and (max-width: 1200px) {
   .analyticsGrid,
   .calendarOverview,
-  .compact .calendarOverview {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
+  .compact .calendarOverview,
+  .workspaceGrid { grid-template-columns: minmax(0, 1fr); }
   .compact .calendarOverview > .section,
   .compact .calendarOverview .timingSection,
-  .compact .calendarOverview .calendarSection {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  .embedded .workspaceGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .embedded .calendarSection {
-    order: -1;
-  }
-
-  .compact.embedded .calendarSection {
-    order: initial;
-  }
+  .compact .calendarOverview .calendarSection { grid-column: 1; grid-row: auto; }
 }
 
 @media only screen and (max-width: 900px) {
-  .calendarFrame {
-    overflow: hidden;
-  }
-
-  .calendar {
-    width: 100% !important;
-    min-width: 0;
-    padding: var.$smallMargin 0;
-  }
-
-  .calendar :global(.react-calendar__navigation) {
-    grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
-  }
-
-  .calendar :global(.react-calendar__navigation__prev2-button),
-  .calendar :global(.react-calendar__navigation__next2-button) {
-    display: none;
-  }
-
-  .calendar :global(.react-calendar__tile) {
-    height: 3rem;
-    min-height: 3rem;
-    max-height: 3rem;
-    padding: var.$tinyMargin !important;
-  }
-
-  .calendar :global(.react-calendar__month-view__weekdays__weekday) {
-    padding-inline: 0;
-    font-size: 0.58rem;
-    letter-spacing: 0.04em;
-  }
-
-  .calendar .summary {
-    display: none;
-  }
-
-  .modal {
-    width: calc(100vw - 1rem);
-    max-height: calc(100dvh - 1rem);
-  }
-
   .summaryGrid,
-  .calendarOverview .summaryGrid,
-  .workspaceGrid,
-  .analyticsGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .analyticsGrid { grid-template-columns: minmax(0, 1fr); }
+  .calendarFrame { overflow: hidden; }
+  .calendar { padding: var.$smallMargin; }
+}
 
-  .compact .calendarOverview .summaryGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+@media only screen and (max-width: 560px) {
+  .page { gap: var.$largeMargin; }
+  .hero,
+  .embeddedHeader { gap: var.$smallMargin; }
+  .statePanel,
+  .analyticsModule,
+  .modal { padding: var.$mediumMargin; }
+  .summaryGrid { grid-template-columns: minmax(0, 1fr); }
+  .calendar :global(.react-calendar__tile) { min-height: 4rem; padding: var.$tinyMargin !important; }
 }

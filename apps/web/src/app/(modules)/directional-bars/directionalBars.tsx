@@ -137,13 +137,17 @@ type DirectionalBarResponse = {
 
 const ANALYSIS_TIMEFRAME_OPTIONS = ["1h", "4h", "1d"];
 const METRIC_LABELS: Record<string, string> = {
-  optimal_entry_time_minutes: "Optimal entry",
+  optimal_entry_time_minutes: "OTE",
   entry_to_exit_span_minutes: "Entry-to-exit",
   time_ratio: "Time ratio",
   entry_excursion_percent: "Entry excursion",
   opportunity_move_percent: "Opportunity move",
   move_ratio_percent: "Move ratio",
 };
+
+function metricLabel(metric: { key: string; label?: string }) {
+  return METRIC_LABELS[metric.key] ?? metric.label ?? metric.key;
+}
 const BUCKET_LABELS: Record<DirectionalBarBucketSummary["key"], string> = {
   overall: "Overall",
   aligned_up: "Aligned up",
@@ -300,7 +304,7 @@ function BucketComparison({ summaries }: { summaries: DirectionalBarBucketSummar
             <th>Bars</th>
             <th>Share</th>
             {metricColumns.map((metric) => (
-              <th key={metric.key}>{metric.label} mean</th>
+              <th key={metric.key}>{metricLabel(metric)} mean</th>
             ))}
           </tr>
         </thead>
@@ -356,7 +360,7 @@ function StatsCard({ summary }: { summary: DirectionalBarBucketSummary }) {
           <tbody>
             {summary.metrics.map((metric) => (
               <tr key={metric.key}>
-                <td>{metric.label}</td>
+                <td>{metricLabel(metric)}</td>
                 <td>{formatMetricValue(metric, metric.mean)}</td>
                 <td>{formatMetricValue(metric, metric.percentile_25)}</td>
                 <td>{formatMetricValue(metric, metric.percentile_75)}</td>
@@ -853,7 +857,7 @@ export default function DirectionalBarsClient() {
         <div className={styles.resultsSection}>
           <details className={styles.definitions}>
             <summary>Timing metric definitions</summary>
-            <p>Each bucket reports optimal-entry time, entry-to-exit span, time ratio, entry excursion, opportunity move and move ratio. Overall includes every classified bar.</p>
+            <p>Each bucket reports OTE (optimal trade entry) time, entry-to-exit span, time ratio, entry excursion, opportunity move and move ratio. Overall includes every classified bar.</p>
           </details>
 
           <dl className={styles.runContext}>
@@ -980,7 +984,7 @@ export default function DirectionalBarsClient() {
                       <tbody>
                         {selectedCohort.metrics.map((metric) => (
                           <tr key={metric.key}>
-                            <th scope="row">{METRIC_LABELS[metric.key] ?? metric.key}</th>
+                            <th scope="row">{metricLabel(metric)}</th>
                             <td>{formatCount(metric.baseline_count)}</td>
                             <td>{formatCount(metric.regime_count)}</td>
                             <td>{formatComparisonValue(metric.unit, metric.baseline_mean)}</td>
@@ -1005,7 +1009,7 @@ export default function DirectionalBarsClient() {
                     {selectedCohortRows.length ? (
                       <AnalysisTableFrame>
                         <table className={styles.cohortTable}>
-                          <thead><tr><th scope="col">Session start</th><th scope="col">Bucket</th><th scope="col">Regime</th><th scope="col">Optimal entry</th><th scope="col">Entry-to-exit</th><th scope="col">Time ratio</th><th scope="col">Entry excursion</th><th scope="col">Opportunity move</th><th scope="col">Move ratio</th></tr></thead>
+                          <thead><tr><th scope="col">Session start</th><th scope="col">Bucket</th><th scope="col">Regime</th><th scope="col">OTE</th><th scope="col">Entry-to-exit</th><th scope="col">Time ratio</th><th scope="col">Entry excursion</th><th scope="col">Opportunity move</th><th scope="col">Move ratio</th></tr></thead>
                           <tbody>
                             {selectedCohortRows.map((row) => (
                               <tr key={row.join_key}>
