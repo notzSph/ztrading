@@ -177,6 +177,79 @@
   min-width: 0;
 }
 
+.tradeTable {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--z-text-soft);
+  font-size: 0.75rem;
+  table-layout: fixed;
+}
+
+.routeInstrumentColumn { width: 31%; }
+.routeAccountColumn { width: 15%; }
+.routeTypeColumn { width: 11%; }
+.routeCompactColumn { width: 8%; }
+.routeAggregateColumn { width: 12%; }
+.routeReviewColumn { width: 10%; }
+.routeActionColumn { width: 5%; }
+
+.tradeTable th,
+.tradeTable td {
+  min-width: 0;
+  padding: var.$smallMargin;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tradeTable th {
+  color: var(--z-text-muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.625rem;
+  font-weight: var.$fw300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tradeTable td:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tradeTable th:nth-child(3),
+.tradeTable td:nth-child(3) { text-align: center; }
+.tradeTable th:nth-child(7),
+.tradeTable td:nth-child(7),
+.tradeTable th:nth-child(8),
+.tradeTable td:nth-child(8) { text-align: right; }
+.tradeTable tbody tr { border-top: 1px solid var(--z-line); }
+.tradeTable tbody tr:hover { background: var(--table-row-hover); }
+.tradeTable tbody tr.trade-table-row td {
+  border: 0;
+  background: var(--surface-1);
+}
+.tradeTable tbody tr.trade-table-row td:first-child {
+  border-top-left-radius: var.$smallRadius;
+  border-bottom-left-radius: var.$smallRadius;
+}
+.tradeTable tbody tr.trade-table-row td:last-child {
+  border-top-right-radius: var.$smallRadius;
+  border-bottom-right-radius: var.$smallRadius;
+}
+.tradeTable .tableType { text-align: center; }
+.tradeTable .tableActionCell { padding-right: 0; }
+.tradeTable .trade-table-detail-row td {
+  border: 0;
+  background: var(--surface-1);
+  white-space: normal;
+}
+.tradeTable .trade-table-detail-row:hover { background: transparent; }
+.tradeTable .trade-table-detail-row .detailPanel {
+  margin-top: var.$tinyMargin;
+  border-radius: var.$smallRadius;
+  background: var(--surface-1);
+}
+
 .tradeListHeader {
   display: flex;
   align-items: center;
@@ -654,10 +727,6 @@
 @media (max-width: 1180px) {
   .chartWorkspace { grid-template-columns: 1fr; grid-template-areas: "facts" "chart" "journal" "stats"; }
   .journalEditor { padding: var.$mediumMargin 0 0; }
-}
-
-@media (max-width: 920px) {
-  .tradeListHeader { display: none; }
 }
 
 @media (max-width: 760px) {

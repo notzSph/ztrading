@@ -2,7 +2,7 @@
 
 .header {
   padding: calc(var.$smallMargin + var.$microMargin) var.$mediumMargin;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--surface-2) 84%, var(--accent) 16%), color-mix(in srgb, var(--background-chrome) 92%, var(--surface-1)));
+  background: var(--surface-2);
 }
 .clockGrid {
   display: flex;

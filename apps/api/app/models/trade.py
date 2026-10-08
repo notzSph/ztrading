@@ -1,5 +1,6 @@
 # apps/api/app/models/trade.py
 import enum
+from decimal import Decimal
 
 from sqlalchemy import (
     Column,
@@ -123,6 +124,28 @@ class Trade(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+
+    @property
+    def realized_r(self) -> Decimal | None:
+        account = self.account_ref
+        value = getattr(account, "risk_unit_value", None) if account is not None else None
+        if value is None or Decimal(str(value)) <= 0 or self.net_pnl is None:
+            return None
+
+        mode = getattr(account, "risk_unit_mode", "fixed")
+        if mode == "percent":
+            starting_balance = getattr(account, "starting_balance", None)
+            if starting_balance is None or Decimal(str(starting_balance)) <= 0:
+                return None
+            prior_pnl = Decimal(str(self.cumulative_pnl or 0)) - Decimal(str(self.net_pnl or 0))
+            one_r = Decimal(str(starting_balance)) + prior_pnl
+            one_r = one_r * Decimal(str(value)) / Decimal("100")
+        else:
+            one_r = Decimal(str(value))
+
+        if one_r <= 0:
+            return None
+        return Decimal(str(self.net_pnl)) / one_r
 
     @property
     def symbol(self) -> str | None:

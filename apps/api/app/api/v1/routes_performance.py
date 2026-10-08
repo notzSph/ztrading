@@ -228,6 +228,11 @@ async def performance_endpoint(
 
     # 3) Convert DB rows to DF (map to what your analytics expects)
     df_src = _performance_frame(trades)
+    if req.trade_type:
+        requested_type = req.trade_type.strip().lower()
+        df_src = df_src.loc[
+            df_src["type"].map(lambda value: getattr(value, "value", value)).astype(str).str.lower().eq(requested_type)
+        ].copy()
     if by == "duration_bucket":
         df_src = add_duration_bucket_column(df_src)
 

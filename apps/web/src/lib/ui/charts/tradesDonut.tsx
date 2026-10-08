@@ -46,8 +46,8 @@ export default function TradesDonut({
               innerRadius="66%"
               outerRadius="88%"
               paddingAngle={2}
-              stroke="var(--surface-1)"
-              strokeWidth={3}
+              stroke="none"
+              strokeWidth={0}
             >
               {data.map((entry) => (
                 <Cell key={entry.name} fill={entry.color} />

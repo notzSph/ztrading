@@ -27,6 +27,7 @@ class PerfRequest(BaseModel):
     by: ByValue = None
     compact: bool = True
     user_id: int | None = None
+    trade_type: str | None = None
 
     model_config = ConfigDict(extra="forbid")
 

@@ -55,6 +55,7 @@ class PlanAdherence(str, Enum):
 
 class TradeRead(TradeBase):
     pk: int
+    realized_r: Decimal | None = None
     user_id: int | None = None
     operator_user_id: int | None = None
     symbol: str | None = None

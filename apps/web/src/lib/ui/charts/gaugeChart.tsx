@@ -31,20 +31,21 @@ export default function Gauge({
   const cy = size / 2;
   const innerR = size * 0.35;
   const outerR = size * 0.45;
-  const chartHeight = Math.max(190, size + 20);
+  const compact = size < 150;
+  const chartHeight = compact ? size : Math.max(190, size + 20);
 
   // Offsets to position chart within container
-  const offsetX = 50;
-  const offsetY = 25;
-  const titleY = 24;
+  const offsetX = 0;
+  const offsetY = compact ? 0 : 25;
+  const titleY = compact ? 12 : 24;
   
   // Calculate where arrow should pivot: bottom of the gauge arc
   const pivotX = cx + offsetX;
-  const pivotY = cy + offsetY + 30; // shift down 20px to the base
+  const pivotY = cy + offsetY + (compact ? 15 : 30);
   
   // Pre-calculate arrow geometry
   const rad = (angle * Math.PI) / 180;
-  const arrowHeadSize = 8; // size of arrow head in px
+  const arrowHeadSize = compact ? 5 : 8;
   const arrowTailLength = innerR * 0.2; // how far back the tail starts
   
   // Unit direction vector for the arrow
@@ -78,7 +79,7 @@ export default function Gauge({
       aria-label={`${title}: ${normalized.toFixed(2)}`}
       style={{
         width: "100%",
-        maxWidth: size + 100,
+        maxWidth: size,
         minWidth: 0,
         minHeight: chartHeight,
         height: chartHeight,
@@ -92,7 +93,7 @@ export default function Gauge({
             y={titleY}
             textAnchor="middle"
             dominantBaseline="middle"
-            fontSize={16}
+            fontSize={compact ? 11 : 16}
             fill="var(--text-primary)"
           >
             {title}
@@ -105,7 +106,7 @@ export default function Gauge({
             outerRadius={outerR}
             dataKey="value"
             cx={cx + offsetX}
-            cy={cy + offsetY + 20}
+            cy={cy + offsetY + (compact ? 15 : 20)}
           >
             <Cell fill={fill} stroke="none" />
             <Cell fill="var(--panel-border)" stroke="none" />
@@ -113,9 +114,9 @@ export default function Gauge({
           {/* Center value text using native SVG text element */}
           <text
             x={cx + offsetX}
-            y={cy + offsetY + 70}
+            y={compact ? size - 12 : cy + offsetY + 70}
             textAnchor="middle"
-            fontSize={18}
+            fontSize={compact ? 12 : 18}
             fill="var(--text-primary)"
           >
             {normalized.toFixed(2)}

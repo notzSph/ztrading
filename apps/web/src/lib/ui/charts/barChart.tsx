@@ -30,6 +30,15 @@ export interface GenericBarChartProps {
   seriesLabel?: string;
 }
 
+const axisNumberFormatter = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+function formatAxisValue(value: number) {
+  return axisNumberFormatter.format(value);
+}
+
 export default function GenericBarChart({
   data,
   onBarClick,
@@ -42,6 +51,13 @@ export default function GenericBarChart({
   const isHorizontal = orientation === "horizontal";
   const formatTooltipValue = (value: number) =>
     valueFormatter ? valueFormatter(value) : value.toFixed(0);
+  const valueMin = Math.min(...data.map((entry) => entry.value), 0);
+  const valueMax = Math.max(...data.map((entry) => entry.value), 0);
+  const valuePadding = Math.max((valueMax - valueMin) * 0.08, 1);
+  const valueDomain: [number, number] = [
+    valueMin - valuePadding,
+    valueMax + valuePadding,
+  ];
 
   if (!isHorizontal) {
     return (
@@ -62,7 +78,12 @@ export default function GenericBarChart({
               tick={{ fontSize: 12, fill: "var(--text-secondary)" }}
               tickFormatter={(value: string, index: number) => data[index]?.axisLabel ?? value}
             />
-            <YAxis width={58} tick={{ fontSize: 12, fill: "var(--text-secondary)" }} />
+            <YAxis
+              width={58}
+              domain={valueDomain}
+              tick={{ fontSize: 12, fill: "var(--text-secondary)" }}
+              tickFormatter={formatAxisValue}
+            />
             <Tooltip
               contentStyle={{
                 backgroundColor: "var(--chart-tooltip)",
@@ -110,7 +131,11 @@ export default function GenericBarChart({
           barSize={18}
           margin={{ top: 0, right: 16, bottom: 0, left: 8 }}
         >
-          <XAxis type="number" tick={{ fontSize: 12, fill: "var(--text-secondary)" }} />
+          <XAxis
+            type="number"
+            tick={{ fontSize: 12, fill: "var(--text-secondary)" }}
+            tickFormatter={formatAxisValue}
+          />
           <YAxis
             dataKey="name"
             type="category"

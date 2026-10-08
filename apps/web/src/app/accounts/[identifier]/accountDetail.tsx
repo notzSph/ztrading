@@ -27,6 +27,11 @@ type AccountOverview = {
   total_trades: number;
   performance_summary: Record<string, unknown>;
   equity_curve: EquityPoint[];
+  account_id?: number | null;
+  organization_id?: number | null;
+  starting_balance?: number | string | null;
+  risk_unit_mode?: "fixed" | "percent";
+  risk_unit_value?: number | string | null;
 };
 
 type OrganizationSummary = {
@@ -84,6 +89,11 @@ export default function AccountDetailClient() {
   const [contextReady, setContextReady] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [startingBalance, setStartingBalance] = useState("");
+  const [riskUnitMode, setRiskUnitMode] = useState<"fixed" | "percent">("fixed");
+  const [riskUnitValue, setRiskUnitValue] = useState("");
+  const [savingRisk, setSavingRisk] = useState(false);
+  const [riskNotice, setRiskNotice] = useState("");
   const isBusinessProfile = Boolean(
     currentUser?.organization_id && currentUser?.is_organization_admin,
   );
@@ -192,6 +202,9 @@ export default function AccountDetailClient() {
 
         const payload = (await res.json()) as AccountOverview;
         setOverview(payload);
+        setStartingBalance(payload.starting_balance == null ? "" : String(payload.starting_balance));
+        setRiskUnitMode(payload.risk_unit_mode ?? "fixed");
+        setRiskUnitValue(payload.risk_unit_value == null ? "" : String(payload.risk_unit_value));
       } catch (err) {
         setOverview(null);
         setError((err as Error).message);
@@ -243,6 +256,35 @@ export default function AccountDetailClient() {
     router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname, {
       scroll: false,
     });
+  };
+
+  const saveRiskSettings = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!overview?.account_id) return;
+    setSavingRisk(true);
+    setRiskNotice("");
+    try {
+      const endpoint = overview.organization_id
+        ? `${apiBase}/api/v1/organizations/me/accounts/${overview.account_id}`
+        : `${apiBase}/api/v1/accounts/${overview.account_id}`;
+      const res = await fetch(endpoint, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          starting_balance: startingBalance ? Number(startingBalance) : null,
+          risk_unit_mode: riskUnitMode,
+          risk_unit_value: riskUnitValue ? Number(riskUnitValue) : null,
+        }),
+      });
+      if (!res.ok) throw new Error((await res.text()) || "Could not save risk settings");
+      setRiskNotice("Risk settings saved");
+      window.location.reload();
+    } catch (err) {
+      setRiskNotice((err as Error).message);
+    } finally {
+      setSavingRisk(false);
+    }
   };
 
   if (loading) {
@@ -303,6 +345,46 @@ export default function AccountDetailClient() {
               ))}
             </select>
           </div>
+        ) : null}
+
+        {overview.account_id && (!overview.organization_id || isBusinessProfile) ? (
+          <form className={styles.riskSettings} onSubmit={saveRiskSettings}>
+            <div className={styles.riskHeading}>
+              <span className={styles.eyebrow}>R-multiple</span>
+              <span className={styles.subtle}>Percentage mode compounds from pre-trade equity.</span>
+            </div>
+            <label>
+              Starting balance
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={startingBalance}
+                onChange={(event) => setStartingBalance(event.target.value)}
+              />
+            </label>
+            <label>
+              1R mode
+              <select value={riskUnitMode} onChange={(event) => setRiskUnitMode(event.target.value as "fixed" | "percent")}>
+                <option value="fixed">Fixed amount</option>
+                <option value="percent">Percent of equity</option>
+              </select>
+            </label>
+            <label>
+              1R value{riskUnitMode === "percent" ? " (%)" : ""}
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={riskUnitValue}
+                onChange={(event) => setRiskUnitValue(event.target.value)}
+              />
+            </label>
+            <button type="submit" disabled={savingRisk}>
+              {savingRisk ? "Saving…" : "Save risk settings"}
+            </button>
+            {riskNotice ? <span className={styles.riskNotice}>{riskNotice}</span> : null}
+          </form>
         ) : null}
       </header>
 

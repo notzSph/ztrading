@@ -78,7 +78,7 @@ export function GenericFilter({
 
   return (
     <label htmlFor={id} className={`${styles.field} ${isChip ? styles.chipField : ""}`}>
-      <span className={styles.fieldLabel}>{placeholder}</span>
+      {!isChip ? <span className={styles.fieldLabel}>{placeholder}</span> : null}
       <select
         id={id}
         className={styles.select}

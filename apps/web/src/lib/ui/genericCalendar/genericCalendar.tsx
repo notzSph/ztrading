@@ -56,7 +56,9 @@ type TradeRead = {
   swap?: number;
   gross_pnl?: number;
   net_pnl?: number;
+  realized_r?: number | null;
   cumulative_pnl?: number;
+  reviewed?: boolean;
 };
 
 const mapApiTradeToTradeProps = (r: TradeRead): TradeProps => {
@@ -85,7 +87,9 @@ const mapApiTradeToTradeProps = (r: TradeRead): TradeProps => {
     swap: Number(r.swap ?? 0),
     grossPnl: Number(r.gross_pnl ?? 0),
     netPnl: Number(r.net_pnl ?? 0),
+    realizedR: r.realized_r == null ? null : Number(r.realized_r),
     cumulativePnl: Number(r.cumulative_pnl ?? 0),
+    reviewed: r.reviewed ?? false,
   };
 };
 
@@ -274,6 +278,7 @@ type DailyCalendarProps = {
   density?: "standard" | "compact";
   content?: "all" | "timing" | "calendar";
   userId?: number | null;
+  tradeType?: "Long" | "Short";
   allowImport?: boolean;
 };
 
@@ -282,6 +287,7 @@ export default function DailyCalendar({
   density = "standard",
   content = "all",
   userId = null,
+  tradeType,
   allowImport = true,
 }: DailyCalendarProps) {
   const isEmbedded = presentation === "embedded";
@@ -301,8 +307,11 @@ export default function DailyCalendar({
     if (userId != null) {
       url.searchParams.set("user_id", String(userId));
     }
+    if (tradeType) {
+      url.searchParams.set("trade_type", tradeType);
+    }
     return url.toString();
-  }, [apiBase, userId]);
+  }, [apiBase, tradeType, userId]);
   const [trades, setTrades] = useState<TradeRead[]>([]);
   const [summary, setSummary] = useState<SummaryMap>({});
   const [error, setError] = useState("");
@@ -412,6 +421,7 @@ export default function DailyCalendar({
         by,
         compact: true,
         user_id: userId,
+        trade_type: tradeType,
       }),
     });
 
@@ -832,10 +842,10 @@ export default function DailyCalendar({
                   </div>
                 ) : (
                   <article className={styles.analyticsModule}>
-                    <div className={`${styles.moduleHeader} f-row a-center j-between f-wrap`}>
+                    <div className={`${styles.moduleHeader} w-100 f-row j-between a-center`}>
                       <h2>Profitability</h2>
                       <select
-                        className={styles.timingChip}
+                        className={`${styles.timingChip} ui-chip ui-chip--amber`}
                         aria-label="Group profitability by"
                         value={timingDimension}
                         onChange={(event) => setTimingDimension(event.target.value as TimingDimension)}
@@ -874,6 +884,8 @@ export default function DailyCalendar({
                     <Calendar
                       className={styles.calendar}
                       showFixedNumberOfWeeks
+                      minDetail="decade"
+                      maxDetail="month"
                       activeStartDate={activeStart}
                       onActiveStartDateChange={({ activeStartDate }) => setActiveStart(activeStartDate!)}
                       tileContent={tileContent}
@@ -902,29 +914,43 @@ export default function DailyCalendar({
                 {!selectedTrade ? (
                   <div className={`${styles.modalBody} ${styles.tradeListShell}`}>
                     <div className={styles.tradeListContent}>
-                      <div className={`${styles.tradeHeader} w-100 f-row a-center py-2`}>
-                        <div className="w-30"><b>Instrument @ Entry Time</b></div>
-                        <div className="w-60 f-row j-between pr-5">
-                          <p className="w-20 px-3"><b>Account</b></p>
-                          <p className="w-20 px-3"><b>Type</b></p>
-                          <p className="w-20 px-3"><b>Qty</b></p>
-                          <p className="w-20 px-3"><b>Net Pnl</b></p>
-                          <p className="w-20 px-3"><b>Aggregate Pnl</b></p>
-                        </div>
-                        <div className="w-10" aria-hidden="true" />
-                      </div>
-
                       {dayTradeProps.length === 0 ? (
                         <p className={styles.emptyState}>No trades for this day.</p>
                       ) : (
-                        dayTradeProps.map((t) => (
-                          <TradeTile
-                            key={t.id}
-                            trade={t}
-                            label="Analyze"
-                            onClick={() => setSelectedTrade(t)}
-                          />
-                        ))
+                        <table className={styles.tradeTable}>
+                          <colgroup>
+                            <col className={styles.instrumentColumn} />
+                            <col className={styles.accountColumn} />
+                            <col className={styles.typeColumn} />
+                            <col className={styles.compactColumn} />
+                            <col className={styles.compactColumn} />
+                            <col className={styles.aggregateColumn} />
+                            <col className={styles.actionColumn} />
+                          </colgroup>
+                          <thead>
+                            <tr>
+                              <th>Instrument @ Entry Time</th>
+                              <th>Account</th>
+                              <th>Type</th>
+                              <th>Qty</th>
+                              <th>Net Pnl</th>
+                              <th>Aggregate Pnl</th>
+                              <th aria-label="Actions" />
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {dayTradeProps.map((t) => (
+                              <TradeTile
+                                key={t.id}
+                                trade={t}
+                                label="Analyze"
+                                tableMode
+                                onReview={() => { window.location.href = `/tradelog?trade_id=${encodeURIComponent(String(t.id))}`; }}
+                                onClick={() => setSelectedTrade(t)}
+                              />
+                            ))}
+                          </tbody>
+                        </table>
                       )}
                     </div>
                   </div>
@@ -961,29 +987,43 @@ export default function DailyCalendar({
                 {!drilldownTrade ? (
                   <div className={`${styles.modalBody} ${styles.tradeListShell}`}>
                     <div className={styles.tradeListContent}>
-                      <div className={`${styles.tradeHeader} w-100 f-row a-center py-2`}>
-                        <div className="w-30"><b>Instrument @ Entry Time</b></div>
-                        <div className="w-60 f-row j-between pr-5">
-                          <p className="w-20 px-3"><b>Account</b></p>
-                          <p className="w-20 px-3"><b>Type</b></p>
-                          <p className="w-20 px-3"><b>Qty</b></p>
-                          <p className="w-20 px-3"><b>Net Pnl</b></p>
-                          <p className="w-20 px-3"><b>Aggregate Pnl</b></p>
-                        </div>
-                        <div className="w-10" aria-hidden="true" />
-                      </div>
-
                       {drilldownTradeProps.length === 0 ? (
                         <p className={styles.emptyState}>No trades match this bar.</p>
                       ) : (
-                        drilldownTradeProps.map((trade) => (
-                          <TradeTile
-                            key={`${trade.id}-${trade.exitUnix}-${trade.qty}`}
-                            trade={trade}
-                            label="Analyze"
-                            onClick={() => setDrilldownTrade(trade)}
-                          />
-                        ))
+                        <table className={styles.tradeTable}>
+                          <colgroup>
+                            <col className={styles.instrumentColumn} />
+                            <col className={styles.accountColumn} />
+                            <col className={styles.typeColumn} />
+                            <col className={styles.compactColumn} />
+                            <col className={styles.compactColumn} />
+                            <col className={styles.aggregateColumn} />
+                            <col className={styles.actionColumn} />
+                          </colgroup>
+                          <thead>
+                            <tr>
+                              <th>Instrument @ Entry Time</th>
+                              <th>Account</th>
+                              <th>Type</th>
+                              <th>Qty</th>
+                              <th>Net Pnl</th>
+                              <th>Aggregate Pnl</th>
+                              <th aria-label="Actions" />
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {drilldownTradeProps.map((trade) => (
+                              <TradeTile
+                                key={`${trade.id}-${trade.exitUnix}-${trade.qty}`}
+                                trade={trade}
+                                label="Analyze"
+                                tableMode
+                                onReview={() => { window.location.href = `/tradelog?trade_id=${encodeURIComponent(String(trade.id))}`; }}
+                                onClick={() => setDrilldownTrade(trade)}
+                              />
+                            ))}
+                          </tbody>
+                        </table>
                       )}
                     </div>
                   </div>

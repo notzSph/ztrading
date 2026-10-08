@@ -2,8 +2,8 @@
 
 /* Calendar visual system: layered surfaces, deliberate spacing, quiet chrome. */
 .page {
-  --calendar-surface: linear-gradient(135deg, color-mix(in srgb, var(--surface-2) 88%, var(--accent) 12%), color-mix(in srgb, var(--background) 72%, var(--surface-1)));
-  --calendar-surface-soft: linear-gradient(135deg, color-mix(in srgb, var(--surface-1) 92%, var(--accent) 8%), color-mix(in srgb, var(--background) 78%, var(--surface-1)));
+  --calendar-surface: var(--surface-2);
+  --calendar-surface-soft: var(--surface-1);
   display: flex;
   flex-direction: column;
   gap: var.$veryLargeMargin;
@@ -19,10 +19,20 @@
   padding: 0;
 }
 
-.embedded { padding-top: var.$veryLargeMargin; }
-.compact.embedded { padding-top: 0; }
+.embedded {
+  padding-top: var.$veryLargeMargin;
+}
+.compact.embedded {
+  padding-top: 0;
+}
 .embeddedHeader h2,
-.moduleHeader h2 { margin: 0; }
+.moduleHeader h2 {
+  margin: 0;
+}
+
+.moduleHeader h2 {
+  flex: 0 0 auto;
+}
 
 .eyebrow,
 .sectionLabel,
@@ -34,7 +44,10 @@
   text-transform: uppercase;
 }
 
-.eyebrow { color: var(--signal-cyan); font-size: 0.72rem; }
+.eyebrow {
+  color: var(--signal-cyan);
+  font-size: 0.72rem;
+}
 
 .heroCopy {
   max-width: 58rem;
@@ -57,8 +70,12 @@
 }
 
 .statePanel,
-.calendarPanel { gap: var.$largeMargin; }
-.section { gap: var.$mediumMargin; }
+.calendarPanel {
+  gap: var.$largeMargin;
+}
+.section {
+  gap: var.$mediumMargin;
+}
 
 .statePanel {
   padding: var.$largeMargin;
@@ -108,12 +125,35 @@
 }
 
 .calendarOverview .summaryGrid,
-.compact .calendarOverview .summaryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.compact .calendarOverview { grid-template-columns: minmax(22rem, 2fr) minmax(0, 3fr); row-gap: var.$mediumMargin; }
-.compact .calendarOverview > .section { grid-column: 1; grid-row: 1; }
-.compact .calendarOverview > .workspaceGrid { display: contents; }
-.compact .calendarOverview .timingSection { grid-column: 1; grid-row: 2; }
-.compact .calendarOverview .calendarSection { grid-column: 2; grid-row: 1 / span 2; }
+.compact .calendarOverview .summaryGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.compact .calendarOverview {
+  grid-template-columns: minmax(22rem, 2fr) minmax(0, 3fr);
+  row-gap: var.$mediumMargin;
+}
+.compact .calendarOverview > .section {
+  grid-column: 1;
+  grid-row: 1;
+}
+.compact .calendarOverview > .workspaceGrid {
+  display: contents;
+}
+.compact .calendarOverview .timingSection {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: stretch;
+  justify-content: flex-end;
+}
+.compact .calendarOverview .calendarSection {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.compact .calendarOverview .timingSection .analyticsModule {
+  width: 100%;
+  margin-top: auto;
+}
 
 .summaryGrid {
   display: grid;
@@ -131,14 +171,32 @@
   background: var(--calendar-surface);
 }
 
-.embedded .summaryCard { padding: var.$mediumMargin; }
-.summaryLabel { color: var(--text-muted); font-size: 0.68rem; }
-.summaryValue { color: var(--text-primary); font-size: 1.5rem; font-weight: var.$fw600; line-height: 1; }
-.summaryMeta { color: var(--text-secondary); font-size: 0.78rem; line-height: 1.5; }
+.embedded .summaryCard {
+  padding: var.$mediumMargin;
+}
+.summaryLabel {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+}
+.summaryValue {
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  font-weight: var.$fw600;
+  line-height: 1;
+}
+.summaryMeta {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
 .calendarSection,
-.timingSection { min-width: 0; }
+.timingSection {
+  min-width: 0;
+}
 .timingOnly,
-.calendarOnly { grid-template-columns: minmax(0, 1fr); }
+.calendarOnly {
+  grid-template-columns: minmax(0, 1fr);
+}
 
 .calendarFrame {
   width: 100%;
@@ -148,8 +206,10 @@
 }
 
 .calendar {
+  --calendar-view-height: 30rem;
   display: block;
   width: 100% !important;
+  height: 35rem;
   min-width: 0;
   max-width: none !important;
   padding: var.$mediumMargin;
@@ -161,6 +221,22 @@
   line-height: 1.25;
 }
 
+.calendar :global(.react-calendar__viewContainer) {
+  display: block;
+  height: var(--calendar-view-height);
+}
+
+.calendar :global(.react-calendar__viewContainer > *) {
+  display: block;
+  height: 100%;
+}
+
+.calendar :global(.react-calendar__year-view),
+.calendar :global(.react-calendar__decade-view),
+.calendar :global(.react-calendar__century-view) {
+  height: 100%;
+}
+
 .calendar :global(.react-calendar__navigation) {
   display: grid;
   grid-template-columns: 2.75rem 2.75rem minmax(0, 1fr) 2.75rem 2.75rem;
@@ -168,7 +244,7 @@
   gap: var.$tinyMargin;
   margin-bottom: var.$mediumMargin;
   padding: var.$tinyMargin;
-  border-radius: var.$mediumRadius;
+  border-radius: var.$infiniteRadius;
   background: var(--surface-2);
 }
 
@@ -187,12 +263,15 @@
 
 .calendar :global(button:hover),
 .calendar :global(button:focus-visible),
-.calendar :global(button:active) { transform: none; box-shadow: none; }
+.calendar :global(button:active) {
+  transform: none;
+  box-shadow: none;
+}
 
 .calendar :global(.react-calendar__navigation button) {
   width: 100%;
   height: 2.75rem;
-  border-radius: var.$mediumRadius;
+  border-radius: var.$infiniteRadius;
   font-family: var(--font-mono), monospace;
   font-size: 0.72rem;
   letter-spacing: 0.04em;
@@ -220,7 +299,10 @@
   gap: var.$tinyMargin;
 }
 
-.calendar :global(.react-calendar__month-view__weekdays) { margin-bottom: var.$tinyMargin; text-align: center; }
+.calendar :global(.react-calendar__month-view__weekdays) {
+  margin-bottom: var.$tinyMargin;
+  text-align: center;
+}
 .calendar :global(.react-calendar__month-view__weekdays__weekday) {
   width: auto !important;
   min-width: 0;
@@ -232,7 +314,9 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.calendar :global(.react-calendar__month-view__weekdays__weekday abbr) { text-decoration: none; }
+.calendar :global(.react-calendar__month-view__weekdays__weekday abbr) {
+  text-decoration: none;
+}
 
 .calendar :global(.react-calendar__tile) {
   display: flex;
@@ -259,74 +343,336 @@
   box-shadow: none !important;
   transform: none !important;
 }
-.calendar :global(.react-calendar__tile--now) { background: color-mix(in srgb, var(--signal-cyan) 12%, var(--surface-2)) !important; box-shadow: none !important; }
-.calendar :global(.react-calendar__tile--active) { background: color-mix(in srgb, var(--signal-violet) 18%, var(--surface-2)) !important; box-shadow: none !important; color: var(--text-primary) !important; }
-.calendar :global(.react-calendar__month-view__days__day--neighboringMonth) { color: var(--text-muted) !important; opacity: 0.48; }
-.calendar :global(.react-calendar__month-view__days__day--weekend) { color: var(--text-secondary) !important; }
 
-.summary { display: flex; flex-direction: column; gap: var.$microMargin; margin-top: var.$smallMargin; font-size: 0.78rem; line-height: 1.35; }
-.count { color: var(--text-secondary); }
-.pnl { font-weight: var.$fw700; }
-.profit { color: var(--color-profit); }
-.loss { color: var(--color-loss); }
+.calendar :global(.react-calendar__year-view__months),
+.calendar :global(.react-calendar__decade-view__years),
+.calendar :global(.react-calendar__century-view__decades) {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var.$tinyMargin;
+  height: 100% !important;
+  align-content: stretch;
+}
 
-.analyticsGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var.$largeMargin; }
-.analyticsModule { display: flex; min-width: 0; flex-direction: column; gap: var.$largeMargin; padding: var.$largeMargin; border-radius: var.$largeRadius; background: var(--calendar-surface); }
-.moduleHeader { gap: var.$mediumMargin; }
-.timingChip { flex: 0 0 auto; width: auto; min-width: 0; min-height: 2.25rem; margin: 0; padding: var.$smallMargin var.$mediumMargin; border: 0; border-radius: var.$infiniteRadius; background: var(--surface-3); color: var(--text-primary); font-family: var(--font-mono), monospace; font-size: 0.72rem; letter-spacing: 0.06em; }
-.analyticsChartShell { height: 18rem; min-width: 0; min-height: 0; max-height: 18rem; overflow: hidden; border-radius: var.$mediumRadius; background: color-mix(in srgb, var(--surface-1) 82%, var(--background)); }
-.compact .analyticsChartShell { height: 14rem; min-height: 14rem; }
-.compact .analyticsModule { gap: var.$mediumMargin; padding: var.$mediumMargin; }
-.compact .moduleHeader > h2 { font-size: 1rem; }
+.calendar :global(.react-calendar__year-view__months .react-calendar__tile),
+.calendar :global(.react-calendar__decade-view__years .react-calendar__tile),
+.calendar :global(.react-calendar__century-view__decades .react-calendar__tile) {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.calendar :global(.react-calendar__tile--now) {
+  background: color-mix(
+    in srgb,
+    var(--signal-cyan) 12%,
+    var(--surface-2)
+  ) !important;
+  box-shadow: none !important;
+}
+.calendar :global(.react-calendar__tile--active) {
+  background: color-mix(
+    in srgb,
+    var(--signal-violet) 18%,
+    var(--surface-2)
+  ) !important;
+  box-shadow: none !important;
+  color: var(--text-primary) !important;
+}
+.calendar :global(.react-calendar__month-view__days__day--neighboringMonth) {
+  color: var(--text-muted) !important;
+  opacity: 0.48;
+}
+.calendar :global(.react-calendar__month-view__days__day--weekend) {
+  color: var(--text-secondary) !important;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var.$microMargin;
+  margin-top: var.$smallMargin;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+.count {
+  color: var(--text-secondary);
+}
+.pnl {
+  font-weight: var.$fw700;
+}
+.profit {
+  color: var(--color-profit);
+}
+.loss {
+  color: var(--color-loss);
+}
+
+.analyticsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var.$largeMargin;
+}
+.analyticsModule {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var.$largeMargin;
+  padding: var.$largeMargin;
+  border-radius: var.$largeRadius;
+  background: var(--calendar-surface);
+}
+.moduleHeader {
+  gap: var.$mediumMargin;
+}
+.timingChip {
+  flex: 0 0 auto;
+  width: 10.5rem;
+  height: auto;
+  max-height: none;
+  min-width: 0;
+  min-height: 1.45rem;
+  margin: 0;
+  padding: 0.35rem 2rem 0.35rem 0.67rem;
+  border: 0;
+  border-radius: var.$infiniteRadius;
+  background-color: color-mix(in srgb, var(--signal-amber), transparent 91%);
+  color: color-mix(in srgb, var(--signal-amber), white 22%);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.analyticsChartShell {
+  height: 18rem;
+  min-width: 0;
+  min-height: 0;
+  max-height: 18rem;
+  overflow: hidden;
+  border-radius: var.$mediumRadius;
+}
+.compact .analyticsChartShell {
+  height: 14rem;
+  min-height: 14rem;
+}
+.compact .analyticsModule {
+  gap: var.$mediumMargin;
+  padding: var.$mediumMargin;
+}
+.compact .moduleHeader > h2 {
+  font-size: 1rem;
+}
 .timingCard,
 .timingCard .timingSection,
-.timingCard .analyticsModule { height: 100%; }
-.chartView { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: var.$mediumMargin; }
-.chartShell { min-height: 0; flex: 1; }
+.timingCard .analyticsModule {
+  height: 100%;
+}
+.chartView {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var.$mediumMargin;
+}
+.chartShell {
+  min-height: 0;
+  flex: 1;
+}
 
-.modalOverlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(3, 7, 16, 0.72); backdrop-filter: blur(8px); }
-.modal { display: flex; width: min(1100px, calc(100vw - 2rem)); height: auto; max-height: min(760px, calc(100dvh - 2rem)); flex-direction: column; padding: var.$mediumMargin; border-radius: var.$largeRadius; background: var(--calendar-surface); }
-.modalHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: var.$largeMargin; margin-bottom: var.$mediumMargin; }
-.modalMeta { color: var(--text-muted); font-size: 0.68rem; }
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 7, 16, 0.72);
+  backdrop-filter: blur(8px);
+}
+.modal {
+  display: flex;
+  width: min(1100px, calc(100vw - 2rem));
+  min-width: 0;
+  height: auto;
+  max-height: min(760px, calc(100dvh - 2rem));
+  flex-direction: column;
+  padding: var.$mediumMargin;
+  overflow: hidden;
+  border-radius: var.$largeRadius;
+  background: var(--calendar-surface);
+}
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var.$largeMargin;
+  margin-bottom: var.$mediumMargin;
+}
+.modalMeta {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+}
 .modalBody,
-.tradeListShell { min-height: 0; overflow: auto; }
-.tradeListShell { flex: 1; }
-.tradeListContent { min-width: 70rem; }
-.tradeHeader { padding: var.$smallMargin; border-radius: var.$mediumRadius; background: var(--surface-2); color: var(--text-secondary); font-size: 0.68rem; }
+.tradeListShell {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+.modalBody {
+  overflow-x: hidden;
+}
+.tradeListShell {
+  flex: 1;
+}
+.tradeListContent {
+  width: 100%;
+  min-width: 0;
+}
+.tradeTable {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  table-layout: fixed;
+}
+.instrumentColumn {
+  width: 39%;
+}
+.accountColumn {
+  width: 13%;
+}
+.typeColumn {
+  width: 11%;
+}
+.compactColumn {
+  width: 8%;
+}
+.aggregateColumn {
+  width: 13%;
+}
+.actionColumn {
+  width: 5%;
+}
+.tradeTable th,
+.tradeTable td {
+  min-width: 0;
+  padding: var.$smallMargin;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.tradeTable th {
+  color: var(--text-muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  font-weight: var.$fw400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tradeTable td:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tradeTable th:nth-child(3),
+.tradeTable td:nth-child(3) {
+  text-align: center;
+}
+.tradeTable th:nth-child(7),
+.tradeTable td:nth-child(7) {
+  text-align: right;
+}
+.tradeTable tbody tr {
+  border-top: 1px solid var(--panel-border);
+}
+.tradeTable tbody tr:hover {
+  background: var(--table-row-hover);
+}
+.tradeTable .tableType {
+  text-align: center;
+}
+.tradeTable .tableActionCell {
+  padding-right: 0;
+}
+.tradeTable .trade-table-detail-row td {
+  white-space: normal;
+}
+.tradeTable .trade-table-detail-row:hover {
+  background: transparent;
+}
 .closeButton,
-.backButton { min-height: 2.25rem; padding: var.$smallMargin var.$mediumMargin; border: 0; border-radius: var.$infiniteRadius; background: var(--surface-2); color: var(--text-secondary); box-shadow: none; }
-.page :is(a, button, select, summary):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
-.compact .calendar { padding: var.$smallMargin; }
+.backButton {
+  min-height: 2.25rem;
+  padding: var.$smallMargin var.$mediumMargin;
+  border: 0;
+  border-radius: var.$infiniteRadius;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+.page :is(a, button, select, summary):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.compact .calendar {
+  padding: var.$smallMargin;
+}
 
 @media only screen and (max-width: 1400px) {
   .summaryGrid,
-  .analyticsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analyticsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media only screen and (max-width: 1200px) {
   .analyticsGrid,
   .calendarOverview,
   .compact .calendarOverview,
-  .workspaceGrid { grid-template-columns: minmax(0, 1fr); }
+  .workspaceGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .compact .calendarOverview > .section,
   .compact .calendarOverview .timingSection,
-  .compact .calendarOverview .calendarSection { grid-column: 1; grid-row: auto; }
+  .compact .calendarOverview .calendarSection {
+    grid-column: 1;
+    grid-row: auto;
+  }
 }
 
 @media only screen and (max-width: 900px) {
   .summaryGrid,
-  .analyticsGrid { grid-template-columns: minmax(0, 1fr); }
-  .calendarFrame { overflow: hidden; }
-  .calendar { padding: var.$smallMargin; }
+  .analyticsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calendarFrame {
+    overflow: hidden;
+  }
+  .calendar {
+    --calendar-view-height: 29rem;
+    height: 32rem;
+    padding: var.$smallMargin;
+  }
 }
 
 @media only screen and (max-width: 560px) {
-  .page { gap: var.$largeMargin; }
+  .page {
+    gap: var.$largeMargin;
+  }
   .hero,
-  .embeddedHeader { gap: var.$smallMargin; }
+  .embeddedHeader {
+    gap: var.$smallMargin;
+  }
   .statePanel,
   .analyticsModule,
-  .modal { padding: var.$mediumMargin; }
-  .summaryGrid { grid-template-columns: minmax(0, 1fr); }
-  .calendar :global(.react-calendar__tile) { min-height: 4rem; padding: var.$tinyMargin !important; }
+  .modal {
+    padding: var.$mediumMargin;
+  }
+  .summaryGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calendar :global(.react-calendar__tile) {
+    min-height: 4rem;
+    padding: var.$tinyMargin !important;
+  }
 }

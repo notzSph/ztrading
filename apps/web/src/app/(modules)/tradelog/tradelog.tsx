@@ -36,9 +36,9 @@ import {
   type TradeReviewFilters,
 } from "@/lib/utils/trade-review.utils";
 import { readReviewSelection } from "@/lib/utils/trade-comparison.utils";
-import { Chip } from "@/lib/ui/chip/chip";
 import {
   cumulativeNetPnlByPk,
+  cumulativeRealizedRByPk,
   decimalToFiniteNumber,
   type DecimalInput,
 } from "@/lib/utils/trade-ledger.utils";
@@ -94,6 +94,7 @@ type TradeRead = {
   swap?: DecimalInput;
   gross_pnl?: DecimalInput;
   net_pnl?: DecimalInput;
+  realized_r?: DecimalInput | null;
   cumulative_pnl?: DecimalInput;
   journal_note?: string | null;
   setup_tags?: string[];
@@ -122,7 +123,7 @@ const pnlClass = (value: number) => !Number.isFinite(value)
       ? styles.pnlLoss
       : styles.pnlZero;
 
-const mapApiTradeToTradeProps = (trade: TradeRead, cumulativeOverride?: number): JournalTrade => {
+const mapApiTradeToTradeProps = (trade: TradeRead, cumulativeOverride?: number, cumulativeROverride?: number): JournalTrade => {
   const entry = parseApiInstant(trade.entry_time, "entry_time");
   const exit = parseApiInstant(trade.exit_time, "exit_time");
   return {
@@ -146,6 +147,8 @@ const mapApiTradeToTradeProps = (trade: TradeRead, cumulativeOverride?: number):
     swap: decimalToFiniteNumber(trade.swap, "swap"),
     grossPnl: decimalToFiniteNumber(trade.gross_pnl, "gross_pnl"),
     netPnl: decimalToFiniteNumber(trade.net_pnl, "net_pnl"),
+    realizedR: trade.realized_r == null ? null : decimalToFiniteNumber(trade.realized_r, "realized_r"),
+    cumulativeR: cumulativeROverride ?? null,
     cumulativePnl: cumulativeOverride ?? decimalToFiniteNumber(trade.cumulative_pnl, "cumulative_pnl"),
     journalNote: trade.journal_note ?? "",
     setupTags: trade.setup_tags ?? [],
@@ -533,8 +536,23 @@ export default function TradelogClient() {
         const exit = parseApiInstant(trade.exit_time, "exit_time");
         return { pk: trade.pk, entryUnix: entry.unixSeconds, exitUnix: exit.unixSeconds, netPnl: trade.net_pnl };
       }));
-      const mapped = rows.map((trade) => mapApiTradeToTradeProps(trade, cumulative?.get(trade.pk)?.numeric));
+      const cumulativeR = selection ? null : cumulativeRealizedRByPk(rows.map((trade) => {
+        const entry = parseApiInstant(trade.entry_time, "entry_time");
+        const exit = parseApiInstant(trade.exit_time, "exit_time");
+        return { pk: trade.pk, entryUnix: entry.unixSeconds, exitUnix: exit.unixSeconds, netPnl: trade.net_pnl, realizedR: trade.realized_r };
+      }));
+      const mapped = rows.map((trade) => mapApiTradeToTradeProps(trade, cumulative?.get(trade.pk)?.numeric, cumulativeR?.get(trade.pk)));
       setTrades(mapped);
+      const requestedTradeId = new URLSearchParams(window.location.search).get("trade_id");
+      const requestedTrade = requestedTradeId
+        ? mapped.find((trade) => String(trade.id) === requestedTradeId)
+        : null;
+      if (requestedTrade) {
+        setReviewOrderPks(mapped.map((trade) => trade.pk));
+        setSelected(requestedTrade);
+        setMode("chart");
+        return;
+      }
       if (selection && mapped.length) {
         comparisonLoadedRef.current = true;
         setComparisonLabel(selection.label);
@@ -705,46 +723,44 @@ export default function TradelogClient() {
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
       {!trades?.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No trade history</span><h2>Import your first executions</h2><p>No trades are available in this scope yet.</p><button type="button" onClick={openImportScreen}>Import CSV</button></section> : !visibleTrades.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No matches</span><h2>Try a broader review</h2><p>No trades match the current search and tag filters. Your data is unchanged.</p><button type="button" onClick={() => { setFilters(DEFAULT_TRADE_REVIEW_FILTERS); setSelectedPresetId(null); }}>Clear filters</button></section> : (
         <div className={styles.tradeList}>
-          <div className={styles.tradeListHeader} aria-hidden="true">
-            <span className={styles.tradeIdentityHeader}>Trade</span>
-            <div className={styles.tradeStatsHeader}>
-              <span>Account</span>
-              <span>Direction</span>
-              <span className={styles.numericHeader}>Quantity</span>
-              <span className={styles.numericHeader}>Net P&amp;L</span>
-              <span className={styles.numericHeader}>Aggregate P&amp;L</span>
-            </div>
-            <span className={styles.reviewHeader}>Review</span>
-            <span className={styles.actionHeader} />
-          </div>
-          {visibleTrades.map((trade) => (
-            <div className={styles.tradeListItem} key={trade.pk}>
-              <TradeTile
-                key={trade.pk}
-                trade={trade}
-                label="Review trade"
-                instrumentHref={buildInstrumentHref(trade.ticker, selectedUserId)}
-                marketHref={trade.market ? buildMarketHref(trade.market, selectedUserId) : undefined}
-                accountHref={buildAccountHref(trade.account, selectedUserId)}
-                onClick={() => openTrade(trade)}
-                summaryAccessory={(
-                  <Chip
-                    as="button"
-                    type="button"
-                    tone={trade.reviewed ? "teal" : "amber"}
-                    className={styles.reviewStatus}
-                    onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-                      event.stopPropagation();
-                      openTrade(trade);
-                    }}
-                    aria-label={`${trade.reviewed ? "Open reviewed trade" : "Review trade"} ${trade.id}`}
-                  >
-                    {trade.reviewed ? "Reviewed" : "Needs review"}
-                  </Chip>
-                )}
-              />
-            </div>
-          ))}
+          <table className={styles.tradeTable}>
+            <colgroup>
+              <col className={styles.routeInstrumentColumn} />
+              <col className={styles.routeAccountColumn} />
+              <col className={styles.routeTypeColumn} />
+              <col className={styles.routeCompactColumn} />
+              <col className={styles.routeCompactColumn} />
+              <col className={styles.routeAggregateColumn} />
+              <col className={styles.routeReviewColumn} />
+              <col className={styles.routeActionColumn} />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Trade</th>
+                <th>Account</th>
+                <th>Direction</th>
+                <th>Quantity</th>
+                <th>Net P&amp;L</th>
+                <th>Aggregate P&amp;L</th>
+                <th>Review</th>
+                <th aria-label="Actions" />
+              </tr>
+            </thead>
+            <tbody>
+              {visibleTrades.map((trade) => (
+                <TradeTile
+                  key={trade.pk}
+                  trade={trade}
+                  label="Analyze"
+                  routeTableMode
+                  instrumentHref={buildInstrumentHref(trade.ticker, selectedUserId)}
+                  marketHref={trade.market ? buildMarketHref(trade.market, selectedUserId) : undefined}
+                  accountHref={buildAccountHref(trade.account, selectedUserId)}
+                  onClick={() => openTrade(trade)}
+                />
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </main>

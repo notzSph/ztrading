@@ -50,7 +50,10 @@ export interface TradeProps {
   fees: number;
   swap: number;
   netPnl: number;
+  realizedR: number | null;
+  cumulativeR?: number | null;
   cumulativePnl: number;
+  reviewed?: boolean;
 }
 
 export type TradesData = TradeProps[];

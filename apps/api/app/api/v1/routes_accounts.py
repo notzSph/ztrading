@@ -13,7 +13,7 @@ from app.libs.helpers.users import apply_trade_scope
 from app.models.account import Account
 from app.models.trade import Trade
 from app.models.user import User
-from app.schemas.account import AccountOverviewRead, AccountRead
+from app.schemas.account import AccountOverviewRead, AccountRead, AccountUpdate
 
 router = APIRouter(prefix="/accounts", tags=["accounts"])
 logger = logging.getLogger("api.accounts")
@@ -25,6 +25,36 @@ def list_accounts(
     current_user: User = Depends(get_current_user),
 ) -> list[AccountRead]:
     return get_visible_accounts(db, current_user=current_user)
+
+
+@router.patch("/{account_id}", response_model=AccountRead)
+def update_personal_account(
+    account_id: int,
+    payload: AccountUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> AccountRead:
+    account = (
+        db.query(Account)
+        .filter(Account.id == account_id, Account.owner_user_id == current_user.id)
+        .first()
+    )
+    if account is None:
+        raise HTTPException(status_code=404, detail="Personal account not found")
+
+    if payload.name is not None:
+        name = payload.name.strip()
+        if not name:
+            raise HTTPException(status_code=400, detail="Account name is required")
+        account.name = name
+    for field in ("starting_balance", "risk_unit_mode", "risk_unit_value"):
+        if field in payload.model_fields_set:
+            setattr(account, field, getattr(payload, field))
+
+    db.add(account)
+    db.commit()
+    db.refresh(account)
+    return account
 
 
 def _resolve_trade_account_name(trade: Trade) -> str | None:
@@ -60,6 +90,14 @@ def read_account_overview(
     scoped_trades = scoped_trades_query.order_by(Trade.entry_time.asc()).all()
 
     normalized_identifier = resolved_identifier.casefold()
+    account_record = next(
+        (
+            account
+            for account in get_visible_accounts(db, current_user=current_user)
+            if normalize_account_name(account.name).casefold() == normalized_identifier
+        ),
+        None,
+    )
     matched_trades = []
     for trade in scoped_trades:
         trade_account = _resolve_trade_account_name(trade)
@@ -95,6 +133,11 @@ def read_account_overview(
         requested_identifier=identifier,
         resolved_identifier=resolved_identifier,
         account=resolved_identifier,
+        account_id=account_record.id if account_record else None,
+        organization_id=account_record.organization_id if account_record else None,
+        starting_balance=account_record.starting_balance if account_record else None,
+        risk_unit_mode=account_record.risk_unit_mode if account_record else "fixed",
+        risk_unit_value=account_record.risk_unit_value if account_record else None,
         total_trades=len(matched_trades),
         performance_summary=sanitize_overview_payload(performance_summary),
         equity_curve=sanitize_overview_payload(equity_curve),

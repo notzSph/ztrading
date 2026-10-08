@@ -763,6 +763,7 @@ def resolve_trade_review_selection(
 @router.get("/trades", response_model=list[TradeRead])
 def list_trades(
     user_id: int | None = None,
+    trade_type: str | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[TradeRead]:
@@ -776,6 +777,11 @@ def list_trades(
         current_user=current_user,
         selected_user_id=user_id,
     )
+    if trade_type:
+        try:
+            trades_query = trades_query.filter(Trade.type == TradeType(trade_type.strip().capitalize()))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail="Invalid trade_type") from exc
     return materialize_trade_ledger(trades_query.all())
 
 

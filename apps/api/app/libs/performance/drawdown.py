@@ -45,6 +45,24 @@ def get_drawdown_duration(_equity):
 
     return _max_run
 
+def _episode_durations(_flags):
+    durations = []
+    current = 0
+    for flag in _flags:
+        if flag:
+            current += 1
+        elif current:
+            durations.append(current)
+            current = 0
+    if current:
+        durations.append(current)
+    return durations
+
+def get_average_drawdown_duration(_equity):
+    """Average length of completed and active drawdown episodes."""
+    durations = _episode_durations(_equity < _equity.cummax())
+    return round(float(np.mean(durations)), 2) if durations else 0.0
+
 # GET RECOVERY FACTOR
 def get_recovery_factor(_net_profit, _max_dd):
     """
@@ -111,8 +129,22 @@ def get_drawdown_summary(_equity, _drawdowns, _net_profit):
     drawdown_summary = {
         "Max Drawdown":      float(round(get_max_drawdown(_equity), 2)),
         "Drawdown Duration": float(round(get_drawdown_duration(_equity), 2)),
+        "Average Drawdown Duration": float(round(get_average_drawdown_duration(_equity), 2)),
         "Average Drawdown":  float(round(get_average_drawdown(_drawdowns), 2)),
         "Ulcer Index":       float(round(get_ulcer_index(_drawdowns), 2)),
         "Recovery Factor":   float(round(get_recovery_factor(_net_profit, get_max_drawdown(_equity)), 2)),
     }
     return drawdown_summary
+
+def get_runup_summary(_equity):
+    """Compute positive equity growth from troughs, or run-up, statistics."""
+    trough = _equity.cummin()
+    runups = _equity - trough
+    durations = _episode_durations(_equity > trough)
+
+    return {
+        "Max Run-up": float(round(float(runups.max()), 2)),
+        "Average Run-up": float(round(float(runups.mean()), 2)),
+        "Max Run-up Duration": float(max(durations, default=0)),
+        "Average Run-up Duration": float(round(float(np.mean(durations)), 2)) if durations else 0.0,
+    }

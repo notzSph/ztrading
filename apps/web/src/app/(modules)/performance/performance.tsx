@@ -17,7 +17,6 @@ import {
   buildMarketHref,
 } from "@/lib/utils/instrument.utils";
 import { storeReviewSelection } from "@/lib/utils/trade-comparison.utils";
-import { Chip } from "@/lib/ui/chip/chip";
 import { buildTradePnlSeries, type EquityCurvePoint } from "./performanceChartData";
 import styles from "./performance.module.scss";
 
@@ -104,7 +103,17 @@ const OVERVIEW_CARD_TITLES = new Set([
   "P&L Stats",
   "Returns",
   "Drawdown Stats",
+  "Equity Growth",
+  "Risk Metrics",
 ]);
+const OVERVIEW_CARD_ORDER = [
+  "P&L Stats",
+  "Trades Overview",
+  "Returns",
+  "Equity Growth",
+  "Risk Metrics",
+  "Drawdown Stats",
+];
 const DRILLDOWN_METRICS = new Set<DrilldownMetric>([
   "Gross PnL", "Fees", "Swap", "Net PnL",
   "Won Trades", "Lost Trades", "Total Trades", "Win Rate (%)",
@@ -295,7 +304,7 @@ export default function PerformanceDashboard() {
   const [fileName, setFileName] = useState("");
   const [csvData, setCsvData] = useState<string | null>(null);
   const [by, setBy] = useState("All");
-  const [compact, setCompact] = useState(true);
+  const compact = false;
   const [userId, setUserId] = useState<number | null>(null);
   const [perf, setPerf] = useState<PerformanceResponse | null>(null);
   const [error, setError] = useState("");
@@ -305,9 +314,13 @@ export default function PerformanceDashboard() {
   const [organizationUsers, setOrganizationUsers] = useState<OrganizationUserRead[]>([]);
   const [activeTab, setActiveTab] = useState<PerformanceTab>("overview");
   const [performanceScope, setPerformanceScope] = useState<PerformanceScope | null>(null);
+  const [positionPerformance, setPositionPerformance] = useState<{
+    Long: PerformanceResponse | null;
+    Short: PerformanceResponse | null;
+  }>({ Long: null, Short: null });
   const [contributorReview, setContributorReview] = useState<ContributorReview | null>(null);
 
-  const filters: Partial<Record<Keys, unknown>> = { by, compact, userId };
+  const filters: Partial<Record<Keys, unknown>> = { by, userId };
 
   const apiBase = useMemo(
     () => (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, ""),
@@ -336,7 +349,6 @@ export default function PerformanceDashboard() {
   const onChangeFilter = (key: Keys, value: unknown) => {
     invalidateContributorReview();
     if (key === "by") setBy(typeof value === "string" && value ? value : "All");
-    if (key === "compact") setCompact(Boolean(value));
     if (key === "userId") setUserId(typeof value === "number" ? value : null);
   };
 
@@ -569,6 +581,42 @@ export default function PerformanceDashboard() {
     fetchFromDb();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contextReady, by, compact, userId]);
+
+  useEffect(() => {
+    if (!contextReady || activeTab !== "breakdown" || !apiBase) return;
+    const controller = new AbortController();
+
+    const loadPositionPerformance = async () => {
+      try {
+        const load = async (tradeType: "Long" | "Short") => {
+          const response = await fetch(`${apiBase}/api/v1/performance`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            cache: "no-store",
+            signal: controller.signal,
+            body: JSON.stringify({
+              by: by === "All" ? null : by,
+              compact,
+              user_id: userId,
+              trade_type: tradeType,
+            }),
+          });
+          if (!response.ok) throw new Error(await response.text() || response.statusText);
+          const payload = (await response.json()) as { performance: PerformanceResponse };
+          return Object.keys(payload.performance ?? {}).length ? payload.performance : null;
+        };
+
+        const [Long, Short] = await Promise.all([load("Long"), load("Short")]);
+        if (!controller.signal.aborted) setPositionPerformance({ Long, Short });
+      } catch (error) {
+        if (!controller.signal.aborted) setError(`Fetch error: ${(error as Error).message}`);
+      }
+    };
+
+    void loadPositionPerformance();
+    return () => controller.abort();
+  }, [activeTab, apiBase, by, compact, contextReady, userId]);
 
   useEffect(() => {
     if (!isBusinessProfile || userId == null) {
@@ -976,47 +1024,42 @@ export default function PerformanceDashboard() {
     );
   };
 
-  const renderPerformanceGroups = (mode: "overview" | "breakdown") => {
-    if (!perf) return null;
+  const renderPerformanceGroups = (mode: "overview" | "breakdown", performance = perf) => {
+    if (!performance) return null;
+
+    const overviewLayout = mode === "overview" || mode === "breakdown";
 
     return (
-      <section className={`${styles.groups} ${mode === "overview" ? styles.overviewGroups : ""} f-column`}>
-        {Object.entries(perf).map(([group, statsObj]) => {
+      <section className={`${styles.groups} ${overviewLayout ? styles.overviewGroups : ""} f-column`}>
+        {Object.entries(performance).map(([group, statsObj]) => {
           const sections = mode === "overview"
             ? [{ name: "Key performance", metrics: statsObj }]
-            : [
-                { name: "Overall Stats", metrics: statsObj },
-                ...Object.entries(statsObj)
-                  .filter(([k, v]) => k !== "equity_curve" && typeof v === "object")
-                  .map(([sub, data]) => ({
-                    name: sub.replace(/_/g, " "),
-                    metrics: data as Record<string, unknown>,
-                  })),
-              ];
+            : Object.entries(statsObj)
+                .filter(([key, value]) => key.endsWith("_Stats") && value && typeof value === "object")
+                .map(([sub, data]) => ({
+                  name: `${(sub.replace(/_Stats$/, "").split(".").pop() ?? "")
+                    .replace(/_/g, " ")
+                    .toLowerCase()
+                    .replace(/\b\w/g, (letter) => letter.toUpperCase())} Trades`,
+                  metrics: data as Record<string, unknown>,
+                }));
 
-          const showGroupHeader = group !== "All" || Object.keys(perf).length > 1;
+          const showGroupHeader = group !== "All" || Object.keys(performance).length > 1;
 
           return (
             <section key={group} className={`${styles.groupSection} f-column`}>
               {showGroupHeader ? (
                 <header className={`${styles.groupHeader} f-column`}>
-                  <p className={styles.groupEyebrow}>{mode === "overview" ? "Performance snapshot" : "Detailed analysis"}</p>
+                  <p className={styles.groupEyebrow}>{mode === "overview" ? "Performance snapshot" : "Position breakdown"}</p>
                   <h2 className={styles.groupTitle}>{renderGroupLabel(group)}</h2>
-                  {mode === "breakdown" ? (
-                    <p className={styles.groupCopy}>
-                      Metrics for this grouped performance scope.
-                    </p>
-                  ) : null}
                 </header>
               ) : null}
 
               <div className={`${styles.sectionStack} f-column`}>
                 {sections.map(({ name, metrics }) => {
-                  const supportsContributorReview = mode === "overview" || name === "Overall Stats";
                   const categories = groupMetricsIntoCategories(metrics)
-                    .filter(({ title }) => mode === "overview"
-                      ? OVERVIEW_CARD_TITLES.has(title)
-                      : title !== "Returns");
+                    .filter(({ title }) => OVERVIEW_CARD_TITLES.has(title))
+                    .sort((a, b) => OVERVIEW_CARD_ORDER.indexOf(a.title) - OVERVIEW_CARD_ORDER.indexOf(b.title));
 
                   const cards = categories
                     .map(({ title, data, chartType }) => {
@@ -1026,10 +1069,6 @@ export default function PerformanceDashboard() {
                         metric: k,
                       }));
                       if (!statsArray.length) return null;
-                      const drilldownStats = statsArray.filter((stat) =>
-                        DRILLDOWN_METRICS.has(stat.metric as DrilldownMetric),
-                      );
-
                       const maybeCurve = metrics["equity_curve"];
                       const curve: EquityPoint[] = Array.isArray(maybeCurve)
                         ? (maybeCurve as EquityPoint[])
@@ -1057,35 +1096,8 @@ export default function PerformanceDashboard() {
                             lineData={lineData}
                             tradePnlData={tradePnlData}
                             balanceStats
-                            presentation={mode === "breakdown" ? "performance" : "performance-overview"}
+                            presentation="performance-overview"
                           />
-                          {supportsContributorReview && performanceScope?.source === "database" && drilldownStats.length ? (
-                            <div className={styles.metricChips} aria-label={`${title} contributor metrics`}>
-                              {drilldownStats.map((stat) => {
-                                const metric = stat.metric as DrilldownMetric;
-                                const selected = contributorReview?.status === "ready"
-                                  && contributorReview.drilldown.metric === metric
-                                  && contributorReview.drilldown.group === group;
-                                const loadingMetric = contributorReview?.status === "loading"
-                                  && contributorReview.metric === metric
-                                  && contributorReview.group === group;
-                                return (
-                                  <Chip
-                                    key={metric}
-                                    as="button"
-                                    tone="violet"
-                                    type="button"
-                                    className={styles.metricChip}
-                                    aria-pressed={selected}
-                                    disabled={loadingMetric}
-                                    onClick={() => void openContributorReview(metric, group)}
-                                  >
-                                    {loadingMetric ? "Loading…" : `Review ${stat.title}`}
-                                  </Chip>
-                                );
-                              })}
-                            </div>
-                          ) : null}
                         </div>
                       );
                     })
@@ -1095,17 +1107,8 @@ export default function PerformanceDashboard() {
 
                   return (
                     <div key={name} className={`${styles.metricSection} f-column`}>
-                      {mode === "breakdown" ? (
-                        <div>
-                          <h3 className={styles.metricSectionTitle}>{name}</h3>
-                          {!supportsContributorReview ? (
-                            <p className={styles.sectionDisclosure}>
-                              Contributor review is omitted for this subsection because the current drilldown contract preserves only the outer group scope.
-                            </p>
-                          ) : null}
-                        </div>
-                      ) : null}
-                      <div className={mode === "overview" ? styles.overviewCards : styles.cards}>
+                      {mode === "breakdown" ? <h3 className={styles.metricSectionTitle}>{name}</h3> : null}
+                      <div className={styles.overviewCards}>
                         {cards}
                       </div>
                     </div>
@@ -1121,15 +1124,15 @@ export default function PerformanceDashboard() {
 
   return (
     <main className={`${styles.page} f-column`}>
-      <header className={`${styles.hero} f-column`}>
-        <span className={styles.eyebrow}>Performance intelligence</span>
-        <h1>Performance</h1>
-        <p className={styles.heroCopy}>
-          Results, daily sessions, and detailed breakdowns for the selected scope.
-        </p>
-      </header>
-
-      <section className={`${styles.analysisToolbar} f-row a-center f-wrap`} aria-label="Performance controls">
+      <header className={`${styles.hero} f-row j-between a-end`}>
+        <div className={`${styles.heroCopyBlock} f-column`}>
+          <span className={styles.eyebrow}>Performance intelligence</span>
+          <h1>Performance</h1>
+          <p className={styles.heroCopy}>
+            Results, daily sessions, and detailed breakdowns for the selected scope.
+          </p>
+        </div>
+        <section className={`${styles.analysisToolbar} f-row a-end`} aria-label="Performance controls">
         <div className={styles.controlCluster}>
           <span className={styles.controlLabel}>View</span>
           <div className={`${styles.tabs} f-row`} role="tablist" aria-label="Performance views">
@@ -1155,7 +1158,8 @@ export default function PerformanceDashboard() {
           <span className={styles.controlLabel}>Scope &amp; grouping</span>
           {filterBar}
         </div>
-      </section>
+        </section>
+      </header>
 
       <section
         id="performance-panel-overview"
@@ -1193,8 +1197,17 @@ export default function PerformanceDashboard() {
         {activeTab === "breakdown" ? (
           <>
             {renderPerformanceState()}
-            {!loading ? renderPerformanceGroups("breakdown") : null}
-            {!loading ? renderContributorReview() : null}
+            {!loading ? (
+              <div className={styles.positionBreakdowns}>
+                {(["Long", "Short"] as const).map((tradeType) => (
+                  <section key={tradeType} className={styles.positionBreakdown}>
+                    <h2 className={styles.positionBreakdownTitle}>{tradeType} Trades</h2>
+                    <DailyCalendar presentation="embedded" density="compact" content="all" tradeType={tradeType} userId={userId} allowImport={canUploadForScope} />
+                    {renderPerformanceGroups("overview", positionPerformance[tradeType])}
+                  </section>
+                ))}
+              </div>
+            ) : null}
             {!loading && perf && error ? <p className={styles.error}>{error}</p> : null}
           </>
         ) : null}
