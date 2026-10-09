@@ -1,30 +1,37 @@
 @use "@/lib/styles/variables.scss" as var;
 
 .header {
-  padding: calc(var.$smallMargin + var.$microMargin) var.$mediumMargin;
+  margin: 0 calc(var.$largeMargin + var.$smallMargin);
+  padding: var.$tinyMargin;
+  border-radius: var.$infiniteRadius;
   background: var(--surface-2);
 }
 .clockGrid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var.$smallMargin var.$mediumMargin;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var.$tinyMargin;
+  justify-items: center;
   list-style: none;
 }
 .clockCard {
   --clock-tone: var(--signal-cyan);
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: var.$smallMargin;
   min-width: 0;
-  padding-left: calc(var.$mediumMargin + var.$tinyMargin);
-  flex-wrap: wrap;
+  min-height: 2rem;
+  padding: var.$tinyMargin var.$smallMargin var.$tinyMargin calc(var.$mediumMargin + var.$tinyMargin);
+  border-radius: var.$infiniteRadius;
+  background: transparent;
 }
 .clockCard::before {
   position: absolute;
   top: 50%;
   left: 0;
-  width: 0.85rem;
-  height: 0.85rem;
+  width: 0.65rem;
+  height: 0.65rem;
   border: 1px solid var(--clock-tone);
   border-radius: var.$infiniteRadius;
   background: transparent;
@@ -34,7 +41,7 @@
 .clockCard::after {
   position: absolute;
   top: calc(50% - 0.2rem);
-  left: 0.42rem;
+  left: 0.32rem;
   width: 1px;
   height: 0.25rem;
   border-radius: var.$infiniteRadius;
@@ -56,8 +63,8 @@
 @keyframes clock-hand {
   to { transform: rotate(392deg); }
 }
-.zoneLabel { color: var(--text-muted); font-size: 0.68rem; letter-spacing: 0.07em; text-transform: uppercase; }
-.zoneValue { color: var(--text-secondary); font-family: var(--font-mono), monospace; font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+.zoneLabel { color: var(--text-muted); font-family: var(--font-mono), monospace; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.zoneValue { color: var(--text-primary); font-family: var(--font-mono), monospace; font-size: 0.72rem; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; }
 @media (prefers-reduced-motion: reduce) {
   .clockCard::after { animation: none; }
 }

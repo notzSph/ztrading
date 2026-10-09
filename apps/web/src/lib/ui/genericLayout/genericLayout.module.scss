@@ -48,7 +48,7 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 1.5rem;
+  padding: calc(var.$largeMargin + var.$smallMargin);
   background: var(--background);
   scrollbar-gutter: stable;
 }
@@ -60,7 +60,7 @@
 
 @media only screen and (min-width: 1024px) {
   .contentWrapper {
-    padding: 2.5rem;
+    padding: calc(var.$largeMargin + var.$smallMargin);
   }
 }
 
