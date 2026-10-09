@@ -115,6 +115,7 @@ def _performance_frame(trades: list[Trade]) -> pd.DataFrame:
     columns = [
         "pk", "trade_id", "account_id", "net_pnl", "gross_pnl", "fees", "swap",
         "net_pnl_exact", "gross_pnl_exact", "fees_exact", "swap_exact",
+        "realized_r",
         "entry_time", "exit_time", "type", "account", "market", "ticker", "symbol", "quantity",
         "dayofweek", "month", "hour",
     ]
@@ -128,6 +129,7 @@ def _performance_frame(trades: list[Trade]) -> pd.DataFrame:
             "gross_pnl": getattr(trade, "gross_pnl", 0),
             "fees": getattr(trade, "fees", 0),
             "swap": getattr(trade, "swap", 0),
+            "realized_r": getattr(trade, "realized_r", None),
             "net_pnl_exact": None if trade.net_pnl is None else format(trade.net_pnl, "f"),
             "gross_pnl_exact": None if trade.gross_pnl is None else format(trade.gross_pnl, "f"),
             "fees_exact": None if trade.fees is None else format(trade.fees, "f"),
