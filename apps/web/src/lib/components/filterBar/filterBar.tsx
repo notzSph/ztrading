@@ -55,7 +55,7 @@ export function FilterBar<T extends string>({
 
   return (
     <div className={`${styles.filterBar} ${variant === "toolbar" ? styles.toolbar : ""} ${layoutClasses}`}>
-      <div className={`${styles.filters} a-end f-wrap`}>
+      <div className={styles.filters}>
         {filterDefinitions.map((def) => (
           <GenericFilter
             key={def.key}

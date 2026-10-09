@@ -22,7 +22,7 @@ export type MetricCategory = {
   /** which stat‐keys to show as cards */
   keys: string[];
   /** how to render the chart area for each card */
-  chartType: "line" | "bar" | "gauge" | "radial";
+  chartType: "line" | "bar" | "gauge" | "radial" | "risk";
 };
 
 export const METRIC_CATEGORIES: MetricCategory[] = [
@@ -33,7 +33,7 @@ export const METRIC_CATEGORIES: MetricCategory[] = [
   },
   {
     title: "P&L Stats",
-    keys: ["Gross PnL", "Fees", "Swap", "Net PnL"],
+    keys: ["Gross PnL", "Fees", "Net PnL", "Swap"],
     chartType: "line",
   },
   {
@@ -53,8 +53,28 @@ export const METRIC_CATEGORIES: MetricCategory[] = [
   },
   {
     title: "Drawdown Stats",
-    keys: ["Max Drawdown", "Average Drawdown", "Drawdown Duration", "Ulcer Index"],
+    keys: [
+      "Average Drawdown",
+      "Average Drawdown Duration",
+      "Max Drawdown",
+      "Drawdown Duration",
+    ],
     chartType: "gauge",
+  },
+  {
+    title: "Equity Growth",
+    keys: [
+      "Average Run-up",
+      "Profit Factor",
+      "Max Run-up",
+      "Expectancy",
+    ],
+    chartType: "gauge",
+  },
+  {
+    title: "Risk Metrics",
+    keys: ["Sortino Ratio", "Sharpe Ratio", "Ulcer Index", "Recovery Factor"],
+    chartType: "risk",
   },
   {
     title: "Distribution Stats",
@@ -76,6 +96,15 @@ export const METRIC_CATEGORIES: MetricCategory[] = [
 
 export const METRIC_LABELS: Record<string, string> = {
   skewness: "Skewness",
+  "Average Drawdown": "Avg. Drawdown",
+  "Average Drawdown Duration": "Avg. DD Duration",
+  "Drawdown Duration": "Max DD Duration",
+  "Average Run-up": "Avg. Run-up",
+  "Average Run-up Duration": "Avg. RU Duration",
+  "Max Run-up Duration": "Max RU Duration",
+  "Sortino Ratio": "Sortino",
+  "Sharpe Ratio": "Sharpe",
+  "Recovery Factor": "Rec. Factor",
 };
 
 export const SIDEBAR_ITEMS: SidebarTileProps[] = [
@@ -143,11 +172,6 @@ export const FILTERS_DEFINITION: FilterDefinition<Keys>[] = [
     key: "by",
     placeholder: "Group by…",
     options: COLUMN_OPTIONS,
-  },
-  {
-    type: "checkbox",
-    key: "compact",
-    label: "Compact mode",
   },
 ];
 

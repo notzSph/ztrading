@@ -13,6 +13,155 @@
   padding-bottom: var.$mediumMargin;
 }
 
+.hero {
+  gap: var.$mediumMargin;
+  padding: var.$smallMargin 0 var.$largeMargin;
+}
+
+.heroCopyBlock {
+  flex: 0 1 25rem;
+  gap: var.$tinyMargin;
+  max-width: 28rem;
+  min-width: 0;
+}
+
+.heroCopyBlock h1,
+.heroCopy {
+  margin: 0;
+}
+
+.heroCopy {
+  color: var(--z-text-soft);
+  line-height: 1.5;
+}
+
+.hero .eyebrow,
+.controlLabel {
+  color: var(--z-cyan);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.headerControls {
+  display: flex;
+  flex: 1 1 38rem;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var.$smallMargin;
+  max-width: 52rem;
+  min-width: 0;
+}
+
+.headerActionRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: var.$mediumMargin;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.headerSearch {
+  flex: 1 1 22rem;
+  max-width: 28rem;
+}
+
+.headerControls .filterGrid {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var.$tinyMargin;
+  max-width: 100%;
+}
+
+.headerControls .searchField { flex: 0 1 18rem; }
+
+.savedFilterChip select {
+  box-sizing: border-box;
+  field-sizing: content;
+  width: auto;
+  min-width: 4.75rem;
+  max-width: 13rem;
+  padding-inline: 0.65rem 2rem;
+  font-size: 0.82rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: var.$infiniteRadius;
+}
+
+.headerControls .filterGrid label:not(.searchField) select {
+  box-sizing: border-box;
+  field-sizing: content;
+  width: auto;
+  min-width: 6.25rem;
+  max-width: 10rem;
+  padding-inline: 0.65rem 2rem;
+  font-size: 0.82rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.presetDialogOverlay {
+  display: grid;
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  place-items: center;
+  padding: var.$mediumMargin;
+  background: rgba(5, 8, 12, 0.72);
+}
+
+.presetDialog {
+  width: min(28rem, 100%);
+  padding: var.$largeMargin;
+  border: 1px solid var(--z-line);
+  border-radius: var.$smallRadius;
+  background: var(--surface-1);
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.35);
+}
+
+.presetDialogHeader,
+.presetDialogActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var.$smallMargin;
+}
+
+.presetDialogHeader h2 { margin: var.$tinyMargin 0 0; }
+.presetDialogCopy { margin: var.$smallMargin 0 var.$mediumMargin; color: var(--z-text-soft); }
+.presetDialog .presetName { display: flex; flex-direction: column; gap: var.$tinyMargin; }
+.presetDialog .presetName input { width: 100%; }
+.presetDialogActions { justify-content: flex-end; margin-top: var.$mediumMargin; }
+.closeButton {
+  width: 2rem;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var.$infiniteRadius;
+  background: transparent;
+  color: var(--z-text-soft);
+  box-shadow: none;
+}
+.closeButton:hover,
+.closeButton:focus-visible { background: var(--z-bg-2); color: var(--z-text); box-shadow: none; }
+
+.controlCluster {
+  display: flex;
+  flex-direction: column;
+  gap: var.$tinyMargin;
+  min-width: 0;
+}
+
+.controlCluster select {
+  min-width: 12rem;
+  margin: 0;
+}
+
 .pageHeader p,
 .helperText,
 .statePanel p,
@@ -175,6 +324,79 @@
   flex-direction: column;
   gap: var.$tinyMargin;
   min-width: 0;
+}
+
+.tradeTable {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--z-text-soft);
+  font-size: 0.75rem;
+  table-layout: fixed;
+}
+
+.routeInstrumentColumn { width: 31%; }
+.routeAccountColumn { width: 15%; }
+.routeTypeColumn { width: 11%; }
+.routeCompactColumn { width: 8%; }
+.routeAggregateColumn { width: 12%; }
+.routeReviewColumn { width: 10%; }
+.routeActionColumn { width: 5%; }
+
+.tradeTable th,
+.tradeTable td {
+  min-width: 0;
+  padding: var.$smallMargin;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tradeTable th {
+  color: var(--z-text-muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.625rem;
+  font-weight: var.$fw300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tradeTable td:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tradeTable th:nth-child(3),
+.tradeTable td:nth-child(3) { text-align: center; }
+.tradeTable th:nth-child(7),
+.tradeTable td:nth-child(7),
+.tradeTable th:nth-child(8),
+.tradeTable td:nth-child(8) { text-align: right; }
+.tradeTable tbody tr { border-top: 1px solid var(--z-line); }
+.tradeTable tbody tr:hover { background: var(--table-row-hover); }
+.tradeTable tbody tr.trade-table-row td {
+  border: 0;
+  background: var(--surface-1);
+}
+.tradeTable tbody tr.trade-table-row td:first-child {
+  border-top-left-radius: var.$smallRadius;
+  border-bottom-left-radius: var.$smallRadius;
+}
+.tradeTable tbody tr.trade-table-row td:last-child {
+  border-top-right-radius: var.$smallRadius;
+  border-bottom-right-radius: var.$smallRadius;
+}
+.tradeTable .tableType { text-align: center; }
+.tradeTable .tableActionCell { padding-right: 0; }
+.tradeTable .trade-table-detail-row td {
+  border: 0;
+  background: var(--surface-1);
+  white-space: normal;
+}
+.tradeTable .trade-table-detail-row:hover { background: transparent; }
+.tradeTable .trade-table-detail-row .detailPanel {
+  margin-top: var.$tinyMargin;
+  border-radius: var.$smallRadius;
+  background: var(--surface-1);
 }
 
 .tradeListHeader {
@@ -656,11 +878,117 @@
   .journalEditor { padding: var.$mediumMargin 0 0; }
 }
 
-@media (max-width: 920px) {
-  .tradeListHeader { display: none; }
-}
-
 @media (max-width: 760px) {
+  .hero {
+    align-items: stretch;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .heroCopyBlock,
+  .headerControls {
+    flex: none;
+    width: 100%;
+    max-width: none;
+  }
+
+  .headerControls { align-items: stretch; flex-direction: column; }
+  .headerActionRow,
+  .headerControls .filterGrid { align-items: stretch; flex-wrap: wrap; }
+
+  .headerActionRow,
+  .headerSearch,
+  .headerControls .filterGrid { width: 100%; }
+
+  .headerControls .headerSearch {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .headerControls button,
+  .controlCluster select { width: 100%; }
+
+  .headerControls .filterGrid label { flex: 1 1 calc(50% - var.$tinyMargin); }
+
+  .tradeTable {
+    display: block;
+  }
+
+  .tradeTable colgroup,
+  .tradeTable thead {
+    display: none;
+  }
+
+  .tradeTable tbody {
+    display: block;
+  }
+
+  .tradeTable :global(.trade-table-row) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    position: relative;
+    gap: 0 var.$tinyMargin;
+    padding: var.$tinyMargin;
+    border: 0;
+    border-bottom: 1px solid var(--z-line);
+  }
+
+  .tradeTable :global(.trade-table-row) td {
+    display: block;
+    min-width: 0;
+    padding: var.$tinyMargin;
+    border: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tradeTable :global(.trade-table-row) td[data-tooltip] {
+    overflow: visible;
+  }
+
+  .tradeTable :global(.trade-table-row) td:first-child {
+    display: flex;
+    align-items: center;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-right: 3rem;
+  }
+
+  .tradeTable :global(.trade-table-row) td:nth-child(3),
+  .tradeTable :global(.trade-table-row) td:nth-child(7),
+  .tradeTable :global(.trade-table-row) td:nth-child(8) {
+    text-align: left;
+  }
+
+  .tradeTable :global(.trade-table-row) td:nth-child(2),
+  .tradeTable :global(.trade-table-row) td:nth-child(3) {
+    display: flex;
+    align-items: center;
+    min-height: 2rem;
+  }
+
+  .tradeTable :global(.trade-table-row) td:nth-child(8) {
+    position: static;
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    justify-self: end;
+    padding: var.$tinyMargin;
+  }
+
+  .tradeTable :global(.trade-table-detail-row) {
+    display: block;
+  }
+
+  .tradeTable :global(.trade-table-detail-row) td {
+    display: block;
+    width: auto;
+    padding: var.$tinyMargin;
+    border: 0;
+  }
+
   .titleRow,
   .previewHeader { align-items: stretch; flex-direction: column; }
   .titleRow button { width: 100%; }

@@ -53,6 +53,7 @@
 }
 
 .chipField .select {
+  width: fit-content;
   border: 0;
   border-radius: var.$infiniteRadius;
   background-color: color-mix(in srgb, var(--signal-cyan), var(--input-background) 92%);
@@ -60,7 +61,7 @@
 }
 
 .chipCheckboxField {
-  min-height: 2.25rem;
+  min-height: 2.5rem;
   padding: var.$smallMargin var.$mediumMargin;
   border: 1px solid color-mix(in srgb, var(--signal-violet), transparent 55%);
   border-radius: var.$infiniteRadius;

@@ -20,45 +20,45 @@
   --z-orange: #e4b781;
   --z-warm: #e3541c;
 
-  --foreground: #f6f6fd;
-  --background: #02030b;
-  --background-elevated: #161739;
-  --background-chrome: #02030b;
-  --background-glow-primary: #7e63f01a;
-  --background-glow-secondary: #523bd014;
-  --surface-1: #0a0b23;
-  --surface-2: #161739;
-  --surface-3: #13152f;
-  --surface-overlay: #0f102ccc;
-  --sidebar-surface: #02030b;
-  --topbar-surface: #02030b99;
-  --panel-border: #c6cdf31a;
-  --panel-border-strong: #c6cdfb33;
-  --text-primary: #f6f6fd;
-  --text-secondary: #b9bdd4;
-  --text-muted: #9a9eb7;
-  --accent: #987aff;
-  --accent-soft: #a05aff24;
-  --accent-strong: #bbb3ff;
-  --interactive-hover: #c6cdf30d;
-  --interactive-active: #a05aff24;
-  --button-background: #f6f6fd;
-  --button-foreground: #050614;
-  --button-shadow: 0 6px 18px -12px rgba(152, 122, 255, 0.32);
-  --input-background: rgba(2, 3, 11, 0.48);
-  --input-border: rgba(198, 205, 251, 0.13);
+  --foreground: #edf2f7;
+  --background: #0b0e12;
+  --background-elevated: #171d24;
+  --background-chrome: #0b0e12;
+  --background-glow-primary: transparent;
+  --background-glow-secondary: transparent;
+  --surface-1: #11161c;
+  --surface-2: #171d24;
+  --surface-3: #202832;
+  --surface-overlay: #151b22;
+  --sidebar-surface: #0e1318;
+  --topbar-surface: #0e1318;
+  --panel-border: #d9e2ec1a;
+  --panel-border-strong: #d9e2ec33;
+  --text-primary: #edf2f7;
+  --text-secondary: #b8c3cf;
+  --text-muted: #7e8b99;
+  --accent: #91a8bd;
+  --accent-soft: #91a8bd1f;
+  --accent-strong: #b8c7d5;
+  --interactive-hover: #d9e2ec0d;
+  --interactive-active: #91a8bd1f;
+  --button-background: #edf2f7;
+  --button-foreground: #0b0e12;
+  --button-shadow: none;
+  --input-background: #0e1318;
+  --input-border: #d9e2ec1f;
   --shadow-soft: none;
   --shadow-panel: none;
   --chart-grid: rgba(198, 205, 243, 0.1);
   --chart-tooltip: #0f102c;
-  --focus-ring: rgba(152, 122, 255, 0.16);
-  --color-profit: #49e9a6;
-  --color-loss: #f94144;
-  --color-warning: #fbc959;
-  --signal-cyan: #13dcf6;
-  --signal-emerald: #2bdda4;
-  --signal-violet: #bca7ff;
-  --signal-amber: #fbc959;
+  --focus-ring: rgba(117, 199, 200, 0.28);
+  --color-profit: #7ac7a0;
+  --color-loss: #d4878e;
+  --color-warning: #d5ab75;
+  --signal-cyan: #75c7c8;
+  --signal-emerald: #7ac7a0;
+  --signal-violet: #a8b7c7;
+  --signal-amber: #d5ab75;
   --table-row: rgba(198, 205, 243, 0.025);
   --table-row-hover: rgba(152, 122, 255, 0.07);
   max-width: 100vw;
@@ -178,7 +178,7 @@ textarea { font: inherit; }
   input[type="time"],
   input[type="password"],
   input[type="email"],
-  select:not([multiple])
+  select:not([multiple]):not(.ui-chip)
 ) {
   width: 100%;
   height: 2.5rem;
@@ -188,7 +188,7 @@ textarea { font: inherit; }
   margin: 0;
   padding: 0 0.75rem;
   border: 0;
-  border-radius: 0.625rem;
+  border-radius: var.$infiniteRadius;
   background-color: var(--input-background);
   color: var(--foreground);
   font-size: 0.8rem;
@@ -242,7 +242,7 @@ option { background: var(--background-elevated); color: var(--foreground); font-
   input[type="time"],
   input[type="password"],
   input[type="email"],
-  select:not([multiple])
+  select:not([multiple]):not(.ui-chip)
 ):hover:not(:disabled):not([readonly]),
 textarea:hover:not(:disabled):not([readonly]) {
   background-color: rgba(2, 3, 11, 0.62);
@@ -259,7 +259,7 @@ textarea:hover:not(:disabled):not([readonly]) {
 }
 
 input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"],
-input:invalid:not(:placeholder-shown), textarea:invalid:not(:placeholder-shown) {
+input:user-invalid, select:user-invalid, textarea:user-invalid {
   outline: 2px solid rgba(249, 65, 68, 0.82);
   outline-offset: 1px;
 }
@@ -312,7 +312,7 @@ input[type="file"]::file-selector-button {
 
 button {
   display: inline-flex;
-  min-height: 3rem;
+  min-height: 2.5rem;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
@@ -326,7 +326,6 @@ button {
   font-family: var(--font-mono), monospace;
   font-size: 0.6875rem;
   font-weight: var.$fw300;
-  letter-spacing: 0.12em;
   line-height: 1;
   text-transform: uppercase;
   transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;

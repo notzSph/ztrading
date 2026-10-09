@@ -294,6 +294,8 @@ def get_pnl_summary(
 
     fees_total = round(fees.sum(), 2) if 'fees' in df.columns else 0.0
     swap_total = round(swap.sum(), 2) if 'swap' in df.columns else 0.0
+    realized_r = pd.to_numeric(df.get("realized_r"), errors="coerce") if "realized_r" in df.columns else pd.Series(dtype=float)
+    cumulative_r = round(float(realized_r.sum()), 2) if realized_r.notna().any() else None
 
     max_drawdown =      0
     drawdown_duration = 0
@@ -306,6 +308,7 @@ def get_pnl_summary(
         "Fees":  fees_total,
         "Swap":  swap_total,
         "Net PnL":  net_total,
+        "Cumulative R": cumulative_r,
         "Won Trades":  win_count,
         "Lost Trades": loss_count,
         "Total Trades":  count,

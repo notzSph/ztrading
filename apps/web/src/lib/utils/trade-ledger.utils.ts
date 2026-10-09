@@ -8,6 +8,8 @@ export type LedgerInput = {
   netPnl: DecimalInput;
 };
 
+export type RealizedRLedgerInput = LedgerInput & { realizedR: DecimalInput };
+
 function parseExactDecimal(value: DecimalInput, field: string): ExactDecimal {
   const source = typeof value === "number" ? String(value) : String(value ?? "0").trim();
   if (typeof value === "number" && !Number.isFinite(value)) throw new Error(`${field} must be finite`);
@@ -61,6 +63,22 @@ export function cumulativeNetPnlByPk(rows: LedgerInput[]): Map<number, { exact: 
     running = addExact(running, parseExactDecimal(row.netPnl, `net_pnl for trade ${row.pk}`));
     const exact = formatExact(running);
     result.set(row.pk, { exact, numeric: decimalToFiniteNumber(exact, "cumulative_pnl") });
+  }
+  return result;
+}
+
+export function cumulativeRealizedRByPk(rows: RealizedRLedgerInput[]): Map<number, number> {
+  const unique = new Map<number, RealizedRLedgerInput>();
+  for (const row of rows) if (!unique.has(row.pk)) unique.set(row.pk, row);
+  const chronological = [...unique.values()].sort((left, right) =>
+    left.exitUnix - right.exitUnix || left.entryUnix - right.entryUnix || left.pk - right.pk,
+  );
+  let running = 0;
+  const result = new Map<number, number>();
+  for (const row of chronological) {
+    const realizedR = decimalToFiniteNumber(row.realizedR, `realized_r for trade ${row.pk}`);
+    running += Number.isFinite(realizedR) ? realizedR : 0;
+    result.set(row.pk, running);
   }
   return result;
 }

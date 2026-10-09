@@ -17,6 +17,11 @@
   padding: var.$smallMargin 0 var.$largeMargin;
 }
 
+.heroCopyBlock {
+  gap: var.$tinyMargin;
+  min-width: 0;
+}
+
 .hero h1,
 .heroCopy {
   position: relative;
@@ -87,8 +92,8 @@
 }
 
 .tab {
-  min-height: 2.25rem;
-  padding: var.$smallMargin var.$mediumMargin;
+  min-height: 2.5rem;
+  padding: 0 var.$mediumMargin;
   border: 0;
   border-radius: var.$smallRadius;
   background: transparent;
@@ -174,6 +179,28 @@
   margin: 0;
 }
 
+.positionBreakdowns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var.$veryLargeMargin;
+  min-width: 0;
+}
+
+.positionBreakdown {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var.$largeMargin;
+}
+
+.positionBreakdownTitle {
+  margin: 0;
+  color: var(--z-text);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 1.35rem;
+  font-weight: var.$fw700;
+}
+
 .groupLink {
   color: var(--z-text);
 }
@@ -215,7 +242,7 @@
 }
 
 .overviewCards {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .overviewCards > * {
@@ -235,7 +262,7 @@
 
 .metricChips {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var.$tinyMargin;
 }
 
@@ -560,6 +587,11 @@
 }
 
 @media only screen and (max-width: 900px) {
+  .hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .analysisToolbar {
     align-items: stretch;
     flex-direction: column;
@@ -686,7 +718,9 @@
 
 .hero {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
   gap: var.$smallMargin;
   padding: 0;
 }
@@ -714,6 +748,15 @@
   font-weight: var.$fw400;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+
+.metricSectionTitle {
+  color: var(--z-text);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 1.15rem;
+  font-weight: var.$fw700;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 
 .eyebrow,
@@ -749,8 +792,8 @@
 }
 
 .tab {
-  min-height: 2.25rem;
-  padding: var.$smallMargin var.$mediumMargin;
+  min-height: 2.5rem;
+  padding: 0 var.$mediumMargin;
   border: 0;
   border-radius: var.$infiniteRadius;
   background: transparent;
@@ -883,7 +926,7 @@
   .sectionStack { gap: var.$mediumMargin; }
   .analysisToolbar { gap: var.$smallMargin; }
   .tabs { width: 100%; }
-  .tab { flex: 1 1 50%; min-height: 2.75rem; }
+  .tab { flex: 1 1 50%; min-height: 2.5rem; }
   .reviewNotice,
   .reviewPanel,
   .metricCard,

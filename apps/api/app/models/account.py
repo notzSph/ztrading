@@ -4,6 +4,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
+    Numeric,
     String,
     UniqueConstraint,
 )
@@ -73,6 +74,10 @@ class Account(Base):
     )
 
     name = Column(String, nullable=False, index=True)
+
+    starting_balance = Column(Numeric(18, 6), nullable=True)
+    risk_unit_mode = Column(String(16), nullable=False, default="fixed", server_default="fixed")
+    risk_unit_value = Column(Numeric(18, 6), nullable=True)
 
     created_at = Column(
         DateTime(timezone=True),

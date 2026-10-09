@@ -436,6 +436,9 @@ def create_current_organization_account(
         organization_id=organization.id,
         owner_user_id=None,
         assigned_user_id=payload.assigned_user_id,
+        starting_balance=payload.starting_balance,
+        risk_unit_mode=payload.risk_unit_mode,
+        risk_unit_value=payload.risk_unit_value,
     )
     db.add(account)
     db.commit()
@@ -481,6 +484,10 @@ def update_current_organization_account(
             assigned_user_id=payload.assigned_user_id,
         )
         account.assigned_user_id = payload.assigned_user_id
+
+    for field in ("starting_balance", "risk_unit_mode", "risk_unit_value"):
+        if field in payload.model_fields_set:
+            setattr(account, field, getattr(payload, field))
 
     db.add(account)
     db.commit()

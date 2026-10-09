@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Area,
   Bar,
@@ -96,7 +96,7 @@ const tooltipStyle = {
 function HmmCharts({ payload }: { payload: RecordValue }) {
   const series = record(payload.series);
   const sourceRows = records(series?.rows);
-  const labels = useMemo(() => Array.from(new Set(sourceRows.map((row) => text(row.assigned_state)).filter((value): value is string => value !== null))), [sourceRows]);
+  const labels = Array.from(new Set(sourceRows.map((row) => text(row.assigned_state)).filter((value): value is string => value !== null)));
   const [profileFeature, setProfileFeature] = useState("");
   const chartRows = sourceRows.flatMap((row) => {
     const timestamp = text(row.timestamp);

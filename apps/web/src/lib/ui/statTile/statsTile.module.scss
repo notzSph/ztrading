@@ -1,25 +1,12 @@
 @use "@/lib/styles/variables.scss" as var;
 
-.card {
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 0.6rem 0.9rem;
-  min-width: 0;
-  padding: 0.8rem 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
 
 .title {
-  flex: 1 1 12rem;
   color: var(--text-secondary);
-  font-size: 0.84rem;
+  font-size: var.$fsSmall;
   font-weight: var.$fw300;
   letter-spacing: 0.02em;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .value {
@@ -27,7 +14,6 @@
   color: var(--text-primary);
   font-size: 0.98rem;
   font-weight: var.$fw500;
-  margin-left: auto;
   max-width: 100%;
   min-width: 0;
   overflow-wrap: anywhere;

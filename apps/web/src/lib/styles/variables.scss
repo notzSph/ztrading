@@ -16,7 +16,7 @@
  */
 
 /* Heights */
-$headerHeight: 75px;
+$headerHeight: 64px;
 $inputHeight: 25px;
 $textareaHeight: 70px;
 $textareaMinHeight: 50px;
@@ -24,28 +24,28 @@ $textareaMinHeight: 50px;
 /* Border Radius */
 $tinyRadius: 0.25rem;
 $smallRadius: 0.5rem;
-$mediumRadius: 1rem;
-$largeRadius: 1.5625rem;
+$mediumRadius: 0.75rem;
+$largeRadius: 1rem;
 $veryLargeRadius: 3.125rem;
 $infiniteRadius: 50rem;
 
 /* Font Weights */
 $fw100: 100;
-$fw200: 205;
-$fw300: 310;
-$fw400: 420;
-$fw500: 524;
-$fw600: 630;
-$fw700: 738;
-$fw800: 846;
+$fw200: 200;
+$fw300: 300;
+$fw400: 400;
+$fw500: 500;
+$fw600: 600;
+$fw700: 700;
+$fw800: 800;
 
 /* Font Sizes */
-$fsMin: 0.64rem;
-$fsXS: 0.8rem;
-$fsSmall: 1rem;
-$fsMid: 1.25rem;
-$fsLarge: 1.563rem;
-$fsXL: 1.953rem;
+$fsMin: 0.6875rem;
+$fsXS: 0.75rem;
+$fsSmall: 0.875rem;
+$fsMid: 1.125rem;
+$fsLarge: 1.375rem;
+$fsXL: 1.75rem;
 $fsXXL: 4.75rem;
 $fsMax: 6.5rem;
 
@@ -88,40 +88,40 @@ $violet: #bca7ff;
 $emerald: #2bdda4;
 
 /* zSpinach palette */
-$zBg0: #181726;
-$zBg1: #1f1d30;
-$zBg2: #232136;
-$zBg3: #2f2c49;
-$zLine: #bbb3ff29;
-$zLineStrong: #bbb3ff52;
-$zText: #f4f1ff;
-$zTextSoft: #c5c2d6;
-$zTextMuted: #8d88ad;
-$zLavender: #bbb3ff;
-$zViolet: #7060eb;
-$zPink: #df769b;
-$zCyan: #49d6e9;
-$zBlue: #49ace9;
-$zGreen: #49e9a6;
-$zOrange: #e4b781;
-$zWarm: #e3541c;
+$zBg0: #0b0e12;
+$zBg1: #11161c;
+$zBg2: #171d24;
+$zBg3: #202832;
+$zLine: #d9e2ec1a;
+$zLineStrong: #d9e2ec33;
+$zText: #edf2f7;
+$zTextSoft: #b8c3cf;
+$zTextMuted: #7e8b99;
+$zLavender: #a8b7c7;
+$zViolet: #91a8bd;
+$zPink: #d4878e;
+$zCyan: #75c7c8;
+$zBlue: #7caed0;
+$zGreen: #7ac7a0;
+$zOrange: #d5ab75;
+$zWarm: #d47a5e;
 
 /* Systems partner dump palette */
-$background: #02030b;
-$foreground: #f6f6fd;
-$surface: #0a0b23;
-$surfaceRaised: #161739;
-$popover: #0f102c;
-$primaryForeground: #050614;
-$secondary: #171939;
-$mutedSurface: #13152f;
-$mutedForeground: #9a9eb7;
-$accent: #987aff;
-$accentDim: #a05aff24;
+$background: #0b0e12;
+$foreground: #edf2f7;
+$surface: #11161c;
+$surfaceRaised: #171d24;
+$popover: #151b22;
+$primaryForeground: #0b0e12;
+$secondary: #1d252e;
+$mutedSurface: #151b22;
+$mutedForeground: #8d9aa8;
+$accent: #91a8bd;
+$accentDim: #91a8bd1f;
 $destructiveForeground: #f7f4f9;
-$border: #c6cdf31a;
-$borderStrong: #c6cdfb33;
-$input: #c6cdf324;
+$border: #d9e2ec1a;
+$borderStrong: #d9e2ec33;
+$input: #d9e2ec1f;
 
 /* Shell overlays */
 $shellGlowPrimary: #7e63f01a;

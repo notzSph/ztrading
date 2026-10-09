@@ -17,6 +17,10 @@ export interface ChartProps {
   xTickFormatter?: (index: number) => string;
   tooltipLabelFormatter?: (index: number) => string;
   compact?: boolean;
+  className?: string;
+  chartCanvasClassName?: string;
+  responsiveMinHeight?: number;
+  edgeToEdge?: boolean;
   filters?: Array<{
     label?: string;
     value: string;
@@ -30,9 +34,13 @@ export default function GenericLineChart({
   xTickFormatter,
   tooltipLabelFormatter,
   compact = false,
+  className,
+  chartCanvasClassName,
+  responsiveMinHeight,
+  edgeToEdge = false,
   filters,
 }: ChartProps) {
-  const chartClass = `${styles.chartWrapper} ${compact ? styles.compactChart : ""} w-100 p-5`;
+  const chartClass = `${styles.chartWrapper} ${compact ? styles.compactChart : ""} ${className ?? ""} w-100 p-5`;
 
   const baseSeries = data.map((pt, i) => ({ x: i + 1, value: pt.value }));
   const extended = withZeroCrossings(baseSeries);
@@ -71,11 +79,11 @@ export default function GenericLineChart({
           ))}
         </div>
       ) : null}
-      <div className={styles.chartCanvas}>
-        <ResponsiveContainer width="100%" height="100%" minHeight={compact ? 190 : 250}>
+      <div className={`${styles.chartCanvas} ${chartCanvasClassName ?? ""}`}>
+        <ResponsiveContainer width="100%" height="100%" minHeight={responsiveMinHeight ?? (compact ? 190 : 250)}>
         <LineChart
           data={extended}
-          margin={{ top: 8, right: 12, bottom: 4, left: 12 }}
+          margin={edgeToEdge ? { top: 8, right: 8, bottom: 4, left: 6 } : { top: 8, right: 12, bottom: 4, left: 12 }}
         >
           <XAxis
             dataKey="x"
@@ -83,20 +91,20 @@ export default function GenericLineChart({
             domain={["dataMin", "dataMax"]}
             allowDecimals={false}
             allowDataOverflow={true}
-            padding={{ left: 0, right: 10 }}
+            padding={{ left: 0, right: edgeToEdge ? 14 : 10 }}
             ticks={ticks}
             interval="preserveStartEnd"
             tick={{ fontSize: 12, fill: "var(--text-secondary)" }}
             tickFormatter={xTickFormatter}
           />
           <YAxis
-            tickMargin={10}
+            tickMargin={edgeToEdge ? 8 : 10}
             type="number"
             allowDecimals
             allowDataOverflow={false}
             padding={{ top: 20, bottom: 15 }}
             interval="preserveStartEnd"
-            width={58}
+            width={edgeToEdge ? 46 : 58}
             height={200}
             mirror={false}
             tick={{ fontSize: 12, fill: "var(--text-secondary)" }}

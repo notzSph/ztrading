@@ -19,12 +19,21 @@ export interface TradeTileProps {
   marketHref?: string;
   accountHref?: string;
   summaryAccessory?: ReactNode;
+  tableMode?: boolean;
+  routeTableMode?: boolean;
+  onReview?: () => void;
 }
 
 const fmt = (value: number | null | undefined) => {
   const n = Number(value);
   if (!isFinite(n)) return "0.00";
   return n.toFixed(2);
+};
+
+const fmtMoney = (value: number | null | undefined) => {
+  const n = Number(value);
+  if (!isFinite(n)) return "$0.00";
+  return n < 0 ? `-$${Math.abs(n).toFixed(2)}` : `$${n.toFixed(2)}`;
 };
 
 const formatDateTime = (date: Date) => date.toLocaleString();
@@ -47,7 +56,7 @@ const formatNetPerUnit = (netPnl: number, qty: number) => {
     return "—";
   }
 
-  return fmt(netPnl / qty);
+  return fmtMoney(netPnl / qty);
 };
 
 export default function TradeTile({
@@ -58,14 +67,17 @@ export default function TradeTile({
   marketHref,
   accountHref,
   summaryAccessory,
+  tableMode = false,
+  routeTableMode = false,
+  onReview,
 }: TradeTileProps) {
   const [expanded, setExpanded] = useState(false);
 
   const wrapperClass = `${styles.tile} ${expanded ? styles.tileExpanded : ""} w-100`;
-  const summaryClass = `${styles.summaryRow} w-100 f-row j-between a-center`;
-  const infoWrapper = styles.summaryIdentity;
-  const statsWrapper = styles.summaryStats;
-  const statsClass = styles.summaryStat;
+  const summaryClass = `${styles.summaryRow} trade-summary-row w-100 f-row j-between a-center`;
+  const infoWrapper = `${styles.summaryIdentity} trade-summary-identity`;
+  const statsWrapper = `${styles.summaryStats} trade-summary-stats`;
+  const statsClass = `${styles.summaryStat} trade-summary-stat`;
 
   const typeClass = `${
     trade.type === "Long" ? styles.profit : styles.loss
@@ -117,6 +129,142 @@ export default function TradeTile({
     </span>
   );
 
+  if (tableMode || routeTableMode) {
+    return (
+      <>
+        <tr className="trade-table-row">
+          <td>
+            <div className={styles.tableInstrument}>
+              {renderInstrumentValue()}
+              <span>@ {entryDateLabel}</span>
+            </div>
+          </td>
+          <td data-tooltip="Account" aria-label="Account">
+            <Link href={resolvedAccountHref} className={styles.instrumentLink}>
+              {trade.account}
+            </Link>
+          </td>
+          <td className={styles.tableType} data-tooltip="Direction" aria-label="Direction">
+            <Chip tone={trade.type === "Long" ? "profit" : "loss"}>{direction}</Chip>
+          </td>
+          <td data-tooltip="Quantity" aria-label="Quantity">{fmt(trade.qty)}</td>
+          <td className={pnlClass} data-tooltip="Net PnL" aria-label="Net PnL">{fmtMoney(trade.netPnl)}</td>
+          <td data-tooltip="Cumulative PnL" aria-label="Cumulative PnL">{fmtMoney(trade.cumulativePnl)}</td>
+          {routeTableMode ? (
+            <td className={styles.tableReviewCell} data-tooltip="Review status" aria-label="Review status">
+              <Chip
+                as="button"
+                type="button"
+                tone={trade.reviewed ? "teal" : "amber"}
+                className={styles.reviewStatus}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  (onReview ?? onClick)();
+                }}
+              >
+                {trade.reviewed ? "Reviewed" : "Needs review"}
+              </Chip>
+            </td>
+          ) : null}
+          <td className={styles.tableActionCell}>
+            <button
+              type="button"
+              className={`${styles.expandIndicator} ${styles.tradeTableExpand}`}
+              aria-label={`${expanded ? "Collapse" : "Expand"} trade ${trade.id}`}
+              aria-expanded={expanded}
+              onClick={() => setExpanded((current) => !current)}
+            >
+              {expanded ? "−" : "+"}
+            </button>
+          </td>
+        </tr>
+        {expanded ? (
+          <tr className="trade-table-detail-row">
+            <td colSpan={routeTableMode ? 8 : 7}>
+              {routeTableMode ? (
+                <div className={styles.detailPanel}>
+                  <div className={styles.detailHeader}>
+                    <span className={`${styles.detailLabel} uppercase`}>Instrument</span>
+                    <span className={`${styles.detailValue} ${styles.detailTitle}`}>
+                      {renderInstrumentValue()}
+                    </span>
+                  </div>
+                  <div className={styles.detailRows}>
+                    <div className={styles.detailRow}>
+                      <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Market</span><span className={styles.detailValue}>{trade.market ?? "Unknown"}</span></div>
+                      <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Asset</span><span className={styles.detailValue}>{assetLabel}</span></div>
+                      <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Account</span><span className={styles.detailValue}>{trade.account}</span></div>
+                    </div>
+                    <div className={styles.detailRow}>
+                      <div className={`${styles.detailItem} ${styles.mobileHiddenType}`}><span className={`${styles.detailLabel} uppercase`}>Type</span><span className={`${styles.detailValue} ${typeClass}`}>{direction}</span></div>
+                      <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Qty</span><span className={styles.detailValue}>{fmt(trade.qty)}</span></div>
+                      <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Fees</span><span className={styles.detailValue}>{fmtMoney(feeTotal)}</span></div>
+                      <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Gross Pnl</span><span className={styles.detailValue}>{fmtMoney(trade.grossPnl)}</span></div>
+                    </div>
+                    <div className={`${styles.detailRow} ${styles.timeRow}`}>
+                      <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Entry Time</span><span className={styles.detailValue}>{entryDateLabel}</span></div>
+                      <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Exit Time</span><span className={styles.detailValue}>{exitDateLabel}</span></div>
+                    </div>
+                    <div className={styles.detailRow}>
+                      <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Entry Price</span><span className={styles.detailValue}>{fmt(trade.entryPrice)}</span></div>
+                      <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Exit Price</span><span className={styles.detailValue}>{fmt(trade.exitPrice)}</span></div>
+                      <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Duration</span><span className={styles.detailValue}>{durationLabel}</span></div>
+                    </div>
+                    <div className={styles.detailRow}>
+                      <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Net / Unit</span><span className={styles.detailValue}>{netPerUnit}</span></div>
+                      <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>R:R</span><span className={styles.detailValue}>{trade.realizedR == null ? "—" : `${trade.realizedR.toFixed(2)}R`}</span></div>
+                      <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Cumulative R</span><span className={`${styles.detailValue} ${pnlClass}`}>{trade.cumulativeR == null ? "—" : `${trade.cumulativeR.toFixed(2)}R`}</span></div>
+                      <div className={styles.detailActions}>
+                        <button type="button" className={styles.actionButton} onClick={onClick}>{label}</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+              <div className={styles.detailPanel}>
+                <div className={styles.detailRows}>
+                  <div className={styles.detailRow}>
+                    <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Market</span><span className={styles.detailValue}>{trade.market ?? "Unknown"}</span></div>
+                    <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Duration</span><span className={styles.detailValue}>{durationLabel}</span></div>
+                    <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Entry Price</span><span className={styles.detailValue}>{fmt(trade.entryPrice)}</span></div>
+                    <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Exit Price</span><span className={styles.detailValue}>{fmt(trade.exitPrice)}</span></div>
+                    <div className={styles.detailItem}>
+                      <Chip
+                        as="button"
+                        type="button"
+                        className={styles.statusButton}
+                        tone={trade.reviewed ? "teal" : "amber"}
+                        onClick={onReview ?? onClick}
+                      >
+                        {trade.reviewed ? "Reviewed" : "Needs review"}
+                      </Chip>
+                    </div>
+                  </div>
+                  <div className={styles.detailRow}>
+                    <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Model</span><span className={styles.detailValue}>—</span></div>
+                    <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>R:R</span><span className={styles.detailValue}>{trade.realizedR == null ? "—" : `${trade.realizedR.toFixed(2)}R`}</span></div>
+                    <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Gross Pnl</span><span className={styles.detailValue}>{fmtMoney(trade.grossPnl)}</span></div>
+                    <div className={styles.detailItem}><span className={`${styles.detailLabel} uppercase`}>Swap</span><span className={styles.detailValue}>{fmtMoney(trade.swap)}</span></div>
+                    <div className={styles.detailItem}>
+                      <button
+                        type="button"
+                        className={`${styles.actionButton} ${trade.reviewed ? styles.actionReviewed : styles.actionNeedsReview}`}
+                        onClick={onClick}
+                      >
+                        {label}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              )}
+            </td>
+          </tr>
+        ) : null}
+      </>
+    );
+  }
+
   return (
     <>
       <article className={wrapperClass}>
@@ -136,7 +284,7 @@ export default function TradeTile({
           </div>
 
           <div className={statsWrapper}>
-            <p className={statsClass}>
+            <p className={statsClass} data-tooltip="Account" aria-label="Account">
               <Link
                 href={resolvedAccountHref}
                 className={styles.instrumentLink}
@@ -145,12 +293,12 @@ export default function TradeTile({
                 {trade.account}
               </Link>
             </p>
-            <Chip tone={trade.type === "Long" ? "profit" : "loss"} className={statsClass}>
+            <Chip tone={trade.type === "Long" ? "profit" : "loss"} className={statsClass} data-tooltip="Direction" aria-label="Direction">
               {direction}
             </Chip>
-            <p className={`${statsClass} ${styles.summaryNumeric}`}>{fmt(trade.qty)}</p>
-            <p className={`${statsClass} ${styles.summaryNumeric} ${pnlClass}`}>{fmt(trade.netPnl)}</p>
-            <p className={`${statsClass} ${styles.summaryNumeric}`}>{fmt(trade.cumulativePnl)}</p>
+            <p className={`${statsClass} ${styles.summaryNumeric}`} data-tooltip="Quantity" aria-label="Quantity">{fmt(trade.qty)}</p>
+            <p className={`${statsClass} ${styles.summaryNumeric} ${pnlClass}`} data-tooltip="Net PnL" aria-label="Net PnL">{fmtMoney(trade.netPnl)}</p>
+            <p className={`${statsClass} ${styles.summaryNumeric}`} data-tooltip="Cumulative PnL" aria-label="Cumulative PnL">{fmtMoney(trade.cumulativePnl)}</p>
           </div>
 
           {summaryAccessory ? (
@@ -240,38 +388,37 @@ export default function TradeTile({
               <div className={styles.detailRow}>
                 <div className={styles.detailItem}>
                   <span className={`${styles.detailLabel} uppercase`}>Gross Pnl</span>
-                  <span className={styles.detailValue}>{fmt(trade.grossPnl)}</span>
+                  <span className={styles.detailValue}>{fmtMoney(trade.grossPnl)}</span>
                 </div>
                 <div className={styles.detailItem}>
                   <span className={`${styles.detailLabel} uppercase`}>Fees</span>
-                  <span className={styles.detailValue}>{fmt(feeTotal)}</span>
+                  <span className={styles.detailValue}>{fmtMoney(feeTotal)}</span>
                 </div>
                 <div className={styles.detailItem}>
-                  <span className={`${styles.detailLabel} uppercase`}>Net Pnl</span>
-                  <span className={`${styles.detailValue} ${pnlClass}`}>{fmt(trade.netPnl)}</span>
+                  <span className={`${styles.detailLabel} uppercase`}>R:R</span>
+                  <span className={styles.detailValue}>{trade.realizedR == null ? "—" : `${trade.realizedR.toFixed(2)}R`}</span>
+                </div>
+                <div className={styles.detailItem}>
+                  <span className={`${styles.detailLabel} uppercase`}>Cumulative R</span>
+                  <span className={`${styles.detailValue} ${pnlClass}`}>{trade.cumulativeR == null ? "—" : `${trade.cumulativeR.toFixed(2)}R`}</span>
                 </div>
                 <div className={styles.detailItem}>
                   <span className={`${styles.detailLabel} uppercase`}>Net / Unit</span>
                   <span className={styles.detailValue}>{netPerUnit}</span>
                 </div>
-                <div className={styles.detailItem}>
-                  <span className={`${styles.detailLabel} uppercase`}>Aggregate Pnl</span>
-                  <span className={styles.detailValue}>{fmt(trade.cumulativePnl)}</span>
+                <div className={styles.detailActions}>
+                  <button
+                    type="button"
+                    className={styles.actionButton}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onClick();
+                    }}
+                  >
+                    {label}
+                  </button>
                 </div>
               </div>
-            </div>
-
-            <div className={styles.detailActions}>
-              <button
-                type="button"
-                className={styles.actionButton}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onClick();
-                }}
-              >
-                {label}
-              </button>
             </div>
           </div>
         ) : null}

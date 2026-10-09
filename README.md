@@ -83,6 +83,16 @@ Run the stack:
 docker compose --env-file .env -f infra/docker-compose.yml up -d --build
 ```
 
+For local development with live API and web reloads, use the separate dev stack:
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.dev.yml up --build
+```
+
+The dev stack uses separate database and upload volumes and binds the services to
+`127.0.0.1:8001` (API), `127.0.0.1:3001` (web), and `127.0.0.1:55433` (Postgres).
+Source changes under `apps/api` and `apps/web` are mounted into the containers.
+
 The compose stack includes:
 
 - `db` - PostgreSQL 16 with a named volume

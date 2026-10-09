@@ -6,7 +6,7 @@ from typing import Optional, Any, Dict, Union, IO
 from app.libs.helpers.data import describe, slice_group, group_keys
 from app.libs.performance.trade import get_avg_trade_duration, get_median_trade_duration
 from app.libs.performance.returns import get_pnl_summary
-from app.libs.performance.drawdown import get_drawdown_summary
+from app.libs.performance.drawdown import get_drawdown_summary, get_runup_summary
 from app.libs.performance.risk import get_risk_summary
 from app.libs.performance.distributions import get_distributions_summary
 from app.libs.performance.benchmarks import get_benchmarks_summary
@@ -65,6 +65,7 @@ def compute_performance(
         equity   = net_sub.cumsum()
         dd_series = equity.cummax() - equity
         stats.update(get_drawdown_summary(equity, dd_series, net_sub.sum()))
+        stats.update(get_runup_summary(equity))
         stats.update(get_risk_summary(net_sub, dd_series, net_sub.sum()))
 
         # durations
@@ -100,6 +101,7 @@ def compute_performance(
                 pos_eq  = pos_pnl.cumsum()
                 pos_dd  = pos_eq.cummax() - pos_eq
                 pos_stats.update(get_drawdown_summary(pos_eq, pos_dd, pos_pnl.sum()))
+                pos_stats.update(get_runup_summary(pos_eq))
                 pos_stats.update(get_risk_summary(pos_pnl, pos_dd, pos_pnl.sum()))
 
                 stats[f"{pos}_Stats"] = pos_stats

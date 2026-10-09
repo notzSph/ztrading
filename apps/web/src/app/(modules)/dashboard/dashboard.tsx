@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import GenericLineChart from "@/lib/ui/charts/lineChart";
 import TradesDonut from "@/lib/ui/charts/tradesDonut";
@@ -9,6 +10,65 @@ import { buildAccountHref, buildInstrumentHref, buildMarketHref } from "@/lib/ut
 import { DataPoints } from "@/lib/utils/types.utils";
 
 import styles from "./dashboard.module.scss";
+
+type ActivityIconKind = "graph" | "outcomes" | "bars";
+
+function ActivityIcon({ kind }: { kind: ActivityIconKind }) {
+  return (
+    <motion.svg
+      className={styles.cardIcon}
+      width="36"
+      height="24"
+      viewBox="0 0 36 24"
+      aria-hidden="true"
+      initial={{ opacity: 0.45 }}
+      animate={{ opacity: [0.45, 1, 0.45] }}
+      transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+    >
+      {kind === "graph" ? (
+        <motion.path
+          d="M0 17 L8 13 L13 15 L18 7 L23 11 L29 4 L36 7"
+          pathLength={1}
+          stroke="currentColor"
+          strokeWidth="1.25"
+          fill="none"
+          initial={{ pathLength: 0.2 }}
+          animate={{ pathLength: [0.2, 1, 0.2] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+        />
+      ) : kind === "outcomes" ? (
+        <motion.path
+          d="M0 13 H6 L9 5 L13 19 L17 8 L20 13 H36"
+          pathLength={1}
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+          initial={{ pathLength: 0.2 }}
+          animate={{ pathLength: [0.2, 1, 0.2] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+        />
+      ) : (
+        <motion.g fill="currentColor">
+          {[3, 5, 2, 6, 4, 5].map((height, index) => (
+            <motion.rect
+              key={index}
+              x={index * 6 + 1}
+              y={20 - height * 2}
+              width="3"
+              height={height * 2}
+              rx="1"
+              initial={{ opacity: 0.35 }}
+              animate={{ opacity: [0.35, 1, 0.35], height: [height * 1.2, height * 2.4, height * 1.2] }}
+              transition={{ duration: 1.6, repeat: Infinity, delay: index * 0.12, ease: "easeInOut" }}
+            />
+          ))}
+        </motion.g>
+      )}
+    </motion.svg>
+  );
+}
 
 type DashboardUser = {
   id: number;
@@ -83,6 +143,7 @@ const KPI_KEYS = [
   { key: "Total Trades", label: "Total Trades", format: "integer" },
   { key: "Win Rate (%)", label: "Win Rate", format: "percent" },
   { key: "Net PnL", label: "Net PnL", format: "pnl" },
+  { key: "Cumulative R", label: "Cumulative R", format: "r" },
 ] as const;
 
 const TRADE_STAT_KEYS = [
@@ -98,7 +159,7 @@ function asNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
-function formatMetric(value: number | null, format: "integer" | "percent" | "pnl" | "ratio") {
+function formatMetric(value: number | null, format: "integer" | "percent" | "pnl" | "ratio" | "r") {
   if (value == null) {
     return "—";
   }
@@ -112,7 +173,11 @@ function formatMetric(value: number | null, format: "integer" | "percent" | "pnl
   }
 
   if (format === "ratio") {
-    return `${value.toFixed(2)}×`;
+    return `${value.toFixed(2)}R`;
+  }
+
+  if (format === "r") {
+    return `${value >= 0 ? "+" : ""}${value.toFixed(2)}R`;
   }
 
   const prefix = value > 0 ? "+" : "";
@@ -367,7 +432,7 @@ export default function DashboardConsole({
         return {
           label,
           value: formatMetric(rawValue, format),
-          tone: key === "Net PnL"
+          tone: key === "Net PnL" || key === "Cumulative R"
             ? rawValue == null || rawValue === 0
               ? "neutral"
               : rawValue > 0 ? "profit" : "loss"
@@ -421,13 +486,6 @@ export default function DashboardConsole({
           <h1>Dashboard</h1>
           <p className={styles.heroCopy}>{subtitle}</p>
         </div>
-        <nav className={styles.shortcuts} aria-label="Dashboard shortcuts">
-          <Link href="/performance#daily-calendar">Calendar</Link>
-          <Link href="/correlations">Correlations</Link>
-          {(initialUser.memberships?.length ?? 0) > 0 ? (
-            <Link href="/businesses" className={styles.mobileShortcut}>Organization</Link>
-          ) : null}
-        </nav>
       </header>
 
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
@@ -504,8 +562,7 @@ export default function DashboardConsole({
           <article className={`${styles.card} ${styles.capability} ${styles.module} ${styles.primaryModule} ${styles.equityModule}`}>
             <div className={styles.glow} aria-hidden="true" />
             <span className={styles.rail} aria-hidden="true" />
-            <span className={styles.signal} aria-hidden="true" />
-            <div className={styles.topline}><span className={styles.index}>01 / Performance</span></div>
+            <div className={styles.topline}><span className={styles.index}>01 / Performance</span><ActivityIcon kind="graph" /></div>
             <div className={styles.content}>
               <div className={styles.moduleHeader}>
                 <h2 className={styles.title}>Equity Curve</h2>
@@ -513,7 +570,13 @@ export default function DashboardConsole({
               </div>
               <div className={styles.chartShell}>
                 {equityCurve ? (
-                  <GenericLineChart data={equityCurve} />
+                  <GenericLineChart
+                    data={equityCurve}
+                    className={styles.equityChart}
+                    chartCanvasClassName={styles.equityChartCanvas}
+                    responsiveMinHeight={0}
+                    edgeToEdge
+                  />
                 ) : (
                   <p className={styles.emptyState}>No equity curve is available yet for the current scope.</p>
                 )}
@@ -524,8 +587,7 @@ export default function DashboardConsole({
           <article className={`${styles.card} ${styles.capability} ${styles.module} ${styles.outcomesModule} ${styles.violetModule}`}>
             <div className={styles.glow} aria-hidden="true" />
             <span className={styles.rail} aria-hidden="true" />
-            <span className={styles.signal} aria-hidden="true" />
-            <div className={styles.topline}><span className={styles.index}>02 / Outcomes</span></div>
+            <div className={styles.topline}><span className={styles.index}>02 / Outcomes</span><ActivityIcon kind="outcomes" /></div>
             <div className={styles.content}>
               <div className={styles.moduleHeader}>
                 <h2 className={styles.title}>Trade Outcomes</h2>
@@ -548,8 +610,7 @@ export default function DashboardConsole({
           <article className={`${styles.card} ${styles.capability} ${styles.module} ${styles.tradeStatsModule} ${styles.tealModule}`}>
             <div className={styles.glow} aria-hidden="true" />
             <span className={styles.rail} aria-hidden="true" />
-            <span className={styles.signal} aria-hidden="true" />
-            <div className={styles.topline}><span className={styles.index}>03 / Per trade</span></div>
+            <div className={styles.topline}><span className={styles.index}>03 / Per trade</span><ActivityIcon kind="bars" /></div>
             <div className={styles.content}>
               <div className={styles.moduleHeader}>
                 <h2 className={styles.title}>Per-Trade Stats</h2>

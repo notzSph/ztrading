@@ -12,7 +12,7 @@ import { BAR_EXCLUDE_BY_CARD } from "@/lib/utils/const.utils";
 export interface GenericStatsProps {
   title: string;
   stats?: StatTilesProps;
-  chartType: "line" | "bar" | "gauge" | "radial";
+  chartType: "line" | "bar" | "gauge" | "radial" | "risk";
   lineData?: DataPoints;
   tradePnlData?: DataPoints;
   balanceStats?: boolean;
@@ -32,12 +32,16 @@ export default function GenericStatsComponent({
   const statsList = Array.isArray(stats) ? stats : [];
   const maxDD = statsList.find((s) => s.title === "Max Drawdown")
     ?.value as number;
-  const avgDD = statsList.find((s) => s.title === "Average Drawdown")
+  const avgDD = statsList.find((s) => s.title === "Avg. Drawdown" || s.title === "Average Drawdown")
     ?.value as number;
   const max =
     typeof maxDD === "number" && isFinite(maxDD) ? Math.max(0, maxDD) : 0;
   const avg =
     typeof avgDD === "number" && isFinite(avgDD) ? Math.max(0, avgDD) : 0;
+  const profitFactor = statsList.find((s) => s.title === "Profit Factor")?.value as number;
+  const profitFactorValue = typeof profitFactor === "number" && isFinite(profitFactor)
+    ? Math.max(0, profitFactor)
+    : 0;
 
   let gaugeValue = 0;
   let gaugeMin = 0;
@@ -72,6 +76,11 @@ export default function GenericStatsComponent({
       gaugeMin = 0;
       gaugeMax = max > 0 ? max : 1;
       gaugeValue = Math.min(avg, gaugeMax);
+    } else if (title === "Equity Growth") {
+      chartTitle = "Profit Factor";
+      gaugeMin = 0;
+      gaugeMax = Math.max(profitFactorValue, 2.5);
+      gaugeValue = profitFactorValue;
     }
 
     if (chartType === "gauge" && title !== "Drawdown Stats") {
@@ -108,7 +117,10 @@ export default function GenericStatsComponent({
   const isReturnsStats = title === "Returns";
   const isDataOnly = isDistributionStats;
   const displayTitle = isPerformanceOverview
-    ? title.replace("Trades Overview", "Trades").replace("P&L Stats", "P&L").replace("Drawdown Stats", "Drawdown")
+    ? title
+      .replace("Trades Overview", "Trades")
+      .replace("P&L Stats", "P&L")
+      .replace("Drawdown Stats", "Drawdown")
     : title;
   const wonTrades = statsList.find((stat) => stat.title === "Won Trades")?.value;
   const lostTrades = statsList.find((stat) => stat.title === "Lost Trades")?.value;
@@ -126,7 +138,7 @@ export default function GenericStatsComponent({
       ) : null}
       <div className={`${styles.body} ${isPerformance ? styles.performanceBody : ""} ${isDataOnly ? styles.dataOnlyBody : ""} flex w-100`}>
         {!isDataOnly ? (
-          <div className={`${styles.chartArea} ${isPerformance ? styles.performanceChartArea : ""} ${isPerformanceOverview ? styles.performanceOverviewChart : ""} flex-center-all`}>
+          <div className={`${styles.chartArea} ${isPerformance ? styles.performanceChartArea : ""} ${isPerformanceOverview ? styles.performanceOverviewChart : ""} ${chartType === "gauge" ? styles.gaugeChart : ""} flex-center-all`}>
             {isPerformance && isTradesOverview ? (
               <TradesDonut wonTrades={wonTrades} lostTrades={lostTrades} winRate={winRate} />
             ) : isReturnsStats ? (
@@ -137,6 +149,29 @@ export default function GenericStatsComponent({
                 ) : (
                   <p className={styles.chartEmpty}>Per-trade P&amp;L is unavailable for this selection.</p>
                 )}
+              </div>
+            ) : chartType === "risk" ? (
+              <div className={styles.riskChart} aria-label="Risk metric gauges">
+                {[
+                  ["Sortino", "Sortino Ratio"],
+                  ["Sharpe", "Sharpe Ratio"],
+                  ["Ulcer", "Ulcer Index"],
+                  ["Recovery", "Recovery Factor"],
+                ].map(([label, metric]) => {
+                  const raw = statsList.find((stat) => stat.title === metric || stat.title === label)?.value;
+                  const value = typeof raw === "number" && Number.isFinite(raw) ? raw : 0;
+                  const bound = Math.max(Math.abs(value), 1);
+                  return (
+                    <Gauge
+                      key={metric}
+                      value={value}
+                      title={label}
+                      min={value < 0 ? -bound : 0}
+                      max={bound}
+                      size={90}
+                    />
+                  );
+                })}
               </div>
             ) : chartType === "line" && lineData ? (
               <GenericLineChart data={lineData} compact={isPerformanceOverview} />
