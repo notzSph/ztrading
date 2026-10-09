@@ -45,10 +45,7 @@ import {
 import {
   buildPresetCollectionUrl,
   buildPresetCreateRequest,
-  buildPresetItemUrl,
-  buildPresetUpdateRequest,
   decodeTradeReviewFilters,
-  removePreset,
   replacePreset,
   type TradeFilterPreset,
 } from "@/lib/utils/trade-filter-presets.utils";
@@ -453,6 +450,7 @@ export default function TradelogClient() {
   const [presetName, setPresetName] = useState("");
   const [presetBusy, setPresetBusy] = useState(false);
   const [presetFeedback, setPresetFeedback] = useState("");
+  const [presetDialogOpen, setPresetDialogOpen] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [reviewOrderPks, setReviewOrderPks] = useState<number[]>([]);
   const [comparisonLabel, setComparisonLabel] = useState<string | null>(null);
@@ -608,7 +606,7 @@ export default function TradelogClient() {
     fetch(buildPresetCollectionUrl(apiBase), { credentials: "include", cache: "no-store", signal: controller.signal })
       .then(async (response) => { if (!response.ok) throw new Error(apiErrorMessage(await readResponseBody(response), "Could not load saved filters")); return response.json() as Promise<TradeFilterPreset[]>; })
       .then((items) => { setPresets([...items].sort((a, b) => a.name.localeCompare(b.name))); setSelectedPresetId(null); })
-      .catch((cause) => { if (!controller.signal.aborted) setPresetFeedback(`Saved filters unavailable: ${(cause as Error).message}`); });
+      .catch((cause) => { if (!controller.signal.aborted) setPresetFeedback(`Presets unavailable: ${(cause as Error).message}`); });
     return () => controller.abort();
   }, [apiBase, contextReady, currentUser?.active_scope, currentUser?.organization_id]);
 
@@ -638,27 +636,9 @@ export default function TradelogClient() {
       if (!apiBase) throw new Error("The active scope is not ready.");
       setPresetBusy(true); setPresetFeedback("");
       const created = await presetRequest(buildPresetCollectionUrl(apiBase), { method: "POST", body: JSON.stringify(buildPresetCreateRequest(presetName, filters)) }) as TradeFilterPreset;
-      setPresets((current) => replacePreset(current, created)); setSelectedPresetId(created.id); setPresetName(created.name); setPresetFeedback("Filter saved.");
+      setPresets((current) => replacePreset(current, created)); setSelectedPresetId(created.id); setPresetName(created.name); setPresetFeedback("Filter saved."); setPresetDialogOpen(false);
     } catch (cause) { setPresetFeedback(`Could not save filter: ${(cause as Error).message}`); } finally { setPresetBusy(false); }
   };
-  const renamePreset = async () => {
-    const preset = presets.find((item) => item.id === selectedPresetId); if (!preset) return;
-    try {
-      setPresetBusy(true); setPresetFeedback("");
-      const name = window.prompt("Rename saved filter", preset.name); if (name == null) return;
-      const updated = await presetRequest(buildPresetItemUrl(apiBase, preset.id), { method: "PATCH", body: JSON.stringify(buildPresetUpdateRequest({ name })) }) as TradeFilterPreset;
-      setPresets((current) => replacePreset(current, updated)); setPresetName(updated.name); setPresetFeedback("Filter renamed.");
-    } catch (cause) { setPresetFeedback(`Could not rename filter: ${(cause as Error).message}`); } finally { setPresetBusy(false); }
-  };
-  const deletePreset = async () => {
-    const preset = presets.find((item) => item.id === selectedPresetId); if (!preset || !window.confirm(`Delete saved filter “${preset.name}”?`)) return;
-    try {
-      setPresetBusy(true); setPresetFeedback("");
-      await presetRequest(buildPresetItemUrl(apiBase, preset.id), { method: "DELETE" });
-      setPresets((current) => removePreset(current, preset.id)); setSelectedPresetId(null); setPresetName(""); setPresetFeedback("Filter deleted.");
-    } catch (cause) { setPresetFeedback(`Could not delete filter: ${(cause as Error).message}`); } finally { setPresetBusy(false); }
-  };
-
   const openImportScreen = () => { if (!confirmNavigation()) return; setCsvData(null); setFileName(""); setError(""); setImportTargetAccountId(null); setSourceTimezone(""); setImportPreview(null); setMode("upload"); };
   const handleFile = (event: React.ChangeEvent<HTMLInputElement>) => {
     setError(""); const file = event.target.files?.[0]; if (!file) return;
@@ -699,26 +679,58 @@ export default function TradelogClient() {
 
   if (mode === "list") return (
     <main className={`${styles.tablePage} w-100`}>
-      <header className={styles.pageHeader}><div className={styles.titleRow}><div><span className={`${styles.eyebrow} uppercase`}>Review workspace</span><h1>Tradelog</h1><p>Find an execution, inspect its chart, and capture a durable review.</p></div><button type="button" onClick={openImportScreen}>Import CSV</button></div></header>
-      {isBusinessProfile ? <div className={styles.scopeBar}><label htmlFor="tradelog-user-filter">Scope</label><select id="tradelog-user-filter" value={selectedUserId ?? ""} onChange={(event) => { if (!confirmNavigation()) return; setSelectedUserId(event.target.value ? Number(event.target.value) : null); }}><option value="">{organizationName}</option>{scopeUsers.map((user) => <option key={user.id} value={user.id}>{user.username}</option>)}</select></div> : null}
+      <header className={`${styles.hero} f-row j-between a-end`}>
+        <div className={`${styles.heroCopyBlock} f-column`}>
+          <span className={styles.eyebrow}>Review workspace</span>
+          <h1>Tradelog</h1>
+          <p className={styles.heroCopy}>Find an execution, inspect its chart, and capture a durable review.</p>
+        </div>
+        <div className={styles.headerControls}>
+          <div className={styles.headerActionRow}>
+          <label className={`${styles.searchField} ${styles.headerSearch}`}><span className={styles.srOnly}>Search trades</span><input aria-label="Search trades" type="search" value={filters.search} onChange={(event) => updateFilter("search", event.target.value)} placeholder="Instrument, account, trade ID…" /></label>
+          {isBusinessProfile ? <div className={styles.controlCluster}>
+            <span className={styles.controlLabel}>Scope</span>
+            <select id="tradelog-user-filter" value={selectedUserId ?? ""} onChange={(event) => { if (!confirmNavigation()) return; setSelectedUserId(event.target.value ? Number(event.target.value) : null); }}>
+              <option value="">{organizationName}</option>
+              {scopeUsers.map((user) => <option key={user.id} value={user.id}>{user.username}</option>)}
+            </select>
+          </div> : null}
+          <button type="button" onClick={openImportScreen}>Import CSV</button>
+          </div>
+          <div className={styles.filterGrid}>
+            <label className={styles.savedFilterChip}>
+              <span className={styles.srOnly}>Presets</span>
+              <select aria-label="Presets" value={selectedPresetId ?? ""} onChange={(event) => {
+                const value = event.target.value;
+                if (value === "__new__") { setPresetName(""); setPresetFeedback(""); setPresetDialogOpen(true); return; }
+                const preset = presets.find((item) => item.id === value);
+                setSelectedPresetId(preset?.id ?? null);
+                if (preset) { setPresetName(preset.name); setFilters(decodeTradeReviewFilters(preset.config)); setPresetFeedback(`Applied “${preset.name}”.`); }
+              }}>
+                <option value="">Presets</option>
+                {presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}
+                <option value="__new__">Save new filter…</option>
+              </select>
+            </label>
+            <label><span className={styles.srOnly}>Setup</span><select aria-label="Setup" value={filters.setup} onChange={(event) => updateFilter("setup", event.target.value)}><option value="">All setups</option>{setupOptions.map((tag) => <option key={tag}>{tag}</option>)}</select></label>
+            <label><span className={styles.srOnly}>Mistake</span><select aria-label="Mistake" value={filters.mistake} onChange={(event) => updateFilter("mistake", event.target.value)}><option value="">All mistakes</option>{mistakeOptions.map((tag) => <option key={tag}>{tag}</option>)}</select></label>
+            <label><span className={styles.srOnly}>Review status</span><select aria-label="Review status" value={filters.reviewed} onChange={(event) => updateFilter("reviewed", event.target.value as TradeReviewFilters["reviewed"])}><option value="all">All trades</option><option value="unreviewed">Needs review</option><option value="reviewed">Reviewed</option></select></label>
+            <label><span className={styles.srOnly}>Trade order</span><select aria-label="Trade order" value={filters.order} onChange={(event) => updateFilter("order", event.target.value as TradeReviewFilters["order"])}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="pnl_high">Highest PnL</option><option value="pnl_low">Lowest PnL</option></select></label>
+            <button type="button" className={styles.resetButton} disabled={equalTradeReviewFilters(filters, DEFAULT_TRADE_REVIEW_FILTERS)} onClick={() => { setFilters(DEFAULT_TRADE_REVIEW_FILTERS); setSelectedPresetId(null); }}>Reset</button>
+          </div>
+        </div>
+      </header>
       <section className={styles.filterWorkspace} aria-label="Trade filters">
-        <div className={styles.filterGrid}>
-          <label className={styles.searchField}><span className={styles.srOnly}>Search trades</span><input aria-label="Search trades" type="search" value={filters.search} onChange={(event) => updateFilter("search", event.target.value)} placeholder="Instrument, account, trade ID…" /></label>
-          <label><span className={styles.srOnly}>Setup</span><select aria-label="Setup" value={filters.setup} onChange={(event) => updateFilter("setup", event.target.value)}><option value="">All setups</option>{setupOptions.map((tag) => <option key={tag}>{tag}</option>)}</select></label>
-          <label><span className={styles.srOnly}>Mistake</span><select aria-label="Mistake" value={filters.mistake} onChange={(event) => updateFilter("mistake", event.target.value)}><option value="">All mistakes</option>{mistakeOptions.map((tag) => <option key={tag}>{tag}</option>)}</select></label>
-          <label><span className={styles.srOnly}>Review status</span><select aria-label="Review status" value={filters.reviewed} onChange={(event) => updateFilter("reviewed", event.target.value as TradeReviewFilters["reviewed"])}><option value="all">All trades</option><option value="unreviewed">Needs review</option><option value="reviewed">Reviewed</option></select></label>
-          <label><span className={styles.srOnly}>Trade order</span><select aria-label="Trade order" value={filters.order} onChange={(event) => updateFilter("order", event.target.value as TradeReviewFilters["order"])}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="pnl_high">Highest PnL</option><option value="pnl_low">Lowest PnL</option></select></label>
-          <button type="button" className={styles.resetButton} disabled={equalTradeReviewFilters(filters, DEFAULT_TRADE_REVIEW_FILTERS)} onClick={() => { setFilters(DEFAULT_TRADE_REVIEW_FILTERS); setSelectedPresetId(null); }}>Reset</button>
-        </div>
-        <div className={styles.presetBar}>
-          <label><span className={styles.srOnly}>Saved filter</span><select aria-label="Saved filter" value={selectedPresetId ?? ""} onChange={(event) => { const preset = presets.find((item) => item.id === event.target.value); setSelectedPresetId(preset?.id ?? null); if (preset) { setFilters(decodeTradeReviewFilters(preset.config)); setPresetName(preset.name); setPresetFeedback(`Applied “${preset.name}”.`); } }}><option value="">Choose saved filter</option>{presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select></label>
-          <label className={styles.presetName}><span className={styles.srOnly}>Filter name</span><input aria-label="Filter name" value={presetName} onChange={(event) => setPresetName(event.target.value)} placeholder="Morning review" /></label>
-          <button type="button" onClick={createPreset} disabled={presetBusy || !presetName.trim()}>Save new</button>
-          <button type="button" className={styles.secondaryButton} onClick={renamePreset} disabled={presetBusy || selectedPresetId == null}>Rename</button>
-          <button type="button" className={styles.dangerButton} onClick={deletePreset} disabled={presetBusy || selectedPresetId == null}>Delete</button>
-          <span className={styles.presetFeedback} role="status">{presetFeedback}</span>
-        </div>
+        <span className={styles.presetFeedback} role="status">{presetFeedback}</span>
       </section>
+      {presetDialogOpen ? <div className={styles.presetDialogOverlay} onClick={() => !presetBusy && setPresetDialogOpen(false)}>
+        <div className={styles.presetDialog} role="dialog" aria-modal="true" aria-labelledby="save-filter-title" onClick={(event) => event.stopPropagation()}>
+          <div className={styles.presetDialogHeader}><div><span className={`${styles.eyebrow} uppercase`}>Presets</span><h2 id="save-filter-title">Save current filters</h2></div><button type="button" className={styles.closeButton} onClick={() => setPresetDialogOpen(false)} disabled={presetBusy}>×</button></div>
+          <p className={styles.presetDialogCopy}>Give this filter combination a name so you can reuse it later.</p>
+          <label className={styles.presetName}><span>Filter name</span><input autoFocus aria-label="Filter name" value={presetName} onChange={(event) => setPresetName(event.target.value)} placeholder="e.g. Morning review" /></label>
+          <div className={styles.presetDialogActions}><button type="button" className={styles.secondaryButton} onClick={() => setPresetDialogOpen(false)} disabled={presetBusy}>Cancel</button><button type="button" onClick={createPreset} disabled={presetBusy || !presetName.trim()}>{presetBusy ? "Saving…" : "Save filter"}</button></div>
+        </div>
+      </div> : null}
       <div className={styles.resultBar}><strong>{visibleTrades.length}</strong><span>of {trades?.length ?? 0} trades</span>{visibleTrades.length ? <span>· select a trade to review</span> : null}</div>
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
       {!trades?.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No trade history</span><h2>Import your first executions</h2><p>No trades are available in this scope yet.</p><button type="button" onClick={openImportScreen}>Import CSV</button></section> : !visibleTrades.length ? <section className={styles.emptyState}><span className={`${styles.eyebrow} uppercase`}>No matches</span><h2>Try a broader review</h2><p>No trades match the current search and tag filters. Your data is unchanged.</p><button type="button" onClick={() => { setFilters(DEFAULT_TRADE_REVIEW_FILTERS); setSelectedPresetId(null); }}>Clear filters</button></section> : (
