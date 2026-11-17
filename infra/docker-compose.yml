@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
     ports:
-      - "127.0.0.1:55432:5432"
+      - "${DB_HOST_BIND:?Set DB_HOST_BIND}:${DB_HOST_PORT:?Set DB_HOST_PORT}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -42,7 +42,7 @@ services:
       COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
       ENABLE_TEST_DB_ENDPOINT: ${ENABLE_TEST_DB_ENDPOINT:-false}
     ports:
-      - "${API_BIND:-127.0.0.1}:${API_PORT:-8000}:8000"
+      - "${API_BIND:?Set API_BIND}:${API_PORT:?Set API_PORT}:8000"
     volumes:
       - api_uploads:/app/apps/api/app/uploads
     command: >
@@ -69,7 +69,7 @@ services:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
       INTERNAL_API_URL: http://api:8000
     ports:
-      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-3000}:3000"
+      - "${WEB_BIND:?Set WEB_BIND}:${WEB_PORT:?Set WEB_PORT}:3000"
     healthcheck:
       test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
       interval: 10s
